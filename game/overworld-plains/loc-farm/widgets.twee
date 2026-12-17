@@ -1,3 +1,4 @@
+
 :: Farm Widgets [widget]
 <<widget "destinationfarmroad">>
 	<<if $bus is "farmroad1">>
@@ -1040,7 +1041,7 @@
 	<<farm_gen cattle>>
 	<<set $outside to 0>>
 	<<if $farm_work.cattle_need gte 1>>
-		<span class="purple">$farm_work.cattle_need</span>마리의 젖을 짜야 한다.
+		<<farmMilkNeed>>
 		<br>
 	<<else>>
 		<span class="teal">소들은 만족스러워한다.</span>
@@ -1067,64 +1068,7 @@
 		<br><br>
 
 	<<elseif $farm_work.cattle_need gte 1>>
-		<<beastNEWinit 1 cow>><<person1>>
-		<<farmicon "milk">><<link [[기계로 젖을 짠다 (0:20)|Farm Cattle Milk Machine]]>><<pass 20>><<endevent>><<farm_count 20>><<tending 2>>
-			<<if $farm.barn isnot undefined and $farm.barn gte 7>>
-				<<if $farm_work.cattle_need gte 24>>
-					<<set $farm_work.cattle_milked += 24>>
-					<<set $cattle_milked += 24>>
-				<<else>>
-					<<set $farm_work.cattle_milked += $farm_work.cattle_need>>
-					<<set $cattle_milked += $farm_work.cattle_need>>
-				<</if>>
-			<<else>>
-				<<if $farm_work.cattle_need gte 6>>
-					<<set $farm_work.cattle_milked += 6>>
-					<<set $cattle_milked += 6>>
-				<<else>>
-					<<set $farm_work.cattle_milked += $farm_work.cattle_need>>
-					<<set $cattle_milked += $farm_work.cattle_need>>
-				<</if>>
-			<</if>>
-		<</link>><<gtending>>
-		<br>
-	<!-- Modified for monster people -->
-
-		<<beasttype>>【이가】 괴로운 듯 울음소리를 낸다.
-		<br>
-		<<if currentSkillValue('tending') gte 2000>>
-			<<set _cattleMilkHand to 1>>
-		<<elseif currentSkillValue('tending') gte 1750>>
-			<<set _cattleMilkHand to 2>>
-		<<elseif currentSkillValue('tending') gte 1500>>
-			<<set _cattleMilkHand to 3>>
-		<<elseif currentSkillValue('tending') gte 1200>>
-			<<set _cattleMilkHand to 4>>
-		<<else>>
-			<<set _cattleMilkHand to 5 * (6 - Math.ceil(Math.clamp(currentSkillValue('tending'), 0, 1000) / 200))>>
-		<</if>>
-		<<farmicon "bucket">><<link [["손으로 착유한다 (0:" + String(_cattleMilkHand).padStart(2, '0') + ")"|Farm Cattle Milk Hand]]>><<farm_yield 1>><<set $cattle_milked += 1>><<set $farm_work.cattle_milked += 1>><<tending 1>><<farm_cattle 1>><<set $phase to _cattleMilkHand>><<pass _cattleMilkHand>><<handskill 1>><</link>><<deviant1>><<gfarm>><<gtending>><<grespect>><<ghandskill>>
-		<br>
-		<<if hasSexStat("deviancy", 4) and (beastSexEnabledForType("cow", $monster is 1))>>
-			<<brothelicon>><<link [[입으로 착유한다 (0:03)|Farm Cattle Milk Mouth]]>><<set $cattle_milked += 1>><<set $farm_work.cattle_milked += 1>><<tending 1>><<farm_count 3>><<oralskill 1>><</link>><<deviant4>><<gtending>><<goralskill>>
-			<<if $NPCList[0].penis isnot "none" and $player.virginity.oral is true>>
-				<<oralvirginitywarning>>
-			<</if>>
-			<br>
-		<</if>>
-		<<set _baseTime1 to _cattleMilkHand * $farm_work.cattle_need>>
-		<<set _timeString1 to getTimeString(_baseTime1)>>
-		<<farmicon "bucket">><<link [["모두 손으로 착유한다 (" + _timeString1 + ")"|Farm Cattle Milk Hand Mass]]>><<farm_yield $farm_work.cattle_need>><<set $cattle_milked += $farm_work.cattle_need>><<set $farm_work.cattle_milked += $farm_work.cattle_need>><<tending $farm_work.cattle_need>><<farm_cattle $farm_work.cattle_need>><<set $phase to _baseTime1>><<pass _baseTime1>><<handskill $farm_work.cattle_need>><<set $massmilkamount to $farm_work.cattle_need>><</link>><<deviant1>><<gfarm>><<gtending>><<grespect>><<ghandskill>>
-		<br>
-		<<if hasSexStat("deviancy", 4) and (isBestialityOnForAnyCreature() or $monster is 1)>>
-			<<set _baseTime2 to 3 * $farm_work.cattle_need>>
-			<<set _timeString2 to getTimeString(_baseTime2)>>
-			<<brothelicon>><<link [["모두 입으로 착유한다 (" + _timeString2 + ")"|Farm Cattle Milk Mouth Mass]]>><<set $cattle_milked += $farm_work.cattle_need>><<set $farm_work.cattle_milked += $farm_work.cattle_need>><<tending $farm_work.cattle_need>><<farm_count _baseTime2>><<oralskill $farm_work.cattle_need>><<pass _baseTime2>><</link>><<deviant4>><<gtending>><<goralskill>>
-			<<if $NPCList[0].penis isnot "none" and $player.virginity.oral is true>>
-				<<oralvirginitywarning>>
-			<</if>>
-			<br>
-		<</if>>
+		<<farmMilkOptions>>
 
 	<<elseif hasSexStat("deviancy", 2) and $farm.milking.dayMilking is true>>
 		<<if $settings.breastFeedingEnabled and $milk_amount gte 1>>
@@ -3851,6 +3795,19 @@
 	<<if $farm.compostReady is undefined>>
 		<<set $farm.compostReady to 0>>
 	<</if>>
+<</widget>>
+
+/* Puts waiting green manure into any empty slot the bin has room for. Confirming a batch uses this instead of <<composting>>,
+   which is the nightly tick and would also take a day off every slot already composting.
+   The list is the bin level each slot needs; the third upgrade adds two slots. */
+<<widget "compostStart">>
+	<<compostInit>>
+	<<for _compostSlot to 0; _compostSlot lt 4; _compostSlot++>>
+		<<if $farm.compostbin gte [1, 2, 3, 3][_compostSlot] and $farm.compostProducing[_compostSlot] is -1 and $farm.compostWaiting gte 3000>>
+			<<set $farm.compostProducing[_compostSlot] to random(2, 4)>>
+			<<set $farm.compostWaiting -= 3000>>
+		<</if>>
+	<</for>>
 <</widget>>
 
 <<widget "composting1">>

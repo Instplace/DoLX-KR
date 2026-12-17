@@ -1,3 +1,4 @@
+
 :: Widgets Clothing [widget]
 
 /*The "generalWear" widget works in the same way as the "...wear" widgets, however, the argument are as follows; slot, item index, colour, accessory_colour, pattern*/
@@ -33,10 +34,8 @@
 			<<generalUndress `clothesReturnLocation($worn[$_slot])` $_slot>>
 		<</if>>
 		<<equipClothesItemFromDefault $_slot $_index _args[2] _args[3] _args[4]>>
-		<<if $_slot is "genitals" and $worn.genitals.type.includes("hidden") and $worn.vaginal_dildo>>
-			<!-- A belt that hides the vagina leaves no room for a separately-worn dildo. -->
-			<<run delete $worn.vaginal_dildo>>
-			<<run window.syncSexToyWornFlags?.()>>
+		<<if $_slot is "genitals">>
+			<<takeOutDildoForBelt `_selfWear ? "self" : "fitted"`>>
 		<</if>>
 		/*Outfit pieces*/
 		<<if _outfitPrimaryWear isnot undefined>>
@@ -58,6 +57,38 @@
 		<</if>>
 	<</if>>
 	<<unset _outfitPrimaryWear>>
+<</widget>>
+
+<!-- A belt that hides the vagina leaves no room for a worn dildo, so it comes out. "self" shows the PC's own reasoning, "fitted" is for a belt someone else puts on. -->
+<<widget "takeOutDildoForBelt">>
+	<<if $worn.genitals.type.includes("hidden") and $worn.vaginal_dildo>>
+		<<set _beltDildo to $worn.vaginal_dildo.name>>
+		<<run delete $worn.vaginal_dildo>>
+		<<run syncSexToyWornFlags()>>
+		<<if _args[0] isnot "self">>
+			<<set $beltDildoNotice to _beltDildo>>
+			<<beltDildoFittedLine _beltDildo>>
+		<<elseif $worn.genitals.type.includes("internal")>>
+			당신은 정조대 자체의 것이 들어갈 자리를 만들려고 _beltDildo【을를】 빼낸다.
+		<<elseif $awareness lt 200>>
+			당신은 _beltDildo 위로 정조대를 채우려 하지만, 금속이 그것을 더 깊이 밀어 넣으며 살을 꼬집는다. <i>이 둘은 분명 함께 쓰라고 만든 물건이 아니다.</i> 당신은 정조대를 잠그기 전에 그것을 뺀다.
+		<<elseif $awareness lt 400>>
+			<i>이걸 정조대 밑에 넣고 잠그면 위치를 바꾸지도, 빼내지도 못할 거야. 안전할 리가 없어.</i> 당신은 정조대를 닫기 전에 그것을 빼낸다.
+		<<else>>
+			<i>손이 닿지 않는 단단한 금속 뒤에 이걸 가둬 두면 다치는 걸로 끝날 뿐이야.</i> 당신은 정조대를 닫기 전에 그것을 빼낸다.
+			<<if $adultshopintro>>
+				<i>성인용품점에서 딜도가 달린 정조대를 판다. 잠긴 채로 채워져 있고 싶다면 그걸 사야겠어.</i>
+			<<else>>
+				<i>어딘가에서는 누군가 딜도가 달린 정조대를 만들고 있을 거야.</i>
+			<</if>>
+		<</if>>
+		<br><br>
+	<</if>>
+<</widget>>
+
+<!-- The line for a belt someone else fits. If the belt went on inside a link, the line printed there is lost, so effects() prints it on the next page from $beltDildoNotice. -->
+<<widget "beltDildoFittedLine">>
+	당신의 _args[0]【이가】 정조대가 채워지기 전에 빠진다.
 <</widget>>
 
 <!-- args: slot, item index, colour, accessory_colour, pattern -->

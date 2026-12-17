@@ -456,7 +456,7 @@ function apparentbreastsizecheck() {
 	if (V.worn.upper.integrity > 0 && V.worn.upper.exposed < 2 && clothingData("upper", V.worn.upper, "bustresize") != null) {
 		T.tempbreast += clothingData("upper", V.worn.upper, "bustresize");
 	}
-	if (V.worn.under_upper.integrity > 0 && V.worn.under_upper.exposed < 1 && clothingData("under_upper", V.worn.under_upper, "bustresize") != null) {
+	if (V.worn.under_upper.integrity > 0 && V.worn.under_upper.exposed <= V.worn.under_upper.exposed_base && clothingData("under_upper", V.worn.under_upper, "bustresize") != null) {
 		T.tempbreast += clothingData("under_upper", V.worn.under_upper, "bustresize");
 	}
 	if (V.worn.over_upper.integrity > 0 && V.worn.over_upper.exposed < 2 && clothingData("over_upper", V.worn.over_upper, "bustresize") != null) {

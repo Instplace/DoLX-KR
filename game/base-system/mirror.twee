@@ -1,3 +1,4 @@
+
 :: Widgets Mirror [widget]
 <<widget "mirror">>
 	<<set _mirrorOwner to _args[1] || $passage>>
@@ -2563,7 +2564,7 @@
 		<<if !$simpleMirror>>
 			<div class="settingsToggleItemWide">
 				<<cosmeticsicon "contacts">>
-				<<if $makeup.owned.eyelenses.length == 0 and $makeup.owned.custom_eyelenses.length == 0>>
+				<<if $makeup.owned.eyelenses.length == 0 and $makeup.owned.custom_eyelenses.length == 0 and ownedBlackoutLenses().length == 0>>
 					당신은 콘택트렌즈를 가지고 있지 않다.
 				<<else>>
 					<span class="gold bold">콘택트렌즈:</span>
@@ -2578,21 +2579,23 @@
 								<</link>>
 						</span>
 						<br>
-						당신은
-						<<if $makeup.eyelenses.left is $makeup.eyelenses.right>>
+						<<set _blackoutLensText to blackoutLensDescription()>>
+						<<if _blackoutLensText>>
+							_blackoutLensText
+						<<elseif $makeup.eyelenses.left is $makeup.eyelenses.right>>
 							<<set _leftLensName to setup.colours.eyes_map[$makeup.eyelenses.left]?.name || setup.colourName($makeup.eyelenses.left)>>
-							<<= _leftLensName>> 콘택트렌즈를 양쪽 눈에 끼고 있다.
+							당신은 <<= _leftLensName>> 콘택트렌즈를 양쪽 눈에 끼고 있다.
 						<<elseif $makeup.eyelenses.left != 0 and $makeup.eyelenses.right != 0>>
 							<<set _leftLensName to setup.colours.eyes_map[$makeup.eyelenses.left]?.name || setup.colourName($makeup.eyelenses.left)>>
 							<<set _rightLensName to setup.colours.eyes_map[$makeup.eyelenses.right]?.name || setup.colourName($makeup.eyelenses.right)>>
-							왼쪽 눈에 <<= _leftLensName>> 렌즈, 오른쪽 눈에 <<= _rightLensName>> 렌즈를 끼고 있다.
+							당신은 왼쪽 눈에 <<= _leftLensName>> 렌즈, 오른쪽 눈에 <<= _rightLensName>> 렌즈를 끼고 있다.
 						<<else>>
 							<<set _lens to $makeup.eyelenses.left != 0 ? $makeup.eyelenses.left : $makeup.eyelenses.right>>
 							<<set _lensName to setup.colours.eyes_map[_lens]?.name || setup.colourName(_lens)>>
 							<<set _eye to $makeup.eyelenses.left != 0 ? "left" : "right">>
 							<<set _naturalEyeColour to _eye is "left" ? $rightEyeColour : $leftEyeColour>>
 							<<set _naturalEyeName to setup.colours.eyes_map[_naturalEyeColour]?.name || setup.colourName(_naturalEyeColour)>>
-							<<= _eye is "left" ? "왼쪽" : "오른쪽">> 눈에 <<= _lensName>> 렌즈를 끼고 있다. <<= _eye is "left" ? "오른쪽" : "왼쪽">> 눈은 당신의 본래 색상인 <<= _naturalEyeName>> 눈이다.
+							당신은 <<= _eye is "left" ? "왼쪽" : "오른쪽">> 눈에 <<= _lensName>> 렌즈를 끼고 있다. <<= _eye is "left" ? "오른쪽" : "왼쪽">> 눈은 당신의 본래 색상인 <<= _naturalEyeName>> 눈이다.
 						<</if>>
 					<<else>>
 						<br>
@@ -2610,20 +2613,35 @@
 							<<switch _contact_eye_selected>>
 								<<default>><<set _eye to "left">>
 							<</switch>>
-							<span @class="$makeup.eyelenses.left == _colour || $makeup.eyelenses.right == _colour ? 'makeupWorn' : 'makeupItem'">
+							<span @class="($makeup.eyelenses.left == _colour and !$makeup.eyelenses.blackoutLeft) || ($makeup.eyelenses.right == _colour and !$makeup.eyelenses.blackoutRight) ? 'makeupWorn' : 'makeupItem'">
 								<<capture _colour>>
 									<<set _colourName to setup.colours.eyes_map[_colour]?.name || setup.colourName(_colour)>>
 									<<set _cssColour to _colour.replace(/ /g, '-')>>
 									<<set _contactName to _colourName + ` <span @class="'eye-'+_cssColour"><span class="colour-sample bgcolour-eyes left-"></span></span>`>>
 
 									<<button _contactName>>
-										<<if _contact_eye_selected == "Both">>
-											<<set $makeup.eyelenses = { left: _colour, right: _colour }>>
-										<<elseif _contact_eye_selected == "Left eye">>
-											<<set $makeup.eyelenses.left = _colour>>
-										<<elseif _contact_eye_selected == "Right eye">>
-											<<set $makeup.eyelenses.right = _colour>>
-										<</if>>
+										<<run wearContactLens(_colour, _contact_eye_selected, false)>>
+										<<replace #mirror>>
+											<<updatesidebarimg>>
+											<<mirrorDisplay>>
+										<</replace>>
+									<</button>>
+								<</capture>>
+							</span>
+						<</for>>
+						<<for _i, _colour range ownedBlackoutLenses()>>
+							<<set _customLens to $custom_eyecolours.find(c => c.variable == _colour)>>
+							<<set _blackoutBackground to _customLens ? _customLens.canvasfilter.blend : false>>
+							<<set _blackoutColourName to getEyeDisplayName(_colour)>>
+							<span @class="($makeup.eyelenses.left == _colour and $makeup.eyelenses.blackoutLeft) || ($makeup.eyelenses.right == _colour and $makeup.eyelenses.blackoutRight) ? 'makeupWorn' : 'makeupItem'">
+								<<capture _colour _blackoutBackground _blackoutColourName>>
+									<<if _blackoutBackground>>
+										<<set _blackoutName to `_blackoutColourName 블랙아웃 <span class="eye-custom"><span @style="'background:'+_blackoutBackground" class="colour-sample"></span></span>`>>
+									<<else>>
+										<<set _blackoutName to `_blackoutColourName 블랙아웃 <span @class="'eye-'+_colour.replace(/ /g, '-')"><span class="colour-sample bgcolour-eyes left-"></span></span>`>>
+									<</if>>
+									<<button _blackoutName>>
+										<<run wearContactLens(_colour, _contact_eye_selected, true)>>
 										<<replace #mirror>>
 											<<updatesidebarimg>>
 											<<mirrorDisplay>>
@@ -2649,13 +2667,7 @@
 									`_colourSpaced [C] <span class="eye-custom"><span @style="'background:'+_background_colour" class="colour-sample"></span></span>`>>
 
 									<<button _customName>>
-										<<if _contact_eye_selected == "Both">>
-											<<set $makeup.eyelenses = { left:_colour, right:_colour }>>
-										<<elseif _contact_eye_selected == "Left eye">>
-											<<set $makeup.eyelenses.left = _colour>>
-										<<elseif _contact_eye_selected == "Right eye">>
-											<<set $makeup.eyelenses.right = _colour>>
-										<</if>>
+										<<run wearContactLens(_colour, _contact_eye_selected, false)>>
 										<<replace #mirror>>
 											<<updatesidebarimg>>
 											<<mirrorDisplay>>
@@ -2741,6 +2753,10 @@
 			<<if _makeupName is "eyelenses">>
 				<<if _preset.left is 0 and _preset.right is 0>>
 					<<set $makeup.eyelenses to { left:0, right:0 }>>
+				<<elseif _preset.blackoutLeft or _preset.blackoutRight>>
+					<<if outfitLensAvailable(_preset, "left") and outfitLensAvailable(_preset, "right")>>
+						<<set $makeup.eyelenses to _preset>>
+					<</if>>
 				<<elseif $makeup.owned.eyelenses.includes(_preset.left) and $makeup.owned.eyelenses.includes(_preset.right)>>
 					<<set $makeup.eyelenses to _preset>>
 				<<elseif $makeup.owned.custom_eyelenses.includes(_preset.left) and $makeup.owned.custom_eyelenses.includes(_preset.right)>>
@@ -2782,16 +2798,10 @@
 			<<if _args[0] is "eyelenses">>
 				<<if _args[1].left == 0 && _args[1].right == 0>>
 					없음
-				<<elseif _args[1].left == _args[1].right>>
-					<span class="green"><<print setup.colourName(_args[1].left)>> (보유 중)</span>
+				<<elseif presetLensLabel(_args[1], "left") is presetLensLabel(_args[1], "right")>>
+					<span class="green"><<print presetLensLabel(_args[1], "left")>> (보유 중)</span>
 				<<else>>
-					<<if _args[1].left == 0>>
-						<<set _args[1].left to "없음">>
-					<</if>>
-					<<if _args[1].right == 0>>
-						<<set _args[1].right to "없음">>
-					<</if>>
-					<span class="green"><<print setup.colourName(_args[1].left) + " (좌), " + setup.colourName(_args[1].right)+" (우)">></span>
+					<span class="green"><<print presetLensLabel(_args[1], "left") + " (좌), " + presetLensLabel(_args[1], "right") + " (우)">></span>
 				<</if>>
 			<<else>>
 				<<for $_i to 0; $_i lt $makeup.owned[_args[0]].length; $_i++>>

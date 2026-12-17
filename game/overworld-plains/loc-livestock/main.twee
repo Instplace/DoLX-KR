@@ -1,3 +1,4 @@
+
 :: Livestock Cell
 <<set $outside to 0>><<set $location to "farm">><<effects>><<set $bus to "livestock">>
 
@@ -421,7 +422,8 @@
 
 :: Livestock Milking Obey
 <<effects>>
-<<set _needsRemyHerm to !playerIsXChanged() or (!$xchange.known.includes("Remy") and !$xchange.pill.hermEffect)>>
+<<set _remyHerm to !!$xchange.spikepool.herm>>
+<<set _needsRemyHerm to !playerIsXChanged() or (!$xchange.known.includes("Remy") and (!_remyHerm or !$xchange.pill.hermEffect))>>
 <<set _needsRemyChoice to $livestock.obey lt 10 and !$xchange.remyChoicePill and (!playerIsXChanged() or !pillIsPermanent())>>
 <<set _isGettingPilled to _needsRemyHerm or _needsRemyChoice>>
 
@@ -469,8 +471,7 @@
 		이미 알약을 먹은 상태라서, 이 알약은 아무 효과도 없을 것이다. 레미마저 당신을 보고 멈칫한다. "변화가 없네? 됐어."
 	<<else>>
 
-		/* Remy wants a cow they can milk at both ends: a herm dose keeps the breasts AND the cock in working order.
-		   This is Remy's own deliberate dose, so it applies regardless of the herm spikepool setting. */
+		/* Remy wants a cow they can milk at both ends: a herm dose keeps the breasts AND the cock in working order. */
 		<<set _wasHerm to !!$xchange.pill.hermEffect>>
 		<<set _hadPenis to !!$player.penisExist>><<set _hadVagina to !!$player.vaginaExist>>
 
@@ -479,11 +480,15 @@
 			<<set $xchange.remyChoicePill to 1>>
 			<<set _remyChoiceFlag to 1>>
 
-			<<if playerIsXChanged() and !$xchange.pill.hermEffect>>
-				/* Add Remy's herm effect before Choice locks in the session. Choice then retires Continue because a permanent body has no duration to extend. */
-				<<xchange-addeffect "herm">><<xchange-fertility-override>>
+			<<if !_remyHerm>>
+				<<xchange-choice>>
+			<<else>>
+				<<if playerIsXChanged() and !$xchange.pill.hermEffect>>
+					/* Add Remy's herm effect before Choice locks in the session. Choice then retires Continue because a permanent body has no duration to extend. */
+					<<xchange-addeffect "herm">><<xchange-fertility-override>>
+				<</if>>
+				<<xchange-choice "herm">>
 			<</if>>
-			<<xchange-choice "herm">>
 
 		/* Deliberate dose otherwise, if settings allow spiking */
 		<<elseif playerMayBeSpiked()>>
@@ -494,12 +499,12 @@
 				<<for _i to 0; _i lt 5; _i++>><<run _durations.push(3)>><</for>>
 				<<for _i to 0; _i lt 1; _i++>><<run _durations.push(7)>><</for>>
 				<<set _duration to _durations.random()>>
-				<<take-xchange _duration "herm">>
-			<<elseif !$xchange.pill.hermEffect>>
+				<<take-xchange _duration `_remyHerm ? "herm" : "genderflip"`>>
+			<<elseif _remyHerm and !$xchange.pill.hermEffect>>
 				/* Already mid-session on a temporary pill: add the herm effect on top. */
 				<<xchange-addeffect "herm">><<xchange-fertility-override>>
 			<</if>>
-			<<if !_wasHerm and $xchange.pill.hermEffect>>
+			<<if (!_wasHerm and $xchange.pill.hermEffect) or (!_remyHerm and !_beforeX and playerIsXChanged())>>
 				<<set $xchange.timesSpiked to ($xchange.timesSpiked || 0) + 1>>
 				<<xchange-fame 1>>
 				<<if $xchange.spikeSideEffectsEnabled !== undefined ? $xchange.spikeSideEffectsEnabled : 1>>

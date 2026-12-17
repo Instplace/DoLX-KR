@@ -868,7 +868,7 @@ setup.feats = {
 		difficulty: 2,
 		series: "",
 		filter: ["All", "Social"],
-		altDesc: "당신은 <<nnpc_him 'Morgan'>>에게 순결을 바쳤습니다.",
+		altDesc: "당신은 <<nnpc_him 'Bailey'>>에게 순결을 바쳤습니다.",
 		altDescCond: "true",
 	},
 	"Gwylan the Bewitching": {

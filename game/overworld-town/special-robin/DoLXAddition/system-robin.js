@@ -146,7 +146,7 @@ function robinCafeDayPassed() {
 	/* The offer says Robin starts on the next school day. Do not back-credit the day the player told them. */
 	if (Number.isFinite(cafe.startTime) && Time.yesterday.timeStamp <= cafe.startTime) return;
 	delete cafe.startTime;
-	if (V.robinmissing || C.npc.Robin.trauma >= 70 || V.robin.timer.hurt >= 1) return;
+	if (V.robinmissing || V.robinbreakupCooldown || C.npc.Robin.trauma >= 70 || V.robin.timer.hurt >= 1) return;
 	cafe.shifts++;
 	cafe.weekShifts++;
 	/* Working a counter every weekday teaches the same things the stand does, a little faster. */

@@ -92,6 +92,9 @@ function syncSexToyWornFlags() {
 }
 window.syncSexToyWornFlags = syncSexToyWornFlags;
 
+/* The belt line was shown on this page, so effects() mustn't show it again on the next one. */
+$(document).on(":passageend", () => delete V.beltDildoNotice);
+
 // A vaginal dildo can't stay inside a vagina that no longer exists.
 
 function ejectOrphanVaginalDildo() {

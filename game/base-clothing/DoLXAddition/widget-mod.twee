@@ -1,3 +1,4 @@
+
 :: Widgets Outfits Makeup [widget]
 <<widget "outfitMakeupSaveCurrent">>
 	<<set _outfitIndex to _args[0]>>
@@ -20,16 +21,18 @@
 		<<exit>>
 	<</if>>
 	<<set _parts to []>>
-	<<if _outfitMakeup.lipstick>><<run _parts.push(_outfitMakeup.lipstick + " lipstick")>><</if>>
-	<<if _outfitMakeup.eyeshadow>><<run _parts.push(_outfitMakeup.eyeshadow + " eyeshadow")>><</if>>
-	<<if _outfitMakeup.mascara>><<run _parts.push(_outfitMakeup.mascara + " mascara")>><</if>>
-	<<if _outfitMakeup.blusher>><<run _parts.push(_outfitMakeup.blusher + " blusher")>><</if>>
-	<<if _outfitMakeup.browscolour>><<run _parts.push(_outfitMakeup.browscolour + " brows")>><</if>>
+	<<if _outfitMakeup.lipstick>><<run _parts.push(_outfitMakeup.lipstick + " 립스틱")>><</if>>
+	<<if _outfitMakeup.eyeshadow>><<run _parts.push(_outfitMakeup.eyeshadow + " 아이쉐도우")>><</if>>
+	<<if _outfitMakeup.mascara>><<run _parts.push(_outfitMakeup.mascara + " 마스카라")>><</if>>
+	<<if _outfitMakeup.blusher>><<run _parts.push(_outfitMakeup.blusher + " 블러셔")>><</if>>
+	<<if _outfitMakeup.browscolour>><<run _parts.push(_outfitMakeup.browscolour + " 눈썹")>><</if>>
 	<<if _outfitMakeup.eyelenses and (_outfitMakeup.eyelenses.left or _outfitMakeup.eyelenses.right)>>
-		<<if _outfitMakeup.eyelenses.left is _outfitMakeup.eyelenses.right>>
-			<<run _parts.push(_outfitMakeup.eyelenses.left + " contacts")>>
+		<<set _lensLeft to (_outfitMakeup.eyelenses.left || "없음") + (_outfitMakeup.eyelenses.left and _outfitMakeup.eyelenses.blackoutLeft ? " 블랙아웃" : "")>>
+		<<set _lensRight to (_outfitMakeup.eyelenses.right || "없음") + (_outfitMakeup.eyelenses.right and _outfitMakeup.eyelenses.blackoutRight ? " 블랙아웃" : "")>>
+		<<if _lensLeft is _lensRight>>
+			<<run _parts.push(_lensLeft + " 콘택트렌즈")>>
 		<<else>>
-			<<run _parts.push((_outfitMakeup.eyelenses.left || "no") + " L / " + (_outfitMakeup.eyelenses.right || "no") + " R contacts")>>
+			<<run _parts.push("왼쪽 " + _lensLeft + " / 오른쪽 " + _lensRight + " 콘택트렌즈")>>
 		<</if>>
 	<</if>>
 	<<if _parts.length gt 0>>
@@ -62,12 +65,18 @@
 	<</for>>
 	<<if _outfitMakeup.eyelenses isnot undefined>>
 		<<set _lens to _outfitMakeup.eyelenses>>
-		<<set _ownedL to $makeup.owned ? ($makeup.owned.eyelenses || []) : []>>
-		<<set _ownedC to $makeup.owned ? ($makeup.owned.custom_eyelenses || []) : []>>
-		<<set _okL to _lens.left is 0 or _ownedL.includes(_lens.left) or _ownedC.includes(_lens.left) or $makeup.eyelenses.left is _lens.left>>
-		<<set _okR to _lens.right is 0 or _ownedL.includes(_lens.right) or _ownedC.includes(_lens.right) or $makeup.eyelenses.right is _lens.right>>
-		<<if _okL and _okR>>
-			<<set $makeup.eyelenses to { left: clone(_lens.left), right: clone(_lens.right) }>>
+		<<set _lensesAvailable to true>>
+		<<for _side range ["left", "right"]>>
+			<<if !outfitLensAvailable(_lens, _side)>>
+				<<set _lensesAvailable to false>>
+				<<if _notEquipped>>
+					<<set _missingLens to outfitLensName(_lens, _side)>>
+					<<set _notEquipped["lens " + _missingLens] to { name: _missingLens, reason: "not found" }>>
+				<</if>>
+			<</if>>
+		<</for>>
+		<<if _lensesAvailable>>
+			<<set $makeup.eyelenses to { left: clone(_lens.left), right: clone(_lens.right), blackoutLeft: _lens.blackoutLeft is true, blackoutRight: _lens.blackoutRight is true }>>
 		<</if>>
 	<</if>>
 <</widget>>
@@ -77,14 +86,14 @@
 	<<set _name to _args[1]>>
 	<<set _label to _args[2]>>
 	<<set _ownedKey to _args[3] || _name>>
-	<<set _options to { None: 0 }>>
+	<<set _options to { "없음": 0 }>>
 	<<set _owned to ($makeup and $makeup.owned and $makeup.owned[_ownedKey]) ? $makeup.owned[_ownedKey] : []>>
 	<<for _item range _owned>>
 		<<set _options[_item.colour + " (×" + _item.count + ")"] to _item.colour>>
 	<</for>>
 	<<set _saved to $outfit[_outfitIndex].makeup[_name]>>
 	<<if _saved and !_owned.some(o => o.colour is _saved)>>
-		<<set _options[_saved + " (saved)"] to _saved>>
+		<<set _options[_saved + " (저장됨)"] to _saved>>
 	<</if>>
 	<<set _var to "$outfit[" + _outfitIndex + "].makeup['" + _name + "']">>
 	_label:
@@ -96,7 +105,7 @@
 
 <<widget "outfitEditorMakeupLenses">>
 	<<set _outfitIndex to _args[0]>>
-	<<set _options to { None: 0 }>>
+	<<set _options to { "없음": 0 }>>
 	<<if $makeup and $makeup.owned>>
 		<<for _c range ($makeup.owned.eyelenses || [])>>
 			<<set _options[_c] to _c>>
@@ -104,17 +113,22 @@
 		<<for _c range ($makeup.owned.custom_eyelenses || [])>>
 			<<set _options[_c + " [C]"] to _c>>
 		<</for>>
+		<<for _c range ownedBlackoutLenses()>>
+			<<if !Object.values(_options).includes(_c)>><<set _options[_c] to _c>><</if>>
+		<</for>>
 	<</if>>
 	<<set _l to $outfit[_outfitIndex].makeup.eyelenses.left>>
 	<<set _r to $outfit[_outfitIndex].makeup.eyelenses.right>>
-	<<if _l and !Object.values(_options).includes(_l)>><<set _options[_l + " (saved)"] to _l>><</if>>
-	<<if _r and !Object.values(_options).includes(_r)>><<set _options[_r + " (saved)"] to _r>><</if>>
+	<<if _l and !Object.values(_options).includes(_l)>><<set _options[_l + " (저장됨)"] to _l>><</if>>
+	<<if _r and !Object.values(_options).includes(_r)>><<set _options[_r + " (저장됨)"] to _r>><</if>>
 	<<set _lVar to "$outfit[" + _outfitIndex + "].makeup.eyelenses.left">>
 	<<set _rVar to "$outfit[" + _outfitIndex + "].makeup.eyelenses.right">>
 	콘택트렌즈: 왼쪽
 	<<listbox `_lVar` autoselect>><<optionsfrom _options>><</listbox>>
+	<<if ownedBlackoutLenses().length gt 0>><label><<checkbox `_lVar.replace(/left$/, "blackoutLeft")` false true autocheck>> 블랙아웃</label><</if>>
 	오른쪽
 	<<listbox `_rVar` autoselect>><<optionsfrom _options>><</listbox>>
+	<<if ownedBlackoutLenses().length gt 0>><label><<checkbox `_rVar.replace(/right$/, "blackoutRight")` false true autocheck>> 블랙아웃</label><</if>>
 	<br>
 <</widget>>
 
@@ -126,10 +140,10 @@
 		<<if !$outfit[_args[0]].makeup.eyelenses>>
 			<<set $outfit[_args[0]].makeup.eyelenses to { left: 0, right: 0 }>>
 		<</if>>
-		<<outfitEditorMakeupColour _args[0] "lipstick" "Lipstick">>
-		<<outfitEditorMakeupColour _args[0] "eyeshadow" "Eyeshadow">>
-		<<outfitEditorMakeupColour _args[0] "mascara" "Mascara">>
-		<<outfitEditorMakeupColour _args[0] "blusher" "Blusher">>
+		<<outfitEditorMakeupColour _args[0] "lipstick" "립스틱">>
+		<<outfitEditorMakeupColour _args[0] "eyeshadow" "아이쉐도우">>
+		<<outfitEditorMakeupColour _args[0] "mascara" "마스카라">>
+		<<outfitEditorMakeupColour _args[0] "blusher" "블러셔">>
 		<<outfitEditorMakeupColour _args[0] "browscolour" "눈썹 염색" "hairdye">>
 		<<outfitEditorMakeupLenses _args[0]>>
 		<<link "현재 화장 사용">>
@@ -188,7 +202,7 @@
 	<<set _favoriteItems to wardrobeFavoriteItems(_selectedWardrobe, _hasHandbag).filter(favorite => wardrobeItemMatches(favorite.item))>>
 	__즐겨찾기__ <i>_favoriteItems.length개<<if _favoriteItems.length isnot 1>><</if>></i>
 	<br><br>
-	__Strip__
+	__벗기__
 	<div class="wardrobe-favorite-strip-actions">
 		<<set _stripLinks to 0>>
 		<<for _slot range setup.clothingLayer.all>>

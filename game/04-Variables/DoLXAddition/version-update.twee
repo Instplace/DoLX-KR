@@ -1,7 +1,23 @@
+
 :: X-Change Compat Helpers [script]
 /* Compatibility helper: some older TwineScript used `defined(x)` in if conditions.
    SugarCube doesn't provide it by default. */
 if (typeof window.defined !== "function") { window.defined = function (v) { return v !== undefined && v !== null; }; }
+
+/* True if the DoLX version the save was last played on, before this load's update, is at or below `version` (e.g. "0.22.5").
+   Only meaningful during a version-change load, after the current version is pushed onto $saveVersions.
+   Saves from before DoLX recorded its version count as older. */
+window.savedOnDoLXAtOrBefore = function (version) {
+	const versions = V.saveVersions || [];
+	const saved = (versions.length > 1 ? String(versions[versions.length - 2]) : "").match(/DoLX (\d+)\.(\d+)\.(\d+)/);
+	if (!saved) return true;
+	const limit = version.split(".").map(Number);
+	for (let i = 0; i < 3; i++) {
+		const part = Number(saved[i + 1]);
+		if (part !== limit[i]) return part < limit[i];
+	}
+	return true;
+};
 
 :: Widgets X-Change Variable Updates [widget]
 <<widget "xchange-init">>
@@ -430,12 +446,6 @@ if (typeof window.defined !== "function") { window.defined = function (v) { retu
 
 	<<if ndef $options.showPortalXray>>
 		<<set $options.showPortalXray to 1>>
-	<</if>>
-
-	<<if $xchange.randomiseHairColour is undefined>>
-		<<set $xchange.randomiseHairColour to 0>>
-		<<set $xchange.randomiseEyeColour to 0>>
-		<<set $xchange.randomiseSkinColour to 0>>
 	<</if>>
 
 	<<if $xchange.blackmailHalt is undefined>>
@@ -1400,6 +1410,27 @@ if (typeof window.defined !== "function") { window.defined = function (v) { retu
 <</widget>>
 
 <<widget "clothingSlotMigration">>
+	<<if !$schoolShoulderBagMovedToBagSlot>>
+		<<script>>
+			["worn", "carried"].forEach(where => {
+				const slots = V[where];
+				if (slots?.handheld?.variable === "school shoulder bag" && slots.bag?.index > 0 && V.wardrobe) {
+					slots.handheld.slot = "bag";
+					(V.wardrobe.bag ??= []).push(slots.handheld);
+					slots.handheld = clone(setup.clothes.handheld[0]);
+				}
+			});
+			(V.outfit || []).forEach(outfit => {
+				if (outfit.handheld === "school shoulder bag" && outfit.bag && outfit.bag !== "naked") {
+					outfit.handheld = "naked";
+					if (outfit.colors) outfit.colors.handheld = [0, 0];
+				}
+			});
+			convertHandheldToBag();
+		<</script>>
+		<<updateClothes>>
+		<<set $schoolShoulderBagMovedToBagSlot to true>>
+	<</if>>
 	<<if !$jacketsMovedToCoatSlot or !$bagsMovedToOwnSlot or !$scarvesMovedToOwnSlot>>
 		<<if !$jacketsMovedToCoatSlot>>
 			<<script>>
@@ -1503,6 +1534,11 @@ if (typeof window.defined !== "function") { window.defined = function (v) { retu
 <</widget>>
 
 <<widget "xchange-modupdate">>
+	<<if $xchange and savedOnDoLXAtOrBefore("0.22.5")>>
+		<<run delete $xchange.randomiseHairColour>>
+		<<run delete $xchange.randomiseEyeColour>>
+		<<run delete $xchange.randomiseSkinColour>>
+	<</if>>
 	<<if $options.dragonStarDisplay is undefined>><<set $options.dragonStarDisplay to "show">><</if>>
 	/* Chastity control data lives on each item. Backfill old purchases in every owned-clothing location without rewriting NPC-fitted devices. */
 	<<if $chastityAcclimation is undefined>><<set $chastityAcclimation to 0>><</if>>

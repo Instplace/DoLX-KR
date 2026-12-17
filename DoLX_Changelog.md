@@ -6,6 +6,7 @@
 - Download DoLX_Images at the bottom.
 - Download DoLX_Audio at the bottom.
 - Extract all 3 downloaded packages into the same folder.
+- Move the `audio` folder out of the extra folder it comes in, so it sits next to the HTML file.
 - Run "Degrees of Lewdity VERSION.html".
 - Enjoy!
 
@@ -13,21 +14,24 @@
 
 ## Changes and Additions
 
-- Updated vanilla version to 0.5.13.8. Thanks to Reiyu.
-- Updated Reiyu's Bailey Expansion to v0.6.3.3. Thanks to Reiyu.
+- Humanized the writing of Hotel Room 112, which previously was reported as reading AI-like.
+
+- **Thanks to UncannyValleyCode:**
+  - Added new Kylar fountain scene to park chats. Thanks to **wabbit** for writing the scene.
+  - Added new Avery's white roses scene to the mansion garden. Thanks to **wabbit** for writing the scene.
+  - Doubled the water dragon TF point gain from finding moonstones and black pearls at the island.
+  - Grouped the cattle mass milking options by method.
+  - Show cigarettes in the journal inventory.
 
 ## Fixes and Improvements
 
-- **Thanks to VonChair**
-  - Fixed the bus seat "Event pool is empty" error.
-  - Fixed a stray '>' sign in a school skill line.
-  - Fixed doubled odds of the street wanted poster event.
-  - Optimised custom makeup preview redraw issue that ocassionally caused errors.
-  - Fixed cheat teleport for the moor and sea. Landmark locations should now appear properly where expected.
-  - Fixed Colosseum breeding ending that often resulted in no impregnation. Arousal now carries over from the fight into the breeding scene.
-  - Added stim option for autistic PCs at the island camp.
-  - Swarm encounters with the Critter Magnet trait should no longer always end with the player passing out from stress.
-  - Pets no longer starve while in transit to or during your stay at the island.
-  - Blindfold adaptability may now be made permanent with some hypnotic help from Gwylan.
-  - Fixed issue causing the prison to not be considered a bad end codewise when ending there as a result of the bank heist or Whitney arrest routes.
-  - Dildos and fetish dildo chastity belts may now be used to fully seal-in lewd fluids within your vagina.
+- Fixed body freckle issues for modded imagepacks (Goose fem, beeesss, mikili, etc...)
+
+- **Thanks to UncannyValleyCode:**
+  - Moved the School Shoulder Bag to the Bag slot.
+  - Stopped Robin earning cafe pay during the breakup cooldown.
+  - Fixed tattoo removal removing the wrong tattoo when a pill expired during the procedure.
+  - Fixed pronoun error when placing a horse race bet.
+  - PC will now take out their worn dildo before putting on a chastity belt.
+  - The corset now has trait for pushup bra once again, and therefore will enhance cleavage.
+  - Fixed issue causing the purple pill setting not being respected in Remy's farm, when the effect is disabled.

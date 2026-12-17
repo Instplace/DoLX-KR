@@ -1369,6 +1369,7 @@ const autismAlonePlaces = Object.freeze([
 	"forest_shop_garden",
 	"meadow",
 	"coastpath",
+	"churchyard",
 ]);
 
 const autismKnownPlaces = Object.freeze(["home", "flats", "temple", "asylum", "farm", "compound", "riding_school", "avery_mansion", "forest_shop", "prison"]);
@@ -1393,6 +1394,10 @@ const autismPrivateRooms = Object.freeze([
 	"Flats Poppy Bedroom",
 	"Flats Poppy Bathroom",
 	"Island",
+	"Seaspray Hotel 112",
+	"Seaspray Hotel 112 Rest",
+	"Seaspray Hotel 112 Bathroom",
+	"Seaspray Hotel 112 Bathroom Soak",
 	"School Toilets",
 	"School Boy's Toilets",
 	"School Girl's Toilets",

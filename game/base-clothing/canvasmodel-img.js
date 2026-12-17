@@ -897,11 +897,9 @@ DefineMacro("modelprepare-player-clothes", function () {
 	T.modeloptions.breasts = !V.worn.upper.type.includes("naked") || !V.worn.under_upper.type.includes("naked") || T.coverBreastsWithArm ? "cleavage" : "default";
 
 	apparentbreastsizecheck();
-	T.modeloptions.breast_size = Math.floor(V.player.perceived_breastsize / 2);
-
-	// if (V.worn.under_upper.type.includes("chest_bind")) {
-	// 	T.modeloptions.breast_size = 1;
-	// }
+	if (V.worn.under_upper.type.includes("chest_bind")) {
+		T.modeloptions.breast_size = Math.floor(V.player.perceived_breastsize / 2);
+	}
 
 	if (V.worn.lower.exposed >= 2 && V.worn.under_lower.exposed >= 1 && !V.worn.legs.name.includes("tights")) {
 		T.modeloptions.crotch_visible = true;

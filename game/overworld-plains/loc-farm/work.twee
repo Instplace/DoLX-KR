@@ -1,3 +1,4 @@
+
 :: Farm Work
 <<endevent>><<speechresolve>>
 <<set $outside to 1>><<set $location to "alex_farm">><<set $bus to "farm">><<effects>>
@@ -4332,15 +4333,21 @@
 
 :: Farm Compost Bin Make
 <<set $farm.compostToProduce to 0>>
-<<if $foodstuff.green_manure isnot undefined>>
+<!-- Confirm reloads this passage, so the result of the last Confirm is shown here and then cleared. -->
+<<if $farm.compostAdded gt 0>>
+	당신은 녹비 <<print $farm.compostAdded>>【을를】 퇴비통에 넣는다. 비료 <<print $farm.compostAdded / 3000>>회분을 만들기에 충분한 양이다.
+	<br><br>
+<</if>>
+<<run delete $farm.compostAdded>>
+<<if $foodstuff.green_manure isnot undefined and $foodstuff.green_manure.amount gt 0>>
 	<<if $foodstuff.green_manure.amount gte 3000>>
 		<<set _max to $foodstuff.green_manure.amount - ($foodstuff.green_manure.amount % 3000)>>
 		녹비를 얼마나 퇴비로 만들까?
 		<<numberslider "$farm.compostToProduce" $farm.compostToProduce 0 _max 3000>>
 
-		<<link [[확인|$passage]]>><<set $farm.compostWaiting += $farm.compostToProduce>><<set $foodstuff.green_manure.amount -= $farm.compostToProduce>><<composting>><</link>>
+		<<link [[확인|$passage]]>><<if $farm.compostToProduce gt 0>><<set $farm.compostWaiting += $farm.compostToProduce>><<set $foodstuff.green_manure.amount -= $farm.compostToProduce>><<set $farm.compostAdded to $farm.compostToProduce>><<compostStart>><</if>><</link>>
 	<<else>>
-		녹비가 충분하지 않다.
+		비료 한 번 분량을 만들려면 녹비가 최소 3000 필요한데, 당신에게는 <<print $foodstuff.green_manure.amount>>밖에 없다.
 	<</if>>
 <<else>>
 	녹비가 없다.

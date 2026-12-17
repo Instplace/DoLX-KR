@@ -1,4 +1,4 @@
-/* globals pcIsBlinded, sizeSidebarDollCanvases, canBeMPregnant, playerClutchReadyToLay */
+/* globals pcIsBlinded, pcBlindCoveringName, sizeSidebarDollCanvases, canBeMPregnant, playerClutchReadyToLay */
 function effectsWater(waterType = "liquid") {
 	const fragment = document.createDocumentFragment();
 	const waterTypeText = { water: "물", snow: "눈", slush: "진눈깨비", cum: "정액", liquid: "액체", "warm water": "따뜻한 물" }[waterType] || waterType;
@@ -458,6 +458,12 @@ function effects() {
 	// if (V.newVersionData) sWikifier("<<newversionnotification>>");
 
 	sWikifier("<<autoTakePillCheck>>");
+	if (V.beltDildoNotice) {
+		sWikifier(`<<beltDildoFittedLine "${V.beltDildoNotice}">>`);
+		delete V.beltDildoNotice;
+		br();
+		br();
+	}
 	fragment.append(effectsWater());
 	fragment.append(effectsMakeup());
 
@@ -2450,7 +2456,7 @@ function effects() {
 
 	/* Worth flagging in combat, where not being able to see costs you performance (blindSexMultiplier). */
 	if (V.combat && pcIsBlinded()) {
-		sWikifier(`<span class="purple">${V.worn.face.name} 때문에 앞이 보이지 않는다.</span>`);
+		sWikifier(`<span class="purple">${pcBlindCoveringName()} 때문에 앞이 보이지 않는다.</span>`);
 		br();
 	}
 

@@ -1,28 +1,29 @@
 /* globals currentSkillValue */
+function getEyeDisplayName(key) {
+	const entry = setup.colours.eyes_map[key];
+	if (!entry) return key;
+
+	if (typeof entry.name === "string" && !/^colorWheelTemporary\d+$/.test(entry.name)) {
+		return entry.name;
+	}
+
+	if (entry.canvasfilter && typeof entry.canvasfilter.blend === "string" && typeof window.colorNamer === "function") {
+		const colourName = window.colorNamer(entry.canvasfilter.blend);
+		if (typeof window.colorNameTranslate === "function") {
+			return window.colorNameTranslate(colourName, "spaced name");
+		}
+		return colourName;
+	}
+
+	return entry.name || key;
+}
+window.getEyeDisplayName = getEyeDisplayName;
+
 function buildEyeDetails() {
 	let sentence = "";
 	let concatFlag = false;
 	const lenses = V.makeup.eyelenses;
-	const eyeMap = setup.colours.eyes_map;
-
-	function getEyeDisplayName(key) {
-		const entry = eyeMap[key];
-		if (!entry) return key;
-
-		if (typeof entry.name === "string" && !/^colorWheelTemporary\d+$/.test(entry.name)) {
-			return entry.name;
-		}
-
-		if (entry.canvasfilter && typeof entry.canvasfilter.blend === "string" && typeof window.colorNamer === "function") {
-			const colourName = window.colorNamer(entry.canvasfilter.blend);
-			if (typeof window.colorNameTranslate === "function") {
-				return window.colorNameTranslate(colourName, "spaced name");
-			}
-			return colourName;
-		}
-
-		return entry.name || key;
-	}
+	const colourMap = setup.colours.eyes_map;
 
 	if (lenses.right !== 0 || lenses.left !== 0) {
 		sentence += "";
@@ -44,8 +45,8 @@ function buildEyeDetails() {
 	}
 	concatFlag = false;
 
-	const leftEyeColour = eyeMap[V.leftEyeColour];
-	const rightEyeColour = eyeMap[V.rightEyeColour];
+	const leftEyeColour = colourMap[V.leftEyeColour];
+	const rightEyeColour = colourMap[V.rightEyeColour];
 	if (typeof leftEyeColour === "object") {
 		sentence += getEyeDisplayName(V.leftEyeColour);
 		concatFlag = true;
@@ -288,10 +289,16 @@ window.defineCustomEyeColourStyle = function () {
 /*
 	Physical eye covering, including after the player has adapted.
 
-	The player is blinded by a blindfold, or by the sleeping mask when it is pulled down.
+	The player is blinded by a blindfold, by the sleeping mask when it is pulled down, or by blackout lenses in both eyes.
 	Use pcIsBlinded() to check whether the covering still prevents navigation.
 */
 function pcEyesCovered() {
+	return pcFaceCoversEyes() || pcBlackoutLensesWorn();
+}
+window.pcEyesCovered = pcEyesCovered;
+
+/* Eye covering worn in the face slot, which other people can see. */
+function pcFaceCoversEyes() {
 	const face = V.worn?.face;
 	if (!face || !Array.isArray(face.type)) return false;
 	/* A blindfold torn off in combat leaves the item behind but stops covering anything. */
@@ -300,7 +307,107 @@ function pcEyesCovered() {
 	if (face.variable === "sleeping mask" && face.altposition === "alt") return true;
 	return false;
 }
-window.pcEyesCovered = pcEyesCovered;
+window.pcFaceCoversEyes = pcFaceCoversEyes;
+
+/* Blackout contact lenses only blind the player when both eyes are occupied by a blackout lens. */
+function pcBlackoutLensesWorn() {
+	const lenses = V.makeup?.eyelenses;
+	return !!(lenses?.left && lenses.right && lenses.blackoutLeft && lenses.blackoutRight);
+}
+window.pcBlackoutLensesWorn = pcBlackoutLensesWorn;
+
+/* Name of the item blocking the player's sight, for text shown while blinded. */
+function pcBlindCoveringName() {
+	return pcFaceCoversEyes() ? V.worn.face.name : "콘택트렌즈";
+}
+window.pcBlindCoveringName = pcBlindCoveringName;
+
+/* Colours the player owns as blackout lenses for stock and custom lenses. */
+function ownedBlackoutLenses() {
+	return V.makeup.owned.blackout_eyelenses || [];
+}
+window.ownedBlackoutLenses = ownedBlackoutLenses;
+
+function addBlackoutLens(colour) {
+	V.makeup.owned.blackout_eyelenses ??= [];
+	V.makeup.owned.blackout_eyelenses.pushUnique(colour);
+}
+window.addBlackoutLens = addBlackoutLens;
+
+/* Whether a blackout lens is inserted in each eye is stored next to that eye's colour. */
+function wearContactLens(colour, eyes, blackout) {
+	if (eyes === "Left eye") {
+		V.makeup.eyelenses.left = colour;
+		V.makeup.eyelenses.blackoutLeft = !!blackout;
+	} else if (eyes === "Right eye") {
+		V.makeup.eyelenses.right = colour;
+		V.makeup.eyelenses.blackoutRight = !!blackout;
+	} else {
+		V.makeup.eyelenses = { left: colour, right: colour, blackoutLeft: !!blackout, blackoutRight: !!blackout };
+	}
+}
+window.wearContactLens = wearContactLens;
+
+/* Whether the player owns, or is already wearing, the lens saved for this eye ("left" or "right"). */
+function outfitLensAvailable(lenses, side) {
+	const colour = lenses[side];
+	if (!colour) return true;
+	const blackoutKey = side === "left" ? "blackoutLeft" : "blackoutRight";
+	if (lenses[blackoutKey]) return ownedBlackoutLenses().includes(colour);
+	const owned = V.makeup.owned ?? {};
+	const wearingOrdinary = V.makeup.eyelenses[side] === colour && !V.makeup.eyelenses[blackoutKey];
+	return !!(owned.eyelenses?.includes(colour) || owned.custom_eyelenses?.includes(colour) || wearingOrdinary);
+}
+window.outfitLensAvailable = outfitLensAvailable;
+
+function outfitLensName(lenses, side) {
+	const blackout = lenses[side === "left" ? "blackoutLeft" : "blackoutRight"];
+	return `${getEyeDisplayName(lenses[side])} ${blackout ? "블랙아웃 " : ""}콘택트렌즈`;
+}
+window.outfitLensName = outfitLensName;
+
+/* The text shown on the makeup preset screen for the lens saved for this eye, such as "Red Blackout". */
+function presetLensLabel(lenses, side) {
+	const colour = lenses[side];
+	if (!colour) return "없음";
+	return setup.colourName(colour) + (lenses[side === "left" ? "blackoutLeft" : "blackoutRight"] ? " 블랙아웃" : "");
+}
+window.presetLensLabel = presetLensLabel;
+
+/* The mirror's description of the worn lenses. Empty when no blackout lens is inserted. */
+function blackoutLensDescription() {
+	const lenses = V.makeup.eyelenses;
+	const leftBlackout = !!(lenses.left && lenses.blackoutLeft);
+	const rightBlackout = !!(lenses.right && lenses.blackoutRight);
+	if (!leftBlackout && !rightBlackout) return "";
+	const single = (colour, blackout) => `${getEyeDisplayName(colour)} ${blackout ? "블랙아웃 " : ""}콘택트렌즈`;
+	if (leftBlackout && rightBlackout) {
+		if (lenses.left === lenses.right) return `당신은 ${getEyeDisplayName(lenses.left)} 블랙아웃 콘택트렌즈를 양쪽 눈에 끼고 있다. 렌즈 너머로는 아무것도 보이지 않는다.`;
+		return `당신은 왼쪽 눈에 ${single(lenses.left, true)}, 오른쪽 눈에 ${single(lenses.right, true)}를 끼고 있다. 렌즈 너머로는 아무것도 보이지 않는다.`;
+	}
+	const [eye, otherEye] = leftBlackout ? ["left", "right"] : ["right", "left"];
+	const eyeKr = { left: "왼쪽", right: "오른쪽" };
+	if (lenses[otherEye]) {
+		const parts = { left: single(lenses.left, leftBlackout), right: single(lenses.right, rightBlackout) };
+		return `당신은 왼쪽 눈에 ${parts.left}, 오른쪽 눈에 ${parts.right}를 끼고 있다. ${eyeKr[otherEye]} 눈으로는 여전히 볼 수 있다.`;
+	}
+	const natural = getEyeDisplayName(otherEye === "left" ? V.leftEyeColour : V.rightEyeColour);
+	return `당신은 ${eyeKr[eye]} 눈에 ${single(
+		lenses[eye],
+		true
+	)}를 끼고 있다. ${eyeKr[otherEye]} 눈은 당신의 본래 색상인 ${natural} 눈이며, 여전히 볼 수 있다.`;
+}
+window.blackoutLensDescription = blackoutLensDescription;
+
+/* Redraws the pharmacy's colour list when the blackout box changes, because each list leaves out the colours already owned in that form. */
+function bindBlackoutLensToggle() {
+	$(document).one(":passagedisplay", () => {
+		$("#lensBlackoutToggle input").on("change", () => {
+			$("#pharmacyLensStock").empty().wiki('<<pharmacyLensStock>><<numberify "#passages > .passage">>');
+		});
+	});
+}
+window.bindBlackoutLensToggle = bindBlackoutLensToggle;
 
 function blindAdaptationStrength() {
 	if (V.blindAdaptation?.locked) return 1;
@@ -372,7 +479,7 @@ window.blindAdaptationGwylanReady = blindAdaptationGwylanReady;
 */
 function pcIsBlindedByChoice() {
 	if (!pcIsBlinded()) return false;
-	return V.worn.face.cursed !== 1;
+	return !pcFaceCoversEyes() || V.worn.face.cursed !== 1;
 }
 window.pcIsBlindedByChoice = pcIsBlindedByChoice;
 

@@ -12,7 +12,7 @@ const StartConfig = {
 	debug: false,
 	enableImages: true,
 	enableLinkNumberify: true,
-	version: "0.5.13.8 DoLP v0.778 DoLX 0.22.5",
+	version: "0.5.13.8 DoLP v0.778 DoLX 0.22.6",
 	versionName: `"Dark History" 에디션`,
 	sneaky: false,
 	socialMediaEnabled: true,
