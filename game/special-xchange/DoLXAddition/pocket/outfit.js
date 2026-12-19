@@ -70,7 +70,7 @@ function pocketOutfitPieceName(slot, item) {
 	} catch (ex) {
 		name = item?.name;
 	}
-	return name || "garment";
+	return name || "옷";
 }
 window.pocketOutfitPieceName = pocketOutfitPieceName;
 

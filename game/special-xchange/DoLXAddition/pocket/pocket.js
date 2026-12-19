@@ -270,7 +270,7 @@ window.pocketCarryCapacity = pocketCarryCapacity;
 /* The container's name as it should read in a sentence ("your backpack" or "your pocket"). */
 function pocketBagName() {
 	const bag = pocketBagItem();
-	return bag ? bag.name : "pocket";
+	return bag ? bag.name : "주머니";
 }
 window.pocketBagName = pocketBagName;
 

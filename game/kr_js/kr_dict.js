@@ -11,6 +11,20 @@
 
 window.KR = window.KR || {};
 window.KR.dict = {
+  /* 원문에서 name과 name_cap의 철자가 다른 옷 (name_cap 쪽 표기) */
+  "luchifen's mask": "흰색 하프 마스크",
+  "big faux jewel strand": "비브 모조 보석 스트랜드",
+  "big diamond strand": "비브 다이아몬드 스트랜드",
+  "big ruby strand": "비브 루비 스트랜드",
+  "big emerald strand": "비브 에메랄드 스트랜드",
+  "big sapphire strand": "비브 사파이어 스트랜드",
+  "big aquamarine strand": "비브 아쿠아마린 스트랜드",
+  "big tanzanite strand": "비브 탄자나이트 스트랜드",
+  "big topaz strand": "비브 토파즈 스트랜드",
+  "big amethyst strand": "비브 자수정 스트랜드",
+  "big spinel strand": "비브 스피넬 스트랜드",
+  "amethyst ring": "4캐럿 자수정 반지",
+  "a20ct methyst ring": "20캐럿 자수정 반지",
 
   /* 의상 */
   "alice band": "머리띠",
@@ -1834,6 +1848,15 @@ window.KR.getNpcRoleKr = function(role) {
         guard: "경비원", captain: "대장", creature: "생물", abomination: "흉물",
         dancer: "댄서", cameraman: "촬영기사", camerawoman: "촬영기사", thug: "불량배",
         fanboy: "광팬", fangirl: "광팬",
+        receptionist: "접수원",
+        guest: "손님", broker: "중개인", passenger: "승객", swimmer: "수영객", bartender: "바텐더",
+        bodyguard: "경호원", clerk: "점원", medic: "의료 요원", "security guard": "보안 요원", "security officer": "보안 담당관",
+        sergeant: "경사", supervisor: "감독관", technician: "기술자", accomplice: "공범", assistant: "조수",
+        collector: "수금원", courier: "배달원", cutter: "커터", dealer: "딜러", driver: "운전사",
+        enforcer: "해결사", host: "접대원", loader: "하역 인부", lookout: "망꾼", raider: "약탈자",
+        resident: "주민", stranger: "낯선 사람", worker: "노동자", "gang leader": "갱단 두목",
+        merchant: "상인", patron: "후원자", visitor: "방문객", "crane operator": "크레인 기사",
+        dispatcher: "배차원", repairer: "수리공", scammer: "사기꾼",
         nurse: "간호사", pirate: "해적", inmate: "수감자", janitor: "청소부"
     };
     return map[role] || role;
@@ -2225,6 +2248,17 @@ window.KR.getDescriptionKr = function(text) {
         "starstruck": "황홀해하는", "thug": "깡패", "veteran": "베테랑",
         "waiter": "웨이터", "waitress": "웨이트리스",
         "stern-looking": "인상이 험악한",
+        /* 역할 묘사어 (generateRole) */
+        "bored": "지루해하는", "brisk": "활기찬", "heavy": "육중한", "office": "사무실", "receptionist": "접수원",
+        /* 아르콜로지 NPC 역할 (arcologyNPC) */
+        "guest": "손님", "broker": "중개인", "passenger": "승객", "swimmer": "수영객", "bartender": "바텐더",
+        "bodyguard": "경호원", "clerk": "점원", "medic": "의료 요원", "security": "보안", "officer": "담당관",
+        "sergeant": "경사", "supervisor": "감독관", "technician": "기술자", "accomplice": "공범", "assistant": "조수",
+        "collector": "수금원", "courier": "배달원", "cutter": "커터", "dealer": "딜러", "driver": "운전사",
+        "enforcer": "해결사", "host": "접대원", "loader": "하역 인부", "lookout": "망꾼", "raider": "약탈자",
+        "resident": "주민", "stranger": "낯선 사람", "worker": "노동자", "gang": "갱단", "leader": "두목",
+        "merchant": "상인", "patron": "후원자", "visitor": "방문객", "crane": "크레인", "operator": "기사",
+        "dispatcher": "배차원", "repairer": "수리공",
         "man": "남자", "woman": "여자", "boy": "소년", "girl": "소녀", "plant": "식물",
     };
     if (dict[text]) return dict[text];

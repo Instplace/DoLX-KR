@@ -62,6 +62,11 @@ const Menagerie = (() => {
 		sickHappiness: 25,
 	});
 
+	/* 한글판: 화면에 보이는 반려동물 이름("빨간 뱀"). 색과 종의 영어 값은 내부 값으로 그대로 둔다. */
+	const PET_COLOUR_KR = { blue: "파란", red: "빨간", brown: "갈색", green: "초록", pink: "분홍", purple: "보라", teal: "청록", yellow: "노란", orange: "주황", gray: "회색" };
+	const PET_SPECIES_KR = { snake: "뱀", slime: "슬라임" };
+	const petLabelKr = (colour, name) => `${PET_COLOUR_KR[colour] || colour} ${PET_SPECIES_KR[name] || name}`;
+
 	/* Adding a species only needs a catalogue entry and purchase scene.
 	 * `eats`/`sickens` use food tags; unmatched food is refused. */
 	const SPECIES = Object.freeze({
@@ -385,7 +390,7 @@ const Menagerie = (() => {
 		for (const p of allPets()) {
 			if (!p.fledFrom) continue;
 			const def = speciesDef(p.species);
-			out.push({ species: p.species, colour: p.colour, label: `${p.colour} ${def ? def.name : p.species}`, from: p.fledFrom });
+			out.push({ species: p.species, colour: p.colour, label: petLabelKr(p.colour, def ? def.name : p.species), from: p.fledFrom });
 			delete p.fledFrom;
 		}
 		return out;
@@ -472,7 +477,7 @@ const Menagerie = (() => {
 			}
 		}
 
-		const label = `${p.colour} ${speciesDef(p.species) ? speciesDef(p.species).name : p.species}`;
+		const label = petLabelKr(p.colour, speciesDef(p.species) ? speciesDef(p.species).name : p.species);
 		if (outcome === "thrash") {
 			p.happiness = clamp(p.happiness - 25, 0, 100);
 			return { outcome, label, pain: Tuning.swimThrashPain };
@@ -557,7 +562,7 @@ const Menagerie = (() => {
 		p.neglectHours = 0;
 		p.playedAt = now();
 		addBond(p, satisfied ? Tuning.bondPerPlay : 1);
-		return { label: `${p.colour} ${def ? def.name : species}`, fed, satisfied: !!satisfied };
+		return { label: petLabelKr(p.colour, def ? def.name : species), fed, satisfied: !!satisfied };
 	}
 
 	function play(species) {
@@ -594,7 +599,7 @@ const Menagerie = (() => {
 		syncPet(p);
 		if (!p || p.where !== "carried") return null;
 		const def = speciesDef(species);
-		const label = `${p.colour} ${def ? def.name : p.species}`;
+		const label = petLabelKr(p.colour, def ? def.name : p.species);
 		const verdict = foodVerdict(species, key);
 		if (verdict === "refuse") return { verdict, label, key };
 		if (typeof foodConsumeServing !== "function" || !foodConsumeServing(key)) return null;
@@ -653,7 +658,7 @@ const Menagerie = (() => {
 		return {
 			species: p.species,
 			colour: p.colour,
-			label: `${p.colour} ${def ? def.name : p.species}`,
+			label: petLabelKr(p.colour, def ? def.name : p.species),
 			where: p.where,
 			hunger: Math.round(p.hunger),
 			happiness: Math.round(p.happiness),
@@ -712,7 +717,7 @@ const Menagerie = (() => {
 
 		const bond = Number.isFinite(p.bond) ? p.bond : 0;
 		const def = speciesDef(p.species);
-		const base = { species: p.species, colour: p.colour, label: `${p.colour} ${def ? def.name : p.species}`, target, consensual };
+		const base = { species: p.species, colour: p.colour, label: petLabelKr(p.colour, def ? def.name : p.species), target, consensual };
 
 		if (bond < Tuning.supportMinBond) {
 			if (consensual || isSick(p)) return null;
@@ -759,7 +764,7 @@ const Menagerie = (() => {
 
 		const p = carried();
 		if (!p) return null;
-		const label = `${p.colour} ${speciesDef(p.species) ? speciesDef(p.species).name : p.species}`;
+		const label = petLabelKr(p.colour, speciesDef(p.species) ? speciesDef(p.species).name : p.species);
 		const bolts = (Number.isFinite(p.bond) ? p.bond : 0) >= Tuning.supportMinBond;
 		lose(p, bolts ? "badEnd" : "bailey");
 		return { outcome: bolts ? "fled" : "taken", label };

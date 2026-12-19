@@ -77,7 +77,7 @@ function initScarf() {
 			femininity: 0,
 			warmth: 4,
 			cost: 1200,
-			description: "Snug.",
+			description: "포근합니다.",
 			shop: ["clothing"],
 			collared: 0,
 			accessory: 0,

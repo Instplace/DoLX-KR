@@ -180,7 +180,7 @@ const ccmUtils = {
 	 */
 	colorNameFromPreset(filterString) {
 		const key = this.presetCheckDuplicate(filterString);
-		return key || "custom";
+		return key || "커스텀";
 	},
 
 	/**

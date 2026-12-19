@@ -559,7 +559,7 @@ const Furniture = (() => {
 			category: ["console"],
 			type: ["console"],
 			cost: 5000,
-			description: "A games console. It comes loaded with a handful of games to pass the time.",
+			description: "게임 콘솔이다. 시간을 때울 수 있는 게임 몇 개가 들어 있다.",
 			iconFile: "controller",
 		});
 		/* ------------- BUNNY MOD -------------- */

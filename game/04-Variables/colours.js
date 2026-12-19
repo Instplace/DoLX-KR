@@ -541,8 +541,8 @@ setup.colours.hair = [
 	},
 	{
 		variable: "lemon",
-		name: "lemon",
-		name_cap: "Lemon",
+		name: "레몬색",
+		name_cap: "레몬색",
 		csstext: "lemon",
 		natural: false,
 		dye: true,
@@ -758,8 +758,8 @@ setup.colours.hair = [
 	},
 	{
 		variable: "mint",
-		name: "mint",
-		name_cap: "Mint",
+		name: "민트색",
+		name_cap: "민트색",
 		csstext: "mint",
 		natural: false,
 		dye: true,
@@ -882,8 +882,8 @@ setup.colours.hair = [
 	},
 	{
 		variable: "lavender",
-		name: "lavender",
-		name_cap: "Lavender",
+		name: "라벤더색",
+		name_cap: "라벤더색",
 		csstext: "lavender",
 		natural: false,
 		dye: true,
@@ -1612,7 +1612,7 @@ setup.colours.clothes = [
 	},
 	{
 		variable: "dusty orange",
-		name: "dusty orange",
+		name: "더스티 오렌지",
 		name_cap: "더스티 오렌지",
 		csstext: "tangerine",
 		canvasfilter: { blend: "#a04500" },
@@ -1626,8 +1626,8 @@ setup.colours.clothes = [
 	},
 	{
 		variable: "cyan",
-		name: "cyan",
-		name_cap: "Cyan",
+		name: "시안색",
+		name_cap: "시안색",
 		csstext: "teal",
 		canvasfilter: { blend: "#40D8F0" },
 	},

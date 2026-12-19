@@ -274,7 +274,7 @@ function presetImport(presetsFile) {
 		try {
 			serialized = JSON.parse(this.result);
 		} catch (e) {
-			alert(`Unable to parse file. T_T\n\nDebug: ${e}`);
+			alert(`파일을 읽을 수 없습니다 T_T\n\n디버그: ${e}`);
 			return;
 		}
 		T.dhmLoaded = dhmUtils.presetReadFile(serialized);
@@ -282,7 +282,7 @@ function presetImport(presetsFile) {
 		if (Object.keys(T.dhmLoaded.passed).length > 0) {
 			if (Object.keys(T.dhmLoaded.skip).length > 0 || T.dhmLoaded.errors > 0) {
 				alert(
-					`Imported: ${Object.keys(T.dhmLoaded.passed).length}\nSkipped (duplicated color data): ${Object.keys(T.dhmLoaded.skip).length}\nErrors: ${
+					`가져옴: ${Object.keys(T.dhmLoaded.passed).length}\n건너뜀 (색상 중복): ${Object.keys(T.dhmLoaded.skip).length}\n오류: ${
 						T.dhmLoaded.errors
 					}`
 				);
@@ -310,8 +310,8 @@ dhmShop.onFileLoaded = onFileLoaded;
 
 function onImportConfirm() {
 	const res = dhmUtils.presetBulkImport();
-	const text = dhmod.cfg.overwrite && res.overwritten > 0 ? `(${res.overwritten} overwritten)` : res.skipped > 0 ? `(${res.skipped} skipped)` : "";
-	alert(`${res.imported} imported ${text}`);
+	const text = dhmod.cfg.overwrite && res.overwritten > 0 ? `(${res.overwritten}개 덮어씀)` : res.skipped > 0 ? `(${res.skipped}개 건너뜀)` : "";
+	alert(`${res.imported}개 가져옴 ${text}`);
 
 	delete T.dhmLoaded;
 	dhmShop.pmanRefresh(TMP);
