@@ -1,3 +1,4 @@
+
 :: Hallways
 <<set $outside to 0>><<set $location to "school">><<schooleffects>><<effects>>
 <<colosseumInjuryReact "school">>
@@ -174,8 +175,8 @@
 		<<if $schoolstate is "afternoon" and $detention gte 1 and $daily.school.detentionAttended isnot 1 and $pillory.tenant.special.name isnot "Leighton">>
 		<<schoolicon "headdesk">><<link [[방과 후 보충 수업에 간다|School Detention]]>><</link>>
 		<br>
-			<<set _headDemands to ($headnodetention is 1 ? 1 : 0) + ($headmoney is 1 ? 1 : 0) + ($headphotoshoot is 1 ? 1 : 0) + ($headnoinspections is 1 ? 1 : 0)>>
-			<<if $headdrive gte 1 and _headDemands lt 2>>
+			<<set _headDemands to (Memories.Leighton.has("pcDemandedNoDetention") ? 1 : 0) + (Memories.Leighton.has("pcDemandedWatch") ? 1 : 0) + ((Memories.Leighton.has("pcDemandedPhotoshootStop") or Memories.Leighton.has("agreedToPayForPhotoshoots")) ? 1 : 0) + ($headnoinspections is 1 ? 1 : 0)>>
+			<<if Memories.Leighton.has("pcCopiedDarrylPhotos") and _headDemands lt 2>>
 			<<schoolicon "headdesk">><<link [[레이튼을 협박한다|Head's Office Blackmail]]>><<npc Leighton>><<person1>><<set $phase to 1>><</link>><<crime "coercion">>
 			<br>
 			<</if>>
@@ -509,7 +510,7 @@
 	<<case 9>>당신은 잠시 멈춰 서서 어깨너머로 돌아보며, <<bottomsimple>> 교태롭게 흔든다. "마음에 들어?"
 	<<case 10>>당신은 <<bottomsimple>> 내밀고 유혹적인 자세를 취하며 어깨너머로 키스를 날린다.
 <</switch>>
-<<promiscuity1>>
+<<promiscuityMessage 1>>
 
 /* Two add nothing, two add arousal, two add butt arousal, two add stress */
 <<switch random(1,8)>>
@@ -562,12 +563,12 @@
 	<<rngWraith>>
 	<<if _wraithEvent>>
 		<<if hasSexStat("promiscuity", 2)>>
-			<<if $wraith.seen gte 3 and $wli.criteria>>
+			<<if $ivoryWraith.timesMetPc gte 3 and $wli.criteria>>
 				<span class="red"><<He>>【은는】 창백해 보인다.</span>
 				<br><br>
-				<<link [[괜찮다|WLI Hallways Baited]]>><<set $phase to 1>><</link>><<promiscuous2>>
+				<<link [[괜찮다|WLI Hallways Baited]]>><<set $phase to 1>><</link>><<promiscuityLabel 2>>
 			<<else>>
-				<<link [[수락한다|WLI Hallways Baited]]>><</link>><<promiscuous2>>
+				<<link [[수락한다|WLI Hallways Baited]]>><</link>><<promiscuityLabel 2>>
 			<</if>>
 			<br>
 		<<else>>
@@ -581,7 +582,7 @@
 		<</if>>
 	<<else>>
 		<<if hasSexStat("promiscuity", 2)>>
-			<<link [[수락한다|Hallways Encounter Sex]]>><<set $sexstart to 1>><</link>><<promiscuous2>>
+			<<link [[수락한다|Hallways Encounter Sex]]>><<set $sexstart to 1>><</link>><<promiscuityLabel 2>>
 			<br>
 		<<else>>
 			<<insufficientStat "promiscuity" "그런 제안을 받아들이기에는">>
@@ -597,16 +598,16 @@
 		당신은 잡담을 나눈다.
 		<<if $rng lte 10 or (W.wraithIsAngry() and $rng lte 20)>>
 			<<His>> 얼굴은 시시각각 점점 더 창백해지다가,
-			<<if $wraith.seen gte 3>><span class="red"> 끔찍하고도 낯익은 창백함으로 변한다.</span>
+			<<if $ivoryWraith.timesMetPc gte 3>><span class="red"> 끔찍하고도 낯익은 창백함으로 변한다.</span>
 			<<else>>새하얗게 변한다.<br><</if>>
 			<br><br>
-			<<if $wraith.offspring is "dead">>
+			<<if $ivoryWraith.offspring.status is "dead">>
 				"<span class="wraith">네가 그들을 죽게 내버려 뒀어.</span>"
-			<<elseif $wraith.offspring is "sold">>
+			<<elseif $ivoryWraith.offspring.status is "sold">>
 				"<span class="wraith">네가 그들을 내다 버렸어.</span>"
-			<<elseif $wraith.state is "haunt">>
+			<<elseif $ivoryWraith.state is "haunt">>
 				"<span class="wraith">돌려줘.</span>"
-			<<elseif $wraith.state is "despair">>
+			<<elseif $ivoryWraith.state is "despair">>
 				"<span class="wraith">어디 있지? 봤어? 내 목걸이...</span>"
 			<<else>>
 				"<span class="wraith">네 심장이 뛰는 게 느껴져. 굴복해.</span>"
@@ -656,7 +657,7 @@
 	<<maninit>>
 	<<set $enemytrust += 100>>
 	당신과 그 <<person>>【은는】 둘만 있을 창고를 찾는다.
-	<<promiscuity2>>
+	<<promiscuityMessage 2>>
 <</if>>
 
 <<effects>>
@@ -880,12 +881,12 @@
 <<effects>>
 
 <<if !$worn.upper.type.includes("naked")>>
-	당신은 <<person>>【을를】 향해 돌아서서 한 번의 동작으로, <span class="lewd">$worn.upper.name【을를】 <<pullup>> 당신의 <<breasts>> 드러낸다.</span> <<He>>【은는】 당신을 입을 벌리고 쳐다본다. "만져봐." 당신이 말한다.
+	당신은 <<person>>【을를】 향해 돌아서서 한 번의 동작으로, <span class="lewd">$worn.upper.name【을를】 <<pullUp>> 당신의 <<breasts>> 드러낸다.</span> <<He>>【은는】 당신을 입을 벌리고 쳐다본다. "만져봐." 당신이 말한다.
 <<else>>
 	당신은 <<person>> 향해 돌아서서 가슴을 내민다. "만져봐." 당신이 말한다.
 <</if>>
 <br>
-<<promiscuity4>>
+<<promiscuityMessage 4>>
 "박아줘." 당신이 말한다.
 <br>
 
@@ -902,7 +903,7 @@
 <<effects>>
 
 <<if !$worn.upper.type.includes("naked")>>
-	당신은 <<person>>【을를】 향해 돌아서서 한 번의 동작으로, <span class="lewd">$worn.upper.name【을를】 <<pullup>> 당신의 <<breasts>> 드러낸다.</span> <<He>>【은는】 당신을 입을 벌리고 쳐다본다. "마-만져." 당신이 말한다. "만져봐."
+	당신은 <<person>>【을를】 향해 돌아서서 한 번의 동작으로, <span class="lewd">$worn.upper.name【을를】 <<pullUp>> 당신의 <<breasts>> 드러낸다.</span> <<He>>【은는】 당신을 입을 벌리고 쳐다본다. "마-만져." 당신이 말한다. "만져봐."
 <<else>>
 	당신은 <<person>> 향해 돌아서서 가슴을 내민다. "마-만져." 당신이 말한다. "만져봐."
 <</if>>
@@ -956,7 +957,7 @@
 <<clothesstrip>>
 당신은 <<person>> 향해 돌아서서 옷을 벗기 시작한다. <<He>>【은는】 당신이 옷을 하나씩 벗어 던질 때마다 멍하니 쳐다보다가, <span class="lewd">당신이 복도 한가운데에 벌거벗은 채로 서 있게 된다.</span> <<He>>【은는】 <<he>>【은는】 보고 있는 것을 확인해 줄 사람을 찾는 것처럼 주위를 둘러본다.
 <br>
-<<promiscuity5>>
+<<promiscuityMessage 5>>
 
 "박아줘." 당신이 말한다.
 
@@ -1114,7 +1115,7 @@
 <<else>>
 	"멋지지 않아?" 당신은 <<breasts>>【을를】 살짝 흔들며 말한다.
 <</if>>
-<<exhibitionism1>>
+<<exhibitionismMessage 1>>
 
 <<catcallteaseresponse>>
 
@@ -1135,7 +1136,7 @@
 <<else>>
 	"너도 괜찮아 보여." 당신이 말한다.
 <</if>>
-<<promiscuity1>>
+<<promiscuityMessage 1>>
 
 <<catcallteaseresponse>>
 
@@ -1150,7 +1151,7 @@
 <<else>>
 	"보이는 거 마음에 들어?" 당신이 말한다.
 <</if>>
-<<exhibitionism2>>
+<<exhibitionismMessage 2>>
 
 <<catcallteaseresponse>>
 
@@ -1165,7 +1166,7 @@
 <<else>>
 	"보이는 거 마음에 들어?" 당신이 말한다.
 <</if>>
-<<exhibitionism4>>
+<<exhibitionismMessage 4>>
 
 <<catcallteaseresponse>>
 
@@ -1192,7 +1193,7 @@
 	<<gpain>><<pain 1>><<gstress>><<stress 6>>
 	<br><br>
 
-	<<link [[굴복한다|Hallways Cupboard Sex]]>><<set $sexstart to 1>><<set $phase to 1>><</link>><<promiscuous1>>
+	<<link [[굴복한다|Hallways Cupboard Sex]]>><<set $sexstart to 1>><<set $phase to 1>><</link>><<promiscuityLabel 1>>
 	<br>
 	<<link [[<<him>>【을를】 밀쳐낸다|Hallways Cupboard Refuse 2]]>><<detention 1>><</link>><<gdelinquency>>
 	<br>
@@ -1219,10 +1220,10 @@
 
 	<<if $phase is 0>>
 		<<He>>【은는】 당신을 벽장 쪽으로 끌고 간다. 지나가는 다른 학생들이 킥킥거린다. <<He>>【은는】 당신을 먼저 안으로 밀어 넣고, <<him>> 뒤로 문을 닫는다.
-		<<promiscuity2>>
+		<<promiscuityMessage 2>>
 	<<else>>
 		<<He>>【은는】 당신의 팔을 꽉 잡고 벽장 쪽으로 끌고 간다. 지나가는 다른 학생들이 킥킥거린다. <<He>>【은는】 당신을 먼저 안으로 밀치고, <<him>> 뒤로 문을 닫는다. <<He>>【은는】 당신이 도망치려 할까 봐 두려운 듯, 입구에서 당신을 멀리 떨어뜨려 놓는다.
-		<<promiscuity1>>
+		<<promiscuityMessage 1>>
 	<</if>>
 <<elseif $molestationstart is 1>>
 	<<set $molestationstart to 0>>
@@ -1412,7 +1413,7 @@
 	<br><br>
 
 	<<if hasSexStat("promiscuity", 5)>>
-		<<link [[부추긴다|Hallways Exposed Goad]]>><</link>><<promiscuous5>>
+		<<link [[부추긴다|Hallways Exposed Goad]]>><</link>><<promiscuityLabel 5>>
 		<br>
 	<</if>>
 	<<link [[보내달라고 말한다|Hallways Exposed Tell]]>><<def 1>><</link>>
@@ -1586,7 +1587,7 @@
 <<else>>
 	"들켰네." 당신이 말한다. "이제 어쩔 건데?"
 <</if>>
-<<promiscuity4>>
+<<promiscuityMessage 4>>
 
 그 <<person>>【은는】 먼저 움직여 더 가까이 다가온다. 당신은 <<his>> 팔을 잡고 <<him>>【을를】 끝까지 끌어당긴다.
 <br><br>
@@ -1845,7 +1846,7 @@
 <<if random(1, 2) is 2>>
 	당신은 몸을 빼내려 하지만, <span class="red">엉덩이가 끼어버린다.</span> 뒤에서 문이 열리는 소리와 함께 목소리들이 들린다.<<gstress>><<stress 6>>
 	<br><br>
-	"이게 뭐야." 한 <<personsimple>>【이가】 말한다. "이 바보 진짜 창문에 꼈나 봐?"
+	"이게 뭐야." 한 <<personSimple>>【이가】 말한다. "이 바보 진짜 창문에 꼈나 봐?"
 	<br><br>
 	"그래도 엉덩이는 예쁘네." 다른 사람이 대답한다.
 
@@ -2171,42 +2172,42 @@
 		<<underbottoms>>【을를】 벗는다. <<if _skirtExposed>>다리를 자유롭게 하기 위해 높이 들어 올린다.<<else>>잠시 <<bottoms>> 밖으로 발을 빼야 한다.<</if>>
 		<br><br>
 		몇몇 학생들이 그 광경을 보고 손가락질하며 속삭인다. 당신이 사물함에 속옷을 걸어둔 채 떠나자 그들은 당신의 속옷을 쳐다본다.
-		<<exhibitionism2>><<fameexhibitionism 10>>
+		<<exhibitionismMessage 2>><<fameexhibitionism 10>>
 		<<underlowerruined>>
 	<<case 2>>
 		<<bottoms>>【을를】 벗는다. <span class="lewd">당신은 <<underbottoms>>만 입은 상태가 된다.</span>
 		<<garousal>><<arousal 200>>
 		<br><br>
 		여러 사람이 손가락질하며 속삭이고, 학생들이 당신을 훔쳐보면서 작은 구경거리가 생긴다.
-		<<exhibitionism3>><<fameexhibitionism 20>>
+		<<exhibitionismMessage 3>><<fameexhibitionism 20>>
 		<<lowerruined>>
 	<<case 3>>
 		<<bottoms>>【을를】 벗는다. <span class="lewd">그 아래에 입고 있던 <<underbottoms>>【이가】 드러난다.</span>
 		<<garousal>><<arousal 200>>
 		<br><br>
 		여러 사람이 당신을 훔쳐보는 가운데 속삭임이 퍼지기 시작하고, 학생들은 당신의 드러난 속옷을 손가락으로 가리킨다.
-		<<exhibitionism3>><<fameexhibitionism 20>>
+		<<exhibitionismMessage 3>><<fameexhibitionism 20>>
 		<<overlowerruined>>
 	<<case 4>>
 		<<underbottoms>>【을를】 벗는다. <span class="lewd">당신의 <<genitals>>【을를】 보호해 줄 것이 아무것도 남지 않는다!</span>
 		<<garousal>><<arousal 400>>
 		<br><br>
 		지켜보던 몇몇 학생들이 웃으며 환호하고, <<person2>><<person>>【은는】 당신의 모습에 감탄하며 휘파람까지 분다. 구경꾼들이 모여들기 시작한다.
-		<<exhibitionism5>><<fameexhibitionism 30>>
+		<<exhibitionismMessage 5>><<fameexhibitionism 30>>
 		<<underlowerruined>>
 	<<case 5>>
 		<<bottoms>>【을를】 벗는다. <span class="lewd">속옷을 입고 있지 않았다는 사실이 드러난다!</span>
 		<<garousal>><<arousal 600>>
 		<br><br>
 		누군가 비명을 지르고, 당신의 반 친구들은 웃음과 환호를 터뜨리며 당신의 드러난 <<genitals 2>>【을를】 훔쳐본다. <<person2>><<person>>【이가】 감탄하며 휘파람을 분다.
-		<<exhibitionism5>><<fameexhibitionism 40>>
+		<<exhibitionismMessage 5>><<fameexhibitionism 40>>
 		<<lowerruined>>
 	<<case 6>>
 		<<bottoms>>【을를】 벗는다. <span class="lewd">그 아래에 아무것도 입지 않았다는 사실이 드러난다!</span>
 		<<garousal>><<arousal 800>>
 		<br><br>
 		누군가 비명을 지르고 작은 무리가 모여들어 당신의 맨 <<genitals 2>>【을를】 손가락질하며 훔쳐본다. "정말 변태네!" <<person2>><<person>>【이가】 말한다.
-		<<exhibitionism5>><<fameexhibitionism 50>>
+		<<exhibitionismMessage 5>><<fameexhibitionism 50>>
 		<<overlowerruined>>
 <</switch>>
 
@@ -2356,7 +2357,7 @@
 <br>
 <<link [[거절한다|Hallways Pregnant Student Refuse]]>><<detention 50>><</link>><<gggdelinquency>>
 <br>
-<<link [[애원한다|Hallways Pregnant Student Plead]]>><<sub 2>><</link>><<submissivetext>>
+<<link [[애원한다|Hallways Pregnant Student Plead]]>><<wolfSubmissive 1500>><<sub 2>><</link>><<submissiveText 1500>>
 <br>
 
 :: Hallways Pregnant Student Pay
@@ -2455,7 +2456,7 @@
 	<<set _extort to either(500,500,500,500,1000,1000,1000,2000,2000,5000)>>
 	당신은 사물함에 가까이 다가가 환기구를 통해 속삭인다. "거기서 나오고 싶으면 얼마 줄래?"
 	<br><br>
-	"제발. 정말 나가야 해요! 저는—" <<personssimple>> 목소리가 들려오지만, 당신은 <<him>>의 말을 끊는다.<br>
+	"제발. 정말 나가야 해요! 저는—" <<personsSimple>> 목소리가 들려오지만, 당신은 <<him>>의 말을 끊는다.<br>
 	"그래." 당신이 말한다. "그래서 묻는 거야. 얼. 마. 나. 내고 나올 거냐고?"<br>
 	"얼마냐고요? 전 정말... 아! 아, 네. 아."
 	<br><br>
@@ -2614,7 +2615,7 @@
 				<br><br>
 				<<he>>【이가】 무언가 하기도 전에, 손 하나가 <<his>> 목을 감싸고 <<him>>【을를】 뒤로 잡아당긴다. <<person3>><<person>>【이가】 <<person1>><<him>>【을를】 벽에 거칠게 밀어붙인다. "<<phim stranger>>한테서 당장 떨어져, 이 변태 새끼야." <<person3>><<he>>【이가】 말한다. 당신은 친구들 무리가 당신을 보호하듯 둘러싸고 있다는 것을 깨닫는다.
 				<br><br>
-				"미친 변태 새끼." 당신이 가끔 점심을 같이 먹는 <<person4>><<personsimple>> 중 한 명이 말한다. "또 뭐 해볼래?" 당신을 공격하려던 자는 창백해져서 사과를 더듬거리고, 그것으로 <<person3>><<person>>【은는】 <<person1>><<him>>【을를】 풀어주고 밀쳐낸다.
+				"미친 변태 새끼." 당신이 가끔 점심을 같이 먹는 <<person4>><<personSimple>> 중 한 명이 말한다. "또 뭐 해볼래?" 당신을 공격하려던 자는 창백해져서 사과를 더듬거리고, 그것으로 <<person3>><<person>>【은는】 <<person1>><<him>>【을를】 풀어주고 밀쳐낸다.
 				<br><br>
 				그 <<person>>【은는】 돌아서서 도망치고, 당신의 친구들은 당신이 괜찮은지 확인하며 주위로 모여든다. <<llstress>><<stress -8>>
 			<</addinlineevent>>
@@ -2718,7 +2719,7 @@
 		<br><br>
 		당신은 놀라서 비명을 지르며 저항하려 하지만, <<person1>><<he>>【은는】 당신의 팔을 옆구리에 고정시키고 근처의 편리한 벽장으로 끌고 간다. 너무 편리해서 이것이 <<he>>【이가】 <<person2>><<person>>에게 하려던 계획이었는지 궁금해진다.
 		<br><br>
-		당신은 비명을 지르려 입을 열지만, <span class="red"><<person1>><<persons>> 손이 당신의 입을 틀어막는다.</span> "이봐, 지금은 안 돼." <<he>>【이가】 비웃는다. "내가 저 <<person2>><<personsimple>>【을를】 내버려 두길 원하지, 응? 그러니 <<goodgirl>>처럼 굴고 내가 좀 즐기게 해줘."
+		당신은 비명을 지르려 입을 열지만, <span class="red"><<person1>><<persons>> 손이 당신의 입을 틀어막는다.</span> "이봐, 지금은 안 돼." <<he>>【이가】 비웃는다. "내가 저 <<person2>><<personSimple>>【을를】 내버려 두길 원하지, 응? 그러니 <<goodgirl>>처럼 굴고 내가 좀 즐기게 해줘."
 		<<famegood 1>>
 		<br><br>
 		<<link [[다음|Hallways Cupboard Sex]]>><<clearsinglenpc 1>><<set $molestationstart to 1>><</link>>
@@ -2904,7 +2905,7 @@
 			<br><br>
 
 			<<if hasSexStat("exhibitionism", 5)>>
-				<<link [[과시한다|Hallways Pantsed Flaunt]]>><<set $phase to 3>><</link>><<exhibitionist5>>
+				<<link [[과시한다|Hallways Pantsed Flaunt]]>><<set $phase to 3>><</link>><<exhibitionismLabel 5>>
 				<br>
 			<</if>>
 			<<link [[도망친다|Hallways Pantsed Run]]>><<trauma 2>><<stress 6>><<set $phase to 3>><</link>><<gstress>><<gtrauma>>
@@ -2935,7 +2936,7 @@
 		<br><br>
 
 		<<if hasSexStat("exhibitionism", 2)>>
-			<<link [[보란 듯이 보여준다|Hallways Pantsed Underwear]]>><<set $phase to 1>><</link>><<exhibitionist2>>
+			<<link [[보란 듯이 보여준다|Hallways Pantsed Underwear]]>><<set $phase to 1>><</link>><<exhibitionismLabel 2>>
 			<br>
 		<</if>>
 		<<link [[끌어올린다|Hallways Pantsed Underwear]]>><<set $phase to 0>><<trauma 2>><</link>><<gtrauma>>
@@ -2964,7 +2965,7 @@
 		<br><br>
 
 		<<if hasSexStat("exhibitionism", 5)>>
-			<<link [[과시한다|Hallways Pantsed Flaunt]]>><<set $phase to 4>><</link>><<exhibitionist5>>
+			<<link [[과시한다|Hallways Pantsed Flaunt]]>><<set $phase to 4>><</link>><<exhibitionismLabel 5>>
 			<br>
 		<</if>>
 		<<link [[도망친다|Hallways Pantsed Run]]>><<trauma 2>><<stress 6>><<set $phase to 4>><</link>><<gstress>><<gtrauma>>
@@ -2994,7 +2995,7 @@
 		<br><br>
 
 		<<if hasSexStat("exhibitionism", 5)>>
-			<<link [[과시한다|Hallways Pantsed Flaunt]]>><<set $phase to 2>><</link>><<exhibitionist5>>
+			<<link [[과시한다|Hallways Pantsed Flaunt]]>><<set $phase to 2>><</link>><<exhibitionismLabel 5>>
 			<br>
 		<</if>>
 		<<link [[도망친다|Hallways Pantsed Run]]>><<trauma 2>><<stress 6>><<set $phase to 2>><</link>><<gstress>><<gtrauma>>
@@ -3025,7 +3026,7 @@
 		<br><br>
 
 		<<if hasSexStat("exhibitionism", 4)>>
-			<<link [[과시한다|Hallways Pantsed Flaunt]]>><<set $phase to 1>><</link>><<exhibitionist4>>
+			<<link [[과시한다|Hallways Pantsed Flaunt]]>><<set $phase to 1>><</link>><<exhibitionismLabel 4>>
 			<br>
 		<</if>>
 		<<link [[도망친다|Hallways Pantsed Run]]>><<trauma 2>><<stress 6>><<set $phase to 1>><</link>><<gstress>><<gtrauma>>
@@ -3054,7 +3055,7 @@
 		<br><br>
 
 		<<if hasSexStat("exhibitionism", 5)>>
-			<<link [[과시한다|Hallways Pantsed Flaunt]]>><<set $phase to 3>><</link>><<exhibitionist5>>
+			<<link [[과시한다|Hallways Pantsed Flaunt]]>><<set $phase to 3>><</link>><<exhibitionismLabel 5>>
 			<br>
 		<</if>>
 		<<link [[도망친다|Hallways Pantsed Run]]>><<trauma 2>><<stress 6>><<set $phase to 3>><</link>><<gstress>><<gtrauma>>
@@ -3067,7 +3068,7 @@
 		<br><br>
 
 		<<if hasSexStat("exhibitionism", 4)>>
-			<<link [[과시한다|Hallways Pantsed Flaunt]]>><<set $phase to 3>><</link>><<exhibitionist4>>
+			<<link [[과시한다|Hallways Pantsed Flaunt]]>><<set $phase to 3>><</link>><<exhibitionismLabel 4>>
 			<br>
 		<</if>>
 		<<link [[도망친다|Hallways Pantsed Run]]>><<trauma 2>><<stress 6>><<set $phase to 3>><</link>><<gstress>><<gtrauma>>
@@ -3080,7 +3081,7 @@
 
 <<if $phase is 1>>
 	당신은 $pantsed.lower【을를】 발목에 걸친 채 천천히 한 바퀴 돌며, 모두에게 당신의 $pantsed.underlower【을를】 제대로 보여 준다.
-	<<exhibitionism2>>
+	<<exhibitionismMessage 2>>
 
 	몇몇은 계속 조롱하지만, 휴대폰은 여전히 당신을 향해 있고 몇몇 학생은 환호를 보낸다. 당신이 돌기를 멈출 즈음엔, 복도 대부분이 속옷 차림의 당신 사진을 갖게 된다.
 	<<fameexhibitionism 3>>
@@ -3111,7 +3112,7 @@
 	<br><br>
 
 	당신이 모르는 척하자 다른 학생들이 웃으며 환호한다. 당신은 몸을 돌려, 완전히 드러난 엉덩이와 노출된 <<genitals>>【을를】 모두에게 보여준다.
-	<<exhibitionism4>>
+	<<exhibitionismMessage 4>>
 
 	몇몇 학생들은 휴대폰을 꺼내 당신의 이 모든 광경을 녹화하고 있다. 당신은 곧 학교 대부분이 이 모습을 보게 될 것이라는 사실을 깨닫는다. 당신은 동급생들에게 둘러싸여, 이 옷 벗은 상태를 보여주고 있다.
 	<<fameexhibitionism 5>>
@@ -3137,7 +3138,7 @@
 	<br><br>
 
 	당신은 어리둥절한 척 빙글 돌아, 완전히 노출된 <<genitals>>【와과】 벌거벗은 엉덩이를 모두에게 보여준다.
-	<<exhibitionism4>>
+	<<exhibitionismMessage 4>>
 
 	당신은 아래를 내려다보며, 처음으로 자신의 나체를 알아차린 척한다. "어머! 이런 바보, 내가 또 바지 입는 걸 잊었네?"
 	<br><br>
@@ -3328,7 +3329,7 @@
 <<elseif $phase is 1>> /* Find the locker's owner and return their key */
 	당신은 <<person>>【을를】 찾아 근처에서 <<him>>【을를】 발견하고 열쇠를 돌려준다.
 	<br><br>
-	<<He>>【은는】 매우 고마워하며, <<his>> 소지품을 확인하러 서둘러 가기 전에 여러 번 감사 인사를 한다. <<status 1>><<famegood 1>><<gcool>>
+	<<He>>【은는】 매우 고마워하며, <<his>> 소지품을 확인하러 서둘러 가기 전에 여러 번 감사 인사를 한다. <<status 1>><<famegood <<he>> 1>><<gcool>>
 <<elseif $phase is 2>> /* Leave it there */
 	당신은 열쇠를 문에 걸어둔 채로 둔다. 다른 사람이 와서 훔쳐가지 않는 한, <<person>>【은는】 쉽게 찾을 수 있을 것이다.
 <</if>>
@@ -3363,7 +3364,7 @@
 		<br>
 	<<elseif $phase is 1>>
 		<<outfitChecks>>
-		당신 앞에 있던 <<person1>><<person>>【이가】 앞으로 나와 당신이 반응하기도 전에 당신의 <<bottoms>>【을를】 <<pullsdown>>, 당신의 <<undies>>【을를】 무리 전체에 노출시킨다. 얼굴을 붉히며 당신은 몸을 가리려 하지만 학생들은 환호한다. <<gstress>><<stress 3>>
+		당신 앞에 있던 <<person1>><<person>>【이가】 앞으로 나와 당신이 반응하기도 전에 당신의 <<bottoms>>【을를】 <<pullsDown>>, 당신의 <<undies>>【을를】 무리 전체에 노출시킨다. 얼굴을 붉히며 당신은 몸을 가리려 하지만 학생들은 환호한다. <<gstress>><<stress 3>>
 		<br><br>
 		당신은 손을 뻗어 <<person>>에게서 <<bottoms>>【을를】 되찾으려 하지만, 뒤에 있던 여러 사람이 당신의 <<undies>> 뒷부분 허리 밴드를 잡고는 날카롭게 위로 당긴다. <span class="pink">그들의 힘이 합쳐져 당신을 바닥에서 들어 올릴 정도다!</span>
 		<br><br>
@@ -3384,11 +3385,11 @@
 :: Hallways Group Popular
 <<effects>>
 <<if $phase is 1>>
-	당신은 학생들과 함께 멍청해 보이는 <<person3>><<personsimple>> 뒤로 몰래 다가간다. <<He>>【이가】 놀라 돌아보는 순간, <<person1>><<person>>【이가】 소리친다. "이 쓰레기는 쓰레기통에나 들어가야지!"
+	당신은 학생들과 함께 멍청해 보이는 <<person3>><<personSimple>> 뒤로 몰래 다가간다. <<He>>【이가】 놀라 돌아보는 순간, <<person1>><<person>>【이가】 소리친다. "이 쓰레기는 쓰레기통에나 들어가야지!"
 	<br><br>
 	당신과 <<person2>><<person>>【은는】 손을 뻗어 <<person3>><<person>>【을를】 붙잡아 들어 올린 뒤, 근처 쓰레기통으로 옮긴다. 무리의 환호성이 터져 나온다. 다 같이 힘을 합쳐 <<him>>의 머리부터 쓰레기통에 처박는다.
 	<br><br>
-	<<personsimple>>【은는】 미친 듯이 다리를 버둥거린다.
+	<<personSimple>>【은는】 미친 듯이 다리를 버둥거린다.
 	<<if $NPCList[$index].clothes.lower.name.includes("skirt")>>
 		그 바람에 <<his>> $NPCList[$index].clothes.lower.name【이가】 뒤집혀 <span class="lewd">모두가 볼 수 있도록 <<his>> <<if $pronoun is "m">>속옷<<else>>팬티<</if>>【이가】 드러난다.</span>
 	<<else>>
@@ -3399,9 +3400,9 @@
 	<<person2>><<person>>【이가】 사진을 찍는 동안, 다른 몇몇은 쓰레기통을 차며 모두를 즐겁게 한다.
 	<br><br>
 <<elseif $phase is 2>>
-	당신은 학생들이 멍청한 <<person3>><<personsimple>> 뒤로 몰래 다가갈 때 뒤로 물러선다. <<person2>><<person>>【이가】 <<person3>><<him>>【을를】 뒤에서 붙잡고 <<person1>><<person>>【이가】 "이 쓰레기는 쓰레기통에나 들어가야지!"라고 외치자, <<he>>【은는】 완전히 기습당해 속수무책이다.
+	당신은 학생들이 멍청한 <<person3>><<personSimple>> 뒤로 몰래 다가갈 때 뒤로 물러선다. <<person2>><<person>>【이가】 <<person3>><<him>>【을를】 뒤에서 붙잡고 <<person1>><<person>>【이가】 "이 쓰레기는 쓰레기통에나 들어가야지!"라고 외치자, <<he>>【은는】 완전히 기습당해 속수무책이다.
 	<br><br>
-	당신은 인기 있는 학생들 무리가 겁에 질린 <<person3>><<personsimple>>【을를】 들어 올려 근처 쓰레기통으로 옮긴 다음, 다리를 공중으로 들어 올려 <<him>>【을를】 머리부터 처박는 것을 지켜본다.
+	당신은 인기 있는 학생들 무리가 겁에 질린 <<person3>><<personSimple>>【을를】 들어 올려 근처 쓰레기통으로 옮긴 다음, 다리를 공중으로 들어 올려 <<him>>【을를】 머리부터 처박는 것을 지켜본다.
 	<br><br>
 	<<person>>【은는】 미친 듯이 다리를 버둥거린다.
 	<<if $NPCList[$index].clothes.lower.name.includes("skirt")>>
@@ -3414,25 +3415,25 @@
 	다른 아이들이 쓰레기통을 발로 차는 동안 <<person2>><<person>>【은는】 사진을 찍는다. 무리는 즐거워하고 <<person3>><<person>>【은는】 비참해한다.
 	<br><br>
 <<elseif $phase is 3>>
-	당신은 갑자기 경계하는 <<person3>><<personsimple>>【을를】 둘러싸는 학생들과 합류한다. 당신이 앞장서서, 한 번의 재빠른 동작으로 <<person3>><<his>> $NPCList[$index].clothes.lower.name【을를】 바닥까지 끌어내린다. <span class="lewd"><<his>> <<if $pronoun is "m">>속옷<<else>>팬티<</if>>【이가】 드러난다. 모두가 볼 수 있도록.</span>
+	당신은 갑자기 경계하는 <<person3>><<personSimple>>【을를】 둘러싸는 학생들과 합류한다. 당신이 앞장서서, 한 번의 재빠른 동작으로 <<person3>><<his>> $NPCList[$index].clothes.lower.name【을를】 바닥까지 끌어내린다. <span class="lewd"><<his>> <<if $pronoun is "m">>속옷<<else>>팬티<</if>>【이가】 드러난다. 모두가 볼 수 있도록.</span>
 	<br><br>
-	얼굴이 붉어진 <<personsimple>>【은는】 몸을 가리려 애쓰며 <<his>> $NPCList[$index].clothes.lower.name【을를】 집으려고 허리를 숙인다. 그 틈을 타 당신과 다른 두 학생이 <<his>> <<if $pronoun is "m">>속옷<<else>>팬티<</if>>의 뒷부분 허리 밴드를 잡는다.
+	얼굴이 붉어진 <<personSimple>>【은는】 몸을 가리려 애쓰며 <<his>> $NPCList[$index].clothes.lower.name【을를】 집으려고 허리를 숙인다. 그 틈을 타 당신과 다른 두 학생이 <<his>> <<if $pronoun is "m">>속옷<<else>>팬티<</if>>의 뒷부분 허리 밴드를 잡는다.
 	<br><br>
 	다 함께 힘을 합쳐, 당신은 <<person>>【을를】 <<his>> <<if $pronoun is "m">>속옷<<else>>팬티<</if>>【으로로】 공중에 들어 올린다. <<him>>【이가】 꺅 소리를 지른다. <<He>>【은는】 속옷에 매달린 채로 우스꽝스러워 보인다.
 	<br><br>
 	당신과 <<him>>【을를】 잡고 있는 두 명은 <<him>>【을를】 몇 번 들었다 놓았다 하며, <<he>>【이가】 발버둥 칠수록 찢어지는 천이 <<his>> 가랑이 사이로 더 깊이 파고들게 만든다.
 	<br><br>
 <<elseif $phase is 4>>
-	당신은 학생들이 갑자기 경계하는 <<person3>><<personsimple>>【을를】 둘러쌀 때 뒤로 물러서 있는다. <<person1>><<person>>【이가】 <<person3>><<him>>【을를】 붙잡는 동안 <<person2>><<person>>【이가】 <<person3>><<his>> $NPCList[$index].clothes.lower.name【을를】 바닥까지 끌어내린다. <span class="lewd"><<his>> <<if $pronoun is "m">>속옷<<else>>팬티<</if>>【이가】 드러난다. 모두가 볼 수 있도록.</span>
+	당신은 학생들이 갑자기 경계하는 <<person3>><<personSimple>>【을를】 둘러쌀 때 뒤로 물러서 있는다. <<person1>><<person>>【이가】 <<person3>><<him>>【을를】 붙잡는 동안 <<person2>><<person>>【이가】 <<person3>><<his>> $NPCList[$index].clothes.lower.name【을를】 바닥까지 끌어내린다. <span class="lewd"><<his>> <<if $pronoun is "m">>속옷<<else>>팬티<</if>>【이가】 드러난다. 모두가 볼 수 있도록.</span>
 	<br><br>
-	얼굴이 붉어진 <<personsimple>>【은는】 필사적으로 몸을 가리려 애쓰며 <<his>> $NPCList[$index].clothes.lower.name【을를】 집으려고 허리를 숙인다. 그 틈을 타 여러 학생들이 <<his>> <<if $pronoun is "m">>속옷<<else>>팬티<</if>>의 뒷부분 허리 밴드를 잡는다.
+	얼굴이 붉어진 <<personSimple>>【은는】 필사적으로 몸을 가리려 애쓰며 <<his>> $NPCList[$index].clothes.lower.name【을를】 집으려고 허리를 숙인다. 그 틈을 타 여러 학생들이 <<his>> <<if $pronoun is "m">>속옷<<else>>팬티<</if>>의 뒷부분 허리 밴드를 잡는다.
 	<br><br>
 	인기 있는 학생들은 <<person3>><<person>>【을를】 <<his>> <<if $pronoun is "m">>속옷으로,<<else>>팬티로,<</if>> 들어 올린다. <<him>>【이가】 공포에 질려 꺅 소리를 지른다. <<He>>【은는】 매달린 채 비참해 보이고, 당신은 죄책감을 느끼지 않을 수 없다.
 	<br><br>
 	학생들은 <<him>>【을를】 몇 번 들었다 놓았다 하며, <<he>>【이가】 고통에 울부짖을수록 찢어지는 천이 <<his>> 가랑이 사이로 더 깊이 파고들게 만든다.
 	<br><br>
 <<elseif $phase is 5>>
-	이런 일이 일어나게 둘 수는 없다. 당신은 아이들이 무슨 짓을 하기 전에, 또래들과 고아 <<person3>><<personsimple>> 사이에 끼어든다.
+	이런 일이 일어나게 둘 수는 없다. 당신은 아이들이 무슨 짓을 하기 전에, 또래들과 고아 <<person3>><<personSimple>> 사이에 끼어든다.
 	<<if $speech_attitude is "meek">>
 		"안 돼, 하-하지 마! 그냥 <<him>>【을를】 내버려 둘 수도 있잖아." 당신이 말한다.
 	<<elseif $speech_attitude is "bratty">>
@@ -3451,7 +3452,7 @@
 :: Hallways Group End
 <<effects>>
 <<if $phase is 0>>
-	1분쯤 지나자, 인기 있는 학생 무리는 장난에 질린다. 그들이 당신의 다리를 놓자 쓰레기통이 넘어지고, <<person3>><<personsimple>> 하나가 쓰레기통을 마지막으로 걷어찬 뒤 무리는 떠나간다. <<gpain>><<pain 2>>
+	1분쯤 지나자, 인기 있는 학생 무리는 장난에 질린다. 그들이 당신의 다리를 놓자 쓰레기통이 넘어지고, <<person3>><<personSimple>> 하나가 쓰레기통을 마지막으로 걷어찬 뒤 무리는 떠나간다. <<gpain>><<pain 2>>
 	<br><br>
 	당신은 조심스럽게 쓰레기통에서 기어 나온다. 귀가 윙윙거린다. 가능한 한 쓰레기를 털어내고 옷을 바로잡는다. <<lcool>><<gstress>><<gtrauma>><<status -6>><<stress 6>><<trauma 6>>
 	<br><br>
@@ -3463,14 +3464,14 @@
 <<elseif $phase is 3>>
 	몇 번이고 반복해서 튕겨댄 끝에, 그 <<persons>> <<if $pronoun is "m">>속옷<<else>>팬티<</if>>【이가】
 	<<if random(1,2) is 1>>
-		마침내 버티지 못하고 당신의 손 안에서 찢어진다. <<personsimple>>【은는】 바닥에 쓰러져, <span class="lewd">허리 아래가 벌거벗은 채가 된다.</span>
+		마침내 버티지 못하고 당신의 손 안에서 찢어진다. <<personSimple>>【은는】 바닥에 쓰러져, <span class="lewd">허리 아래가 벌거벗은 채가 된다.</span>
 		<br><br>
 		주변 학생들이 <<person>>【을를】 향해 야유하고 추파를 던지자, <<he>>【이가】 겁에 질려 당신을 올려다본다.
 		<br><br>
 	<<else>>
-		상당히 늘어나기 시작했다. <<personsimple>>【을를】 더욱 창피 줄 기회를 본 <<person1>><<person>>【은는】 당신의 손에서 뒷 허리 밴드를 잡아채 <<person3>><<his>> 머리 위로 잡아당겼다가 놓아버린다.
+		상당히 늘어나기 시작했다. <<personSimple>>【을를】 더욱 창피 줄 기회를 본 <<person1>><<person>>【은는】 당신의 손에서 뒷 허리 밴드를 잡아채 <<person3>><<his>> 머리 위로 잡아당겼다가 놓아버린다.
 		<br><br>
-		고무줄이 <<personssimple>> 눈썹에 요란하게 튕긴다. 인기 있는 학생들이 웃고 사진을 찍는 동안 <<He>>【은는】 잠시 허우적거리다가 간신히 그것을 밀어낸다.
+		고무줄이 <<personsSimple>> 눈썹에 요란하게 튕긴다. 인기 있는 학생들이 웃고 사진을 찍는 동안 <<He>>【은는】 잠시 허우적거리다가 간신히 그것을 밀어낸다.
 		<br><br>
 	<</if>>
 	자유로워진 <<himself>>【은는】 재빨리 <<his>> $NPCList[$index].clothes.lower.name【을를】 집어 들고 시야에서 사라질 때까지 복도를 내달린다. <<person2>><<person>> 하나가 당신의 솜씨를 칭찬한다.
@@ -3478,14 +3479,14 @@
 <<elseif $phase is 4>>
 	학생들이 괴롭힘을 반복한 끝에, 그 <<persons>> <<if $pronoun is "m">>속옷<<else>>팬티<</if>>【이가】
 	<<if random(1,2) is 1>>
-		마침내 버티지 못하고 학생들의 손 안에서 찢어진다. <<personsimple>>【은는】 바닥에 쓰러져, <span class="lewd">허리 아래가 벌거벗은 채가 된다.</span>
+		마침내 버티지 못하고 학생들의 손 안에서 찢어진다. <<personSimple>>【은는】 바닥에 쓰러져, <span class="lewd">허리 아래가 벌거벗은 채가 된다.</span>
 		<br><br>
-		<<him>> 주변의 학생들이 <<personsimple>>【을를】 향해 야유하고 추파를 던지자, <<he>>【은는】 <<his>> 눈에 눈물이 고인 채 올려다본다.
+		<<him>> 주변의 학생들이 <<personSimple>>【을를】 향해 야유하고 추파를 던지자, <<he>>【은는】 <<his>> 눈에 눈물이 고인 채 올려다본다.
 		<br><br>
 	<<else>>
-		상당히 늘어나기 시작했다. <<personsimple>>【을를】 더욱 창피 줄 기회를 본 <<person1>><<person>>【은는】 뒷 허리 밴드를 <<person3>><<his>> 머리 위로 잡아당겼다가 놓아버린다.
+		상당히 늘어나기 시작했다. <<personSimple>>【을를】 더욱 창피 줄 기회를 본 <<person1>><<person>>【은는】 뒷 허리 밴드를 <<person3>><<his>> 머리 위로 잡아당겼다가 놓아버린다.
 		<br><br>
-		고무줄이 <<personssimple>> 눈썹에 요란하게 튕긴다. 인기 있는 학생들이 웃고 사진을 찍는 동안 <<He>>【은는】 잠시 허우적거리다가 간신히 그것을 밀어낸다.
+		고무줄이 <<personsSimple>> 눈썹에 요란하게 튕긴다. 인기 있는 학생들이 웃고 사진을 찍는 동안 <<He>>【은는】 잠시 허우적거리다가 간신히 그것을 밀어낸다.
 		<br><br>
 	<</if>>
 	자유로워진 <<himself>>【은는】 재빨리 <<his>> $NPCList[$index].clothes.lower.name【을를】 집어 들고 무리와 당신에게서 멀어지며 복도를 내달린다.
@@ -3535,18 +3536,18 @@
 		"다시 당겨봐." 당신은 뒤돌아서 꼬리를 내밀며 말한다.
 		<br><br>
 
-		<<personsimple>> 학생은 당신을 이상하게 쳐다보지만, 두 번째로 꼬리를 잡아당긴다. 이번에는 당신이 신음한다. 학생들이 다시 웃고, 당신도 그들과 함께 웃는다. <<if random(1, 4) lte $masochism_level>>추가적인 고통이 당신을 흥분시킨다.<<arousal 900>><<garousal>><<else>>하지만 여전히 아프다.<<pain 8>><<gpain>><</if>><<stress -6>><<lstress>>
+		<<personSimple>> 학생은 당신을 이상하게 쳐다보지만, 두 번째로 꼬리를 잡아당긴다. 이번에는 당신이 신음한다. 학생들이 다시 웃고, 당신도 그들과 함께 웃는다. <<if random(1, 4) lte $masochism_level>>추가적인 고통이 당신을 흥분시킨다.<<arousal 900>><<garousal>><<else>>하지만 여전히 아프다.<<pain 8>><<gpain>><</if>><<stress -6>><<lstress>>
 		<br><br>
 	<<case 2>>
-		당신은 <<personsimple>> 학생에게 으르렁거리며 짖고, <<his>> 손을 물려고 한다.
+		당신은 <<personSimple>> 학생에게 으르렁거리며 짖고, <<his>> 손을 물려고 한다.
 	<<case 3>>
-		당신은 <<personsimple>> 학생에게 이를 드러내고 하악질을 하며, <<if Transformations.partActive("wolf", "ears")>>귀를 뒤로 젖히고 <</if>>만약을 위해 꼬리털을 부풀린다.
+		당신은 <<personSimple>> 학생에게 이를 드러내고 하악질을 하며, <<if Transformations.partActive("wolf", "ears")>>귀를 뒤로 젖히고 <</if>>만약을 위해 꼬리털을 부풀린다.
 	<<case 4>>
-		당신은 끔찍하게 울부짖는 비명을 지르며 <<personssimple>> 손을 물려고 한다.
+		당신은 끔찍하게 울부짖는 비명을 지르며 <<personsSimple>> 손을 물려고 한다.
 	<<case 5>>
-		당신은 비명을 지르며 <<personssimple>> 손을<<if Transformations.partActive("bird", "wings")>> 날개로<</if>> 쳐낸다.
+		당신은 비명을 지르며 <<personsSimple>> 손을<<if Transformations.partActive("bird", "wings")>> 날개로<</if>> 쳐낸다.
 	<<case 6>>
-		당신은 코웃음을 치고, <<if Transformations.partActive("cow", "horns")>>뿔을 내세워 <</if>><<personsimple>> 학생을 들이받을 준비를 하며 머리를 낮춘다.
+		당신은 코웃음을 치고, <<if Transformations.partActive("cow", "horns")>>뿔을 내세워 <</if>><<personSimple>> 학생을 들이받을 준비를 하며 머리를 낮춘다.
 	<<default>>
 		얼굴이 빨개진 채, 당신은 머리를 숙이고 계속 걷는다. 꼬리는 다리 사이에 안전하게 집어넣은 채로. 웃음소리가 복도를 따라 당신을 쫓아오다가, 모퉁이를 돌자 메아리처럼 울린다.<<stress 8>><<gstress>>
 		<br><br>
@@ -3575,7 +3576,14 @@
 
 <<He>>【은는】 고개를 끄덕이고, 손을 뻗어 당신을 만진다.
 <<if $selectedtfpart is "tail">>
-	<<if (effectiveTransformationLevel("demon") gte 6) or (effectiveTransformationLevel("cat") gte 6) or (effectiveTransformationLevel("cow") gte 6)>>
+	<<set _visibleTails to ["demon", "cat", "cow", "wolf", "fox", "bird"].filter(tf => ![undefined, "hidden", "disabled"].includes($transformationParts[tf].tail))>>
+	<<if _visibleTails.includesAny("demon", "cat", "cow")>>
+		<<His>> 손이 당신의 꼬리를 따라 쓰다듬자, 꼬리가 <<his>> 손목을 부드럽게 감싼다.
+	<<elseif _visibleTails.includesAny("wolf", "fox")>>
+		<<He>>【은는】 당신의 복슬복슬한 꼬리를 손으로 훑는다. 당신은 꼬리가 <<his>> 손아귀에서 벗어나 흔들리지 않도록 애쓰지만, 여전히 약간 꿈틀거린다.
+	<<elseif _visibleTails.includes("bird")>>
+		<<He>>【이가】 당신의 꼬리깃 사이로 손가락을 움직인다. 당신은 <<he>>【이가】 손을 떼자마자 꼬리를 튕겨 흐트러진 깃털을 정돈하려 한다.
+	<<elseif (effectiveTransformationLevel("demon") gte 6) or (effectiveTransformationLevel("cat") gte 6) or (effectiveTransformationLevel("cow") gte 6)>>
 		<<His>> 손이 당신의 꼬리를 따라 쓰다듬자, 꼬리가 <<his>> 손목을 부드럽게 감싼다.
 	<<elseif (effectiveTransformationLevel("wolf") gte 6) or (effectiveTransformationLevel("fox") gte 6)>>
 		<<He>>【은는】 당신의 복슬복슬한 꼬리를 손으로 훑는다. 당신은 꼬리가 <<his>> 손아귀에서 벗어나 흔들리지 않도록 애쓰지만, 여전히 약간 꿈틀거린다.
@@ -3596,11 +3604,11 @@
 "<<if $selectedtfpart is "tail">>이거<<else>>이것들<</if>> 정말 진짜 같아요." <<he>>【이가】 말한다. "어떻게 <<if $selectedtfpart is "tail">>이걸<<else>>이것들을<</if>> 그렇게 움직이는 거예요?"
 <br><br>
 
-당신은 <<him>>에게 <<if $selectedtfpart is "tail">>이게<<else>>이것들이<</if>> 진짜라고 어떻게 말해야 할지 몰라 약간 얼굴을 붉힌다. 당신 몸의 일부라고. <<personsimple>> 학생은 계속해서 부드럽게 당신의 <<tfPartKr>>【을를】 쓰다듬고, 당신은 그 손길에 긴장이 풀리는 것을 느낀다.<<stress -3>><<lstress>>
+당신은 <<him>>에게 <<if $selectedtfpart is "tail">>이게<<else>>이것들이<</if>> 진짜라고 어떻게 말해야 할지 몰라 약간 얼굴을 붉힌다. 당신 몸의 일부라고. <<personSimple>> 학생은 계속해서 부드럽게 당신의 <<tfPartKr>>【을를】 쓰다듬고, 당신은 그 손길에 긴장이 풀리는 것을 느낀다.<<stress -3>><<lstress>>
 <br><br>
 
 <<if hasSexStat("promiscuity", 2)>>
-	<<link [[더 자세히 보라고 제안한다|Hallways Transformation Petting Offer]]>><</link>><<promiscuous2>>
+	<<link [[더 자세히 보라고 제안한다|Hallways Transformation Petting Offer]]>><</link>><<promiscuityLabel 2>>
 <<else>>
 	<<insufficientStat "promiscuity" "<<him>>【을를】 더 나아가게 하기에는">>
 <</if>>
@@ -3619,9 +3627,9 @@
 <</if>>
 <br><br>
 
-<<promiscuity2>>
+<<promiscuityMessage 2>>
 
-<<personsimple>> 학생은 얼굴을 붉히며 열심히 동의한다. 두 사람은 텅 빈 복도에서 커다란 벽장을 찾고, 문이 닫히자마자 <<he>>【은는】 당신의 온몸에 <<his>> 손을 댄다.
+<<personSimple>> 학생은 얼굴을 붉히며 열심히 동의한다. 두 사람은 텅 빈 복도에서 커다란 벽장을 찾고, 문이 닫히자마자 <<he>>【은는】 당신의 온몸에 <<his>> 손을 댄다.
 <br><br>
 
 <<link [[다음|Hallways Transformation Petting Sex]]>><<set $sexstart to 1>><</link>>
@@ -3654,13 +3662,13 @@
 
 :: Hallways Transformation Petting Sex Finish
 <<if $enemyhealth lte 0>>
-	<<personsimple>>【은는】 비틀거리다 벽에 부딪히고, <<he>>【이가】 대걸레 더미를 넘어뜨려 큰 소리를 낸다. "씨발, 뭐야? 그럼 왜 날 초대한 거야, 이 미친 <<bitch>>아." <<He>>【은는】 벽장에서 뛰쳐나가고, 당신은 혼자 대걸레를 줍게 된다.<<status -4>><<lcool>>
+	<<personSimple>>【은는】 비틀거리다 벽에 부딪히고, <<he>>【이가】 대걸레 더미를 넘어뜨려 큰 소리를 낸다. "씨발, 뭐야? 그럼 왜 날 초대한 거야, 이 미친 <<bitch>>아." <<He>>【은는】 벽장에서 뛰쳐나가고, 당신은 혼자 대걸레를 줍게 된다.<<status -4>><<lcool>>
 <<elseif $enemypleasure gte $enemypleasuremax>>
 	<<ejaculation>>
 
 	<<He>>【은는】 잠시 여운에 잠겼다가 무언가 떠오른 듯 눈을 깜빡인다. "뭐, 재밌긴 했지만 난 아직 해야 할 학교 일이 있어서," <<he>>【이가】 멋쩍게 말한다. <<He>>【은는】 당신이 일어나도록 손을 내밀고, 당신과 함께 벽장을 나와 웃으며 작별 인사를 한다.<<status 8>><<gcool>>
 <<elseif $finish is 1>>
-	"하지만 날 초대한 건 너잖아? 뭐, 좋아, 알겠어..." <<personsimple>>【은는】 약간 실망한 듯 보이지만 물러선다. <<He>>【은는】 수업에 대해 중얼거리며 먼저 벽장에서 나간다. 당신이 밖을 내다봤을 때 <<Hes>> 이미 사라지고 없다.
+	"하지만 날 초대한 건 너잖아? 뭐, 좋아, 알겠어..." <<personSimple>>【은는】 약간 실망한 듯 보이지만 물러선다. <<He>>【은는】 수업에 대해 중얼거리며 먼저 벽장에서 나간다. 당신이 밖을 내다봤을 때 <<Hes>> 이미 사라지고 없다.
 <<else>>
 	<<set $rescued += 1>>
 	<<if $finish is 1>><<encounterEndViolence>><</if>>
@@ -3668,7 +3676,7 @@
     <br><br>
 	누군가 문을 두드린다. "안에서 무슨 일이야?" 힘 있는 목소리가 들린다. <<generateRandomTeacher 2>>【이】다.
 	<br><br>
-	<<person1>><<person>>【은는】 문이 열리자 재빨리 옷을 고쳐 입는다. "그냥 보고 싶었을 뿐이에요! <<pShe stranger>>【이가】 원해서, 전—" <<he>>【이가】 더듬거린다. _teacher【은는】 속지 않는다. <<personsimple>>【은는】 팔을 붙잡혀 끌려간다.
+	<<person1>><<person>>【은는】 문이 열리자 재빨리 옷을 고쳐 입는다. "그냥 보고 싶었을 뿐이에요! <<pShe stranger>>【이가】 원해서, 전—" <<he>>【이가】 더듬거린다. _teacher【은는】 속지 않는다. <<personSimple>>【은는】 팔을 붙잡혀 끌려간다.
 	<br><br>
 	<<tearful>> 당신은 벽장을 떠난다.
 <</if>>
@@ -3686,9 +3694,9 @@
 <<effects>>
 
 <<if $phase is 0>>
-	당신은 갈 곳이 있다며 거절한다. <<personsimple>> 학생은 실망한 듯 보이지만 당신을 붙잡지 않고, 마지막으로 칭찬 한마디를 건넨다.<<stress -4>><<lstress>>
+	당신은 갈 곳이 있다며 거절한다. <<personSimple>> 학생은 실망한 듯 보이지만 당신을 붙잡지 않고, 마지막으로 칭찬 한마디를 건넨다.<<stress -4>><<lstress>>
 <<elseif $phase is 1>>
-	당신은 <<personssimple>> 손아귀에서 부드럽게 빠져나온다. <<He>>【은는】 당신을 붙잡은 것에 대해 다시 사과하고, 당신은 작별 인사를 한 뒤 복도를 계속 걸어간다.
+	당신은 <<personsSimple>> 손아귀에서 부드럽게 빠져나온다. <<He>>【은는】 당신을 붙잡은 것에 대해 다시 사과하고, 당신은 작별 인사를 한 뒤 복도를 계속 걸어간다.
 <</if>>
 <br><br>
 

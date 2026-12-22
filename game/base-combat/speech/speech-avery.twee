@@ -1,6 +1,7 @@
+
 :: Widgets speech-Avery [widget]
 <<widget "speech-avery">>
-	<<set _avery to $NPCList.find(npc => npc.fullDescription === "Avery")>><<rng>>
+	<<set _averyInCombat to $NPCList.find(npc => npc.fullDescription === "Avery")>><<rng>>
 	<<set _npc_speech to true>>
 	<<speechresolve>>
 	<<if !$averyUniqueComments>>
@@ -227,7 +228,7 @@
 		<<if $speechNoticeSexToy>>
 			<<addSpeechLine "sexToy">>
 				<<set $_sexToy to ($rightarm is "heldSexToy" and $leftarm is "heldSexToy" ? "섹스 토이들" : "섹스 토이")>>
-				<<if C.npc.Avery.rage lte 60>>
+				<<if C.npc.Avery.rage lt 60>>
 					<<He>>【은는】 당신의 $_sexToy【을를】 바라보며 말한다. "<<print either(
 						`음, 분위기 띄우기엔 제법 나쁘지 않네요.`,
 						`누구나 자기만의 장비가 있는 법이니까요.`
@@ -417,14 +418,13 @@
 		<<if $avery_fate is "saved" and $speechApologise>>
 			<<addSpeechLine "apologise">>
 				<<if C.npc.Avery.rage lt 20 and !$consensual>>
-					"...이번 일 만회할 기회는 딱 한 번만 줄게요, <<pcpetname "Avery">>." <<he>>【이가】 콧방귀를 뀌며 말한다. 조금 진정된 듯한 기색이다. <<note "에이버리의 구원자" "teal">>
+					"...이번 일 만회할 기회는 딱 한 번만 줄게요, <<pcpetname "Avery">>." <<he>>【이가】 콧방귀를 뀌며 말한다. 조금 진정된 듯한 기색이다.
 				<<elseif C.npc.Avery.rage lt 60>>
 					"...내가 시키는 대로 할 마음은 드디어 생겼나 보네요?" 억지로라도 <<He>>【이가】 스스로를 진정시키려는 듯 보인다.
-					<<note "에이버리의 구원자" "teal">>
 				<<else>>
 					"...늦기 전에 드디어 교훈을 얻었나 보네요. 이제 얌전히 굴 건가요?" <<He>>【은는】 천천히 숨을 쉬고는 다시 당신을 바라본다.
-					<<note "에이버리의 구원자" "teal">>
 				<</if>>
+				<<note "Avery's Saviour" "teal">><br>
 			<</addSpeechLine>>
 		<</if>>
 		/* PC apologising more than once */
@@ -593,7 +593,7 @@
 		<</if>>
 		<<if $speechSteal>>
 			<<addSpeechLine "steal">>
-				<<if crimeSumCurrent() gte 2000 and $averyCrimeTracker gte 2000>>
+				<<if crimeSumCurrent() gte 2000 or $averyCrimeTracker gte 2000>>
 					<<He>>【이가】 으르렁거린다. "손버릇 나쁜 꼬마인 것만 해도 가관인데. <<= $averyCrimeTracker gte 2000 ? "새삼 놀랄 일도 아니군, 이제 나한테서까지 훔치다니" : "더 고약한 건, 이제 나한테서까지 훔친다는 거지">>!"
 				<<elseif C.npc.Avery.rage gte 60>>
 					<<He>>【이가】 내뱉는다. "내 그럴 줄 알았지. 넌 손버릇 나쁜 길바닥 쓰레기일 뿐이야."
@@ -637,7 +637,7 @@
 			<<addSpeechLine "struggle">>
 				<<if $consensual>>
 					<<if $averyragerevealed is 1>>
-						<<He>>【은는】 당신의 불응에 <<= $averyragerevealed is 1 and C.npc.Avery.rage gte 60 ? "모욕감을 느낀" : $averyragerevealed is 1 ? "짜증 난" : "실망한">> 기색이다<<if $averyragerevealed gte 1>>만, <<he>>【이가】 억지로 강요하진 않는다<</if>>.
+						<<He>>【은는】 당신의 불응에 <<= C.npc.Avery.rage gte 60 ? "모욕감을 느낀" : "짜증 난">> 기색이지만, <<he>>【이가】 억지로 강요하진 않는다.
 					<<else>>
 						"오, 이러지 마, <<pcpetname "Avery">>." <<he>>【이가】 <<if C.npc.Avery.rage gte 20>><<= either("눈썹을 찌푸리며","가볍게 인상을 쓰며")>><<else>><<= either("입술을 삐죽이며","한쪽 눈썹을 치켜올리며")>><</if>> 말한다.
 					<</if>>
@@ -749,9 +749,9 @@
 			<<if $speechLactate is 1>>
 				<<addSpeechLine "lactate">>
 					<<if C.npc.Avery.rage gte 20>>
-						"질질 흘리는 것 좀 봐." 능글맞게 웃으며 <<he>>【이가】 말한다<<if _avery.lefthand is 0 or _avery.righthand is 0>>, 엄지손가락으로 당신의 유두를 문지른 후 핥아 먹는다<</if>>. "네 평소 태도도 이것 반만큼이라도 달콤했다면 좋았을 텐데."
+						"질질 흘리는 것 좀 봐." 능글맞게 웃으며 <<he>>【이가】 말한다<<if _averyInCombat.lefthand is 0 or _averyInCombat.righthand is 0>>, 엄지손가락으로 당신의 유두를 문지른 후 핥아 먹는다<</if>>. "네 평소 태도도 이것 반만큼이라도 달콤했다면 좋았을 텐데."
 					<<else>>
-						"날 위한 특별한 간식이야?" 미소를 지으며 <<he>>【이가】 말한다<<if _avery.lefthand is 0 or _avery.righthand is 0>>, 엄지손가락으로 당신의 유두를 문지른 후 핥아 먹는다<</if>>. "정말 기분 좋게 달콤하네, <<pcpetname "Avery">>."
+						"날 위한 특별한 간식이야?" 미소를 지으며 <<he>>【이가】 말한다<<if _averyInCombat.lefthand is 0 or _averyInCombat.righthand is 0>>, 엄지손가락으로 당신의 유두를 문지른 후 핥아 먹는다<</if>>. "정말 기분 좋게 달콤하네, <<pcpetname "Avery">>."
 					<</if>>
 				<</addSpeechLine>>
 			<<elseif $speechLactate is 2>>
@@ -892,7 +892,7 @@
 				<</if>>
 			<</addSpeechLine>>
 		<</if>>
-		<<if $speechVagina or $speechPenis or $speechAnus>>
+		<<if $speechVagina>>
 			<<addSpeechLine "fondle">>
 				<<if $speechAnus and !$speechVagina>>
 					"정말 달콤한 작은 구멍이야...<<if npcHasStrapon() or C.npc.Avery.penis isnot "none">> 제대로 박아주고 싶게 만들잖아,<</if>>" <<he>>【이가】 말한다.
@@ -903,13 +903,15 @@
 		<</if>>
 
 		/* Player is a virgin */
-		<<if ($player.vaginaExist and $player.virginity.vaginal is true) or (($player.penisExist and $parasite.clit.name isnot "parasite") and $player.virginity.penile is true)>>
+		<<set _virginVaginaTouched to $speechVagina is 1 and $player.vaginaExist and $player.virginity.vaginal is true>>
+		<<set _virginPenisTouched to $speechPenis is 1 and $player.penisExist and $parasite.clit.name isnot "parasite" and $player.virginity.penile is true>>
+		<<if _virginVaginaTouched or _virginPenisTouched>>
 			<<if not $averySeen.includes("virginKnown")>> /* Avery doesn't know you're a virgin */
 				/* Dialogue only triggers at consensual or noncon + low anger */
-				<<if ($consensual or (!$consensual and $enemyanger lte 20)) and ($speechVagina or $speechPenis or $speechAnus)>>
+				<<if $consensual or (!$consensual and $enemyanger lte 20)>>
 					<<addSpeechLine "fondle" 3>>
 						<<set $averySeen.pushUnique("virginKnown")>>
-						"오, 설마...?" <<His>> 손가락이 <<if $speechPenis is 1>>당신의 자지 끝을 문지르며, 포피와 귀두를 만지작거리고<<elseif $speechAnus is 1>>당신의 엉덩이 속을 파고들고<<elseif $player.virginity.vaginal is true>>당신 안을 쿡쿡 찌르며 처녀막을 눌러<<else>>당신 안을 쿡쿡 찌르며<</if>> 당신을 움찔하게 만든다. "아직 순결한 거야?
+						"오, 설마...?" <<His>> 손가락이 <<if _virginPenisTouched>>당신의 자지 끝을 문지르며, 포피와 귀두를 만지작거리고<<elseif $speechAnus is 1>>당신의 엉덩이 속을 파고들고<<elseif $player.virginity.vaginal is true>>당신 안을 쿡쿡 찌르며 처녀막을 눌러<<else>>당신 안을 쿡쿡 찌르며<</if>> 당신을 움찔하게 만든다. "아직 순결한 거야?
 						<<if $fame.sex gte 400 or $fame.prostitution gte 400>>
 							이거 놀라운데, 이 앙증맞은 <<= $fame.sex gt $fame.prostitution ? "걸레" : "창녀">>.
 						<<elseif $fame.rape gte 400 or $fame.exhibitionism gte 400>>
@@ -920,12 +922,9 @@
 					<</addSpeechLine>>
 				<</if>>
 			<<else>> /* Avery knows you're a virgin */
-				<<if $speechVagina or $speechPenis or $speechAnus>>
-					<<addSpeechLine "fondle" 1.5>>
-						"내가 지금 당장 여기서 네 순결을 가져가면 기분이 어떨 것 같아, <<pcpetname "Avery">>?" <<he>>【이가】 묻고는, <<if $speechPenis is 1>>포피와 귀두를 만지작거려<<elseif $speechanus is 1>>손가락 하나를 당신의 엉덩이에 밀어 넣어<<elseif $player.virginity.vaginal is true>>처녀막을 눌러<<else>>당신 안을 쓰다듬어<</if>> 당신을 움찔하게 만든다. <<He>>【은는】 <<if $averyragerevealed is 1>>전혀 농담하는 것 같지 않다.<<else>>미소 짓는다. "...물론, 그냥 농담이야."<</if>>
-					<</addSpeechLine>>
-				<</if>>
-
+				<<addSpeechLine "fondle" 1.5>>
+					"내가 지금 당장 여기서 네 순결을 가져가면 기분이 어떨 것 같아, <<pcpetname "Avery">>?" <<he>>【이가】 묻고는, <<if _virginPenisTouched>>포피와 귀두를 만지작거려<<elseif $speechanus is 1>>손가락 하나를 당신의 엉덩이에 밀어 넣어<<elseif $player.virginity.vaginal is true>>처녀막을 눌러<<else>>당신 안을 쓰다듬어<</if>> 당신을 움찔하게 만든다. <<He>>【은는】 <<if $averyragerevealed is 1>>전혀 농담하는 것 같지 않다.<<else>>미소 짓는다. "...물론, 그냥 농담이야."<</if>>
+				<</addSpeechLine>>
 			<</if>>
 		<</if>>
 
@@ -933,9 +932,9 @@
 		<<if $speechPenis>>
 			<<addSpeechLine "fondle">>
 				<<if C.npc.Avery.vagina isnot "none" or (C.npc.Avery.vagina is "none" and C.npc.Avery.virginity.anal isnot true)>>
-					"참 <<= $player.penissize gte 3 ? "굵은" : $player.penissize gte 1 ? "매혹적인" : "앙증맞고 귀여운">> <<= either("자지","좆")>>【이】네. 제대로 박아주고 싶게 만들어." <<he>>【이가】 말한다. <<insecurity "penis_small" 1>><<ginsecurity "penis_small">>
+					"참 <<= $player.penissize gte 3 ? "a 굵은" : $player.penissize gte 1 ? "매혹적인" : "앙증맞고 귀여운">> <<= either("자지","좆")>>【이】네. 제대로 박아주고 싶게 만들어." <<he>>【이가】 말한다.<<if $player.penissize lt 1>> <<insecurity "penis_small" 1>><<ginsecurity "penis_small">><</if>>
 				<<else>>
-					"참 <<= $player.penissize gte 3 ? "굵은" : $player.penissize gte 1 ? "매혹적인" : "앙증맞고 귀여운">> <<= either("자지","좆")>>【이】네, <<pcpetname "Avery">>." <<he>>【이가】 말한다. <<insecurity "penis_small" 1>><<ginsecurity "penis_small">>
+					"참 <<= $player.penissize gte 3 ? "a 굵은" : $player.penissize gte 1 ? "매혹적인" : "앙증맞고 귀여운">> <<= either("자지","좆")>>【이】네, <<pcpetname "Avery">>." <<he>>【이가】 말한다.<<if $player.penissize lt 1>> <<insecurity "penis_small" 1>><<ginsecurity "penis_small">><</if>>
 				<</if>>
 			<</addSpeechLine>>
 		<</if>>
@@ -977,7 +976,7 @@
 						<<if $speechPenis is 1>>
 							"널 이렇게 허물어지게 만든 게 누군지 똑똑히 기억해 둬, <<pcpetname "Avery">>." <<he>>【이가】 말하며, 당신의 기둥을 쥔 손에 힘을 준다.
 						<<else>>
-							"널 이렇게 허물어지게 만든 게 누군지 똑똑히 기억해 둬, 내 <<pcpetname "Avery">>." <<he>>【이가】 말하며, 당신 안에서 손가락을 비튼다.
+							"널 이렇게 허물어지게 만든 게 누군지 똑똑히 기억해 둬, <<pcpetname "Avery">>." <<he>>【이가】 말하며, 당신 안에서 손가락을 비튼다.
 						<</if>>
 					<</addSpeechLine>>
 				<</if>>
@@ -1042,7 +1041,7 @@
 					"<<if $speechGlans is 1>>예민한 작은 끄트머리<<else>>연약한 작은 것<</if>>이지?" <<he>>【이가】 능글맞게 웃으며 중얼거리고, <<if $speechGlans is 1>>귀두를 <</if>>지그시 누른다. "그리고 이건 전부 내 거야."
 				<</if>>
 			<<speechLine>>
-				"부끄러워하지 마." <<he>>【이가】 달래듯 속삭이며, 엄지로 <<if $speechGlans is 1>>귀두 위에서 <</if>>천천히 원을 그리며 문지른다. "날 위해 허리를 움직여서 <<if $speechClit is 1>>내 엄지에 비벼<<else>>내 손에 <<=$speechFutaPenis is 1 ? "둘 다 ": "">>밀어붙여<</if>> 줘."
+				"부끄러워하지 마." <<he>>【이가】 달래듯 속삭이며, 엄지로 <<if $speechGlans is 1>>귀두 위에서 <</if>>천천히 원을 그리며 문지른다. "날 위해 허리를 움직여서 <<if $speechClit is 1>>내 엄지에 비벼<<else>>내 손에 <<= $speechFutaPenis is 1 ? "둘 다 ": "">>밀어붙여<</if>> 줘."
 			<<speechLine>>
 				"내 예쁜 <<girl "Avery">>【은는】 내가 <<if $speechFutaPenis is 1>>두 선물을 다<<else>><<pher "Avery">> <<= $speechClit is 1 ? "클리토리스" : "끄트머리">>【을를】<</if>> 이렇게 가지고 노는 게 좋아?" <<he>>【이가】 더 세게 누르며 가르랑거린다. "<<if $speechFutaPenis is 1>>두 곳 모두에서<<else>>내 엄지에 바로 닿은 채로<</if>> 두근거리는 게 느껴져."
 			<<speechLine>>
@@ -1087,7 +1086,7 @@
 				<</addSpeechLine>>
 			<</if>>
 		<</if>>
-		<<set _probablyNudeFeet to _avery.clothes.lower.name is "naked" or _avery.clothes.lower.name is "pyjama bottoms">>
+		<<set _probablyNudeFeet to _averyInCombat.clothes.lower.name is "naked" or _averyInCombat.clothes.lower.name is "pyjama bottoms">>
 		<<if $speechVaginaFoot or $speechPenisFoot>>
 			<<addSpeechLine "footjob">>
 			<<speechLine>>
@@ -1099,7 +1098,7 @@
 			<</addSpeechLine>>
 		<</if>>
 		<<if _probablyNudeFeet>>
-			<<if $speechVaginaFoot or $speechPenisFoot>>
+			<<if $speechPenisFoot>>
 				<<addSpeechLine "footjob">>
 					"꿈틀대지 마." <<he>>【이가】 혀를 차며 <<his>> 발가락 살로 당신의 끝부분을 쿡 건드린다.
 				<</addSpeechLine>>
@@ -1119,7 +1118,7 @@
 			<<speechLine>>
 				<<He>>【이가】 웃는다. "이런 특권은 공짜로 주어지지 않는답니다, <<pcpetname "Avery">>. 그 점을 명심하는 게 좋을 거예요."
 			<<speechLine>>
-				<<He>>【이가】 음흉한 미소를 지으며 <<his>> 손가락으로 <<his>> <<pussy>>의 끄트머리를 쓸어내린다. "지금 주어지는 것의 가치를 뼈저리게 음미하길 바라요."
+				<<He>>【이가】 음흉한 미소를 지으며 <<his>> 손가락으로 <<his>> <<npcVagina>>의 끄트머리를 쓸어내린다. "지금 주어지는 것의 가치를 뼈저리게 음미하길 바라요."
 			<<speechLine>>
 				"시선은 딱 여기 고정해요." <<he>>【이가】 속삭인다. "당신 입에 군침이 도는 걸 구경하고 싶으니까."
 			<<speechLine>>
@@ -1373,7 +1372,7 @@
 				<</if>>
 			<</addSpeechLine>>
 		<</if>>
-		<<if _avery.lefthand is 0 or _avery.righthand is 0>>
+		<<if _averyInCombat.lefthand is 0 or _averyInCombat.righthand is 0>>
 			/* Avery's hands aren't busy */
 			<<if $speechTrib or $speechFencing>>
 				<<addSpeechLine "trib">>
@@ -1428,19 +1427,19 @@
 			<</if>>
 		<</if>>
 
-		<<if $breastsize gte 9>> /* Massive, Huge, Gigantic and Enormous */
+		<<if $player.breastsize gte 9>> /* Massive, Huge, Gigantic and Enormous */
 			<<if $speechChestRub or $speechBreastRub>>
 				<<addSpeechLine "touch">>
 					<<He>>【은는】 박을 때마다 출렁이는 당신의 가슴에 잠시 넋을 잃은 듯하다.
 				<</addSpeechLine>>
 			<</if>>
-		<<elseif $breastsize gte 4>> /* Pert, Modest, Full, Large, Ample */
+		<<elseif $player.breastsize gte 4>> /* Pert, Modest, Full, Large, Ample */
 			<<if $speechChestRub or $speechBreastRub>>
 				<<addSpeechLine "touch">>
 					<<He>>【은는】 박을 때마다 출렁이는 당신의 가슴을 흡족한 표정으로 지켜본다.
 				<</addSpeechLine>>
 			<</if>>
-		<<elseif $breastsize gte 1 and C.npc.Avery.penissize gte 2>>
+		<<elseif $player.breastsize gte 1 and C.npc.Avery.penissize gte 2>>
 			/* Avery's penis is greater than tiny and breasts are Small, Tiny, Budding */
 			<<if $speechChestRub or $speechBreastRub>>
 				<<addSpeechLine "touch">>
@@ -1545,7 +1544,7 @@
 					<<speechLine>>
 						<<He>>【은는】 <<if $position is "doggy">>당신의 골반에 <<his>> 손가락을 파고든다<<else>>당신의 달아오른 얼굴을 내려다본다<</if>>. "네가 네 몸만큼만 고분고분했어도 좋았을 텐데."
 					<<speechLine>>
-						<<He>>【은는】 <<if $position is "doggy">>뒤에서 당신의 허리를 단단히 움켜쥔다<<else>> 인상을 찌푸린 채 당신의 가슴 위로 몸을 숙인다<</if>>. "이게 존나게 기분 좋아서 다행인 줄 알아, 아니었으면 넌 지금쯤 내 무릎에 엎드려서 매를 맞고 있었을 테니까."
+						<<He>>【은는】 <<if $position is "doggy">>뒤에서 당신의 허리를 단단히 움켜쥔다<<else>>인상을 찌푸린 채 당신의 가슴 위로 몸을 숙인다<</if>>. "이게 존나게 기분 좋아서 다행인 줄 알아, 아니었으면 넌 지금쯤 내 무릎에 엎드려서 매를 맞고 있었을 테니까."
 					<<speechLine>>
 						<<He>>【은는】 당신의 <<if $position is "doggy">>골반을 찰싹 때린다. "허리 똑바로 휘어<<else>>허벅지를 찰싹 때린다. "다리 똑바로 벌려<</if>>. 넌 나한테 갚아야 할 게 아주 많거든, <<pcpetname "Avery">>."
 					<<speechLine>>
@@ -1628,14 +1627,14 @@
 				<<speechLine>>
 					<<He>>【은는】 비웃는다. "네가 오늘 나한테 얼마나 짜증 나게 굴었는지 내가 잊어버릴 때까지 혀를 놀려야 할 거야<<if !$consensual>>, 네가 원하든 원치 않든<</if>>."
 				<<speechLine>>
-					<<He>>【은는】 차갑게 미소 지으며 <<his>> <<= _avery.penis isnot "none" ? "물건을" : "장난감을">> 당신의 뺨에 찰싹 때린다. "네 그 알량한 자존심에 상처 좀 났니, <<pcpetname "Avery">>? 잘됐네.<<if !$consensual>> 이제 입 벌려.<</if>>"
+					<<He>>【은는】 차갑게 미소 지으며 <<his>> <<= _averyInCombat.penis isnot "none" ? "물건을" : "장난감을">> 당신의 뺨에 찰싹 때린다. "네 그 알량한 자존심에 상처 좀 났니, <<pcpetname "Avery">>? 잘됐네.<<if !$consensual>> 이제 입 벌려.<</if>>"
 				<</addSpeechLine>>
 			<<else>>
 				<<addSpeechLine "imminent">>
 				<<speechLine>>
-					<<He>>【은는】 <<if $consensual>>장난스럽게 미소 지으며<<else>>능글맞게 웃으며<</if>> <<his>> <<= _avery.penis isnot "none" ? "물건을" : "장난감을">> 당신의 뺨에 가볍게 때린다. "<<if $consensual>>이렇게 하니까 군침이 도니, <<pcpetname "Avery">>?"<<else>>안 끌리는 척하지 마, 침 고이는 거 다 아니까, <<pcpetname "Avery">>."<</if>>
+					<<He>>【은는】 <<if $consensual>>장난스럽게 미소 지으며<<else>>능글맞게 웃으며<</if>> <<his>> <<= _averyInCombat.penis isnot "none" ? "물건을" : "장난감을">> 당신의 뺨에 가볍게 때린다. "<<if $consensual>>이렇게 하니까 군침이 도니, <<pcpetname "Avery">>?"<<else>>안 끌리는 척하지 마, 침 고이는 거 다 아니까, <<pcpetname "Avery">>."<</if>>
 				<<speechLine>>
-					<<He>>【은는】 <<his>> <<= _avery.penis isnot "none" ? "기둥을" : "페니스 밴드를">> 당신의 입술 위로 천천히 문지른다. "천천히, 그리고 아주 철저하게 봉사하길 기대할게<<if !$consensual>>, 네 의지와는 상관없이 말이야<</if>>."
+					<<He>>【은는】 <<his>> <<= _averyInCombat.penis isnot "none" ? "기둥을" : "페니스 밴드를">> 당신의 입술 위로 천천히 문지른다. "천천히, 그리고 아주 철저하게 봉사하길 기대할게<<if !$consensual>>, 네 의지와는 상관없이 말이야<</if>>."
 				<<speechLine>>
 					"입 크게 벌려, <<pcpetname "Avery">>. <<if $consensual>>네 그 달콤한 혀로 뭘 할 수 있는지 한 번 볼까<<else>>내가 억지로 네 달콤한 혀를 쓰게 만들지 마<</if>>."
 				<</addSpeechLine>>
@@ -1666,7 +1665,7 @@
 		<</if>>
 		<<if !npcHasStrapon() and $speechMouthPenetrated>>
 			<<addSpeechLine "penetrated">>
-				"<<= $averyragerevealed is 1 ? "난 원해" : "네가 해줬으면 해">> <<= _avery.penis isnot "none" ? "마지막 한 방울까지 남김없이 삼키기를" : "전부 다 삼켜버리기를">>." 당신을 내려다보며 <<= $averyragerevealed is 1 ? "미소 지으며" : "능글맞게 웃으며">> <<he>>【이가】 말한다.
+				"<<= $averyragerevealed is 1 ? "난 원해" : "네가 해줬으면 해">> <<= _averyInCombat.penis isnot "none" ? "마지막 한 방울까지 남김없이 삼키기를" : "전부 다 삼켜버리기를">>." 당신을 내려다보며 <<= $averyragerevealed is 1 ? "능글맞게 웃으며" : "미소 지으며">> <<he>>【이가】 말한다.
 			<</addSpeechLine>>
 		<</if>>
 		<<if $speechNPCVaginaImminent or $speechNPCAnusImminent>>
@@ -1674,12 +1673,12 @@
 				<<if C.npc.Avery.rage gte 20>>
 					"가만히 있어." <<he>>【이가】 당신을 내려다보며 말한다. "내가 시키는 대로만 하면 너도 기분 좋아질 거야, <<pcpetname "Avery">>."
 				<<else>>
-					"내가 아주 기분 좋게 해줄게, <<pcpetname "Avery">>." 당신의 끝부분에 <<his>> <<if $speechNPCVaginaImminent is 1>><<pussy>><<else>>엉덩이<</if>>【을를】 굴리며 <<he>>【이가】 달콤하게 속삭인다. "그러니 날 위해 가만히 있어..."
+					"내가 아주 기분 좋게 해줄게, <<pcpetname "Avery">>." 당신의 끝부분에 <<his>> <<if $speechNPCVaginaImminent is 1>><<npcVagina>><<else>>엉덩이<</if>>【을를】 굴리며 <<he>>【이가】 달콤하게 속삭인다. "그러니 날 위해 가만히 있어..."
 				<</if>>
 			<</addSpeechLine>>
 		<</if>>
 
-		<<if $player.virginity.penile is true and ($speechNPCVaginaImminent or $speechNPCAnusImminent)>>
+		<<if $player.virginity.penile is true and !playerHasStrapon() and ($speechNPCVaginaImminent or $speechNPCAnusImminent)>>
 			<<addSpeechLine "imminent">>
 				<<if $averyragerevealed is 1>>
 					<<He>>【은는】 능글맞게 웃는다. "아무도 가져가지 않은 네 이 자지를 마침내 내 것으로 만들 때가 온 것 같네..."
@@ -1690,7 +1689,7 @@
 		<</if>>
 	/* Avery is withholding from penetration */
 		<<set _aboutToPenetrate to $speechVaginaWithhold is 1 or $speechAnusWithhold is 1>>
-		<<set _peenVirgin to ($speechNPCVaginaWithhold is 1 or $speechNPCAnusWithhold is 1) and $player.virginity.penile is true>>
+		<<set _peenVirgin to ($speechNPCVaginaWithhold is 1 or $speechNPCAnusWithhold is 1) and $player.virginity.penile is true and !playerHasStrapon()>>
 		<<set _vaginaVirgin to $speechVaginaWithhold is 1 and $player.virginity.vaginal is true>>
 		<<set _assVirgin to $speechAnusWithhold is 1 and $player.virginity.anal is true>>
 
@@ -1876,7 +1875,7 @@
 				<</if>>
 			<</if>>
 
-			<<if (C.npc.Avery.dom gte 75 or _avery.traits.includes("unforgiving")) and $enemyanger gt 100>>
+			<<if (C.npc.Avery.dom gte 75 or _averyInCombat.traits.includes("unforgiving")) and $enemyanger gt 100>>
 				<<addSpeechLine "idle">>
 					"그래." <<he>>【이가】 능글맞게 웃는다. "이래야 말을 듣는 법을 배우지."
 				<</addSpeechLine>>
@@ -1906,12 +1905,12 @@
 		<<speechSay>>
 	<</if>>
 
-	<<if _avery.mouth is "thigh">>
+	<<if _averyInCombat.mouth is "thigh">>
 		<<reaction-avery-kissSkin "thighs">>
-	<<elseif _avery.mouth is "bottom">>
+	<<elseif _averyInCombat.mouth is "bottom">>
 		<<reaction-avery-kissSkin "bottom">>
 	<</if>>
-	<<if _avery.mouth is "vaginaimminent" or _avery.mouth is "penisimminent">>
+	<<if _averyInCombat.mouth is "vaginaimminent" or _averyInCombat.mouth is "penisimminent">>
 		<<if $consensual>>
 			"얼마나 맛있을지 참을 수가 없군요, <<pcpetname "Avery">>."
 		<<else>>
@@ -1929,8 +1928,8 @@
 		)>>
 	<<elseif $avery_mansion?.rage?.apologetic and (!$consensual or ($consensual and $enemyanger gt 100))>>
 		"이건 나한테 맡기라고 했을 텐데," <<he>>【이가】 <<= $averyragerevealed gte 1 and C.npc.Avery.rage gte 60 ? "으르렁거린다" : "이를 갈며 말한다">>.
-	<<elseif $avery_fate is "saved" and !$consensual or ($consensual and $enemyanger gt 100)>>
-		"도와주겠다고 나선 걸 후회하게 만드네," <<he>>【이가】 <<= $averyragerevealed gte 1 and C.npc.Avery.rage gte 60 ? "씩씩거린다" : $averyragerevealed gte 1 and C.npc.Avery.rage gte 60 ? "이를 갈며 말한다": "상냥하게 들리도록 겨우 흉내만 내며 말한다">>.
+	<<elseif $avery_fate is "saved" and (!$consensual or ($consensual and $enemyanger gt 100))>>
+		"도와주겠다고 나선 걸 후회하게 만드네," <<he>>【이가】 <<= $averyragerevealed gte 1 and C.npc.Avery.rage gte 60 ? "씩씩거린다" : $averyragerevealed gte 1 and C.npc.Avery.rage gte 20 ? "이를 갈며 말한다": "상냥하게 들리도록 겨우 흉내만 내며 말한다">>.
 	<</if>>
 <</widget>>
 
@@ -1971,7 +1970,7 @@
 	<</if>>
 <</widget>>
 <<widget "averyBaseSpeech">>
-	<<set _avery to $NPCList.find(npc => npc.fullDescription === "Avery")>>
+	<<set _averyInCombat to $NPCList.find(npc => npc.fullDescription === "Avery")>>
 
 	<<averyTfComments>>
 
@@ -2039,7 +2038,7 @@
 		<<if $worn.legs.name.toLowerCase().includes("stocking") or $worn.legs.name.toLowerCase().includes("garters")>>
 			<<addSpeechLine "idle" 3>>
 				<<set $averyUniqueComments.pushUnique("clothes")>>
-				"다리 라인이 아주 예쁘게 드러나네요..."<<if _avery.lefthand is 0 or _avery.righthand is 0>> <<He>>【이가】 종아리를 손으로 훑어 올리자 다리를 타고 전율이 인다.<</if>>
+				"다리 라인이 아주 예쁘게 드러나네요..."<<if _averyInCombat.lefthand is 0 or _averyInCombat.righthand is 0>> <<He>>【이가】 종아리를 손으로 훑어 올리자 다리를 타고 전율이 인다.<</if>>
 			<</addSpeechLine>>
 		<</if>>
 
@@ -2111,7 +2110,7 @@
 			<</addSpeechLine>>
 		<</if>>
 
-		<<if $worn.under_upper.name.includes("bra") and $breastsize lte 3>>
+		<<if $worn.under_upper.name.includes("bra") and $player.breastsize lte 3>>
 			<<addSpeechLine "idle" 3>>
 				<<set $averyUniqueComments.pushUnique("clothes")>>
 				"이건 또 뭐하러 찬 걸까?" <<He>>【은는】 <<= either("웃음을 터뜨린다","씩 웃는다","재미있어한다")>>. "그냥 나한테 <<cute>> 소리 들으려고?"
@@ -2143,13 +2142,13 @@
 		<<if $worn.legs.name is "fishnet stockings">>
 			<<addSpeechLine "idle" 3>>
 				<<set $averyUniqueComments.pushUnique("clothes")>>
-				<<He>>【은는】 미소를 지으며, <<if _avery.lefthand is 0 or _avery.righthand is 0>>망사 틈으로 손가락을 넌지시 걸어 넣는다<<else>>다리를 타고 올라가는 망사를 눈으로 훑는다<</if>>. "다리를 정말 매혹적으로 살려주네요. 찢어지면 아까울 텐데요... 얌전히 굴겠다고 장담하진 못하겠네요. 망가져도 신경 안 쓸 거죠, 내 <<pcpetname "Avery" "my">>?"
+				<<He>>【은는】 미소를 지으며, <<if _averyInCombat.lefthand is 0 or _averyInCombat.righthand is 0>>망사 틈으로 손가락을 넌지시 걸어 넣는다<<else>>다리를 타고 올라가는 망사를 눈으로 훑는다<</if>>. "다리를 정말 매혹적으로 살려주네요. 찢어지면 아까울 텐데요... 얌전히 굴겠다고 장담하진 못하겠네요. 망가져도 신경 안 쓸 거죠, 내 <<pcpetname "Avery" "my">>?"
 			<</addSpeechLine>>
 		<</if>>
 		<<if $worn.legs.name is "lace tights">>
 			<<addSpeechLine "idle" 3>>
 				<<set $averyUniqueComments.pushUnique("clothes")>>
-				<<He>>【은는】 능글맞게 웃으며, <<if _avery.lefthand is 0 or _avery.righthand is 0>>레이스가 피부를 파고들 만큼 가볍게 잡아당긴다<<else>>섬세한 레이스를 감상한다<</if>>. "참 우아하네요. 레이스는 너무 연약해서 아쉬울 지경이에요. 혹시나 찢어지더라도 날 탓하진 않겠죠, 내 <<pcpetname "Avery" "my">>?"
+				<<He>>【은는】 능글맞게 웃으며, <<if _averyInCombat.lefthand is 0 or _averyInCombat.righthand is 0>>레이스가 피부를 파고들 만큼 가볍게 잡아당긴다<<else>>섬세한 레이스를 감상한다<</if>>. "참 우아하네요. 레이스는 너무 연약해서 아쉬울 지경이에요. 혹시나 찢어지더라도 날 탓하진 않겠죠, 내 <<pcpetname "Avery" "my">>?"
 			<</addSpeechLine>>
 		<</if>>
 		<<if $worn.face.type.includes("glasses")>>
@@ -2166,7 +2165,7 @@
 			<</addSpeechLine>>
 		<</if>>
 
-		<<if $worn.under_upper.type.includes("chest_bind") and $breastsize gte 8>>
+		<<if $worn.under_upper.type.includes("chest_bind") and $player.breastsize gte 8>>
 			<<addSpeechLine "idle" 3>>
 				<<set $averyUniqueComments.pushUnique("clothes")>>
 				"스스로를 꽁꽁 숨기고 다녀? 참 아깝네. 아주 기가 막힌 몸인데 말이야." <<his>> 시선이 당신의 가슴에 꽂히며 <<he>>【이가】 말한다. "당당하게 자랑하고 다녀도 되잖아, <<pcpetname "Avery">>."
@@ -2175,10 +2174,10 @@
 
 		<<if $worn.upper.name is "plunging neckline shirt">>
 			<<addSpeechLine "idle" 3>>
-				<<if $breastsize gte 8>>
+				<<if $player.breastsize gte 8>>
 					<<set $averyUniqueComments.pushUnique("clothes")>>
 					"세상에, 남들 구경이라도 시켜주려는 건가요? 딴 놈들이 엉뚱한 생각 품기 전에 내가 그 옷을 마저 벗겨내야 할 것 같네요, <<pcpetname "Avery">>."
-				<<elseif $breastsize gte 4>>
+				<<elseif $player.breastsize gte 4>>
 					<<set $averyUniqueComments.pushUnique("clothes")>>
 					"날 이렇게 유혹하면 어떻게 되는지 잘 알고 있을 텐데요, <<pcpetname "Avery">>," <<he>>【이가】 혀를 찬다. "그렇게 뻔뻔하게 애태우지 못하도록 가르쳐 줘야겠네요."
 				<<else>>
@@ -2636,13 +2635,13 @@
 <</widget>>
 
 <<widget "averyCondomUseSpeech">>
-	<<set _avery to $NPCList.find(npc => npc.fullDescription === "Avery")>>
+	<<set _averyInCombat to $NPCList.find(npc => npc.fullDescription === "Avery")>>
 	<<set _condomSpeechCase to _args[0]>>
 	<<switch _condomSpeechCase>>
 		<<case "accept" "acceptHas">>
 			<<if $consensual>>
 				<<if $averyragerevealed is 1 and C.npc.Avery.rage gte 60>>
-					<<He_Short>>【은는】 당신의 요청에 짜증이 난 듯하다<<if C.npc.Avery.lust gte 60>>, 거절하고 싶어 하는 기색이 역력하다<</if>>. <span class="green"><<if playerPregnancyRisk() gte 3>>"나중에 후회하는 것보단 낫겠지," <<else>>"좋아." <</if>><<he>>【이가】 <<if C.npc.Avery.lust gte 60>>이윽고 <</if>>말한다</span>. "하지만 다시는 내게 이래라저래라 하지 마, <<girl "Avery">>."<<if _avery.lefthand is 0 or _avery.righthand is 0>> <<He_Short>>【은는】 벌을 주듯 <<= either("당신의 엉덩이를 찰싹 때린다","당신의 허벅지를 찰싹 때린다","당신의 뒤통수를 툭 친다")>>.<</if>> "내가 지금 관대한 기분인 걸 다행으로 알아."
+					<<He_Short>>【은는】 당신의 요청에 짜증이 난 듯하다<<if C.npc.Avery.lust gte 60>>, 거절하고 싶어 하는 기색이 역력하다<</if>>. <span class="green"><<if playerPregnancyRisk() gte 3>>"나중에 후회하는 것보단 낫겠지," <<else>>"좋아." <</if>><<he>>【이가】 <<if C.npc.Avery.lust gte 60>>이윽고 <</if>>말한다</span>. "하지만 다시는 내게 이래라저래라 하지 마, <<girl "Avery">>."<<if _averyInCombat.lefthand is 0 or _averyInCombat.righthand is 0>> <<He_Short>>【은는】 벌을 주듯 <<= either("당신의 엉덩이를 찰싹 때린다","당신의 허벅지를 찰싹 때린다","당신의 뒤통수를 툭 친다")>>.<</if>> "내가 지금 관대한 기분인 걸 다행으로 알아."
 					<<if !$averyUniqueComments.includes("condom")>><<set $averyUniqueComments.pushUnique("condom")>><<set $enemyanger += 15>><</if>>
 				<<elseif $averyragerevealed is 1 and C.npc.Avery.rage gte 20>>
 					<<He_Short>>【은는】 <<= either(`눈을 굴린다`,`한숨을 쉰다`,`입술을 삐죽인다`)>><<if C.npc.Avery.lust gte 60>>, 내키지 않는 기색이다<</if>>. <span class="green">"정 원한다면," <<he>>【이가】 <<if C.npc.Avery.lust gte 60>>이윽고 <</if>>말한다</span>.
@@ -2650,7 +2649,7 @@
 					"콘돔이요?" <<He_Short>>【은는】 콧노래를 흥얼거린다<<if C.npc.Avery.lust gte 60>>, 갈등하는 기색이다<</if>>. 묵직한 침묵 끝에<<if $averyragerevealed gte 1>>, 그리고 마지못해 한숨을 내쉬고는<</if>>, <<he>>【이가】 고개를 끄덕인다. <span class="green">"좋아요."</span>
 				<</if>>
 			<<elseif C.npc.Avery.rage gte 60 or $enemyanger gt 100>>
-					<<He_Short>>【은는】 당신의 요구에 짜증이 난 듯하다<<if C.npc.Avery.lust gte 60>>, 거절하고 싶어 하는 기색이 역력하다<</if>>. <span class="green">"써주지." <<he>>【이가】 말한다. "하지만 네가 시켜서가 아니야, <<girl>>. <<if playerPregnancyRisk() gte 3>>조만간 골치 아픈 문제를 떠안기 싫을 뿐이지.<</if>>"</span><<if _avery.lefthand is 0 or _avery.righthand is 0>> <<He_Short>>【은는】 벌을 주듯 <<= either("당신의 엉덩이를 찰싹 때린다","당신의 허벅지를 찰싹 때린다","당신의 뒤통수를 툭 친다")>>.<</if>>
+					<<He_Short>>【은는】 당신의 요구에 짜증이 난 듯하다<<if C.npc.Avery.lust gte 60>>, 거절하고 싶어 하는 기색이 역력하다<</if>>. <span class="green">"써주지." <<he>>【이가】 말한다. "하지만 네가 시켜서가 아니야, <<girl>>. <<if playerPregnancyRisk() gte 3>>조만간 골치 아픈 문제를 떠안기 싫을 뿐이지.<</if>>"</span><<if _averyInCombat.lefthand is 0 or _averyInCombat.righthand is 0>> <<He_Short>>【은는】 벌을 주듯 <<= either("당신의 엉덩이를 찰싹 때린다","당신의 허벅지를 찰싹 때린다","당신의 뒤통수를 툭 친다")>>.<</if>>
 				<<if !$averyUniqueComments.includes("condom")>><<set $averyUniqueComments.pushUnique("condom")>><<set $enemyanger += 15>><</if>>
 			<<elseif C.npc.Avery.rage gte 20 or $enemyanger gt 20>>
 				"이제 와서 그걸 요구하다니 빌어먹게 뻔뻔하군," <<he>>【이가】 눈을 가늘게 뜨고 당신을 노려보며 내뱉는다.<<if C.npc.Avery.lust gte 60>> <<He>>【은는】 대답 없이 당신을 쳐다보다가 혀를 찬다.<</if>> <span class="green">"하지만 좋아."</span>

@@ -27,8 +27,8 @@
 	<<if _outfitMakeup.blusher>><<run _parts.push(_outfitMakeup.blusher + " 블러셔")>><</if>>
 	<<if _outfitMakeup.browscolour>><<run _parts.push(_outfitMakeup.browscolour + " 눈썹")>><</if>>
 	<<if _outfitMakeup.eyelenses and (_outfitMakeup.eyelenses.left or _outfitMakeup.eyelenses.right)>>
-		<<set _lensLeft to (_outfitMakeup.eyelenses.left || "없음") + (_outfitMakeup.eyelenses.left and _outfitMakeup.eyelenses.blackoutLeft ? " 블랙아웃" : "")>>
-		<<set _lensRight to (_outfitMakeup.eyelenses.right || "없음") + (_outfitMakeup.eyelenses.right and _outfitMakeup.eyelenses.blackoutRight ? " 블랙아웃" : "")>>
+		<<set _lensLeft to (_outfitMakeup.eyelenses.left ? getEyeDisplayName(_outfitMakeup.eyelenses.left) : "없음") + (_outfitMakeup.eyelenses.left and _outfitMakeup.eyelenses.blackoutLeft ? " 블랙아웃" : "")>>
+		<<set _lensRight to (_outfitMakeup.eyelenses.right ? getEyeDisplayName(_outfitMakeup.eyelenses.right) : "없음") + (_outfitMakeup.eyelenses.right and _outfitMakeup.eyelenses.blackoutRight ? " 블랙아웃" : "")>>
 		<<if _lensLeft is _lensRight>>
 			<<run _parts.push(_lensLeft + " 콘택트렌즈")>>
 		<<else>>
@@ -111,16 +111,16 @@
 			<<set _options[_c] to _c>>
 		<</for>>
 		<<for _c range ($makeup.owned.custom_eyelenses || [])>>
-			<<set _options[_c + " [C]"] to _c>>
+			<<set _options[getEyeDisplayName(_c) + " [C]"] to _c>>
 		<</for>>
 		<<for _c range ownedBlackoutLenses()>>
-			<<if !Object.values(_options).includes(_c)>><<set _options[_c] to _c>><</if>>
+			<<if !Object.values(_options).includes(_c)>><<set _options[getEyeDisplayName(_c) + ($custom_eyecolours.some(c => c.variable is _c) ? " [C]" : "")] to _c>><</if>>
 		<</for>>
 	<</if>>
 	<<set _l to $outfit[_outfitIndex].makeup.eyelenses.left>>
 	<<set _r to $outfit[_outfitIndex].makeup.eyelenses.right>>
-	<<if _l and !Object.values(_options).includes(_l)>><<set _options[_l + " (저장됨)"] to _l>><</if>>
-	<<if _r and !Object.values(_options).includes(_r)>><<set _options[_r + " (저장됨)"] to _r>><</if>>
+	<<if _l and !Object.values(_options).includes(_l)>><<set _options[getEyeDisplayName(_l) + " (저장됨)"] to _l>><</if>>
+	<<if _r and !Object.values(_options).includes(_r)>><<set _options[getEyeDisplayName(_r) + " (저장됨)"] to _r>><</if>>
 	<<set _lVar to "$outfit[" + _outfitIndex + "].makeup.eyelenses.left">>
 	<<set _rVar to "$outfit[" + _outfitIndex + "].makeup.eyelenses.right">>
 	콘택트렌즈: 왼쪽
@@ -159,147 +159,216 @@
 	<</capture>>
 <</widget>>
 
-:: Widgets Wardrobe Favorite [widget]
-<<widget "wardrobeFavoriteLink">>
-	<<set _favoriteSlot to _args[0]>>
-	<<set _favoriteItem to _args[1]>>
-	<<set _favoriteId to _args[2]>>
-	<<capture _favoriteSlot _favoriteItem _favoriteId>>
-		<<if isWardrobeFavorite(_favoriteSlot, _favoriteItem)>>
-			<span class="wardrobe-favorite-on noDivider"><<link "즐겨찾기 해제">>
-				<<run toggleWardrobeFavorite(_favoriteSlot, _favoriteItem, _favoriteId)>>
-				<<updatewardrobe "noflash">>
-			<</link>></span>
-		<<else>>
-			<<link "즐겨찾기">>
-				<<run toggleWardrobeFavorite(_favoriteSlot, _favoriteItem)>>
-				<<updatewardrobe "noflash">>
-			<</link>>
+<<widget "ripClothing">>
+	<<set _slot to _args[0]>>
+	<<set _ripAmount to _args[1] || 10>>
+	<<if $worn[_slot] isnot undefined and clothingData(_slot, $worn[_slot], 'integrity') isnot undefined>>
+		<<set $worn[_slot].integrity to Math.max(0, $worn[_slot].integrity - _ripAmount)>>
+	<</if>>
+<</widget>>
+
+<<widget "ripToNextState">>
+	<<set _slot to _args[0]>>
+	<<if canTearClothing(_slot, $worn[_slot])>>
+		<<set _max to clothingData(_slot, $worn[_slot], 'integrity_max')>>
+		<<set _curr to Number($worn[_slot].integrity) || 0>>
+		<<set _t90 to (_max / 10) * 9>>
+		<<set _t50 to (_max / 10) * 5>>
+		<<set _t20 to (_max / 10) * 2>>
+
+		<<if _curr gt _t90>>
+			<<set _deduct to Math.ceil(_curr - _t90)>>
+		<<elseif _curr gt _t50>>
+			<<set _deduct to Math.ceil(_curr - _t50)>>
+		<<elseif _curr gt _t20>>
+			<<set _deduct to Math.ceil(_curr - _t20)>>
+		<<elseif _curr gt 0>>
+			<<exit>>
 		<</if>>
-	<</capture>>
+
+		<<if _deduct lt 1 and _curr gt 0>><<set _deduct to 1>><</if>>
+
+		<<ripClothing _slot _deduct>>
+	<</if>>
 <</widget>>
 
-<<widget "wardrobeFavoriteWearLink">>
-	<<set _favoriteLabel to _args[0]>>
-	<<set _favoriteIndex to _args[1]>>
-	<<set _favoriteWear to _args[2]>>
-	<<set _favoriteSource to _args[3]>>
-	<<capture _favoriteLabel _favoriteIndex _favoriteWear _favoriteSource>>
-		<<link _favoriteLabel>>
-			<<set V[_favoriteWear] = _favoriteIndex>>
-			<<set $wardrobeFavoriteRestoreOption to $wardrobeOption>>
-			<<set $wardrobeOption to "wear">>
-			<<if _favoriteSource is "inventory">>
-				<<set $equipFromInventory to _favoriteWear.slice(5)>>
+<<widget "wardrobeHandbag">>
+	<<if $settings.multipleWardrobes>>
+		<div id="wardrobeHandbag" class="no-numberify">
+			가방 속 물건:
+			<<if $worn.bag.type.includes("bookbag")>>
+				<span class="gold"><<= getWardrobeItemCount("inventory")>>/<<= $wardrobes.inventory.space>>개</span>
+				<div class="wardrobe-handbag-items">
+					<<for _handbagEntry range getHandbagEntries()>>
+						<<wardrobeHandbagRow _handbagEntry>>
+					<</for>>
+				</div>
+			<<else>>
+				가방을 착용하지 않음
 			<</if>>
-			<<updatewardrobe undefined _favoriteWear>>
-		<</link>>
-	<</capture>>
+		</div>
+	<</if>>
 <</widget>>
 
-<<widget "wardrobeFavoritesList">>
-	<<set _hasHandbag to $settings.multipleWardrobes and $worn.bag.type.includes("bookbag")>>
-	<<set _favoriteItems to wardrobeFavoriteItems(_selectedWardrobe, _hasHandbag).filter(favorite => wardrobeItemMatches(favorite.item))>>
-	__즐겨찾기__ <i>_favoriteItems.length개<<if _favoriteItems.length isnot 1>><</if>></i>
-	<br><br>
-	__벗기__
-	<div class="wardrobe-favorite-strip-actions">
-		<<set _stripLinks to 0>>
-		<<for _slot range setup.clothingLayer.all>>
-			<<if $worn[_slot].name isnot "naked">>
-				<<set _stripLinks++>>
-				<<capture _slot>>
-					<div class="wardrobe-action no-numberify"><<wearlink_norefresh `wardrobeSlotName(_slot)` "strip" `"wear_" + _slot`>></div>
+<<widget "wardrobeHandbagRow">>
+	<<set _handbagSlot to _args[0].slot>>
+	<<set _handbagIndex to _args[0].index>>
+	<<set _handbagItem to $wardrobes.inventory[_handbagSlot][_handbagIndex]>>
+	<<set _handbagName to setup.clothes[_handbagSlot][clothesIndex(_handbagSlot, _handbagItem)].name_cap>>
+	<<set _handbagFull to selectWardrobe()[_handbagSlot].length gte selectWardrobe().space>>
+	<div class="wardrobeItem wardrobe-action">
+		<<if _handbagItem.isFavourite>><i class="fa-icon fa-star wardrobeFavouriteMark" title="Favourite"></i><</if>>
+		<<clothingicon _handbagItem _handbagSlot>>
+		<<capture _handbagSlot _handbagIndex _handbagItem>>
+			<<if _handbagFull>>
+				<<print _handbagName>>
+			<<else>>
+				<<link _handbagName>>
+					<<wardrobeAction>>
+						<<wardrobeUnpackItem _handbagSlot _handbagIndex>>
+						<<if _isUnpacked>><<wardrobeWearItem _handbagItem>><</if>>
+					<</wardrobeAction>>
+				<</link>>
+			<</if>>
+			<span class="gold">(가방 속)</span>
+			<<if _handbagItem.gender is "m">>
+				<span class="blue">♂</span>
+			<<elseif _handbagItem.gender is "f">>
+				<span class="pink">♀</span>
+			<</if>>
+			<<if _handbagItem.colour and _handbagItem.colour isnot 0>>
+				<span @class="_handbagItem.colour?.replace(' ','-')">(_handbagItem.colour)</span>
+			<</if>>
+			<div class="wardrobeItemStats">
+				<<wardrobeintegrity _handbagItem _handbagSlot>>
+				<<if _args[0].isBroken>>
+					<span class="red">(파손)</span>
+				<<elseif _handbagItem.one_piece is "split">>
+					<span class="separated-indicator">(분리됨)</span>
+				<<elseif _handbagItem.outfitPrimary isnot undefined>>
+					<span class="gold">(한 벌)</span>
+				<</if>>
+				<span class="wardrobeStat"><<wardrobeStatIcon "reveal">><<reveal _handbagItem.reveal>></span>
+				<span class="wardrobeStat"><<wardrobeStatIcon "warmth">><<print getTrueWarmth(_handbagItem)>></span>
+				<<if $wardrobeDefaults.showTraits>>
+					<span class="wardrobe-traits"><<for _trait range _handbagItem.type>>
+						<<clothingtrait _trait>>
+					<</for>></span>
+				<</if>>
+				<<if _handbagFull>>
+					<span class="gold">옷장이 가득 참!</span>
+				<<else>>
+					<span><<link "옷장으로 옮긴다">><<wardrobeAction>><<wardrobeUnpackItem _handbagSlot _handbagIndex>><</wardrobeAction>><</link>></span>
+				<</if>>
+				<span><<link `_handbagItem.isFavourite ? "즐겨찾기를 해제한다" : "즐겨찾기에 추가한다"`>><<run toggleWardrobeItemFavourite(_handbagItem)>><</link>></span>
+			</div>
+		<</capture>>
+	</div>
+<</widget>>
+
+<<widget "wardrobeUnpackItem">>
+	<<set _unpackName to $wardrobes.inventory[_args[0]][_args[1]].name>>
+	<<set _isUnpacked to transferClothing(_args[0], _args[1], "inventory", $wardrobe_location) is true>>
+	<<if !_isUnpacked>>
+		공간이 부족해 <<print _unpackName>>【을를】 <<print getWardrobeName($wardrobe_location)>> 옷장으로 옮기지 못했다.
+		<br>
+	<</if>>
+<</widget>>
+
+<<widget "wardrobeMending">>
+	<<if $DoLPSpools isnot undefined>>
+		<<set _mendItems to getRepairAllItems()>>
+		<<set _mendSpools to _mendItems.reduce((total, entry) => total + entry.spools, 0)>>
+		<div class="no-numberify">
+			<span class="wardrobe-spools"><<shopicon "tailor">> 실패 <span class="green">$DoLPSpools</span>개</span>
+			<<if _mendSpools gt 0>>
+				|
+				<<if $DoLPSpools gte _mendSpools>>
+					<<link `"모두 수선한다 (" + getTimeString(getSpoolRepairMinutes(_mendSpools)) + ")"`>>
+						<<wardrobeAction>><<wardrobeRepairAll>><</wardrobeAction>>
+					<</link>><<ghousekeeping 1000>>
+				<<else>>
+					<span class="red">실패가 $DoLPSpools개뿐이라, 모두 수선하려면 _mendSpools개가 필요합니다.</span>
+				<</if>>
+			<</if>>
+		</div>
+	<</if>>
+<</widget>>
+
+<<widget "wardrobeRepairAll">>
+	<<set _mendItems to getRepairAllItems()>>
+	<<set _mendSpools to _mendItems.reduce((total, entry) => total + entry.spools, 0)>>
+	<<if _mendSpools gt 0 and $DoLPSpools gte _mendSpools>>
+		<<run _mendItems.forEach(entry => { entry.item.integrity = clothingData(entry.slot, entry.item, "integrity_max"); })>>
+		<<set $DoLPSpools -= _mendSpools>>
+		<<set _mendMinutes to getSpoolRepairMinutes(_mendSpools)>>
+		<<housekeeping `Math.max((6 - (2 * Math.round($housekeeping / 200))) * _mendSpools, 2 * _mendSpools)` 1000>>
+		<<pass _mendMinutes>>
+		<<print formatList([...new Set(_mendItems.map(entry => entry.item.name))])>>【을를】 수선한다.
+		<br>
+	<</if>>
+<</widget>>
+
+<<widget "wardrobeRepairWorn">>
+	<<set _mendSlot to _args[0]>>
+	<<if $DoLPSpools isnot undefined and getRepairSpools(_mendSlot, $worn[_mendSlot]) gt 0>>
+		<div class="repairClothing no-numberify">
+			<<if $DoLPSpools gte 1>>
+				<<capture _mendSlot>>
+					<<link `"당신의 " + $worn[_mendSlot].name + "【을를】 수선한다 (" + getTimeString(getSpoolRepairMinutes(1)) + ")"`>>
+						<<wardrobeAction>>
+							<<set $worn[_mendSlot].integrity to Math.min($worn[_mendSlot].integrity + 25, clothingData(_mendSlot, $worn[_mendSlot], "integrity_max"))>>
+							<<set $DoLPSpools -= 1>>
+							<<set _mendMinutes to getSpoolRepairMinutes(1)>>
+							<<housekeeping `Math.max(6 - (2 * Math.round($housekeeping / 200)), 2)` 1000>>
+							<<pass _mendMinutes>>
+							<<print $worn[_mendSlot].name>>【을를】 수선한다.
+							<br>
+						<</wardrobeAction>>
+					<</link>><<ghousekeeping 1000>>
 				<</capture>>
+			<<else>>
+				<<print $worn[_mendSlot].name>>【을를】 수선할 실패가 없다.
 			<</if>>
-		<</for>>
-		<<if _stripLinks is 0>>
-			착용한 것 없음
+		</div>
+	<</if>>
+<</widget>>
+
+<<widget "wardrobeLegend">>
+	<div class="wardrobe-legend-button no-numberify div-link">
+		<<if $options.images is 1>>
+			<<iconUi "help.png">>
+		<<else>>
+			도움말
+		<</if>>
+		<<link "">>
+			<<toggleclass '#wardrobe-legend' 'hidden'>>
+			<<toggleclass '.wardrobe-legend-button' 'active'>>
+		<</link>>
+	</div>
+	<div id="wardrobe-legend" class="shop-legend no-numberify hidden">
+		<div class="legend-caption bold gold">범례</div>
+		<br>
+		(색상) 또는 (무늬): 항목의 색상 또는 무늬입니다.
+		<br>
+		(한 벌): 짝이 되는 하의 슬롯까지 함께 차지하는 세트입니다. <span class="red">(파손)</span>과 <span class="red">(일부 파손)</span>은 세트의 한 조각이 없다는 뜻입니다. <span class="separated-indicator">(분리됨)</span>은 낱개로 잘라 놓았다는 뜻입니다.
+		<br>
+		<<wardrobeStatIcon "integrity">> (9/10): 내구도(현재/최대)입니다. 닳을수록 해지고, 찢어지고, 너덜너덜해진 것으로 표시됩니다. 내구도가 낮을수록 더 쉽게 찢어집니다.
+		<br>
+		<<wardrobeStatIcon "reveal">> 노출도: 수수함, 단정함, 품위 있음, 편안함, 유혹적, 외설적, 음란함. 그 옷이 당신을 얼마나 매력적으로 보이게 하는지를 나타냅니다.
+		<br>
+		<<wardrobeStatIcon "warmth">> 보온 수치입니다. 그 옷이 추위를 얼마나 막아 주는지를 나타냅니다.
+		<br>
+		<span class="blue">♂</span>와 <span class="pink">♀</span>: 남자용 또는 여자용으로 만든 옷입니다. 표시가 없으면 남녀 공용입니다.
+		<br>
+		특성 아이콘(설정에서 켤 수 있습니다): 마우스를 올리면 어떤 효과가 있는지 볼 수 있습니다.
+		<<if $options.images is 1>>
+			<br><br>
+			<div class="legend-2em">
+				<img src="img/ui/options.png">
+				옷장 설정.
+			</div>
+			<div class="legend-icon"><img src="img/ui/clothes/warmth-indicator.png"></div> - 현재 입고 있는 옷의 보온
 		<</if>>
 	</div>
-	<br>
-
-	<<if _favoriteItems.length is 0>>
-		<<if wardrobeFilterActive()>>검색이나 필터와 일치하는 항목이 없습니다.<<else>>이 옷장에는 즐겨찾기로 표시한 옷이 없습니다.<</if>>
-	<<else>>
-		<<wardrobePageControls "favorites" _favoriteItems.length>>
-		<div class="wardrobe-grid">
-		<<for _favorite range _favoriteItems.slice(_wardrobePageStart, _wardrobePageStart + wardrobePageSize)>>
-			<<set _wardrobe_list to _favorite.slot>>
-			<<set _item to _favorite.item>>
-			<<set _i to _favorite.index>>
-			<<set _wear to "wear_"+_wardrobe_list>>
-			<<set _itemData to setup.clothes[_wardrobe_list][clothesIndex(_wardrobe_list,_item)]>>
-
-			<div class="wardrobeItem wardrobe-action no-numberify">
-				<div>
-					<<clothingicon _item _wardrobe_list>>
-					<<if _favorite.source is "inventory">>
-						<<wardrobeFavoriteWearLink _itemData.name_cap _i _wear "inventory">>
-						<span class="gold">(핸드백 안)</span>
-					<<elseif _favorite.source is "worn">>
-						<<print _itemData.name_cap>>
-						<span class="gold">(착용 중)</span>
-					<<else>>
-						<<wardrobeFavoriteWearLink _itemData.name_cap _i _wear>>
-					<</if>>
-					<span><<print wardrobeSlotName(_wardrobe_list)>></span>
-				</div>
-
-				<div class="small-description">
-					<<if _item.colour and _item.colour isnot 0>>
-						<span @class="_item.colour?.replace(' ','-') + ' noDivider'">
-							<<if _item.pattern and ![0, "plain"].includes(_item.pattern) and _itemData.pattern_options?.length gt 1>>
-								(_item.colour _item.pattern)
-							<<else>>
-								(_item.colour)
-							<</if>>
-						</span>
-					<<elseif _item.pattern and _item.pattern isnot 0 and _itemData.pattern_options?.length gt 1>>
-						<span @class="_item.pattern?.replace(' ','-') + ' noDivider'">(_item.pattern)</span>
-					<</if>>
-					<<if _item.outfitPrimary isnot undefined>>
-						<<set _keys to Object.keys(_item.outfitPrimary)>>
-						<<set _broken to 0>>
-						<<for _j to 0; _j lt _keys.length; _j++>>
-							<<if _item.outfitPrimary[_keys[_j]] is "broken">>
-								<<set _broken++>>
-							<</if>>
-						<</for>>
-						<<if _broken is 0>>
-							<span @class="(!_item.colour || _item.colour === 0? ' noDivider': '')">(한 벌)</span>
-						<<elseif _broken lt _keys.length>>
-							<span @class="'red' + (!_item.colour || _item.colour === 0? ' noDivider': '')">(일부 파손)</span>
-						<<else>>
-							<span @class="'red' + (!_item.colour || _item.colour === 0? ' noDivider': '')">(파손)</span>
-						<</if>>
-						<<if _item.one_piece is "split">>
-							<span @class="'separated-indicator' + (!_item.colour || _item.colour === 0? ' noDivider': '')">(분리됨)</span>
-						<</if>>
-					<</if>>
-					<<if _item.outfitSecondary isnot undefined>>
-						<<if _item.one_piece is "split">>
-							<span @class="'separated-indicator' + (!_item.colour || _item.colour === 0? ' noDivider': '')">(분리됨)</span>
-						<<else>>
-							<span @class="'red' + (!_item.colour || _item.colour === 0? ' noDivider': '')">(파손)</span>
-						<</if>>
-					<</if>>
-					<<wardrobeintegrity _item _wardrobe_list>>
-					<<reveal _item.reveal>>
-
-					<<if _item.gender is "m">><span class="blue noDivider">&#9794;</span><<elseif _item.gender is "f">><span class="pink noDivider">&#9792;</span><</if>>
-
-					| <span class="cold-resist-icon noDivider"><<print getTrueWarmth(_item)>></span>
-					<<if $wardrobeDefaults.showTraits>>
-						| <span class="wardrobe-traits noDivider"><<for _n, _trait range _item.type>>
-							<<clothingtrait _trait>>
-						<</for>></span>
-					<</if>>
-					| <<wardrobeFavoriteLink _wardrobe_list _item _favorite.favorite.id>>
-				</div>
-			</div>
-		<</for>>
-		</div>
-		<div style="clear:both;"></div>
-	<</if>>
 <</widget>>

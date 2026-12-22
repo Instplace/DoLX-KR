@@ -1,3 +1,4 @@
+
 :: Widgets containers [widget]
 <<widget "creatureActivity">>
 	<!-- Activity is determined by parasite's speed stat -->
@@ -56,15 +57,14 @@
 				<<if _container.creatures[_i] is undefined or _container.creatures[_i] is null>>
 					<<continue>>
 				<</if>>
-				<<if _container.creatures[_i].creature.includes("Pale") and $wraith.state>>
+				<<if _container.creatures[_i].creature.includes("Pale") and $ivoryWraith.state>>
 					<!-- If a pale parasite dies, the Ivory Wraith becomes angry, and encounters become more dangerous -->
-					<<set $wraith.offspring to "dead">>
-					<<set $wraithAngerCooldown to 30>>
-					<<set $wraithShow to true>>
-					<<if !$wraithAngerCount>>
-						<<set $wraithAngerCount to 0>>
+					<<set $ivoryWraith.offspring.status to "dead">>
+					<<set $ivoryWraith.offspring.angerDaysLeft to 30>>
+					<<if !$ivoryWraith.offspring.unpunishedDeaths>>
+						<<set $ivoryWraith.offspring.unpunishedDeaths to 0>>
 					<</if>>
-					<<set $wraithAngerCount ++>>
+					<<set $ivoryWraith.offspring.unpunishedDeaths ++>>
 				<</if>>
 			<</for>>
 			<<set _container.count to 0>>
@@ -87,12 +87,12 @@
 
 	/*stress, trauma, fatigue, purity, hallucinogens*/
 	<<set _boosts to {stress: 0, trauma: 0, tiredness: 0, purity: 0, hallucinogen: 0}>>
-	<<set _tenticles to 0>><<set _paleChance to 0>>
+	<<set _tentacles to 0>><<set _paleChance to 0>>
 	<<for _i to 0; _i lt _container.maxCount; _i++>>
 		<<if _container.creatures[_i] is undefined or _container.creatures[_i] is null>>
 			<<continue>>
 		<</if>>
-		<<set $_creature[_i] to {tiredness: 0, purity: 0, hallucinogen: 0, tenticles: 0}>>
+		<<set $_creature[_i] to {tiredness: 0, purity: 0, hallucinogen: 0, tentacles: 0}>>
 		<<set _creatureTip[_i] to []>>
 		<!-- Higher tending increases stress and fatigue losses -->
 		<<set _tendingMulti to 1 + (currentSkillValue('tending') / 1000)>>
@@ -138,14 +138,14 @@
 				<<set $_creature[_i].hallucinogen to 1>>
 				<<set _paleChance++>>
 			<</if>>
-			<<set _tenticles += 1.5>><<set $_creature[_i].tenticles += 1.5>>
+			<<set _tentacles += 1.5>><<set $_creature[_i].tentacles += 1.5>>
 		<<elseif _container.creatures[_i].creature.includes("Tentacle") or _container.creatures[_i].creature.includes("Vine")>>
 			<!-- Other tentacles and vines also impact fatigue and purity, but less than pale tentacles -->
 			<<if Math.floor(_pregValue / 4) gt 0>>
 				<<set _boosts.tiredness += Math.floor((_pregValue / 4) * _tendingMulti)>>
 				<<set $_creature[_i].tiredness to 1>>
 			<</if>>
-			<<set _tenticles += 0.5>><<set $_creature[_i].tenticles += 0.5>>
+			<<set _tentacles += 0.5>><<set $_creature[_i].tentacles += 0.5>>
 		<</if>>
 		<<if Object.keys($_creature[_i]).length gte 1>>
 			<!-- Adding the tooltips -->
@@ -165,16 +165,16 @@
 
 	<!-- Tentacle purity calculation and tooltips -->
 	<<if _boosts.purity gt 0>>
-		<<set _boosts.purity += _tenticles>>
+		<<set _boosts.purity += _tentacles>>
 	<<elseif _boosts.purity lt 0>>
-		<<set _boosts.purity -= _tenticles>>
+		<<set _boosts.purity -= _tentacles>>
 	<</if>>
 	<<set _boosts.purity to Math.ceil(_boosts.purity)>>
 	<<for _i to 0; _i lt _creatureTip.length; _i++>>
 		<<if _container.creatures[_i] is undefined or _container.creatures[_i] is null>>
 			<<continue>>
 		<</if>>
-		<<if $_creature[_i].tenticles isnot 0>>
+		<<if $_creature[_i].tentacles isnot 0>>
 			<<if _boosts.purity gte 1>>
 				<<set _creatureTip[_i].pushUnique("+ 순결함 (상호작용)")>>
 			<<elseif _boosts.purity lte -1>>
@@ -202,20 +202,20 @@
 			<<hallucinogen _boosts.hallucinogen>><<ghallucinogens>>
 		<</if>>
 
-		<<if $wraith.state and (_paleChance gte random(1, 10) or _paleChance gte 1 and !$wraith.offspringWarning) and !$possessed>>
+		<<if $ivoryWraith.state and (_paleChance gte random(1, 10) or _paleChance gte 1 and !Memories.IvoryWraith.has("toldPcToKeepOffspringSafe")) and !$possessed>>
 			<!-- When you have pale parasites, the Ivory Wraith has a chance of appearing and warning you to keep them alive -->
 			<!-- It's guaranteed to appear if you're viewing pale parasites for the first time -->
 			<br><br>
 			바로 옆에 서 있는 창백한 형체를 얼핏 보고, 깜짝 놀라 뒤로 물러선다. 그것이 천천히 당신을 향해 돌아선다.
 			<br><br>
 			"<span class="wraith">아름다워. <<pluralise _container.count "그 아이" "그 아이들">>【을를】 안전하게 지켜.</span>" 그것은 눈부신 섬광과 함께 사라진다. <<stress 6>><<gstress>>
-			<<if !["dead","sold"].includes($wraith.offspring)>>
-				<<set $wraith.offspring to "alive">>
+			<<if !["dead","sold"].includes($ivoryWraith.offspring.status)>>
+				<<set $ivoryWraith.offspring.status to "alive">>
 			<</if>>
-			<<if !$wraith.offspringWarning>>
+			<<if !Memories.IvoryWraith.has("toldPcToKeepOffspringSafe")>>
 				<br>
 				창백한 생물을 죽게 내버려두면 어떻게 될지 상상해 본다. <span class="purple">섬뜩한 공포가 등골을 훑는다.</span>
-				<<set $wraith.offspringWarning to true>>
+				<<run Memories.IvoryWraith.add("toldPcToKeepOffspringSafe")>>
 			<</if>>
 		<</if>>
 	<</if>>
@@ -231,7 +231,7 @@
 
 <<widget "luxuryTooltip">>
 	<span class="gold">
-	<<if $phase is "farm" and $farm.parasitebarn gte 2>>
+	<<if $phase is "farm" and $alexFarm.upgrades.parasiteBarn gte 2>>
 		<<if _luxuryTip.length gte 1 and $pregnancyStats.parasiteBook is 3 and !$settings.blindStatsEnabled>>
 			<mouse class="tooltip">최대한 발전된 형태<span><<print _luxuryTip.join("<br>")>></span></mouse>
 		<<else>>
@@ -372,13 +372,9 @@
 			<<set _traumaMulti to 1>>
 		<</if>>
 		<<trauma `30 * _traumaMulti * _container.deadCreatures`>>
-		<<if $wraith.state and $wraithShow>>
-			<<if !$wraithAngerCount>>
-				<<set $wraithAngerCount to 1>>
-			<</if>>
-			<<set _wraithRage to ($wraithAngerCount * 2)>>
-			<<unset $wraithShow>>
-			<<unset $wraithAngerCount>>
+		<<if $ivoryWraith.state and $ivoryWraith.offspring.unpunishedDeaths gte 1>>
+			<<set _wraithRage to ($ivoryWraith.offspring.unpunishedDeaths * 2)>>
+			<<unset $ivoryWraith.offspring.unpunishedDeaths>>
 			등 뒤에서 무언가가 조심스레 목을 움켜쥔다.
 			<br><br>
 			"<span class="wraith">용서할 수 없다. 너도 곧 그 곁으로 가게 될 것이다.</span>" <<stress 12>><<trauma 12>><<ggstress>><<ggtrauma>>
@@ -400,7 +396,7 @@
 	<br><br>
 	최대 수용량은 <<number _container.maxCount>>마리이며, <<if _container.feederName>><span class="gold"><<print window.KR.getFeederNameKr(_container.feederName)>></span> 덕분에 <</if>><<if $pregnancyStats.namesParasitesChild is true>><<pluralise _container.count "아이" "아이들">><<else>>그 <<pluralise _container.count "기생충" "기생충들">><</if>>【은는】 당신이 돌보지 않아도 <<number _container.maxDaysWithoutFood>>일 동안 생존할 수 있다.
 	<<if _container.decorations>>수조 안에는 <<luxuryTooltip>>【이가】 설치되어 있다.<</if>>
-	<<if $phase is "farm" and $farm.parasitebarn gte 2>>축사에는 <<luxuryTooltip>> 장비가 설치되어 있다.<</if>>
+	<<if $phase is "farm" and $alexFarm.upgrades.parasiteBarn gte 2>>축사에는 <<luxuryTooltip>> 장비가 설치되어 있다.<</if>>
 	<!-- For players who had multiple parasite children before the tooltip update -->
 	<<if $pregnancyStats.parasiteTypesSeen.length gte 4 and (!$pregnancyStats.parasiteBook or $pregnancyStats.parasiteBook is 1)>>
 		<<set $pregnancyStats.parasiteBook to 1>>

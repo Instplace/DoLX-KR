@@ -1,3 +1,4 @@
+
 :: Widgets NPC Generation [widget]
 <<widget "generateNPC">>
 	<!-- Args are NPC#(1-6), Status, Pronoun, Gender, Level -->
@@ -182,9 +183,9 @@
 		<<elseif _role.includes("inmate")>>
 			<<npcClothesType $NPCList[_slot] "prison">>
 		<<elseif _role.includes("pirate")>>
-			<<npcClothesType $NPCList[_slot] "docker2">>
+			<<npcClothesName $NPCList[_slot] "docker2">>
 		<<elseif _role.includes("islander")>>
-			<<npcClothesType $NPCList[_slot] "brothelHarness">>
+			<<npcClothesName $NPCList[_slot] "brothelHarness">>
 		<</if>>
 	<</if>>
 
@@ -1227,16 +1228,16 @@
 
 		<!-- NPC strap-on descriptors added: 0.3.6.2 -->
 		/* Other names: anal beads, barbed, ribbed, corkscrew, butt plug, unicorn horn, bovine */
-		<<set $_i to $NPCNameList.indexOf($NPCList[_xx].fullDescription)>>
+		<<set $_namedNpc to C.npc[$NPCList[_xx].fullDescription]>>
 		<<if _args[1]>>
 			<<if $debug is 1>><<run console.log("assign strapon from args", _args[1])>><</if>>
 			<<set $_strapon to _args[1]>>
 			<<setNPCStrapon $NPCList[_xx] $_strapon>>
 			<<set $NPCList[_xx].strapon.temp to true>>
-		<<elseif $_i isnot -1 and $NPCName[$_i].strapons?.length gte 1>>
+		<<elseif $_namedNpc and $_namedNpc.strapons?.length gte 1>>
 			<!-- If the NPC owns at least one strapon, they'll choose one they own and put it on. -->
-			<<if $debug is 1>><<run console.log("assign strapon from collection", $NPCName[$_i].strapons)>><</if>>
-			<<set $_strapon to clone($NPCName[$_i].strapons.random())>>
+			<<if $debug is 1>><<run console.log("assign strapon from collection", $_namedNpc.strapons)>><</if>>
+			<<set $_strapon to clone($_namedNpc.strapons.random())>>
 			<<setNPCStrapon $NPCList[_xx] $_strapon>>
 		<<else>>
 			/* Generate random */
@@ -1273,16 +1274,16 @@
 			
 			<!-- Set up like this for futureproofing -->
 			<<set $NPCList[_xx].strapon to {state:"worn",color:_straponColor,description:$NPCList[_xx].penisdesc,size:$NPCList[_xx].penissize}>>
-			<<if $_i isnot -1>>
+			<<if $_namedNpc>>
 				<!-- Give this named npc this strapon temporarily so that they will use it in future appearances (note: they are removed in the <<day>> widget) -->
 				<<set $NPCList[_xx].strapon.temp to true>>
 				<<set $randomNNPCStraponsToClear to true>>
-				<<if !$NPCName[$_i].strapons or $NPCName[$_i].strapons.length is 0>>
-					<<set $NPCName[$_i].strapons to [$NPCList[_xx].strapon]>>
+				<<if !$_namedNpc.strapons or $_namedNpc.strapons.length is 0>>
+					<<set $_namedNpc.strapons to [$NPCList[_xx].strapon]>>
 				<<else>>
 					<!-- This may not make sense? Why would a strapon be randomly generated if they already had one? -->
-					<<run console.debug("Random strapon added to "+$NPCName[$_i].nam+"'s strapon collection when they already had one")>>
-					<<set $NPCName[$_i].strapons.push($NPCList[_xx].strapon)>>
+					<<run console.debug("Random strapon added to "+$_namedNpc.nam+"'s strapon collection when they already had one")>>
+					<<set $_namedNpc.strapons.push($NPCList[_xx].strapon)>>
 				<</if>>
 			<</if>>
 		<</if>>
@@ -1600,5 +1601,17 @@
 		<<if $player.vaginaExist and !$player.penisExist and $NPCList[$_n].penis is "none">>
 			<<npcstrapon $_n>>
 		<</if>>
+	<</if>>
+<</widget>>
+
+<<widget "danceGenerateAudience">>
+	/* Generate dance audience. 
+	To prevent adding one more variable, favorite dances are linked to traits.
+	This ensures that each NPC likes exactly one of the first four dances available to the player. */
+	<<generatel>>
+	<<if $dance.selected.includes("sexual") and random(1, 3) is 3>>
+		<<set _i to $dance.selected.indexOf("sexual")>>
+		<<set _traits to ["relaxed", "sociable", "brooding", "lecher"]>>
+		<<set $NPCList[$enemyno-1].traits.pushUnique(_traits[_i])>>
 	<</if>>
 <</widget>>

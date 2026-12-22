@@ -1,3 +1,4 @@
+
 :: Museum Look around
 <<set $outside to 0>>
 <<museumAntiqueText>><<museumPaintingText>>
@@ -22,9 +23,9 @@
 <br><br>
 
 <<set _possibleHints to []>>
-<details class="journal" open>
-	<summary class="journal">박물관 아이템</summary>
-	<<if $museum_paintings_intro>>
+<details class="journal" open data-dropdown-id="museumItems">
+	<summary class="journal link-internal"><span class="numbered-label-text">박물관 아이템</span></summary>
+	<<if Memories.Winter.has("askedPcToFindPaintings")>>
 		<span class="gold bold m-2">골동품</span>
 		<br>
 	<</if>>
@@ -60,7 +61,7 @@
 			<</switch>>
 		<</for>>
 	</div>
-	<<if $museum_paintings_intro>>
+	<<if Memories.Winter.has("askedPcToFindPaintings")>>
 		<hr>
 		<span class="gold bold m-2">그림</span>
 		<br>
@@ -135,17 +136,17 @@
 </details>
 
 <<if _possibleHints.length gt 0>>
-	<<if $winterHint is "notGiven">>
-		<<set $winterHint to _possibleHints[random(0,_possibleHints.length - 1)]>>
+	<<if !$museum.antiqueHint>>
+		<<set $museum.antiqueHint to _possibleHints[random(0,_possibleHints.length - 1)]>>
 		<br>
 		주위를 둘러보자 윈터가 다가온다.
 		<br><br>
-		<<print _museumAntiqueText[$winterHint].hint>>
+		<<print _museumAntiqueText[$museum.antiqueHint].hint>>
 		<<if $museumAntiqueJournalHints is undefined>>
 			<<set $museumAntiqueJournalHints to []>>
 		<</if>>
-		<<run $museumAntiqueJournalHints.delete($winterHint)>>
-		<<run $museumAntiqueJournalHints.push($winterHint)>>
+		<<run $museumAntiqueJournalHints.delete($museum.antiqueHint)>>
+		<<run $museumAntiqueJournalHints.push($museum.antiqueHint)>>
 		<br>
 	<</if>>
 <</if>>
@@ -750,6 +751,14 @@
 				key: "Purple Diamond",
 				journal: `"다이아몬드다. 아마 땅속 깊은 곳에 있을 거다."`,
 				icon: "antiques/antique-purple-diamond.png"
+			},
+			"antiqueserpentsknife":{
+				hint: `"플릭 나이프를 둘 자리다." 윈터가 빈 대좌를 가리키며 말한다. "오래된 귀족 가문의 물건이었지. 그 가문은 남들이 진 빚을 거두는 것으로 이름을 날렸다."<br><br><<He>>【은는】 몸을 돌린다. "가문은 사라졌지만, 이 칼만큼은 그 집안을 떠나지 않았을 거라고 장담하지. 그들은 언제나 제 것을 지켰으니까."`,
+				museum: "똬리 튼 뱀 단검이 유리 뒤에 놓여 있다.",
+				name: "똬리 튼 뱀 단검",
+				key: "Coiled Serpent Knife",
+				journal: `"플릭 나이프다. 오래된 귀족 가문의 물건이었다."`,
+				icon: "antiques/antique-serpents-knife.png"
 			}
 		}>>
 	<</if>>
@@ -856,7 +865,8 @@
 				"antiquelantern": "notFound",
 				"antiqueshovelhandle": "notFound",
 				"antiquerustypickaxe": "notFound",
-				"antiquepurplediamond": "notFound"
+				"antiquepurplediamond": "notFound",
+				"antiqueserpentsknife": "notFound"
 			},
 			paintings:{
 				"paintingward": "notFound",
@@ -873,9 +883,6 @@
 				<<set $museumAntiques.museumCount++>>
 			<</if>>
 		<</for>>
-	<</if>>
-	<<if $winterHint is undefined>>
-		<<set $winterHint to "notGiven">>
 	<</if>>
 	<<if $bell_stolen is 1>>
 		<<unset $bell_stolen>>
@@ -1035,6 +1042,9 @@
 	<<if $museumAntiques.antiques.antiquepurplediamond is undefined>>
 		<<set $museumAntiques.antiques.antiquepurplediamond to "notFound">>
 	<</if>>
+	<<if $museumAntiques.antiques.antiqueserpentsknife is undefined>>
+		<<set $museumAntiques.antiques.antiqueserpentsknife to "notFound">>
+	<</if>>
 	<<if $museumAntiques.paintings is undefined>>
 		<<set $museumAntiques.paintings to {
 			"paintingward": "notFound",
@@ -1047,7 +1057,7 @@
 <</widget>>
 
 <<widget "museumClearHint">>
-	<<set $winterHint to "notGiven">>
+	<<unset $museum?.antiqueHint>>
 	<<if $museumAntiqueJournalHints.includes(_args[0])>>
 		<<run $museumAntiqueJournalHints.delete(_args[0])>>
 	<</if>>

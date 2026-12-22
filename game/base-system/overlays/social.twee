@@ -1,3 +1,4 @@
+
 :: Social [widget]
 
 <<widget "social">>
@@ -7,8 +8,8 @@
 			<<script>>
 				/* Black Wolf: keep original behavior, but don't crash if missing */
 				if (C.npc["Black Wolf"]) {
-					if (V.wolfpackharmony != null) C.npc["Black Wolf"].harmony = V.wolfpackharmony;
-					if (V.wolfpackferocity != null) C.npc["Black Wolf"].ferocity = V.wolfpackferocity;
+					if (V.wolfPack.mood.harmony != null) C.npc["Black Wolf"].harmony = V.wolfPack.mood.harmony;
+					if (V.wolfPack.mood.ferocity != null) C.npc["Black Wolf"].ferocity = V.wolfPack.mood.ferocity;
 				}
 				/*data config for non-standard NPCs boxes, allows for different stat configs, custom display data, and dynamic requirements*/
 				T.npcConfig = {
@@ -76,11 +77,11 @@
 						dom : { maxValue : 100 }
 					},
 					"Gwylan" : {
-						important: V.gwylanSeen?.includes("yearning"),
+						important: Memories.Gwylan.has("yearning"),
 						love : { maxValue : (getSpecialSets(sets => sets.shop.includes("forest")).length * 2),
-								activeIcon: V.gwylanSeen?.includes("yearning") ? "img/ui/sym-love-green.png" : "img/ui/sym-love.png",
+								activeIcon: Memories.Gwylan.has("yearning") ? "img/ui/sym-love-green.png" : "img/ui/sym-love.png",
 								color: 'green' },
-						dom : { name : "갈망", activeIcon : "img/ui/sym-yearning.png", requirements : V.gwylanSeen?.includes("yearning"), maxValue : 150, color: 'forest-green' }
+						dom : { name : "갈망", activeIcon : "img/ui/sym-yearning.png", requirements : Memories.Gwylan.has("yearning"), maxValue : 150, color: 'forest-green' }
 					},
 
 					"Mason" : {
@@ -109,7 +110,7 @@
 						dom : { maxValue : 50 }
 					},
 					"Bailey" : {
-						important : V.syndromeBaileyBuild >= 1,
+						important : V.bailey.syndrome.build >= 1,
 						love : { name : "존중", maxValue : 100 },
 						dom : { name : "지배력", activeIcon : "img/ui/sym-dominance-bailey.png", maxValue : 100 },
 						lust : { name : "욕정", maxValue : 100 }
@@ -117,7 +118,7 @@
 					"Ivory Wraith" : {
 						important: true,
 						love: { maxValue: 50 },
-						lust : { name: "집착", activeIcon : (V.wraith && (V.wraith.state == "haunt" || V.wraith.state == "despair") ? "img/ui/sym-obsession-blood.png" : "img/ui/sym-obsession.png"), inactiveIcon : "img/ui/sym-obsession-empty.png", maxValue : 20 }
+						lust : { name: "집착", activeIcon : (["haunt", "despair"].includes(V.ivoryWraith.state) ? "img/ui/sym-obsession-blood.png" : "img/ui/sym-obsession.png"), inactiveIcon : "img/ui/sym-obsession-empty.png", maxValue : 20 }
 					},
 					"Riley" : {
 						love : { maxValue : 50 }
@@ -129,12 +130,12 @@
 
 				/* This list dictates the order that the important NPCs will show up in on the social menu screen */
 				T.importantNpcOrder = ["Ivory Wraith","Robin", "Whitney", "Eden", "Kylar", "Sydney", "Avery", "Great Hawk", "Black Wolf", "Alex", "Poppy"];
-				if (V.gwylanSeen?.includes("yearning")) T.importantNpcOrder.pushUnique("Gwylan");
-				if (V.syndromeBaileyBuild >= 1) T.importantNpcOrder.pushUnique("Bailey");
+				if (Memories.Gwylan.has("yearning")) T.importantNpcOrder.pushUnique("Gwylan");
+				if (V.bailey.syndrome.build >= 1) T.importantNpcOrder.pushUnique("Bailey");
 				T.specialNPCs = [];
 
 				/* this list is sorted */
-				T.importantNPCs = T.importantNpcOrder.map(function(name){ return V.NPCName[V.NPCNameList.indexOf(name)];}).filter(function(x){ return !!x; });
+				T.importantNPCs = T.importantNpcOrder.map(function(name){ return C.npc[name];}).filter(function(x){ return !!x; });
 
 				/* this list is unsorted */
 				T.otherNPCs = V.NPCName.filter(function(npc){return npc && T.importantNpcOrder.indexOf(npc.nam) === -1 && T.specialNPCs.indexOf(npc.nam) === -1;});
@@ -171,7 +172,7 @@
 				<<set _initNPC += _npcData.init>>
 			<</for>>
 			<<for _ik= 0; _ik lt _specialNPCs.length; _ik++>>
-				<<set $_npc to $NPCName[$NPCNameList.indexOf(_specialNPCs[_ik])]>>
+				<<set $_npc to C.npc[_specialNPCs[_ik]]>>
 				<<relation-box $_npc _npcConfig[_specialNPCs[_ik]]>>
 				<<set _initNPC += _npcData.init>>
 			<</for>>
@@ -420,10 +421,11 @@
 			<<if $pirate_rank gte 0>>
 				<<relation-box-simple _pirateBoxConfig>>
 			<</if>>
-				<<relation-box-wolves>>
+			<<relation-box-wolves>>
 
 		</div>
-		<<if $farm_stage gte 2>>
+
+		<<if $alexFarm.stage gte 2>>
 			<<silently>>
 				/* Farm Animals */
 				/* Farm animal gender words reflect each species' own beast male chance. */
@@ -460,7 +462,7 @@
 					5 to 19		: Trust
 					20 to 30	: Respect
 					 -->
-				<<set _farmHorseRepConfig = { currentValue: $farm.beasts.horses, preText: `${monsterChanceForType("horse") === 100 && (V.hallucinations >= 1 || !monsterHallucinationsOnlyForType("horse")) ? '켄타우로스들' : '말들'}【은는】 당신을 `, postText: '', states: [
+				<<set _farmHorseRepConfig = { currentValue: $alexFarm.animalRespect.horses, preText: `${monsterChanceForType("horse") === 100 && (V.hallucinations >= 1 || !monsterHallucinationsOnlyForType("horse")) ? '켄타우로스들' : '말들'}【은는】 당신을 `, postText: '', states: [
 					{ requiredValue: -100, color: 'pink', description: '육변기로 본다.'},
 					{ requiredValue: -20, color: 'purple', description: '존중하지 않는다.'},
 					{ requiredValue: -5, color: '', description: '경계한다.'},
@@ -468,7 +470,7 @@
 					{ requiredValue: 20, color: 'green', description: '존중한다.'}
 				]}>>
 				/*Pigs*/
-				<<set _farmPigRepConfig = { currentValue: $farm.beasts.pigs, preText: `${monsterChanceForType("pig") === 100 && (V.hallucinations >= 1 || !monsterHallucinationsOnlyForType("pig")) ? '돼지 ' + ({boys: '소년들', girls: '소녀들'}[_pigPeople] ?? '수인들') : '돼지들'}【은는】 당신을 `, postText: '', states: [
+				<<set _farmPigRepConfig = { currentValue: $alexFarm.animalRespect.pigs, preText: `${monsterChanceForType("pig") === 100 && (V.hallucinations >= 1 || !monsterHallucinationsOnlyForType("pig")) ? '돼지 ' + ({boys: '소년들', girls: '소녀들'}[_pigPeople] ?? '수인들') : '돼지들'}【은는】 당신을 `, postText: '', states: [
 					{ requiredValue: -100, color: 'pink', description: '육변기로 본다.'},
 					{ requiredValue: -20, color: 'purple', description: '존중하지 않는다.'},
 					{ requiredValue: -5, color: '', description: '경계한다.'},
@@ -476,7 +478,7 @@
 					{ requiredValue: 20, color: 'green', description: '존중한다.'}
 				]}>>
 				/*Cattle*/
-				<<set _farmCattleRepConfig = { currentValue: $farm.beasts.cattle, preText: `${monsterChanceForType("cow") === 100 && (V.hallucinations >= 1 || !monsterHallucinationsOnlyForType("cow")) ? ({bullboys: '불보이들', cowgirls: '카우걸들'}[_cowpeople] ?? '카우걸과 불보이들') : '소들'}【은는】 당신을 `, postText: '', states: [
+				<<set _farmCattleRepConfig = { currentValue: $alexFarm.animalRespect.cattle, preText: `${monsterChanceForType("cow") === 100 && (V.hallucinations >= 1 || !monsterHallucinationsOnlyForType("cow")) ? ({bullboys: '불보이들', cowgirls: '카우걸들'}[_cowpeople] ?? '카우걸과 불보이들') : '소들'}【은는】 당신을 `, postText: '', states: [
 					{ requiredValue: -100, color: 'pink', description: '귀찮은 존재로 본다.'},
 					{ requiredValue: -20, color: 'purple', description: '존중하지 않는다.'},
 					{ requiredValue: -5, color: '', description: '경계한다.'},
@@ -484,7 +486,7 @@
 					{ requiredValue: 20, color: 'green', description: '존중한다.'}
 				]}>>
 				/*Dogs*/
-				<<set _farmDogRepConfig = { currentValue: $farm.beasts.dogs, preText: `${monsterChanceForType("dog") === 100 && (V.hallucinations >= 1 || !monsterHallucinationsOnlyForType("dog")) ? '개 ' + ({boys: '소년들', girls: '소녀들'}[_dogPeople] ?? '수인들') : '개들'}【은는】 당신을 `, postText: '', states: [
+				<<set _farmDogRepConfig = { currentValue: $alexFarm.animalRespect.dogs, preText: `${monsterChanceForType("dog") === 100 && (V.hallucinations >= 1 || !monsterHallucinationsOnlyForType("dog")) ? '개 ' + ({boys: '소년들', girls: '소녀들'}[_dogPeople] ?? '수인들') : '개들'}【은는】 당신을 `, postText: '', states: [
 					{ requiredValue: -100, color: 'pink', description: '육변기로 본다.'},
 					{ requiredValue: -20, color: 'purple', description: '존중하지 않는다.'},
 					{ requiredValue: -5, color: '', description: '경계한다.'},
@@ -496,9 +498,9 @@
 				<<set _farmCattleBoxConfig =	{ name: "소",	icon : "img/misc/icon/cow.png", description : '<<relation-text _farmCattleRepConfig>>'}>>
 				<<set _farmDogBoxConfig =		{ name: "개",		icon : "img/misc/icon/dog.png", description : '<<relation-text _farmDogRepConfig>>'}>>
 
-				<<if $farm_stage gte 5>>
+				<<if $alexFarm.stage gte 5>>
 					/* Farm Sabotage */
-					<<set _farmSabotageConfig = { currentValue: $farm.aggro, states: [
+					<<set _farmSabotageConfig = { currentValue: $alexFarm.remyEncroachment, states: [
 						{ requiredValue: 0, color: 'green', description: '농장은 평화롭다.'},
 						{ requiredValue: 1, color: 'teal', description: '낯선 사람들이 농장을 주시하는 것이 목격되었다.'},
 						{ requiredValue: 10, color: 'lblue', description: '농장 주변에서 침입 흔적이 발견되었다.'},
@@ -518,7 +520,7 @@
 				<<relation-box-simple _farmPigBoxConfig>>
 				<<relation-box-simple _farmCattleBoxConfig>>
 				<<relation-box-simple _farmDogBoxConfig>>
-				<<if $farm_stage gte 5>>
+				<<if $alexFarm.stage gte 5>>
 				<<relation-box-simple _farmSabotageBoxConfig>>
 				<</if>>
 			</div>
@@ -611,14 +613,14 @@
 				<<set _businessFameConfig =			{ currentValue: $fame.business,			preText: '사업:',		flavorText: '사업가',		states: _inverseFameStates }>>
 				<<set _socialFameConfig =			{ currentValue: $fame.social,			preText: '사교:',		flavorText: '아첨꾼',		states: _inverseFameStates }>>
 				<<set _modelFameConfig =			{ currentValue: $fame.model,			preText: '모델:',		flavorText: '자랑꾼',			states: _inverseFameStates }>>
-				<<set _overallFameConfig = { currentValue: fameTotal(), preText: '종합:', flavorText: '', states: [
+				<<set _overallFameConfig = { currentValue: Fame.total(), preText: '종합:', flavorText: '', states: [
 					{ requiredValue: 0, color: 'green', description: ' 알려지지 않음'},
 					{ requiredValue: 100, color: 'teal', description: ' 무명'},
 					{ requiredValue: 500, color: 'lblue', description: ' 조금 알려짐'},
 					{ requiredValue: 1000, color: 'blue', description: ' 알려짐'},
 					{ requiredValue: 2000, color: 'purple', description: ' 잘 알려짐'},
 					{ requiredValue: 3000, color: 'pink', description: ' 유명함'},
-					{ requiredValue: 4000, color: fameSum('business', 'good', 'social', 'model') > 4000 ? 'green' : 'red', description: fameSum('business', 'good', 'social', 'model') > 4000 ? ' 명망 높음' : ' 악명 높음' }
+					{ requiredValue: 4000, color: Fame.sum('business', 'good', 'social', 'model') > 4000 ? 'green' : 'red', description: Fame.sum('business', 'good', 'social', 'model') > 4000 ? ' 명망 높음' : ' 악명 높음' }
 				]}>>
 
 				<<set _sexFameBoxConfig =			{ description : '<<relation-text _sexFameConfig>>' }>>

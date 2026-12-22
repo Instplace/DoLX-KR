@@ -1462,6 +1462,14 @@ window.savedOnDoLXAtOrBefore = function (version) {
 
 <<widget "xchange-loadinit">>
 	<<run setup.xchangeRunLoadCompat()>>
+	<<if $wardrobes?.inventory?.name is "Player inventory">>
+		<<set $wardrobes.inventory.name to "Handbag">>
+	<</if>>
+	<<for _cursedSlot, _cursedWorn range $worn>>
+		<<if _cursedWorn.cursed is 1 and _cursedWorn.name is "naked">>
+			<<set _cursedWorn.cursed to 0>>
+		<</if>>
+	<</for>>
 	/* Older Gwylan requests copied missing mod catalogue slots as "none". */
 	<<if $gwylan?.request?.event is "clothing">>
 		<<run $gwylan.request.items?.forEach(item => {
@@ -1569,14 +1577,14 @@ window.savedOnDoLXAtOrBefore = function (version) {
 		<</if>>
 	<</if>>
 	/* The wraith's body roll used to be keyed on its NPC init flag. Record whether a save already rolled one before anything below can set that flag, or an established wraith would be rerolled into a different body. */
-	<<if $wraith and $wraith.bodyGenerated is undefined>>
-		<<set $wraith.bodyGenerated to (C.npc["Ivory Wraith"].init is 1)>>
+	<<if $ivoryWraith and $ivoryWraith.bodyGenerated is undefined>>
+		<<set $ivoryWraith.bodyGenerated to (C.npc["Ivory Wraith"].init is 1)>>
 	<</if>>
 	/* Breaking free of the wraith's possession skipped setting $wraithIntro, so saves that resisted their first encounter never unlocked its social tab card. Backfill for anyone who has demonstrably met it. */
 	<<if !$xchange.backComp.wraithIntroSocial>>
 		<<set $xchange.backComp.wraithIntroSocial to true>> /* delete later */
-		<<if $wraith.seen gte 1 or $wraith.possessCount gte 1 or C.npc["Ivory Wraith"].init is 1>>
-			<<set $wraithIntro to true>>
+		<<if $ivoryWraith.timesMetPc gte 1 or $ivoryWraith.timesPossessedPc gte 1 or C.npc["Ivory Wraith"].init is 1>>
+			<<run Memories.IvoryWraith.add("firstEncounter")>>
 			/* Possessions that never generated the wraith leave the named NPC uninitialised, which hides its social card regardless of the intro flag. */
 			<<if C.npc["Ivory Wraith"].init isnot 1>>
 				<<initnpc "Ivory Wraith">>
@@ -1668,7 +1676,7 @@ window.savedOnDoLXAtOrBefore = function (version) {
 		<<set $dolxSageHatRelocked to true>> /* delete later */
 		<<run (() => {
 			const hat = Array.isArray(V.specialClothes) && V.specialClothes.find(c => c.name === "sage witch hat");
-			if (hat && hat.unlocked === 3 && !V.gwylanSeen?.includes("ritual_sex")) hat.unlocked = 0;
+			if (hat && hat.unlocked === 3 && !Memories.Gwylan.has("ritualSex")) hat.unlocked = 0;
 		})()>>
 	<</if>>
 
@@ -1737,7 +1745,7 @@ window.savedOnDoLXAtOrBefore = function (version) {
 	/* One-time repair for Bailey's cursed collar.
 	If Stockholm is inactive, unlock the collar so old saves cannot get stuck with it permanently fixed. */
 	<<if !$dolxBaileyCollarUnfixed2 and $worn isnot undefined and $worn.neck isnot undefined>>
-		<<if $syndromeBailey isnot true>>
+		<<if $bailey.syndrome.active isnot true>>
 			<<if $worn.neck.name is "Bailey's collar" and $worn.neck.cursed is 1>>
 				<<set $worn.neck.cursed to 0>>
 			<</if>>

@@ -106,7 +106,7 @@ function humanChildDaytimeExtras(toySets, donor, child) {
 	}
 	if (toySets.includes("clown")) activity.push("clown");
 	// DoLX: Robin only plays with the children being raised at home.
-	if (T.robin_location === "orphanage" && child.development.location === "home") activity.push("Robin");
+	if (getRobinLocation() === "orphanage" && child.development.location === "home") activity.push("Robin");
 	if (donor === "Ivory Wraith") {
 		wikifier("rngWraith", 1);
 		if (T.wraithEvent) activity.push("Wraith");
@@ -120,7 +120,6 @@ function humanChildActivity(childId) {
 
 	const donor = getPregnancyOf(child).donor;
 	const toySets = gatherToySets();
-	statusCheck("Robin");
 	let activity = [];
 
 	if (Time.dayState === "night") {

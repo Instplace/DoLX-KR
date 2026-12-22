@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-expressions */
 /*
 	The main purpose for this jQuery plugin was to enable tooltips for dynamically created elements, by using jQuery
 	However, I also added a [tooltip] attribute to be used with an html element, which is more flexible than the old tooltip.

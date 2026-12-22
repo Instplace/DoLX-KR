@@ -5,7 +5,7 @@ function hospitalContactAvailable(name) {
 	if (!isPossibleLoveInterest(name)) return false;
 	switch (name) {
 		case "Robin":
-			return !V.robinmissing;
+			return V.robin.punishment.current === "none";
 		case "Whitney":
 			return ["active", "rescued"].includes(C.npc.Whitney.state);
 		case "Kylar":

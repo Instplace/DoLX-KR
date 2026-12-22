@@ -1,3 +1,4 @@
+
 :: StoryInit
 /* This passage runs EVERY time the page is opened or refreshed, not just when a new game is started */
 /* This passage ALWAYS runs BEFORE story variables are loaded, meaning EVERY variable is undefined. Checking if they are undefined WILL NOT WORK. */
@@ -128,6 +129,9 @@
 		reflections: true,
 		fahrenheit: false,
 		clothingReplacementWarning: false,
+		traitFilterMatch: "all",
+		listboxOutfitsEnabled: _globalGeneralDefaults.listboxOutfitsEnabled or false,
+		highlightReminders: _globalGeneralDefaults.highlightReminders or false,
 	}>>
 	<<run importSettingsWalk(settingsObjects("general").options, Object.assign({}, T.globalGeneralDefaults, T.globalThemeDefaults), V.options)>>
 	<<if $options.theme is undefined>>
@@ -150,23 +154,25 @@
 
 	<<if $objectVersion is undefined>>
 		<<set $objectVersion to {
-			"updateClothes": 85,
-			"specialClothes": 22,
+			"updateClothes": 87,
+			"specialClothes": 23,
 			"feats": 2,
 			"wardrobes": 19,
-			"customColors": 4,
+			"customColors": 5,
 			"uncomfortable": 2,
 			"chastity": 3,
-			"skinColor": 1,
+			"skinTone": 1,
 			"pregnancyObjectRepair": 2,
-			"museumAntiques": 20,
+			"museumAntiques": 22,
 			"npcClothes": 1,
 			"animations": 1,
-			"foodstuff": 8,
-			"npcPregnancyGenderChange" : 1,
-			"penisFix" : 1,
+			"foodstuff": 9,
+			"npcPregnancyGenderChange": 1,
+			"penisFix": 1,
 			"pregnancyRecords": 1,
 			"childEyeColour": 1,
+			"hairFix": 2,
+			"earSlime": 2,
 		}>>
 	<</if>>
 
@@ -212,6 +218,7 @@
 			handholding: true,
 			kiss: true
 		},
+		heldHandsWith: [],
 		bodyTemperature: 37,
 		skin: {
 			color: "light",
@@ -267,7 +274,7 @@
 	<<set $npc to []>>
 	<<set $npcnum to []>>
 	<<set $npcrow to []>>
-	<<set $dancelocation to 0>>
+	<<set $dancelocation to "">>
 	<<set $alarm to 0>>
 	<<set $finish to 0>>
 	<<set $id to 0>>
@@ -327,24 +334,12 @@
 		snake: {monsterChance: 50, hallucinationsOnly: true, maleChance: 50, maleChanceMale: 50, maleChanceFemale: 50, maleChanceSplit: false, bestiality: "on", victimsAlwaysMonster: false},
 	}>>
 	<<set $deviancy to 0>>
-	<<set $baileydefeated to 0>>
-	<<set $baileydefeatedlewd to 0>>
-	<<set $baileydefeatedchain to 0>>
-	<<set $baileyRefusedToPay to 0>>
-	/* Dupicate stats are intentional to use as a potential gameplay mode */
-	<<set $baileyRefusedToPayTotal to 0>>
-	<<set $baileyRefusedToPayTotalStat to 0>>
-	<<set $soldCount to 0>>
-	<<set $bailey_confiscation to null>>
-	<<set $bailey_confiscation_lost to 0>>
-	<<set $robinmoney to 300>>
 	<<set $robinGivenTotal to 0>>
 	<<run ensureRobinStand()>>
 	<<set $settings.allureModifier to 1>>
 	<<set $settings.allureIgnoresFame to false>>
 	<<set $speechcycle to 0>>
 	<<set $npcspeechcycle to 0>>
-	<<set $museuminterest to 0>>
 	<<set $orphan_hope to 0>>
 	<<set $orphan_reb to 0>>
 	<<set $masochism to 0>>
@@ -358,7 +353,6 @@
 	<<set $home_event_ward_timer to 3>>
 	<<set $home_event_ward_count to 0>>
 	<<set $hoursGoneFromHome to 0>>
-	<<resetEarSlime>>
 	<<set $lactating to 0>>
 	<<set $lactation_pressure to 0>>
 	<<set $milk_amount to 30>>
@@ -389,7 +383,6 @@
 	<<set $swimall to 0>>
 	<<set $garden_flowers_intro to 1>>
 	<<set $eden_plot_intro to 1>>
-	<<set $wolf_plot_intro to 1>>
 	<<set $asylum_plot_intro to 1>>
 	<<set $plots to {
 		"garden": [],
@@ -416,8 +409,6 @@
 	<<set $stat_lurkers_captured to 0>>
 	<<set $stat_aphrodisiacs_sold to 0>>
 	<<set $stat_panties_stolen to 0>>
-	<<set $farm_shift to 0>>
-	<<set $cattle_milked to 0>>
 	<<set $masseur_stat to 0>>
 	<<set $machine_stat to 0>>
 	<<set $wild_plant_stat to 0>>
@@ -561,7 +552,6 @@
 	<<set $sexavoid to 1>>
 	<<set $molestavoid to 1>>
 	<<set $rescued to 0>>
-	<<set $baileyhospital to 0>>
 	<<set $squidcount to 0>>
 	<<set $no_underwear to 0>>
 
@@ -685,10 +675,17 @@
 	<<set $hypnosisTimers to {}>>
 	<<set $town_projects to {}>>
 
-	<<set $danceaction to 0>>
-	<<set $danceactiondefault to 0>>
 	<<set $dancestat to 0>>
 	<<set $dancing to 0>>
+	<<set $dance to {
+		action: 0,
+		actionDefault: 0,
+		known: ["cool"],
+		selected: ["cool"],
+		presets: [[], [], [], []],
+		transformation: []
+	}>>
+	
 	<<set $pullaway to 0>>
 	<<set $novaginal to 0>>
 	<<set $noanal to 0>>
@@ -796,7 +793,7 @@
 	<<set $audiencearousal to 0>>
 	<<set $audiencemod to 1>>
 	<<set $venuemod to 1>>
-	<<set $danceevent to 0>>
+	<<set $dance.event to 0>>
 	<<set $dancephysique to 0>>
 	<<set $hypnotised to 0>>
 	<<set $pillsConsumed to 0>>
@@ -820,7 +817,6 @@
 		good: 0,
 		business: 0,
 		scrap: 0,
-		pimp: 0,
 		social: 0,
 		model: 0,
 		pregnancy: 0,
@@ -857,8 +853,6 @@
 	<<set $water to 0>>
 	<<set $foresthunt to 0>>
 	<<set $forestHunter to "">>
-	<<set $wolfpacktrust to 0>>
-	<<set $wolfpackfear to 0>>
 	<<set $sea to 0>>
 
 	<<set $penilechastityparasite to 0>>
@@ -984,8 +978,8 @@
 	<<set $oxygen to 1200>>
 	<<set $suffocating to 0>>
 	<<set $hallucinogen to 0>>
-	<<set $antiquemoney to 0>>
-	<<set $antiquemoneyhistory to 0>>
+	<<set $antiqueMoney to 0>>
+	<<set $antiqueMoneyHistory to 0>>
 	<<set $alluretest to 0>>
 	<<set $catStance to "none">>
 
@@ -1140,20 +1134,24 @@
 		"colorSet":null,
 		"secColor":"black",
 		"secColorSet":null,
-		"disableReturn": false,
-		"alwaysBackToShopButton": false,
-		"noHelp": false,
-		"noTraits": false,
-		"highContrast": false,
+		"stayOnItemAfterBuying": false,
+		"alwaysShowBackToShop": false,
+		"hideHelp": false,
+		"hideTraits": false,
+		"highContrastEnabled": false,
 		"mannequinGender": "same",
-		"mannequinGenderFromClothes": false,
+		"useClothingGenderForMannequin": false,
 		"colourItems": "random",
-		"compactMode": false,
+		"compactModeEnabled": false,
+		"hideUnavailable": false,
+		"hideAvailable": false,
 	}>>
 
 	<<set $wardrobeDefaults to {
 		"showTraits": false,
-		"extraInfo": false,
+		"showExtraInfo": false,
+		"sort": { property: "none", isDescending: false },
+		"itemsPerPage": 20,
 	}>>
 
 	<<initAllNNPCVirginities>>
@@ -1168,8 +1166,6 @@
 	<<initEstatePersistent>>
 
 	<<set $modeloptionsOverride to {}>>
-	<<set $wraith to {"state": "", "init": 0}>>
-	<<set $necklaceThief to "">>
 
 	<<set $world_corruption_soft to 0>>
 	<<set $world_corruption_hard to 2>>
@@ -1187,4 +1183,9 @@
 	<<set $travelSpeed to "normally">>
 
 	<<set $collapsedRelationBoxes to []>>
+	<<set $collapsedDropdowns to []>>
+
+	<<set $avery_helicopter to { timer: 0 }>>
+
+	<<set $extendedStats to true>>
 <</widget>>

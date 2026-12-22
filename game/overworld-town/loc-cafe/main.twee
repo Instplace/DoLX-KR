@@ -1,3 +1,4 @@
+
 :: Ocean Breeze
 
 <<set $outside to 0>><<set $location to "cafe">><<effects>>
@@ -117,7 +118,7 @@
 	<<link [[다음|Ocean Breeze]]>><</link>>
 	<br>
 
-<<elseif !$daily.earSlimeOceanBreezeCafeEat and Time.openingHours() and $exposed lt 1 and !$daily.cafeEaten and setup.inflation.canAfford(200, "cafe") and numberOfEarSlime() and ((earSlimeMakingMundaneRequests() and random(0,100) gte 90) or random(0,100) gte 96)>>
+<<elseif !$daily.earSlime.oceanBreezeCafeEat and Time.openingHours() and $exposed lt 1 and !$daily.cafeEaten and setup.inflation.canAfford(200, "cafe") and numberOfEarSlime() and ((earSlimeMakingMundaneRequests() and random(0,100) gte 90) or random(0,100) gte 96)>>
 	<<set _cafeOptions to []>>
 	<<if setup.inflation.canAfford(200, "cafe")>>
 		<<run _cafeOptions.push("coffee")>>
@@ -139,8 +140,8 @@
 	<<if setup.inflation.canAfford(5000, "cafe")>>
 		<<run _cafeOptions.push("deluxe cream bun")>>
 	<</if>>
-	<<set $daily.earSlimeOceanBreezeCafeEat to _cafeOptions.random()>>
-	<span @class="$earSlime.startedThreats ? 'lewd' : 'lblue'">머릿속의 <<slimeWord>>【이가】 $daily.earSlimeOceanBreezeCafeEat【을를】 먹으라고 명령하는 것이 느껴진다.</span>
+	<<set $daily.earSlime.oceanBreezeCafeEat to _cafeOptions.random()>>
+	<span @class="$earSlime.startedThreats ? 'lewd' : 'lblue'">머릿속의 <<slimeWord>>【이가】 $daily.earSlime.oceanBreezeCafeEat【을를】 먹으라고 명령하는 것이 느껴진다.</span>
 	그것은 따를 경우 보상을 약속하고,<<if $earSlime.startedThreats>> 거부할 경우 결과를 감당해야 할 거라며 협박한다<</if>>.
 	<br><br>
 
@@ -198,7 +199,7 @@
 			<<if pcAreArmsBound("both")>>
 				<span class="red">양팔이 모두 묶여 있다</span>, 그래서 셰프로 일할 수 없다.
 			<<else>>
-				<<skinicon "chef">><<link "셰프로 일한다 (1:00)" `kylarCafeAvailable() && $daily.kylarCafe === "pending" ? "Kylar Cafe Visit Chef" : "Chef Work"`>><<unset $kylar_action>><</link>>
+				<<skinicon "chef">><<link "셰프로 일한다 (1:00)" `kylarCafeAvailable() && $daily.kylarCafe === "pending" ? "Kylar Cafe Visit Chef" : "Chef Work"`>><<unset $kylar.visit.lastAction>><</link>>
 			<</if>>
 			<br>
 		<</if>>
@@ -209,13 +210,12 @@
 		<<if pcAreArmsBound("both")>>
 			<span class="red">양팔이 모두 묶여 있다</span>, 그래서 <<pwaitress>>【으로로】 일할 수 없다.
 		<<else>>
-			<<skinicon "waiter">><<link "<<pwaitress>>【으로로】 일한다 (1:00)" `kylarCafeAvailable() && $daily.kylarCafe === "pending" ? "Kylar Cafe Visit" : "Ocean Breeze Work"`>><<unset $kylar_action>><<set $tablesservedstat += random(10,30)>><</link>>
+			<<skinicon "waiter">><<link "<<pwaitress>>【으로로】 일한다 (1:00)" `kylarCafeAvailable() && $daily.kylarCafe === "pending" ? "Kylar Cafe Visit" : "Ocean Breeze Work"`>><<unset $kylar.visit.lastAction>><<set $tablesservedstat += random(10,30)>><</link>>
 		<</if>>
 		<br>
 	<</if>>
 
 	<<if gwylanSchedule() is "cafe" and Time.openingHours() and $exposed lt 1>>
-		<<run statusCheck("Gwylan")>>
 		<<if _gwylanStatus?.includes("met")>>
 			<<if getRobinLocation() is "cafe">>
 				<br>
@@ -380,7 +380,7 @@
 <<set $outside to 0>><<set $location to "cafe">><<effects>>
 <<set $oceanbreezejoboffer to 1>>
 <<npc Sam>><<person1>>
-당신은 카운터 뒤에 있는 과체중의 <<personsimple>>에게 다가간다. <<He>>【이가】 당신을 보고 미소 짓는다.
+당신은 카운터 뒤에 있는 과체중의 <<personSimple>>에게 다가간다. <<He>>【이가】 당신을 보고 미소 짓는다.
 "이런 귀염둥이가 다 있네! 뭘 원하니?"
 <br><br>
 
@@ -423,7 +423,7 @@
 :: Ocean Breeze Ask Again
 <<set $outside to 0>><<set $location to "cafe">><<effects>>
 
-<<npc Sam>><<person1>>당신은 카운터 뒤에 있는 과체중의 <<personsimple>>에게 다가간다. <<He>>【이가】 당신을 보고 미소 짓는다.
+<<npc Sam>><<person1>>당신은 카운터 뒤에 있는 과체중의 <<personSimple>>에게 다가간다. <<He>>【이가】 당신을 보고 미소 짓는다.
 "다시 왔구나! 마음이 바뀌었니?"
 <br><br>
 
@@ -440,9 +440,9 @@
 <<set C.npc.Sam.love = Math.clamp(C.npc.Sam.love, -50, 50)>>
 <<set _gwylanLocation to gwylanSchedule()>>
 
-<<if (_gwylanLocation is "walking_to_cafe" or _gwylanLocation is "sulking") and $gwylan_cafe_intro and !$daily.gwylan.cafe>>
+<<if (_gwylanLocation is "walking_to_cafe" or _gwylanLocation is "sulking") and Memories.Gwylan.has("cafeSeen") and !$daily.gwylan.cafe>>
 	<<set $daily.gwylan.cafe to true>>
-	<<if $gwylanSeen?.includes("cafe") and C.npc.Gwylan.love gte 30>>
+	<<if Memories.Gwylan.has("cafeIntro") and C.npc.Gwylan.love gte 30>>
 		당신은 그윌란을 위해 계산대 옆에 <<seagullFood>> 한 접시를 두고 근무를 시작한다.
 		<<if _gwylanLocation is "sulking">>
 			<span class="red"><<nnpc_He "Gwylan">>【은는】 나타나서 가져가지 않았다.</span>
@@ -453,10 +453,9 @@
 	<br><br>
 <</if>>
 
-<<if !$gwylan_cafe_intro and ["cafe", "walking_to_cafe"].includes(_gwylanLocation)>>
+<<if !Memories.Gwylan.has("cafeSeen") and ["cafe", "walking_to_cafe"].includes(_gwylanLocation)>>
 	<<npc Gwylan 1>><<npc Sam 2>><<person1>>
 	<<set $daily.gwylan.cafe to true>>
-	<<run statusCheck("Gwylan")>>
 	테이블을 서빙하던 중, 계산대 근처에 아무도 가져가지 않은 <<seagullFood>> 한 접시가 놓여 있는 것을 발견한다.
 	<br><br>
 
@@ -472,7 +471,7 @@
 		<</if>>
 	<</if>>
 
-	<<if $gwylanSeen?.includes("cafe")>>
+	<<if Memories.Gwylan.has("cafeIntro")>>
 		<<He>>【은는】 카운터 위에 지폐 몇 장과 동전 몇 개를 동전 크기별로 쌓아 깔끔하게 놓는다.
 		<<He>>【은는】 당신을 알아보고 미소를 지으며 손을 흔든 뒤 접시를 가져간다.
 		<<if _gwylanLocation is "cafe">>
@@ -490,7 +489,7 @@
 	<</if>>
 	<br><br>
 
-	<<if $gwylanSeen?.includes("cafe")>>
+	<<if Memories.Gwylan.has("cafeIntro")>>
 		"우리 작은 갈매기가 친구를 찾았나 보네,"
 	<<else>>
 		"저 애는 그냥 우리 작은 갈매기야,"
@@ -530,7 +529,7 @@
 			<br>
 		<</addinlineevent>>
 	<</if>>
-	<<if robinCafeShiftNow() and $robinCafe.seen.shortage and !$robinCafe.seen.shortageMilk and ($robinromance is 1 or $robinsexfriend) and C.npc.Robin.trauma lt 60>>
+	<<if robinCafeShiftNow() and $robinCafe.seen.shortage and !$robinCafe.seen.shortageMilk and ($robin.romance or $robinsexfriend) and C.npc.Robin.trauma lt 60>>
 		<!-- A follow-up one-off event, once the shortage panic is a familiar problem and Robin trusts the PC with more than the till. -->
 		<<addinlineevent "robin_cafe_shortage_milk" 6>>
 			<<set $robinCafe.seen.shortageMilk to true>>
@@ -550,27 +549,27 @@
 		<</addinlineevent>>
 	<</if>>
 
-	<<if !$weekly.robinCafeVisit and C.npc.Robin.init gte 1 and $robinmissing is 0 and !robinCafeShiftNow() and !["school", "sleep"].includes(getRobinLocation())>>
-		<<set $weekly.robinCafeVisit to true>>
-		<<if _gwylanLocation is "cafe" and $gwylanSeen?.includes("cafe") and $gwylan_cafe_intro and $gwylan?.robin gte 5>>
+	<<if !$weekly.robin.hadCafeVisitChance and C.npc.Robin.init gte 1 and $robin.punishment.current is "none" and !robinCafeShiftNow() and !["school", "sleep"].includes(getRobinLocation())>>
+		<<set $weekly.robin.hadCafeVisitChance to true>>
+		<<if _gwylanLocation is "cafe" and Memories.Gwylan.has("cafeIntro") and Memories.Gwylan.has("cafeSeen") and $gwylan?.robinInterest gte 5>>
 			<<addinlineevent "robin_cafe_gwylan" 4>>
 				<<npc Robin 1>><<npc Gwylan 2>><<person1>>
 				이전 손님이 떠난 테이블을 치우고 있을 때, 눈 한쪽 구석에 익숙한 얼굴이 보인다. 로빈이다. <<person1>><<He>>【은는】 발코니의 한 테이블에 앉아 누군가와 이야기하고 있다.
 				<br><br>
 
 				<<if C.npc.Robin.trauma gte 40>>
-					<<set $gwylanSeen.pushUnique("robin_cafe_trauma")>>
+					<<run Memories.Gwylan.add("robinCafeTrauma")>>
 					<<gwylanRobin 3 25>>
 					로빈이 속삭이듯 말해서 그들의 대화를 제대로 들을 수 없다.
 					다른 사람을 보려고 목을 길게 뺀다. 그윌란이다. 로빈의 이야기를 듣는 <<person2>><<his>> 얼굴에는 슬픔과 매혹이 뒤섞인 표정이 떠올라 있다.
 					<br><br>
 
 					<<generateRole 2 0 "waiter/waitress">>
-					한 <<person3>><<personsimple>>【이가】 그들에게 다가가 로빈에게 말한다. "자리를 옮기는 걸 봤어, 꼬마야. 미안하지만, 그래도 뭔가를 사야 해. 회사 방침이거든. 우리는 장사를 하는—"
+					한 <<person3>><<personSimple>>【이가】 그들에게 다가가 로빈에게 말한다. "자리를 옮기는 걸 봤어, 꼬마야. 미안하지만, 그래도 뭔가를 사야 해. 회사 방침이거든. 우리는 장사를 하는—"
 					<br><br>
 
 					<<person1>>
-					"<<He>>【은는】 내 일행이야," 그윌란이 말을 끊는다. "<<He>>【은는】 내가 평소에 먹는 걸로 할 거야. 이제, 제발, 중요한 이야기를 방해하고 있잖아." <<person2>><<He>>【은는】 <<person3>><<personsimple>>에게 손을 흔들어 쫓아내고, 그 사람은 어깨를 으쓱한다.
+					"<<He>>【은는】 내 일행이야," 그윌란이 말을 끊는다. "<<He>>【은는】 내가 평소에 먹는 걸로 할 거야. 이제, 제발, 중요한 이야기를 방해하고 있잖아." <<person2>><<He>>【은는】 <<person3>><<personSimple>>에게 손을 흔들어 쫓아내고, 그 사람은 어깨를 으쓱한다.
 					<br><br>
 
 					"나-나는 그거 살 돈이 없어." 로빈이 말한다.
@@ -584,11 +583,11 @@
 
 					남은 근무 시간은 별일 없이 지나간다. <<income `animalTfIncome(1200, "cat")` "cafeWaiter" true>>【을를】 벌었다.
 				<<else>>
-					<<set $gwylanSeen.pushUnique("robin_cafe")>>
+					<<run Memories.Gwylan.add("robinCafe")>>
 					<<gwylanRobin 1 25>>
 					<<set $gwylan.timer.lastSeen to Time.date.timeStamp>>
 					그윌란이다. 그들의 대화를 엿듣는다.
-					<<if $robinromance gte 1 and $rng gte 51>>
+					<<if $robin.romance and $rng gte 51>>
 						<<if C.npc.Robin.dom gte 50>>
 							"예전에는 정말 무력하게 느껴졌는데, <<pshe "Robin">>【은는】 나를... 덜 작게 느껴지게 해줘? 적절한 단어를 못 찾겠어,"
 						<<else>>
@@ -622,9 +621,9 @@
 					남은 근무 시간은 별일 없이 지나간다.
 					<<set $tipmod to 0.2>><<tipset "serving">>
 					<<set $tip += 1200>>
-					<<if $robinmoney gte 5>>
+					<<if $robin.money.savings gte 5>>
 						<<set $tip += 500>>
-						<<set $robinmoney -= 5>>
+						<<set $robin.money.savings -= 5>>
 						그윌란과 로빈 둘 다 당신에게 팁을 남겼다. <<tipreceive "cafeWaiter">>
 					<<else>>
 						그윌란이 당신에게 팁을 남겼다. <<tipreceive "cafeWaiter">>
@@ -640,16 +639,16 @@
 				<<if C.npc.Robin.trauma gte 40>>
 					<<npc Robin>><<person1>><<generateRole 1 0 "waiter/waitress">>
 
-					이전 손님이 떠난 테이블을 치우고 있을 때, 눈 한쪽 구석에 익숙한 얼굴이 보인다. 로빈이다. <<person1>><<He>>【은는】 테이블에 홀로 앉아 있고, 다른 <<person2>><<personsimple>>【이가】 서빙하고 있다.
+					이전 손님이 떠난 테이블을 치우고 있을 때, 눈 한쪽 구석에 익숙한 얼굴이 보인다. 로빈이다. <<person1>><<He>>【은는】 테이블에 홀로 앉아 있고, 다른 <<person2>><<personSimple>>【이가】 서빙하고 있다.
 					<br><br>
 
-					그들의 대화를 엿듣는다. "미안하지만, 물 한 잔이라도 마시려면 뭔가를 사야 해. 회사 방침이거든. 어쨌든 우린 장사하는 사람들이니까," <<personsimple>>【이가】 말한다.
+					그들의 대화를 엿듣는다. "미안하지만, 물 한 잔이라도 마시려면 뭔가를 사야 해. 회사 방침이거든. 어쨌든 우린 장사하는 사람들이니까," <<personSimple>>【이가】 말한다.
 					<br><br>
 
-					로빈은 <<personsimple>>【을를】 올려다본다. "죄-죄송해요... 지금은 아무것도 못 먹을 것 같아요." <<person1>><<He>>【은는】 일어나서 문밖으로 나간다.<<gstress>><<stress 6>>
+					로빈은 <<personSimple>>【을를】 올려다본다. "죄-죄송해요... 지금은 아무것도 못 먹을 것 같아요." <<person1>><<He>>【은는】 일어나서 문밖으로 나간다.<<gstress>><<stress 6>>
 					<br><br>
 
-					그 <<person2>><<personsimple>>【은는】 당신 쪽으로 걸어오며 비웃는다. "이 근처엔 공짜로 먹으려는 놈들뿐이야. 불쌍한 척 연기해서 동정심을 유발하려 할 테니, 속지 마." <<He>>【은는】 당신을 지나쳐 주방으로 들어간다.
+					그 <<person2>><<personSimple>>【은는】 당신 쪽으로 걸어오며 비웃는다. "이 근처엔 공짜로 먹으려는 놈들뿐이야. 불쌍한 척 연기해서 동정심을 유발하려 할 테니, 속지 마." <<He>>【은는】 당신을 지나쳐 주방으로 들어간다.
 					<br><br>
 
 					당신이 뭐라고 말하기도 전에 샘이 다른 테이블을 치우라고 부른다. 남은 근무 시간은 별일 없이 지나간다. <<income `animalTfIncome(1200, "cat")` "cafeWaiter" true>>【을를】 벌었다.
@@ -662,7 +661,7 @@
 					<<npc Robin>><<person1>>이전 손님이 떠난 테이블을 치우고 있을 때, 눈 한쪽 구석에 익숙한 얼굴이 보인다. 로빈이다. <<person1>><<He>>【은는】 자리를 안내받기 위해 앞에서 기다리고 있다. 당신이 <<him>>에게 다가가자 <<he>>【은는】 미소를 짓는다.
 					<br><br>
 
-					<<if $robinromance gte 1>>
+					<<if $robin.romance>>
 						<<if C.npc.Robin.dom gte 50>>
 							"안녕! 일은 어때? 오늘 정말 멋져 보여. 손님들이 잘 대해줬으면 좋겠다. 시간 나면 영화 보러 가자." <<He>>【은는】 이어서 <<he>>【이가】 관심 있는 장르에 대해 이야기한다.
 						<<else>>
@@ -678,13 +677,13 @@
 					당신은 로빈과 몇 분간 즐겁게 대화를 나눈 후 <<his>> 주문을 받는다. <<He>>【은는】 _beverage【을를】 주문한다. 당신은 <<his>> 음료를 준비해서 <<his>> 테이블로 가져다준다. <<He>>【은는】 _beverage【을를】 한 모금 마시고 미소 짓는다. "정말 맛있다!"
 					<br><br>
 
-					<<He>>【은는】 <<his>> 음료를 다 마시고 일어선다. <<He>>【은는】 <<if $robinromance gte 1>>키스한다<<else>>껴안는다<</if>> 당신을 떠나기 전에.
+					<<He>>【은는】 <<his>> 음료를 다 마시고 일어선다. <<He>>【은는】 <<if $robin.romance>>키스한다<<else>>껴안는다<</if>> 당신을 떠나기 전에.
 					<br><br>
 
-					<<if $robinmoney gte 5>>
+					<<if $robin.money.savings gte 5>>
 						<<set $tip to 500>>
 						<<set $tip += 1200>>
-						<<set $robinmoney -= 5>>
+						<<set $robin.money.savings -= 5>>
 						남은 근무 시간은 별일 없이 지나간다. 로빈이 당신에게 팁을 남겼다. <<tipreceive "cafeWaiter">>
 
 					<<else>>
@@ -698,15 +697,14 @@
 				<</if>>
 			<</addinlineevent>>
 		<</if>>
-	<<elseif _gwylanLocation is "cafe" and $gwylan_cafe_intro and !$daily.gwylan.cafeServe>>
+	<<elseif _gwylanLocation is "cafe" and Memories.Gwylan.has("cafeSeen") and !$daily.gwylan.cafeServe>>
 		<<addinlineevent "cafe_serve_gwylan" 2>>
-			<<run statusCheck("Gwylan")>>
 			<<set $daily.gwylan.cafeServe to true>>
 			<<npc Gwylan>><<person1>>발코니 밖 테이블을 청소한다.
 			<br><br>
 
 			청소를 마치자 그윌란이 당신에게 손짓한다.
-			<<if $gwylanSeen.includes("partners")>>
+			<<if Memories.Gwylan.has("loveInterest")>>
 				두 사람은 잠시 이야기를 나눈다. 샘이 당신을 다시 안으로 부른다. 당신이 돌아서자, 그윌란이 당신의
 				<<if $worn.upper.type.includes("naked")>>
 					$worn.lower.name【을를】 잡고 당신을 뒤로 끌어당긴다
@@ -768,10 +766,10 @@
 					<br><br>
 
 					<<if !$worn.under_lower.type.includes("naked")>>
-						<<link [[당당하게 있는다|Ocean Breeze Own]]>><<set $phase to 0>><</link>><<exhibitionist1>>
+						<<link [[당당하게 있는다|Ocean Breeze Own]]>><<set $phase to 0>><</link>><<exhibitionismLabel 1>>
 						<br>
 					<<elseif hasSexStat("exhibitionism", 3)>>
-						<<link [[당당하게 있는다|Ocean Breeze Own]]>><<set $phase to 1>><</link>><<exhibitionist3>>
+						<<link [[당당하게 있는다|Ocean Breeze Own]]>><<set $phase to 1>><</link>><<exhibitionismLabel 3>>
 						<br>
 					<</if>>
 					<<link [[몸을 가린다|Ocean Breeze Cover]]>><</link>>
@@ -798,7 +796,7 @@
 				<br><br>
 
 				남은 근무 시간은 별일 없이 지나간다.
-				<<if _gwylanLocation is "cafe" and $gwylan_cafe_intro>>
+				<<if _gwylanLocation is "cafe" and Memories.Gwylan.has("cafeSeen")>>
 					<<set $tipmod to 0.2>><<tipset "serving">>
 					<<set $tip += 1200>>
 					<<set $tip += 500>>
@@ -828,7 +826,7 @@
 			<br><br>
 
 			<<if $milk_amount gte 1>>
-				<<link [[동의한다|Ocean Breeze Pregnant Milk Accept]]>><<npcincr Sam love 2>><</link>><<glove Sam>><<promiscuous1>>
+				<<link [[동의한다|Ocean Breeze Pregnant Milk Accept]]>><<npcincr Sam love 2>><</link>><<glove Sam>><<promiscuityLabel 1>>
 				<br>
 			<<else>>
 				<span class = "pink">남아있는 모유가 충분하지 않습니다.</span>
@@ -883,9 +881,9 @@
 				<<print either("부드럽게","열렬하게","힘차게","관능적으로","서투르게","격렬하게","의무적으로","능숙하게")>>
 				<<person1>>
 				<<if $NPCList[0].penis isnot "none">>
-					그 <<personsimple>>의 것을 빨아주고 있다.
+					그 <<personSimple>>의 것을 빨아주고 있다.
 				<<else>>
-					그 <<personsimple>>의 것을 핥아주고 있다.
+					그 <<personSimple>>의 것을 핥아주고 있다.
 				<</if>>
 				<<garousal>><<arousal 200>>
 			<<else>>
@@ -1042,13 +1040,13 @@
 			<<His>> 의도는 명백히 음란하다.
 			<br><br>
 			<<if hasSexStat("promiscuity", 2)>>
-				<<link [[제안을 받아들인다|Ocean Breeze Whore]]>><<set $sexstart to 1>><</link>><<promiscuous2>>
+				<<link [[제안을 받아들인다|Ocean Breeze Whore]]>><<set $sexstart to 1>><</link>><<promiscuityLabel 2>>
 				<br>
 			<<elseif $uncomfortable.prostituting is false>>
 				<<His>> 제안은 역겹지만, 돈이 필요하다.
 				<br><br>
 				<<set _desperateaction to 1>>
-				<<link [[마지못해 제안을 받아들인다|Ocean Breeze Whore]]>><<set $desperateaction to _desperateaction>><<set $sexstart to 1>><</link>><<promiscuous2>>
+				<<link [[마지못해 제안을 받아들인다|Ocean Breeze Whore]]>><<set $desperateaction to _desperateaction>><<set $sexstart to 1>><</link>><<promiscuityLabel 2>>
 				<br>
 			<<else>>
 				<<insufficientStat "promiscuity" "그런 제안을 받아들이기엔">>
@@ -1085,7 +1083,7 @@
 					<<link [[상의를 벗는다|Ocean Breeze Remove]]>><<npcincr Sam love 2>><</link>><<glove Sam>>
 					<br>
 				<<elseif hasSexStat("exhibitionism", 4)>>
-					<<link [[상의를 벗는다|Ocean Breeze Remove Lewd]]>><<npcincr Sam love 2>><</link>><<glove Sam>><<exhibitionist4>>
+					<<link [[상의를 벗는다|Ocean Breeze Remove Lewd]]>><<npcincr Sam love 2>><</link>><<glove Sam>><<exhibitionismLabel 4>>
 					<br>
 				<</if>>
 			<</if>>
@@ -1113,8 +1111,8 @@
 			<br><br>
 
 			<<link [[그들을 위해 춤춘다|Ocean Breeze Dance]]>>
-				<<danceinit>><<set $audience to 4>><<set $venuemod to 2>><<set $timer to 12>><<set $dancelocation to "cafe">>
-			<</link>><<exhibitionist1>><<gstress>><<gtiredness>>
+				<<set $dancelocation to "cafe">><<danceinit>><<set $audience to 4>><<set $venuemod to 2>><<set $timer to 12>>
+			<</link>><<exhibitionismLabel 1>><<gstress>><<gtiredness>>
 			<br>
 			<<link [[거절한다|Ocean Breeze Dance Refuse]]>><</link>>
 		<<else>>
@@ -1189,7 +1187,7 @@
 <</if>>
 
 :: Ocean Breeze Gwylan Juice
-<<effects>><<run statusCheck("Gwylan")>><<wearProp "juice" "tangerine">><<speechresolve>>
+<<effects>><<wearProp "juice" "tangerine">><<speechresolve>>
 <<person1>>당신은 오렌지 주스 잔을 들고 발코니로 나간다.
 <<if Weather.precipitation isnot "none">>
 	카페의 지붕이 <<print window.KR.getWeatherKr(Weather.precipitation)>>【을를】 막아줄 만큼 충분히 뻗어 있다.
@@ -1249,7 +1247,7 @@
 	<br><br>
 
 	"이만하면 됐고. 음료 고마워요, 얘야."
-<<elseif !$forest_shop_intro>>
+<<elseif !Memories.Gwylan.has("forestShopIntro")>>
 	"고마워요. 제 가게에 들러주길 아직도 기대하고 있어요." <<he>>【이가】 말한다.
 <<elseif $gwylan.request.event is "meetAtShop">>
 	"고마워요. 나중에 숲속 상점에 들르는 거 잊지 마세요. 제 정원에 무단 침입한 건 만회해야죠."
@@ -1260,7 +1258,7 @@
 <<He>>【은는】 다시 바다를 응시한다.
 <br><br>
 
-<<set $gwylan_cafe_intro to true>>
+<<run Memories.Gwylan.add("cafeSeen")>>
 <<set $tipmod to 0.2>><<tipset "serving">>
 
 <<set $tip += 1200>>
@@ -1323,7 +1321,7 @@
 <<else>>
 	"괜찮아요." 당신이 숨을 가다듬으며 말한다.
 <</if>>
-<<personsimple>>【은는】 고개를 끄덕이고 사과를 중얼거린 뒤, 당신이 몸을 닦는 동안 주방으로 사라진다.
+<<personSimple>>【은는】 고개를 끄덕이고 사과를 중얼거린 뒤, 당신이 몸을 닦는 동안 주방으로 사라진다.
 <br><br>
 
 "잘 대처했네." 계산대 뒤에서 샘이 말한다.
@@ -1364,7 +1362,7 @@
 <<set $outside to 0>><<set $location to "cafe">><<effects>>
 
 당신은 몸을 말리기 쉽도록 $worn.upper.name【을를】 벗는다.
-<<personsimple>>【은는】 시선을 피하고 한 손님이 휘파람을 불지만, 당신은 별 탈 없이 몸을 말린다.
+<<personSimple>>【은는】 시선을 피하고 한 손님이 휘파람을 불지만, 당신은 별 탈 없이 몸을 말린다.
 <br><br>
 
 <<upperstrip>>
@@ -1383,9 +1381,9 @@
 <<set $outside to 0>><<set $location to "cafe">><<effects>>
 
 당신은 몸을 말리기 쉽도록 $worn.upper.name【을를】 벗는다.
-<<personsimple>>【은는】 당신의 <<breasts>>【을를】 보고 얼굴을 붉히며 시선을 피한다.
+<<personSimple>>【은는】 당신의 <<breasts>>【을를】 보고 얼굴을 붉히며 시선을 피한다.
 한 손님이 휘파람을 분다. 다른 손님은 환호한다. 당신은 별 탈 없이 몸을 말린다.
-<<exhibitionism4>>
+<<exhibitionismMessage 4>>
 
 <<upperstrip>>
 
@@ -1402,13 +1400,12 @@
 
 :: Ocean Breeze Angry
 <<set $outside to 0>><<set $location to "cafe">><<effects>>
-<<npcincr Sam love -1>><<run statusCheck("Gwylan")>>
 
 당신은 그 자리에서 돌아서서 <<person1>><<person>>【을를】 노려본다.
 <<his>> 얼굴에서 미소가 사라진다. "그냥 장난 좀 친 거야. 삐칠 필요는 없잖아." 샘이 못마땅한 듯 당신을 쳐다본다.<<npcincr Sam love -1>><<llove Sam>>
 <br><br>
 
-<<if gwylanSchedule() is "cafe" and $gwylan_cafe_intro>>
+<<if gwylanSchedule() is "cafe" and Memories.Gwylan.has("cafeSeen")>>
 	얼마 후, 당신은 그 둘이 떠나는 것을 유심히 지켜본다. 그들이 밖으로 나가자마자, 앞문이 닫히기도 전에, <span class="teal"><<person1>><<persons>> 머리가 먹다 남은 <<seagullFood>>에 맞는다.</span>
 	일부는 <<him>>에게 달라붙고, 일부는 바닥에 떨어진다.
 	<br><br>
@@ -1440,9 +1437,8 @@
 
 :: Ocean Breeze Ignore
 <<set $outside to 0>><<set $location to "cafe">><<effects>>
-<<run statusCheck("Gwylan")>>
 
-<<if gwylanSchedule() is "cafe" and $gwylan_cafe_intro>>
+<<if gwylanSchedule() is "cafe" and Memories.Gwylan.has("cafeSeen")>>
 	<<if $phase is 0 or $phase is 1>>
 		당신은 $worn.lower.name【을를】 고쳐 입고 아무 일 없었다는 듯이 계속한다.
 	<<else>>
@@ -1521,7 +1517,7 @@
 	"5분 뒤에 카페 옆 골목, 쓰레기통 뒤에서 봐." <<He>>【은는】 뒤도 돌아보지 않고 떠난다.
 	<<pass 5>>
 	아무도 보지 않을 때 당신은 슬쩍 빠져나와, 약속대로 쓰레기통 뒤에서 기다리고 있는 <<him>>【을를】 발견한다. <<He>>【은는】 시간을 낭비하지 않는다.
-	<<promiscuity2>>
+	<<promiscuityMessage 2>>
 <</if>>
 
 <<effects>>
@@ -1604,23 +1600,23 @@
 <<danceaudience>>
 <<danceactions>>
 
-<<if $danceevent is 0 and !hasSexStat("exhibitionism", 5) and $exposed gte 2>>
+<<if $dance.event is 0 and !hasSexStat("exhibitionism", 5) and $exposed gte 2>>
 	이렇게 노출된 상태로는 춤을 계속 출 수 없어! 얼굴이 붉어지며, 당신은 그 자리에서 도망친다.
 	<br><br>
-<<elseif $danceevent is 0 and !hasSexStat("exhibitionism", 3) and $exposed gte 1 and !$worn.under_lower.type.includes("dance")>>
+<<elseif $dance.event is 0 and !hasSexStat("exhibitionism", 3) and $exposed gte 1 and !$worn.under_lower.type.includes("dance")>>
 	이렇게 노출된 상태로는 춤을 계속 출 수 없어! 얼굴이 붉어지며, 당신은 그 자리에서 도망친다.
 	<br><br>
 <</if>>
 
-<<if $danceevent is "finish">>
-	<<link [[다음|Ocean Breeze]]>><<endevent>><<clotheson>><</link>>
-<<elseif $danceevent is 0>>
+<<if $dance.event is "finish">>
+	<<link [[다음|Ocean Breeze]]>><<endevent>><<set $dance.time to 0>><<clotheson>><</link>>
+<<elseif $dance.event is 0>>
 	<<if $exposed gte 2 and !hasSexStat("exhibitionism", 5)>>
-		<<link [[도망친다|Ocean Breeze Dance Stop]]>><</link>>
+		<<link [[도망친다|Ocean Breeze Dance Stop]]>><<set $dance.time to 0>><</link>>
 	<<elseif $exposed gte 1 and !hasSexStat("exhibitionism", 3)>>
-		<<link [[도망친다|Ocean Breeze Dance Stop]]>><</link>>
+		<<link [[도망친다|Ocean Breeze Dance Stop]]>><<set $dance.time to 0>><</link>>
 	<<else>>
-		<div id="stop"><<link [[멈춘다|Ocean Breeze Dance Stop]]>><</link>></div>
+		<div id="stop"><<link [[멈춘다|Ocean Breeze Dance Stop]]>><<set $dance.time to 0>><</link>></div>
 	<</if>>
 <</if>>
 
@@ -1724,7 +1720,6 @@
 	<br><br>
 
 <<elseif $alarm gte 1>>
-	<<run statusCheck("Gwylan")>>
 	<<if ["cafe", "walking_to_cafe"].includes(gwylanSchedule()) and _gwylanLovePercent gte 40 and $hallucinations gte 2>>
 		<<set $daily.gwylan.cafeSkip to true>>
 		카페 뒷문이 천천히 삐걱거리며 열린다. 두 사람이 얼어붙는다. 아무도 나오지 않지만, 당신의 목덜미 털이 곤두선다.
@@ -1845,8 +1840,7 @@
 	<br><br>
 
 <<elseif $alarm gte 1>>
-	<<run statusCheck("Gwylan")>>
-	<<if ["cafe", "walking_to_cafe"].includes(gwylanSchedule()) and $gwylanSeen?.includes("ritual_beast")>>
+	<<if ["cafe", "walking_to_cafe"].includes(gwylanSchedule()) and Memories.Gwylan.has("ritualBeast")>>
 		카페 뒷문이 천천히 삐걱거리며 열린다. <<beasttype>>【이가】 얼어붙는다. 아무도 나오지 않지만, 당신의 목덜미 털이 곤두선다.
 		<br><br>
 
@@ -1898,7 +1892,7 @@
 
 <<if $phase is 0>>
 	당신은 그 자리에서 빙글 돌아, 치마를 더욱 펄럭이며 바람이 잦아들기 전에 모두가 잘 볼 수 있도록 한다.
-	<<exhibitionism1>>
+	<<exhibitionismMessage 1>>
 
 	<<set $tipmod to 0.2>><<tipset "serving">>
 
@@ -1908,7 +1902,7 @@
 	남은 근무 시간은 아무 일 없이 지나간다. 누군가 당신에게 팁을 남겼다.
 	<<tipreceive "cafeWaiter">>
 <<else>>
-	당신은 치마 앞부분을 눌러 <<genitals>>【을를】 가리지만, 그렇게 하면서 앞으로 몸을 숙여 당황한 척하며 맨 엉덩이를 내민다. <<exhibitionism3>>
+	당신은 치마 앞부분을 눌러 <<genitals>>【을를】 가리지만, 그렇게 하면서 앞으로 몸을 숙여 당황한 척하며 맨 엉덩이를 내민다. <<exhibitionismMessage 3>>
 
 	<<set $tipmod to 0.2>><<tipset "serving">>
 
@@ -1960,7 +1954,7 @@
 <</if>>
 <br><br>
 
-<<link [[계속 앉아 있는다|Ocean Breeze Oral]]>><</link>><<promiscuous1>>
+<<link [[계속 앉아 있는다|Ocean Breeze Oral]]>><</link>><<promiscuityLabel 1>>
 <br>
 <<link [[자리를 뜬다|Ocean Breeze Stand]]>><</link>>
 <br>
@@ -2014,7 +2008,7 @@
 
 <<if playerChastity("hidden")>>
 	<<His>> 눈이 커진다.
-	<<promiscuity1>>
+	<<promiscuityMessage 1>>
 
 	"전부 잠겨 있네." <<he>>【이가】 말한다. "맛 좀 보고 싶었는데." <<He>>【은는】 다시 사라졌다가, <<his>> 의자 옆에 나타난다.
 	"비밀은 지켜줄게." <<He>>【은는】 윙크한다.
@@ -2046,7 +2040,7 @@
 	<<else>>
 		<<His>> 당신의 <<genitals>>【을를】 드러내자 눈을 빛내더니, 이내 황홀경에 빠져 눈을 감고 그곳에 입을 맞춘다. <<He>>【은는】 당신을 올려다본다.
 		"네 <<print ($player.penisExist ? "자지" : "보지")>>【은는】 아름다워." <<he>>【이가】 말한다. <<He>>【은는】 눈을 감고 다시 한번 입을 맞춘다. 그리고 또 한 번.
-		<<promiscuity1>>
+		<<promiscuityMessage 1>>
 
 		<<if $player.penisExist>>
 			<<if !playerChastity("cage")>>당신은 반응하여 발기한다. <</if>><<He>>【은는】 몸을 떼고 당신을 살핀다.
@@ -2133,7 +2127,7 @@
 <br><br>
 
 "이리 내, 내가 직접 할게." <<he>>【이가】 비웃는다. "또 우리한테 인색하게 굴면 안 되지." <<He>>【이가】 당신의 <<breasts>> 한쪽을 잡고, 당신의 편안함은 조금도 고려하지 않은 채 쥐어짠다. <<person2>><<person>>도 뒤처지고 싶지 않은지, 당신의 다른 가슴을 잡고 <<his>> 친구와 경쟁하듯 세게 잡아당긴다. 당신이 젖을 흘리기 시작하기까지는 오랜 시간이 걸리지 않았다.
-<<promiscuity1>><<breastfeed 5>>
+<<promiscuityMessage 1>><<breastfeed 5>>
 
 두 사람은 그들의 빵이 당신의 모유로 넉넉하게 코팅될 때까지 계속해서 젖을 짜냈고, 당신의 유두는 혹사당해 쓰라렸다.
 "마음이 바뀌었어." <<person1>><<person>>【이가】 훨씬 행복해진 태도로 말한다. "여기 서비스는 최고야. 고마워, <<girl>>." 그들은 빵을 먹기 시작했고, 마침내 당신은 다른 사람이 보기 전에 옷을 고쳐 입을 수 있게 되었다.
@@ -2168,16 +2162,16 @@
 <br>
 
 :: Ocean Breeze Slime Defy
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $earSlime.corruption gte (currentSkillValue('willpower') / 10)>>
 	<<set $earSlime.defyCooldown += 2>>
-	<<slimeWord>>【이가】 통제권을 잡으려 한다. <span class="red">그것이 당신의 의지를 압도하고,</span> 강제로 $daily.earSlimeOceanBreezeCafeEat【을를】 사게 만든다.
+	<<slimeWord>>【이가】 통제권을 잡으려 한다. <span class="red">그것이 당신의 의지를 압도하고,</span> 강제로 $daily.earSlime.oceanBreezeCafeEat【을를】 사게 만든다.
 	<<ggwillpower>><<willpower 1>>
 	<br><br>
 
-	<<if ["cafe", "walking_to_cafe"].includes(gwylanSchedule()) and ($gwylanSeen?.includes("cafe") or $gwylan_cafe_intro) and !$gwylanSeen?.includes("ear_slime_intro")>>
+	<<if ["cafe", "walking_to_cafe"].includes(gwylanSchedule()) and (Memories.Gwylan.has("cafeIntro") or Memories.Gwylan.has("cafeSeen")) and !Memories.Gwylan.has("earSlimeIntro")>>
 		<<npc Gwylan>><<person1>>
-		<<set $gwylanSeen.pushUnique("ear_slime_intro")>><<set $gwylan.timer.lastSeen to Time.date.timeStamp>>
+		<<run Memories.Gwylan.add("earSlimeIntro")>><<set $gwylan.timer.lastSeen to Time.date.timeStamp>>
 		"결정하기 힘드신가요?" 등 뒤에서 익숙한 목소리가 들린다. 당신은 고개를 돌리려 하지만, <span class="red">그 노력은 고통스럽다. <<slimeWord>>【이가】 원하지 않는다.</span>
 		<br><br>
 
@@ -2199,12 +2193,12 @@
 	<</if>>
 	<<earSlimeCafeLinks>>
 <<else>>
-	당신은 <<slimeWord>>의 명령을 무시하고 계속 나아가려 한다. 그것이 당신에게 $daily.earSlimeOceanBreezeCafeEat【을를】 사도록 강요하려 하지만, <span class="green">실패하는 것</span>을 느낀다.
+	당신은 <<slimeWord>>의 명령을 무시하고 계속 나아가려 한다. 그것이 당신에게 $daily.earSlime.oceanBreezeCafeEat【을를】 사도록 강요하려 하지만, <span class="green">실패하는 것</span>을 느낀다.
 	<br><br>
 
-	<<if ["cafe", "walking_to_cafe"].includes(gwylanSchedule()) and ($gwylanSeen?.includes("cafe") or $gwylan_cafe_intro) and !$gwylanSeen?.includes("ear_slime_intro")>>
+	<<if ["cafe", "walking_to_cafe"].includes(gwylanSchedule()) and Memories.Gwylan.has("cafeSeen") and !Memories.Gwylan.has("earSlimeIntro")>>
 		<<npc Gwylan>><<person1>>
-		<<set $gwylanSeen.pushUnique("ear_slime_intro")>><<set $gwylan.timer.lastSeen to Time.date.timeStamp>>
+		<<run Memories.Gwylan.add("earSlimeIntro")>><<set $gwylan.timer.lastSeen to Time.date.timeStamp>>
 		"결정하기 힘드신가요?" 등 뒤에서 익숙한 목소리가 들린다. 당신은 돌아선다.
 		<<if !$daily.gwylan.cafe>>
 			그윌란이다. <<seagullFood>> 접시를 들고 있다.
@@ -2232,7 +2226,7 @@
 <<endevent>>
 <<set _coffee to ["모카", "라떼", "카라멜 라떼", "화이트초콜릿 모카", "플랫 화이트", "카라멜 아이스 라떼"].pluck()>>
 <<wearProp "coffee">>
-<<if $daily.earSlimeOceanBreezeCafeEat is "coffee" and numberOfEarSlime()>>
+<<if $daily.earSlime.oceanBreezeCafeEat is "coffee" and numberOfEarSlime()>>
 	당신은 <<slimeWord "ear1">>【이가】 옳다고 판단하고
 <<else>>
 	당신은
@@ -2246,12 +2240,12 @@
 	<<if hasSexStat("exhibitionism", 5) and $worn.under_lower.exposed>>
 		게다가 속옷도 입지 않았다. <<arousal 500>><<garousal>>
 		<br><br>
-		<<link [[다리를 벌린다 (0:01)|Cafe Coffee Flash]]>><</link>><<exhibitionist4>>
+		<<link [[다리를 벌린다 (0:01)|Cafe Coffee Flash]]>><</link>><<exhibitionismLabel 4>>
 		<br>
 	<<elseif !$worn.under_lower.exposed>>
 		<<arousal 500>><<garousal>>
 		<br><br>
-		<<link [[다리를 벌린다 (0:02)|Cafe Coffee Flash]]>> <<set $phase to 0>> <<pass 2>> <</link>><<exhibitionist3>>
+		<<link [[다리를 벌린다 (0:02)|Cafe Coffee Flash]]>> <<set $phase to 0>> <<pass 2>> <</link>><<exhibitionismLabel 3>>
 		<br>
 	<<else>>
 		<br><br>
@@ -2561,7 +2555,7 @@
 <<set $outside to 0>><<set $location to "cafe">><<effects>>
 <<wearProp "pancake fork">>
 
-<<if $daily.earSlimeOceanBreezeCafeEat is "pancake" and $phase is "pancakes" and numberOfEarSlime()>>
+<<if $daily.earSlime.oceanBreezeCafeEat is "pancake" and $phase is "pancakes" and numberOfEarSlime()>>
 	당신은 <<slimeWord "ear1">>【이가】 옳다고 판단하고
 <<else>>
 	당신은
@@ -2603,11 +2597,11 @@
 		/* show our options depending on our possession of panties */
 		<<if $worn.under_lower.exposed>>
 			<<if hasSexStat("exhibitionism", 5)>>
-				<<link [[다리를 벌리고 윙크한다|Cafe Exhibitionism Legs Part Pantiless Wink]]>><</link>><<exhibitionist5>>
+				<<link [[다리를 벌리고 윙크한다|Cafe Exhibitionism Legs Part Pantiless Wink]]>><</link>><<exhibitionismLabel 5>>
 				<br>
 			<</if>>
 			<<if hasSexStat("exhibitionism", 4)>>
-				<<link [[못 본 척하며 다리를 벌린다|Cafe Exhibitionism Legs Part Pantiless]]>><</link>><<exhibitionist4>>
+				<<link [[못 본 척하며 다리를 벌린다|Cafe Exhibitionism Legs Part Pantiless]]>><</link>><<exhibitionismLabel 4>>
 				<br>
 				<<link [[변태를 무시하고 음식을 마저 먹는다|Ocean Breeze]]>><<endevent>><</link>>
 				<br>
@@ -2619,7 +2613,7 @@
 				<<link [[음식을 마저 먹는다|Ocean Breeze]]>><<endevent>><</link>>
 			<</if>>
 		<<else>>
-			<<link [[못 본 척하며 다리를 벌린다|Cafe Exhibitionism Legs Part]]>><</link>><<exhibitionist2>>
+			<<link [[못 본 척하며 다리를 벌린다|Cafe Exhibitionism Legs Part]]>><</link>><<exhibitionismLabel 2>>
 			<br>
 			<<link [[변태를 무시하고 음식을 마저 먹는다|Ocean Breeze]]>><<endevent>><</link>>
 			<br>
@@ -2654,7 +2648,7 @@
 	<br><br>
 	카페에서 낯선 사람에게 속옷을 노출하는 행위는 음란한 스릴을 안겨준다.
 	그리고 <<he>>【이가】 당신이 일부러 그랬다는 것을 알아챘다는 사실에 초조함과 희열이 뒤섞인 감정이 든다.
-	<<exhibitionism3>>
+	<<exhibitionismMessage 3>>
 
 	일이 커지기 전에 멈추기로 결심하고, <<phaseFoodKR>>【을를】 다 먹은 뒤 다 먹은 뒤 조심스럽게 자리에서 일어나 떠난다.
 	당신이 문으로 향하는 동안 <<His>> 눈과 아는 체하는 미소가 당신을 따라오지만, <<he>>【은는】 당신을 내버려 둘 생각인 것 같다.
@@ -2669,7 +2663,7 @@
 	<br><br>
 	카페에서 낯선 사람에게 속옷을 노출하는 행위는 음란한 스릴을 안겨준다.
 	그리고 <<he>>【이가】 당신이 일부러 그랬다는 것을 알아챘다는 사실에 초조함과 희열이 뒤섞인 감정이 든다.
-	<<exhibitionism2>>
+	<<exhibitionismMessage 2>>
 
 	당황해서, <<phaseFoodKR>>【을를】 다 먹고 자리에서 일어나 떠난다.
 	당신이 문으로 향하는 동안 <<His>> 눈과 아는 체하는 미소가 당신을 따라오지만, <<he>>【은는】 당신을 내버려 둘 생각인 것 같다.
@@ -2685,7 +2679,7 @@
 결국 그 <<person>>【이가】 이제 충분히 사진을 찍었다고 판단하고, 다리를 자연스럽게 오므린다.
 약간 실망했지만 명백히 흥분한 <<person>>【은는】 휴대폰을 주머니에 넣고, 당신은 그 음란한 사진들이 결국 어디로 가게 될지 생각한다.
 <<rng 5>>
-<<fameexhibitionism $rng "pic">>
+<<fameexhibitionism $rng>>
 <<CafeExhibitionismLegsPartSuccessS2>>
 
 :: Cafe Exhibitionism Legs Part No Photo
@@ -2720,7 +2714,7 @@ $worn.under_lower.name【을를】 벗고 문을 열어, 당신의 접시와 아
 <<his>> 시선을 마주하며 윙크하고 다리를 쭉 뻗은 뒤, 마지막 팬케이크 조각을 입에 넣고 자리를 뜬다.
 어안이 벙벙하고 눈에 띄게 흥분한 <<person>>【을를】 뒤로하고 떠난다.
 <br><br>
-<<exhibitionism5>>
+<<exhibitionismMessage 5>>
 <<CafeExhibitionismLegsPartNormalTerminate>>
 
 :: Cafe Exhibitionism Legs Part Premature End
@@ -2739,7 +2733,7 @@ $worn.under_lower.name【을를】 벗고 문을 열어, 당신의 접시와 아
 	<<his>> 관심이 커진 것을 눈치채고, 조금 더 약을 올리기로 한다. <<flashcrotchunderskirt>>, <<him>>에게 당신의 맨 <<genitals>>【을를】 선명하게 보여준다.
 	<br><br>
 	카페에서 낯선 사람에게 <<genitals>>【을를】 노출하는 행위는 음란한 스릴을 안겨준다.
-	<<exhibitionism5>>
+	<<exhibitionismMessage 5>>
 
 	/* check for photo scene */
 	<<rng 10>>
@@ -2758,7 +2752,7 @@ $worn.under_lower.name【을를】 벗고 문을 열어, 당신의 접시와 아
 	<br><br>
 	카페에서 낯선 사람에게 <<genitals>>【을를】 노출하는 행위는 음란한 스릴을 안겨준다.
 	그리고 <<he>>【이가】 당신이 일부러 그랬다는 것을 알아챘다는 사실에 초조함과 희열이 뒤섞인 감정이 든다.
-	<<exhibitionism5>>
+	<<exhibitionismMessage 5>>
 
 	일이 커지기 전에 멈추기로 결심하고, <<phaseFoodKR>>【을를】 다 먹은 뒤 조심스럽게 자리에서 일어나 떠난다.
 	당신이 문으로 향하는 동안 <<His>> 눈과 아는 체하는 미소가 당신을 따라오지만, <<he>>【은는】 당신을 내버려 둘 생각인 것 같다.
@@ -2773,7 +2767,7 @@ $worn.under_lower.name【을를】 벗고 문을 열어, 당신의 접시와 아
 	<br><br>
 	카페에서 낯선 사람에게 <<genitals>>【을를】 노출하는 행위는 음란한 스릴을 안겨준다.
 	그리고 <<he>>【이가】 당신이 일부러 그랬다는 것을 알아챘다는 사실에 초조함과 희열이 뒤섞인 감정이 든다.
-	<<exhibitionism4>>
+	<<exhibitionismMessage 4>>
 
 	당황해서, <<phaseFoodKR>>【을를】 다 먹고 자리에서 일어나 떠난다.
 	당신이 문으로 향하는 동안 <<His>> 눈과 아는 체하는 미소가 당신을 따라오지만, <<he>>【은는】 당신을 내버려 둘 생각인 것 같다.
@@ -2791,7 +2785,7 @@ $worn.under_lower.name【을를】 벗고 문을 열어, 당신의 접시와 아
 약간 실망했지만 명백히 꽤 흥분한 <<person>>【은는】 휴대폰을 주머니에 넣고, 당신은
 당신과 당신의 노출된 <<genitals>> 사진이 결국 어디로 가게 될지 생각한다.
 <<rng 10>>
-<<fameexhibitionism $rng "pic">>
+<<fameexhibitionism $rng>>
 <br><br>
 <<CafeExhibitionismLegsPartNormalTerminate>>
 
@@ -2810,7 +2804,7 @@ $worn.under_lower.name【을를】 벗고 문을 열어, 당신의 접시와 아
 <<flashcrotchunderskirt>>, <<him>>에게 당신의 맨 <<genitals>>【을를】 오랫동안 잘 보여준다.
 <br><br>
 카페에서 완전히 낯선 사람에게 노골적으로 자신을 노출하는 행위는 음란한 스릴을 안겨준다.
-<<exhibitionism5>>
+<<exhibitionismMessage 5>>
 
 결국 그 <<person>>【이가】 이제 충분히 봤다고 판단하고, 다리를 자연스럽게 오므린다.
 약간 실망했지만 명백히 꽤 흥분한 <<person>>【은는】 당신이 <<phaseFoodKR>> 마지막 한 입을 씹으며 나가는 모습을 쳐다본다.
@@ -2848,7 +2842,7 @@ $worn.under_lower.name【을를】 벗고 문을 열어, 당신의 접시와 아
 :: Cafe Cream Bun
 <<set $outside to 0>><<set $location to "cafe">><<effects>><<wearProp "cream buns">>
 
-<<if $daily.earSlimeOceanBreezeCafeEat is "deluxe cream bun" and numberOfEarSlime()>>
+<<if $daily.earSlime.oceanBreezeCafeEat is "deluxe cream bun" and numberOfEarSlime()>>
 	당신은 <<slimeWord "ear1">>【이가】 옳다고 판단하고
 <<else>>
 	당신은
@@ -2875,7 +2869,7 @@ $worn.under_lower.name【을를】 벗고 문을 열어, 당신의 접시와 아
 	<<generate1>><<person1>><<person>>【이가】 당신을 쳐다보는 것을 발견한다. <<his>> 숟가락이 <<his>> 입으로 가는 도중에 멈춰 있다.
 	<br><br>
 
-	<<link [[과시한다|Cafe Cream Show]]>><</link>><<exhibitionist1>>
+	<<link [[과시한다|Cafe Cream Show]]>><</link>><<exhibitionismLabel 1>>
 	<br>
 	<<link [[무시한다|Cafe Cream Ignore]]>><</link>>
 	<br>
@@ -2894,7 +2888,7 @@ $worn.under_lower.name【을를】 벗고 문을 열어, 당신의 접시와 아
 그 <<person>>【와과】 눈을 마주치지만, 접시 핥는 것을 멈추지 않는다.
 속도를 늦추고 동작을 과장하며, <<he>>【이가】 핥을 때마다 혀에 묻은 크림을 보고 나서야 입안으로 가져간다.
 황홀경에 빠진 척 눈을 반쯤 감고 접시가 완전히 깨끗해질 때까지 계속 핥는다.
-<<exhibitionism1>>
+<<exhibitionismMessage 1>>
 만족하며 등을 기댄다. 그 <<person>>【은는】 얼굴이 새빨개진 채 시선을 돌린다.
 <br><br>
 <<endevent>>
@@ -2934,7 +2928,7 @@ $worn.under_lower.name【을를】 벗고 문을 열어, 당신의 접시와 아
 		<<wearProp "fork">><<set _food to "음식">><<set _foodDesc to "금방 나오고, 당신은 빠르게 먹어치운다. 맛있다.">>
 <</switch>>
 
-<<if $daily.earSlimeOceanBreezeCafeEat and $daily.earSlimeOceanBreezeCafeEat is $phase and numberOfEarSlime()>>
+<<if $daily.earSlime.oceanBreezeCafeEat and $daily.earSlime.oceanBreezeCafeEat is $phase and numberOfEarSlime()>>
 	당신은 <<slimeWord "ear1">>【이가】 옳다고 판단하고
 <<else>>
 	당신은
@@ -3250,7 +3244,7 @@ $worn.under_lower.name【을를】 벗고 문을 열어, 당신의 접시와 아
 	<<generate1>><<person1>><<person>>【이가】 당신을 쳐다보는 것을 발견한다. <<his>> 숟가락이 <<his>> 입으로 가는 도중에 멈춰 있다.
 	<br><br>
 
-	<<link [[과시한다|Cafe Honey Show]]>><</link>><<exhibitionist1>>
+	<<link [[과시한다|Cafe Honey Show]]>><</link>><<exhibitionismLabel 1>>
 	<br>
 	<<link [[무시한다|Cafe Honey Ignore]]>><</link>>
 	<br>
@@ -3270,7 +3264,7 @@ $worn.under_lower.name【을를】 벗고 문을 열어, 당신의 접시와 아
 그 <<person>>【와과】 눈을 마주치지만, 접시 핥는 것을 멈추지 않는다.
 속도를 늦추고 동작을 과장하며, <<he>>【이가】 핥을 때마다 혀에 묻은 꿀을 보고 나서야 입안으로 가져간다.
 황홀경에 빠진 척 눈을 반쯤 감고 접시가 완전히 깨끗해질 때까지 계속 핥는다.
-<<exhibitionism1>>
+<<exhibitionismMessage 1>>
 만족하며 등을 기댄다. 그 <<person>>【은는】 얼굴이 새빨개진 채 시선을 돌린다.
 <br><br>
 <<endevent>>

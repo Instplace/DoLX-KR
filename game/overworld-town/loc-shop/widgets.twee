@@ -1,8 +1,9 @@
+
 :: Widgets Shop [widget]
 <<widget "shoptraits">>
 	특성:
 	<<for _trait range setup.clothingTraits>>
-		<<if _temp_choice.type.includes(_trait)>>
+		<<if _args[0].type.includes(_trait)>>
 			<<set _traitObj to setup.shopDetails[_trait]>>
 			<<if _traitObj>>
 				<div class="trait-description">
@@ -28,49 +29,6 @@
 		<</if>>
 	<</for>>
 	<br>
-<</widget>>
-
-<<widget "shopClothingFilterSettingsDefault">>
-	<<if $shopClothingFilter is undefined>>
-		<<set $shopClothingFilter to {
-			gender: "none",
-			traits: [],
-			reveal:{
-				lewd: true,
-				risqué: true,
-				seductive: true,
-				comfy: true,
-				tasteful: true,
-				smart: true,
-				unassuming: true
-			},
-			revealColour:{
-				lewd: "red",
-				risqué: "pink",
-				seductive: "purple",
-				comfy: "blue",
-				tasteful: "lblue",
-				smart: "teal",
-				unassuming: "green"
-			}
-		}>>
-		<<unset $shopClothingFilterTraits>>
-		<<unset $shopClothingFilterGender>>
-		<<unset $clothingTraitTypes>>
-	<</if>>
-<</widget>>
-
-<<widget "shopClothingFilterReset">>
-	<<if $shopClothingFilter is undefined>>
-		<<set $shopClothingFilter = {}>>
-	<</if>>
-	<<set $shopClothingFilter.gender = { female: true, neutral: true, male: true }>>
-	<<set $shopClothingFilter.reveal = { from: 0, to: 9999 }>>
-	<<set $shopClothingFilter.warmth = { from: 0, to: 50 }>>
-	<<set $shopClothingFilter.traits = []>>
-	<<set $shopClothingFilter.active = false>>
-	<<set $shopClothingFilter.sorting = { prop: "price", order: 'asc', enabled: false }>>
-	<<set $shopClothingFilter.outfit = { index: "none" }>>
 <</widget>>
 
 <<widget "shopTrespassPayment">>
@@ -102,7 +60,6 @@
 	<<set _payExtraCost to (setup.inflation ? setup.inflation.price(_payExtraBase) : _payExtraBase)>>
 	<<if $money gte _payCost>>
 		<<getouticon>><<link [[정확한 금액을 두고 간다|Shop Trespass Payment Result]]>>
-			<<shopClothingFilterReset>>
 			<<ShowUnderEquip "normal">>
 			<<ShowUnderEquip "over">>
 			<<buyTryOnClothes "wear" "steal">>
@@ -114,7 +71,6 @@
 	<</if>>
 	<<if $money gte _payExtraCost>>
 		<<getouticon>><<link [[웃돈을 얹어 두고 간다 (<<printprice _payExtraBase>>)|Shop Trespass Payment Result]]>>
-			<<shopClothingFilterReset>>
 			<<ShowUnderEquip "normal">>
 			<<ShowUnderEquip "over">>
 			<<buyTryOnClothes "wear" "steal">>
@@ -180,7 +136,7 @@
 <<widget "shopFullImage">>
 	<<if _args[0] and _args[1] isnot undefined>>
 		<<set _shopFullImageVar to [_args[0], _args[1]]>>
-		<a value="Refresh" onclick="Wikifier.wikifyEval('<<replace #shopFullImage>><<shopFullImage $clothingShopSlot $clothes_choice>><</replace>>');">새로고침</a>
+		<a value="Refresh" onclick="Wikifier.wikifyEval('<<replace #shopFullImage>><<shopFullImage $shopItemSlot $clothes_choice>><</replace>>');">새로고침</a>
 		<br>
 		<div class="hideImageOverflow">
 			<div class="shopImg">
@@ -271,12 +227,12 @@
 
 <<widget "earSlimeShoppingExhibitionism">>
 	<<set $shoppingCentreExit to $passage>>
-	<<set $weekly.earSlimeShoppingCentre to 1>>
+	<<set $weekly.earSlime.shoppingCentre to true>>
 	<span class="lewd">머릿속의 <<slimeWord>>【이가】 당신에게 쇼핑몰 전체에 스스로를 노출하라고 명령하는 것이 느껴진다.</span> 그것은 지금 아무것도 약속하지 않는다. 그저 제 의지를 강요하며, 당신이 복종하기만을 기대한다.
 	<br><br>
 
 	<<if hasSexStat("exhibitionism", 5)>>
-		<<link [[기꺼이 복종한다|Shopping Centre Slime Exhibitionism Obey]]>><<corruption 5>><<pain -8>><<stress -12>><<trauma -24>><<sub 2>><<set $phase to 1>><</link>><<promiscuous5>><<ggcorruption>><<llpain>><<llltrauma>><<llstress>><<submissivetext>>
+		<<link [[기꺼이 복종한다|Shopping Centre Slime Exhibitionism Obey]]>><<corruption 5>><<pain -8>><<stress -12>><<trauma -24>><<wolfSubmissive 1900>><<sub 2>><<set $phase to 1>><</link>><<promiscuityLabel 5>><<ggcorruption>><<llpain>><<llltrauma>><<llstress>><<submissiveText 1900>>
 		<br>
 	<</if>>
 	<<link [[복종한다|Shopping Centre Slime Exhibitionism Obey]]>><<corruption 1>><<pain -4>><<stress -6>><<trauma -12>><<sub 1>><</link>><<gcorruption>><<lpain>><<lltrauma>><<lstress>>
@@ -525,10 +481,11 @@
 			<br>
 			<<if setup.hbsc.paymentBalance("supermarket") gte _totalCostShown>>
 				<<link [["구매한다"|$passage]]>>
-					<<for _itemInCart range Object.keys($shoppingBasket)>>
-						<<tending_give _itemInCart $shoppingBasket[_itemInCart]>>
-						<<money `-(setup.foodstuff[_itemInCart].shop.sell_price * $shoppingBasket[_itemInCart] * 2)` "supermarket">>
-						<<set $foodstuff[_itemInCart].supermarket -= $shoppingBasket[_itemInCart]>>
+					<<for _itemInCart, _amount range $shoppingBasket>>
+						<<if _amount lte 0>><<continue>><</if>>
+						<<tending_give _itemInCart _amount>>
+						<<money `-(setup.foodstuff[_itemInCart].shop.sell_price * _amount * 2)` "supermarket">>
+						<<set $foodstuff[_itemInCart].supermarket -= _amount>>
 					<</for>>
 					<<set $shoppingBasket to {}>>
 				<</link>>
@@ -548,14 +505,15 @@
 <</widget>>
 
 <<widget "supermarketTakeBasket">>
-	<<for _itemInCart range Object.keys($shoppingBasket)>>
+	<<for _itemInCart, _amount range $shoppingBasket>>
+		<<if _amount lte 0>><<continue>><</if>>
 		<<if _args[0] is "steal">>
-			<<for _i to 0; _i lt $shoppingBasket[_itemInCart]; _i++>>
+			<<for _i to 0; _i lt _amount; _i++>>
 				<<crimeUp `setup.foodstuff[_itemInCart].shop.sell_price * 2 / 100` "thievery">>
 			<</for>>
 		<</if>>
-		<<tending_give _itemInCart $shoppingBasket[_itemInCart]>>
-		<<set $foodstuff[_itemInCart].supermarket -= $shoppingBasket[_itemInCart]>>
+		<<tending_give _itemInCart _amount>>
+		<<set $foodstuff[_itemInCart].supermarket -= _amount>>
 	<</for>>
 	<<set $shoppingBasket to {}>>
 <</widget>>

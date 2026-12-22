@@ -1,4 +1,3 @@
-/* eslint-disable no-undef */
 function clamp255(val) {
 	return val > 255 ? 255 : val < 0 ? 0 : val;
 }
@@ -135,6 +134,20 @@ window.parseCSSFilter = function (filter) {
 	if (result[5] === undefined) result[5] = 0;
 	return result;
 };
+
+/**
+ * Builds preset dropdown options for <<optionsfrom getColourPresetOptions()>>;
+ * legacy (ver < 2) presets get an [L] prefix.
+ */
+function getColourPresetOptions() {
+	const options = { "---": "---" };
+	for (const name of Object.keys(V.customColors.presets)) {
+		options[(V.customColors.presets[name].ver >= 2 ? "" : "[L] ") + name] = name;
+	}
+	return options;
+}
+
+window.getColourPresetOptions = getColourPresetOptions;
 
 window.getCustomColourName = function (hue, saturation, brightness, contrast) {
 	if (arguments.length === 1 && typeof arguments[0] === "string") {

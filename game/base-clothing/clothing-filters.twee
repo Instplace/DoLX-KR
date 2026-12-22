@@ -1,0 +1,116 @@
+
+:: Clothing Filter Widgets [widget]
+
+<<widget "clothingFilterChoices">>
+	<<switch _args[0]>>
+		<<case "warmth">>
+			<label>시작 <input type="number" class="clothingFilterRange" data-bound="from" min="0" @value="_args[1].warmth.from ?? ''"></label>
+			<label>끝 <input type="number" class="clothingFilterRange" data-bound="to" min="0" @value="_args[1].warmth.to ?? ''"></label>
+		<<case "reveal">>
+			<label>시작 <select class="clothingFilterRange" data-bound="from"><optgroup label="시작">
+				<option value="">제한 없음</option>
+				<<for _revealLevel range revealLevels>>
+					<<print '<option value="' + _revealLevel.from + '"' + (_args[1].reveal.from is _revealLevel.from ? ' selected' : '') + '>' + _revealLevel.label + '</option>'>>
+				<</for>>
+			</optgroup></select></label>
+			<label>끝 <select class="clothingFilterRange" data-bound="to"><optgroup label="끝">
+				<option value="">제한 없음</option>
+				<<for _revealLevel range revealLevels>>
+					<<print '<option value="' + _revealLevel.to + '"' + (_args[1].reveal.to is _revealLevel.to ? ' selected' : '') + '>' + _revealLevel.label + '</option>'>>
+				<</for>>
+			</optgroup></select></label>
+		<<case "colours">>
+			<<for _filterOption range _args[2]>>
+				<label>
+					<<clothingFilterCheckbox _filterOption.value `_args[1].colours.includes(_filterOption.value)`>>
+					<span @class="'clothingFilterSwatch ' + _filterOption.value.replace(/ /g, '-')">■</span> _filterOption.label
+				</label>
+			<</for>>
+		<<case "traits">>
+			<<for _filterOption range _args[2]>>
+				<label>
+					<<clothingFilterCheckbox _filterOption.value `_args[1].traits.includes(_filterOption.value)`>>
+					<<if $options.images is 1>>
+						<<clothingtrait _filterOption.value "display_normal" "name">>
+					<<else>>
+						_filterOption.label
+					<</if>>
+				</label>
+			<</for>>
+		<<case "gender">>
+			<<for _filterOption range _args[2]>>
+				<label><<clothingFilterCheckbox _filterOption.value `_args[1].gender.includes(_filterOption.value)`>> _filterOption.label</label>
+			<</for>>
+		<<default>>
+			<span class="red">의류 필터에 선택지가 없습니다: _args[0]</span>
+	<</switch>>
+<</widget>>
+
+<<widget "clothingSortChoices">>
+	<<for _sortProperty range _args[1]>>
+		<label><<clothingFilterRadio "clothingFilter-sort-property" _sortProperty `_args[0].property is _sortProperty`>> <<print clothingSortLabels[_sortProperty]>></label>
+	<</for>>
+	<hr>
+	<label><<clothingFilterRadio "clothingFilter-sort-direction" "false" `!_args[0].isDescending` "descending">> ↑ 오름차순</label>
+	<label><<clothingFilterRadio "clothingFilter-sort-direction" "true" `_args[0].isDescending` "descending">> ↓ 내림차순</label>
+<</widget>>
+
+<<widget "clothingSetChoices">>
+	<label><<clothingFilterRadio "clothingFilter-clothingSet" "" `_args[0].clothingSetIndex is null`>> 전체</label>
+	<<for _clothingSetChoice range _args[1]>>
+		<label><<clothingFilterRadio "clothingFilter-clothingSet" _clothingSetChoice `_args[0].clothingSetIndex is _clothingSetChoice`>> <<print $outfit[_clothingSetChoice].name>></label>
+	<</for>>
+<</widget>>
+
+<<widget "clothingFilterRadio">>
+	<<print '<input type="radio" class="clothingFilterOption" name="' + _args[0] + '" value="' + _args[1] + '"' + (_args[3] ? ' data-sort-part="' + _args[3] + '"' : '') + (_args[2] ? ' checked' : '') + '>'>>
+<</widget>>
+
+<<widget "clothingFilterCheckbox">>
+	<<print '<input type="checkbox" class="clothingFilterOption" value="' + _args[0] + '"' + (_args[1] ? ' checked' : '') + '>'>>
+<</widget>>
+
+<<widget "clothingItemsPerPage">>
+	<label class="itemsPerPageLabel">
+		페이지당 아이템 수:
+		<<listbox _args[0] autoselect>>
+			<<optionsfrom _args[1]>>
+		<</listbox>>
+	</label>
+<</widget>>
+
+<<widget "clothingPager">>
+	<<if _args[1] gt 1>>
+		<span class="clothingPager">
+			<<if _args[0] gt 0>>
+				<button type="button" class="clothingPagerButton" @data-page="_args[0] - 1">‹ 이전</button>
+			<<else>>
+				<button type="button" class="clothingPagerButton" disabled>‹ 이전</button>
+			<</if>>
+			<span>
+				<<set _clothingPagerPage to _args[0]>>
+				<<set _clothingPagerChoices to {}>>
+				<<for _clothingPagerIndex = 0; _clothingPagerIndex lt _args[1]; _clothingPagerIndex++>>
+					<<set _clothingPagerChoices[_clothingPagerIndex + 1] to _clothingPagerIndex>>
+				<</for>>
+				<<listbox "_clothingPagerPage" autoselect>>
+					<<optionsfrom _clothingPagerChoices>>
+				<</listbox>>
+				<<print " / " + _args[1]>>
+			</span>
+			<<if _args[0] lt _args[1] - 1>>
+				<button type="button" class="clothingPagerButton" @data-page="_args[0] + 1">다음 ›</button>
+			<<else>>
+				<button type="button" class="clothingPagerButton" disabled>다음 ›</button>
+			<</if>>
+		</span>
+	<</if>>
+<</widget>>
+
+<<widget "clothingTraitMatchDropdown">>
+	<label class="clothingTraitMatch">
+		<<listbox "$options.traitFilterMatch" autoselect>>
+			<<optionsfrom {"모두": "all", "하나라도": "any", "없음": "none"}>>
+		<</listbox>>
+	</label>
+<</widget>>

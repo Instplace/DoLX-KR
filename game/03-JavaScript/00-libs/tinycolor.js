@@ -1,19 +1,3 @@
-/* eslint-disable new-cap */
-/* eslint-disable no-sequences */
-/* eslint-disable no-func-assign */
-/* eslint-disable yoda */
-/* eslint-disable no-return-assign */
-/* eslint-disable no-unused-expressions */
-/* eslint-disable no-cond-assign */
-/* eslint-disable eqeqeq */
-/* eslint-disable no-prototype-builtins */
-/* eslint-disable spaced-comment */
-/* eslint-disable object-shorthand */
-/* eslint-disable no-unneeded-ternary */
-/* eslint-disable prettier/prettier */
-/* eslint-disable no-var */
-/* eslint-disable one-var */
-
 /* Added new functionality for conversion between hsl and hex - and also include the normal css hsl strings /xao 2024-08-31 */
 
 // TinyColor v1.6.1

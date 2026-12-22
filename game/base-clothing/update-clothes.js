@@ -18,7 +18,6 @@ function updateClothingColours(item, itemRef) {
 			if (item.colour === 0) item.colour = "black";
 			if (!item.accessory_colour || item.accessory_colour === 0) item.accessory_colour = "tan";
 			break;
-		// eslint-disable-next-line no-fallthrough
 		case "long leather gloves":
 		case "leather dress":
 		case "witch shoes":
@@ -235,7 +234,6 @@ const skip = [
 	"colour_options",
 	"accessory_colour_options",
 	"pattern_options",
-	"fabric_strength",
 	"integrity_max",
 	"bustresize",
 	"sleeve_img",
@@ -458,6 +456,9 @@ function updateClothesItem(slot, item, debug) {
 		case "starry witch hat":
 			item.accessory = 0;
 			break;
+		case "lace-up heels":
+			item.name_cap = "Lace-up heels";
+			break;
 	}
 
 	if (debug) console.log("updateClothesItem:", slot, itemOld, clone(item));
@@ -497,8 +498,9 @@ function updateClothes() {
 		}
 
 		/* Bailey Confiscation System */
-		if (V.bailey_confiscation && Array.isArray(V.bailey_confiscation.items)) {
-			for (const held of V.bailey_confiscation.items) {
+		const confiscation = V.bailey?.rent.confiscation ?? V.bailey_confiscation;
+		if (confiscation && Array.isArray(confiscation.items)) {
+			for (const held of confiscation.items) {
 				if (held.source === "clothing" && held.slot === slot && held.item) updateClothesItem(slot, held.item);
 			}
 		}
@@ -608,7 +610,7 @@ function wardrobesUpdate() {
 		V.wardrobes.alexFarm.shopSend = true;
 		V.wardrobes.alexFarm.isolated = true;
 		V.wardrobes.alexFarm.space = 40 * V.wardrobeMult;
-		if (V.farm_stage >= 7) V.wardrobes.alexFarm.unlocked = true;
+		if ((V.alexFarm?.stage ?? V.farm_stage) >= 7) V.wardrobes.alexFarm.unlocked = true;
 		/* strip club */
 		V.wardrobes.stripClub.name = "Strip Club";
 		V.wardrobes.stripClub.space = 10 * V.wardrobeMult;
@@ -736,7 +738,7 @@ function wardrobesUpdate() {
 	if (!V.wardrobes.inventory) {
 		/* Player inventory */
 		V.wardrobes.inventory = clone(defWardrobe);
-		V.wardrobes.inventory.name = "Player inventory";
+		V.wardrobes.inventory.name = "Handbag";
 		V.wardrobes.inventory.unlocked = true;
 		V.wardrobes.inventory.transfer = true;
 		V.wardrobes.inventory.space = 10;

@@ -420,3 +420,78 @@ window.wardrobeOpenFilters = wardrobeOpenFilters;
 
 /* Items shown per wardrobe page. */
 window.wardrobePageSize = 12;
+
+function convertWardrobeFavourites() {
+	if (!Array.isArray(V.wardrobeFavorites) || V.wardrobeFavorites.length === 0) return;
+	const favorites = getWardrobeFavorites();
+	const seen = new Set();
+	const mark = (slot, item) => {
+		if (!item || typeof item !== "object") return;
+		if (item.name !== "naked" && favorites.some(favorite => wardrobeFavoriteMatches(favorite, slot, item))) item.isFavourite = true;
+		delete item[wardrobeFavoriteItemIdKey];
+	};
+	for (const wardrobe of [V.wardrobe, ...Object.values(V.wardrobes || {})]) {
+		if (!wardrobe || typeof wardrobe !== "object" || seen.has(wardrobe)) continue;
+		seen.add(wardrobe);
+		for (const slot of Object.keys(wardrobe)) {
+			if (Array.isArray(wardrobe[slot])) wardrobe[slot].forEach(item => mark(slot, item));
+		}
+	}
+	for (const slot of Object.keys(V.worn || {})) mark(slot, V.worn[slot]);
+	for (const slot of Object.keys(V.carried || {})) mark(slot, V.carried[slot]);
+	V.wardrobeFavorites = [];
+}
+window.convertWardrobeFavourites = convertWardrobeFavourites;
+
+function tickAllWardrobeShown() {
+	const view = getWardrobeView();
+	const shown = getWardrobeEntries(getWardrobeTabSlots(V.lastWardrobeSlot)).filter(
+		entry => isClothingEntryMatch(entry, view) && (!view.favouritesOnly || entry.isFavourite)
+	);
+	view.ticked = shown.map(entry => ({ slot: entry.slot, index: entry.index }));
+	$("#wardrobeItems .wardrobeTick").prop("checked", true);
+	redrawWardrobeSelectControls();
+}
+window.tickAllWardrobeShown = tickAllWardrobeShown;
+
+function handbagAvailable() {
+	return !!V.settings?.multipleWardrobes && V.worn.bag.type.includes("bookbag");
+}
+window.handbagAvailable = handbagAvailable;
+
+function handbagHasRoomFor(item) {
+	return getWardrobeItemCount("inventory") + 1 + getOutfitPieces(item).length <= V.wardrobes.inventory.space;
+}
+window.handbagHasRoomFor = handbagHasRoomFor;
+
+const wardrobeMaxItems = 3000;
+window.wardrobeMaxItems = wardrobeMaxItems;
+
+function getHandbagEntries() {
+	const view = getWardrobeView();
+	return getWardrobeEntries(getWardrobeTabSlots(V.lastWardrobeSlot), V.wardrobes.inventory).filter(
+		entry => isClothingEntryMatch(entry, view) && (!view.favouritesOnly || entry.isFavourite)
+	);
+}
+window.getHandbagEntries = getHandbagEntries;
+
+function getRepairSpools(slot, item) {
+	if (!item || item.integrity === undefined) return 0;
+	if (clothingData(slot, item, "repairable") === false || clothingData(slot, item, "altDamage")) return 0;
+	const missing = clothingData(slot, item, "integrity_max") - item.integrity;
+	return missing > 0 ? Math.ceil(missing / 25) : 0;
+}
+window.getRepairSpools = getRepairSpools;
+
+function getSpoolRepairMinutes(spools) {
+	return Math.min((10 - Math.round(V.housekeeping / 250)) * spools, 120);
+}
+window.getSpoolRepairMinutes = getSpoolRepairMinutes;
+
+function getRepairAllItems() {
+	const wardrobe = selectWardrobe();
+	return setup.clothes_all_slots
+		.flatMap(slot => [...(wardrobe[slot] ?? []), V.worn[slot]].map(item => ({ slot, item, spools: getRepairSpools(slot, item) })))
+		.filter(entry => entry.spools > 0);
+}
+window.getRepairAllItems = getRepairAllItems;

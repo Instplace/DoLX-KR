@@ -1,11 +1,11 @@
 /* eslint-disable no-undef */
-/* eslint-disable eqeqeq */
 DefineMacro("modelprepare-player-body", function () {
 	T.disabled = ["disabled", "hidden"];
 	T.modeloptions.skin_type = Skin.color.natural;
 	T.modeloptions.skin_tone = Skin.color.tan;
 
 	ccmUtils.rendererSetup();
+	/* eslint-disable eqeqeq */
 	if (V.makeup.eyeshadow != 0) {
 		T.modeloptions.eyeshadow_colour = V.makeup.eyeshadow;
 	}
@@ -23,8 +23,8 @@ DefineMacro("modelprepare-player-body", function () {
 	}
 
 	if (V.possessed) {
-		T.modeloptions.left_eye = ["haunt", "despair"].includes(V.wraith.state) ? "red possessed" : "blue possessed";
-		T.modeloptions.right_eye = ["haunt", "despair"].includes(V.wraith.state) ? "red possessed" : "blue possessed";
+		T.modeloptions.left_eye = ["haunt", "despair"].includes(V.ivoryWraith.state) ? "red possessed" : "blue possessed";
+		T.modeloptions.right_eye = ["haunt", "despair"].includes(V.ivoryWraith.state) ? "red possessed" : "blue possessed";
 	} else {
 		T.modeloptions.left_eye = V.makeup.eyelenses.left != 0 ? V.makeup.eyelenses.left : V.leftEyeColour;
 		T.modeloptions.right_eye = V.makeup.eyelenses.right != 0 ? V.makeup.eyelenses.right : V.rightEyeColour;
@@ -36,6 +36,7 @@ DefineMacro("modelprepare-player-body", function () {
 
 	T.modeloptions.brows_colour = (V.makeup.browscolour != 0 ? V.makeup.browscolour : V.naturalhaircolour).replace(" ", "");
 	T.modeloptions.pbhair_colour = (V.makeup.pbcolour != 0 ? V.makeup.pbcolour : V.naturalhaircolour).replace(" ", "");
+	/* eslint-enable eqeqeq */
 
 	/*
 			██████   █████  ███████ ███████
@@ -74,7 +75,7 @@ DefineMacro("modelprepare-player-body", function () {
 		}
 	}
 
-	if (V.wraithSkin) {
+	if (V.ivoryWraith.schism.pcDrowned) {
 		T.modeloptions.skin_type = "wraith";
 		T.modeloptions.filters = {
 			tan: {
@@ -113,6 +114,18 @@ DefineMacro("modelprepare-player-body", function () {
 	T.modeloptions.hair_sides_position = V.hairposition;
 	T.modeloptions.hair_fringe_length = V.fringelengthstage;
 	T.modeloptions.hair_fringe_type = V.fringetype;
+
+	if (hasHairAccessory()) {
+		if (V.hairAccessoryColour === "custom") {
+			T.modeloptions.sides_accessory = {
+				colour: "custom",
+				colourCustom: V.hairAccessoryColourCustom,
+				variable: V.hairtype,
+			};
+		} else {
+			T.modeloptions.sides_accessory = { colour: V.hairAccessoryColour, variable: V.hairtype };
+		}
+	}
 
 	/*
 			█████  ██████  ███    ███ ███████
@@ -884,12 +897,14 @@ DefineMacro("modelprepare-player-body", function () {
 	T.modeloptions.wraithFlash = V.options.showSidebarEffects;
 	T.modeloptions.water = V.options.showSidebarEffects && (V.underwater === 1 || T.tempEffects?.underwater);
 	T.modeloptions.waterBreath = V.options.showSidebarEffects && T.modeloptions.water && T.tempEffects?.underwater !== "noMouth";
-	T.modeloptions.fire = V.options.showSidebarEffects && (V.fire || T.tempEffects?.fire || (V.farm_assault && V.fields_damaged.includes(V.bus)));
-	T.modeloptions.fireFront = V.options.showSidebarEffects && (T.tempEffects?.fireFront || (V.farm_assault && V.fields_damaged.length >= 1));
+	T.modeloptions.fire =
+		V.options.showSidebarEffects && (V.fire || T.tempEffects?.fire || (V.alexFarm.assault.fight && V.alexFarm.assault.burntFields.includes(V.bus)));
+	T.modeloptions.fireFront =
+		V.options.showSidebarEffects && (T.tempEffects?.fireFront || (V.alexFarm.assault.fight && V.alexFarm.assault.burntFields.length >= 1));
 	T.modeloptions.temperature = V.options.showSidebarEffects && !T.modeloptions.fire && !T.modeloptions.water && V.outside === 1 && Weather.temperature <= 5;
 	T.modeloptions.temperature = V.options.showSidebarEffects && !T.modeloptions.fire && !T.modeloptions.water && V.outside === 1 && Weather.temperature <= 5;
 	T.modeloptions.petals = V.options.showSidebarEffects && T.tempEffects?.petals;
-	if (T.modeloptions.petals) T.modeloptions.petalColour = V.sexRitual && V.gwylanSeen?.includes("romance") ? "pink" : "red-white";
+	if (T.modeloptions.petals) T.modeloptions.petalColour = Memories.Gwylan.has("romance") ? "pink" : "red-white";
 	T.modeloptions.vines = T.tempEffects?.vines;
 });
 

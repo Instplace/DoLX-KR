@@ -1,11 +1,12 @@
+
 :: Gwylan Widgets [widget]
 
 <<widget "gwylanGreeting">><<silently>>
 	<<set $_gwylanSpeech to "">>
-	<<if !$daily.gwylan.greeting>>
-		<<set $daily.gwylan.greeting to true>>
+	<<if !$daily.gwylan.seenToday>>
+		<<set $daily.gwylan.seenToday to true>>
 		<<set $_gwylanSpeech to "<br><br>">>
-		<<if $location is "cafe" and $daily.robin_in_cafe is 1>>
+		<<if $location is "cafe" and $daily.robin.inCafe>>
 			<<set $_gwylanSpeech += "그윌란은 ">>
 		<<else>>
 			<<set $_gwylanSpeech += "<<nnpc_He 'Gwylan'>>【은는】 ">>
@@ -14,7 +15,7 @@
 			<<set $_gwylanSpeech += "당신을 뚫어져라 바라본다.">>
 		<<elseif _gwylanLastSeenDays gte 21>>
 			<<set $_gwylanSpeech += "당신을 보고 놀라면서도 기뻐 보인다.">>
-		<<elseif $gwylan.hunting is 3>>
+		<<elseif $gwylan.hunting is "ritualMissedRomanceState">>
 			<<set $_gwylanSpeech += "당신을 보고 기뻐하면서도 짜증 난 듯하다.">>
 		<<elseif $daily.gwylan.ritual>>
 			<<set $_gwylanSpeech += "새빨개진 뺨 위로 따뜻한 미소를 지어 보인다.">>
@@ -32,22 +33,26 @@
 		<<if $moorLuck gt 0>>
 			<<set $_linePool.push(`"오늘은 네 주변에 행운의 기운이 감도네.`)>>
 		<</if>>
-		<<if $gwylanSeen.includes("romance")>>
+		<<if Memories.Gwylan.has("romance")>>
 			<<set $_linePool.push(`"안녕, 내 사랑.`)>>
 		<<else>>
 			<<set $_linePool.push(`"안녕, 얘야.`)>>
 		<</if>>
-		<<if $gwylanSeen.includes("ritual_beast")>>
+		<<if Memories.Gwylan.has("ritualBeast")>>
 			<<set $_linePool.push(`"안녕, <<pcpetname 'Gwylan' 'name'>>.`)>>
 		<</if>>
-		<<if $location is "forest_shop" and $gwylanTalked.length gte 10 and (!$gwylan.wary or $gwylan.wary lte 1)>>
+		<<if $location is "forest_shop" and $gwylan.clothesTalkedAbout.length gte 10 and (!$gwylan.wary or $gwylan.wary lte 1)>>
 			<<set $_linePool.push(`"내가 제일 좋아하는 손님이네!`)>>
 		<</if>>
 		<<if $exposed gte 2 and $location is "forest_shop">>
 			<<set $_linePool.push(`<<He>>【은는】 시선을 아래로 향하는 것을 피한다. "여기가 꽤 쌀쌀한 모양이네.`)>>
 		<</if>>
 		<<if $worn.head.name is "rose" and $worn.head.colour.includes("pink")>>
-			<<set $_linePool.push(`<<He>>【은는】 당신의 머리에 꽂힌 분홍 장미를 보며 미간을 찌푸린다. "안녕.`)>>
+			<<if Memories.Gwylan.has("romance")>>
+				<<set $_linePool.push(`<<He>> gives you a wide smile upon seeing the pink rose in your hair. "Hello, <<pcpetname "Gwylan">>.`)>>
+			<<else>>
+				<<set $_linePool.push(`<<He>> frowns upon seeing the pink rose in your hair. "Hello.`)>>
+			<</if>>
 		<<elseif $worn.head.name is "sage witch hat">>
 			<<set $_linePool.push(`"멋진 모자네.`)>>
 		<</if>>
@@ -78,9 +83,9 @@
 <</silently>><<print $_gwylanSpeech>><</widget>>
 
 <<widget "gwylanOptions">>
-	<<if $gwylanPassTime>>
-		<<pass $gwylanPassTime>>
-		<<unset $gwylanPassTime>>
+	<<if $gwylan.passTime>>
+		<<pass $gwylan.passTime>>
+		<<unset $gwylan.passTime>>
 	<</if>>
 	<<set _gwylanLocation to gwylanSchedule()>>
 	<<set $gwylan.timer.lastSeen to Time.date.timeStamp>>
@@ -92,7 +97,7 @@
 	<</if>>
 
 	/* Story progress */
-	<<if !$gwylanSeen.includes("struggles") and $gwylan.progress gte 9 and _gwylanLovePercent gte 55 and $gwylanSeen.includes("ritual_beast") and $dateCount.GwylanBeast gte 2 and $gwylan.request.event isnot "meetAtCafe" and !gwylanRequestMet() and C.npc.Gwylan.dom gte 10 and C.npc.Gwylan.lust gte 25>>
+	<<if !Memories.Gwylan.has("struggles") and $gwylan.progress gte 9 and _gwylanLovePercent gte 55 and Memories.Gwylan.has("ritualBeast") and $dateCount.GwylanBeast gte 2 and $gwylan.request.event isnot "meetAtCafe" and !gwylanRequestMet() and C.npc.Gwylan.dom gte 10 and C.npc.Gwylan.lust gte 25>>
 		<<set $_noLeave to true>>
 		<<if $location is "forest_shop">>
 			<<He>>【은는】 잠시 확신이 없는 표정을 짓더니 불쑥 말을 꺼낸다. "너한테 물어볼 게 있어."
@@ -115,8 +120,8 @@
 		<</if>>
 		<<exit>>
 	<</if>>
-	<<if $location is "forest_shop" and _gwylanLovePercent gte 70 and C.npc.Gwylan.dom gte 75 and $dateCount.GwylanSex gte 5 and $gwylan.sea gte 5 and !$gwylanSeen.includes("partners") and _gwylanStatus.includes("lust") and !$weekly.gwylanLIChance and $exposed is 0 and !Time.isBloodMoon()>>
-		<<set $weekly.gwylanLIChance to true>>
+	<<if $location is "forest_shop" and _gwylanLovePercent gte 70 and C.npc.Gwylan.dom gte 75 and $dateCount.GwylanSex gte 5 and $gwylan.seaWatchedCount gte 5 and !Memories.Gwylan.has("loveInterest") and _gwylanStatus.includes("lust") and !$weekly.gwylan.promenade and $exposed is 0 and !Time.isBloodMoon()>>
+		<<set $weekly.gwylan.promenade to true>>
 		그윌란의 손이 당신의 손 위로 포개지는 것이 느껴진다.
 		<br><br>
 
@@ -129,7 +134,7 @@
 		<br>
 		<<exit>>
 	<</if>>
-	<<if $location is "forest_shop" and _gwylanLocation is "shop" and !isGwylanAbsent() and !$gwylan.taken and !$gwylan.punishment and !_gwylanStatus?.includes("cautious") and $gwylanSeen.includes("petplay") and $worn.neck.collared is 1 and C.npc.Gwylan.lust gte 50 and !$weekly.gwylanRelief and !$worn.face.type.includes("gag")>>
+	<<if $location is "forest_shop" and _gwylanLocation is "shop" and !isGwylanAbsent() and !$gwylan.taken and !$gwylan.annoyed and !_gwylanStatus?.includes("cautious") and Memories.Gwylan.has("petplay") and $worn.neck.collared is 1 and C.npc.Gwylan.lust gte 50 and !$weekly.gwylanRelief and !$worn.face.type.includes("gag")>>
 		<<set $weekly.gwylanRelief to true>>
 		그윌란은 한동안 귀담아듣고 있지 않았다. <<He>>【은는】 의자 위에서 몸을 뒤척이고, 다리를 꼬았다 풀었다 하더니, 결국 들고 있던 것을 내려놓는다.
 		<br><br>
@@ -143,7 +148,7 @@
 	<</if>>
 
 	/* Leaving the cafe for elsewhere */
-	<<if $location is "cafe" and !(between($chef_state, 7, 8) and $chef_rework lte 30) and $gwylan.robin gte 10 and $daily.robin_in_cafe and getRobinLocation() isnot "cafe" and false>> /* WARNING! Re-enable later for Gwybin cafe */
+	<<if $location is "cafe" and !(between($chef_state, 7, 8) and $chef_rework lte 30) and $gwylan.robinInterest gte 10 and $daily.robin.inCafe and getRobinLocation() isnot "cafe" and false>> /* WARNING! Re-enable later for Gwybin cafe */
 		그윌란은 <<his>> 접시를 들고 일어난다. 갈매기 떼가 지나가는 순간, <<He>>【은는】 부스러기들을 허공에 흩뿌린다. 녀석들은 빵가루가 해변에 하나도 떨어지지 않게 다 주워 먹는다.
 		<br><br>
 
@@ -155,22 +160,22 @@
 		<br>
 		<<exit>>
 	<</if>>
-	<<if $location is "cafe" and !$gwylan_school_walk_refused and Time.schoolDay and (Time.hour is 8 and Time.minute gte 40 or Time.hour is 9) and !$daily.gwylan_skip_school and ($gwylanSeen.includes("cafe_walk") or ($gwylan.sea + ($gwylanTalked.count("fox_mask") * 20) + ($gwylanTalked.count("dark_pendant") * 20) gte 40))>>
+	<<if $location is "cafe" and !$gwylan.schoolWalkRefused and Time.schoolDay and (Time.hour is 8 and Time.minute gte 40 or Time.hour is 9) and !$daily.gwylan.skipSchool and (Memories.Gwylan.has("cafeWalk") or ($gwylan.seaWatchedCount + ($gwylan.clothesTalkedAbout.count("fox_mask") * 20) + ($gwylan.clothesTalkedAbout.count("dark_pendant") * 20) gte 40))>>
 		<<if _gwylanTF?.known>>
 			그윌란의 귀가 쫑긋거리고, <<he>>【은는】 무언가를 깨달은 듯하다.
 		<</if>>
 
 		<<He>>【은는】 당신에게 미소를 짓는다.
-		<<if !$gwylanSeen.includes("cafe_walk")>>
-			<<set $gwylanSeen.pushUnique("cafe_walk")>>
-			<<if $worn.neck.name is "familiar collar" and $worn.neck.cursed is 1 or $gwylanSeen.includes("petplay") and $worn.neck.type.includes("leash")>>
+		<<if !Memories.Gwylan.has("cafeWalk")>>
+			<<run Memories.Gwylan.add("cafeWalk")>>
+			<<if $worn.neck.name is "familiar collar" and $worn.neck.cursed is 1 or Memories.Gwylan.has("petplay") and $worn.neck.type.includes("leash")>>
 				<<set _magicLeash to true>>
 				"학교 갈 시간 거의 다 됐지?" <<He>>【은는】 당신의 목줄을 잡아당겨 가까이 끌어당긴 뒤, 두 손가락으로 당신의 가슴을 쓸어올린다. "학교까지 데려다줄까?"
 			<<else>>
 				"학교 갈 시간 거의 다 됐지? 학교까지 데려다줄까?"
 			<</if>>
 		<<else>>
-			<<if $worn.neck.name is "familiar collar" and $worn.neck.cursed is 1 or $gwylanSeen.includes("petplay") and $worn.neck.type.includes("leash")>>
+			<<if $worn.neck.name is "familiar collar" and $worn.neck.cursed is 1 or Memories.Gwylan.has("petplay") and $worn.neck.type.includes("leash")>>
 				<<set _magicLeash to true>>
 				"이제 슬슬 가는 게 좋겠어, <<pcpetname "Gwylan" "my">>." <<He>>【은는】 당신의 목줄을 잡아당겨 가까이 끌어당긴 뒤, 두 손가락으로 당신의 가슴을 쓸어올린다. "학교에 지각하고 싶진 않을 거 아니야."
 			<<else>>
@@ -181,20 +186,21 @@
 
 		<<schoolicon "building">><<link [[학교로 걸어간다 (0:10)|Gwylan Walk School Solo]]>><<set $daily.gwylan.cafeSkip to true>><<pass 10>><<unset $cafe_study>><<storeon "cafe_balcony">><</link>>
 		<br>
-		<<refuseicon>><<link [[거절한다 (0:01)|Gwylan Walk School Solo Decline]]>><<pass 1>><<set $daily.gwylan.cafeSkip to false>><<set $daily.gwylan_skip_school to 1>><</link>>
+		<<refuseicon>><<link [[거절한다 (0:01)|Gwylan Walk School Solo Decline]]>><<pass 1>><<set $daily.gwylan.cafeSkip to false>><<set $daily.gwylan.skipSchool to true>><</link>>
 		<br>
 		<<exit>>
 	<</if>>
 	<<if $location is "cafe" and !["cafe", "cliff", "walking_to_cafe"].includes(_gwylanLocation)>>
+		<<set $daily.gwylan.skipSchool to true>>
 		<<if !(between($chef_state, 7, 8) and $chef_rework lte 30)>>
 			그윌란은 <<his>> 접시를 들고 일어난다. 갈매기 떼가 지나가는 순간, <<He>>【은는】 부스러기들을 허공에 흩뿌린다. 녀석들은 빵가루가 해변에 하나도 떨어지지 않게 다 주워 먹는다.
 			<br><br>
 		<</if>>
-
+		
 		"난 상점으로 돌아가야겠어." <<he>>【이가】 말한다.
 		<<if $gwylan.request is "meetAtShop" and !$daily.gwylan.preventProgress>>
 			"나중에 거기로 나 보러 오는 거 잊지 마, 꼭."
-		<<elseif $daily.gwylan.ritualRequestBlocked and $gwylanSeen.includes("ritual_beast")>>
+		<<elseif $daily.gwylan.ritualRequestBlocked and Memories.Gwylan.has("ritualBeast")>>
 			"오늘 의식을 치르길 원한다면, 날 어디서 찾을 수 있는지 알겠지." <<He>>【은는】 윙크를 하고 발코니를 떠난다.
 		<<else>>
 			"같이 있어 줘서 고마워." <<He>>【은는】 인사를 하고 발코니를 떠난다.
@@ -209,9 +215,9 @@
 	<<if $location is "forest_shop" and ["walking_to_cafe", "cafe", "cliff"].includes(_gwylanLocation) and !$daily.gwylan.cafeOfferDeclined>>
 		그윌란의 시선이 근처에 있는 뻐꾸기시계에 고정되어 있다. <<He>>【은는】 갑자기 당신을 스쳐 지나가며, 받침대에서 <<his>> 모자와 우산을 챙긴다.
 		<<if ["walking_to_cafe", "cafe"].includes(_gwylanLocation)>>
-			<<if $gwylanSeen.includesAny("cafe_walk", "struggles") or $gwylan.sea gte 10>>
+			<<if Memories.Gwylan.hasAny("cafeWalk", "struggles") or $gwylan.seaWatchedCount gte 10>>
 				"아침 먹을 시간이야." <<he>>【이가】 말한다.
-				<<if Time.schoolDay and $gwylanSeen.includes("cafe_walk")>>
+				<<if Time.schoolDay and Memories.Gwylan.has("cafeWalk")>>
 					"같이 갈래? 나중에 내가 학교까지 데려다줄 수도 있어."
 				<<else>>
 					"나랑 같이 갈래?"
@@ -222,7 +228,7 @@
 				<br>
 				<<refuseicon>><<link [[거절한다 (0:01)|Gwylan Walk Cafe Solo]]>><<pass 1>><<set $phase to 1>><<set $daily.gwylan.cafeOfferDeclined to true>><</link>>
 			<<else>>
-				"아침 먹을 시간이야." <<he>>【이가】 말한다. "미안해. <<if Time.season is "winter">>진저브레드<<else>>크레페<</if>>【은는】 누구도 기다려주지 않거든.<<if $gwylanSeen.includes("cafe")>> 이따가 카페에서 만날까?<</if>>"
+				"아침 먹을 시간이야." <<he>>【이가】 말한다. "미안해. <<if Time.season is "winter">>진저브레드<<else>>크레페<</if>>【은는】 누구도 기다려주지 않거든.<<if Memories.Gwylan.has("cafeIntro")>> 이따가 카페에서 만날까?<</if>>"
 				<br><br>
 
 				<<gwylanOptionsLeave>>
@@ -261,11 +267,11 @@
 				<br><br>
 			<</if>>
 			<<gwylanOptionsSpecial>>
-			<<if $gwylan.stage gte 1 and (!$foodstuff.wolfbrew.knows_recipe or !$foodstuff.ghostbrew.knows_recipe)>>
+			<<if $gwylan.loveMilestone gte 1 and (!$foodstuff.wolfbrew.knows_recipe or !$foodstuff.ghostbrew.knows_recipe)>>
 				<<socialiseicon "ask">><<link [[그윌란에게 숲 양조를 가르쳐 달라고 부탁한다 (0:15)|Gwylan Brewing Lesson]]>><<pass 15>><</link>>
 				<br>
 			<</if>>
-			<<if $gwylanSeen.includes("cafe_walk") and $exposed is 0 and (Time.hour === 6 && Time.minute >= 45 || Time.hour is 7)>>
+			<<if Memories.Gwylan.has("cafeWalk") and $exposed is 0 and (Time.hour === 6 && Time.minute >= 45 || Time.hour is 7)>>
 				<<cafeicon>><<link [[함께 카페로 가자고 요청한다 (0:15)|Gwylan Walk Cafe Ask]]>><<pass 15>><</link>>
 				<br>
 			<</if>>
@@ -274,7 +280,7 @@
 			<<gwylanOptionsClothing>>
 		<</if>>
 
-		<<if $forest_shop_intro and !$gwylanSeen.includes("clothes_intro")>>
+		<<if Memories.Gwylan.has("forestShopIntro") and !Memories.Gwylan.has("clothesTalkIntro")>>
 			<<set $_askbr to true>>
 			<<socialiseicon "ask">><<link [[그윌란에게 상점에 대해 묻는다 (0:10)|Gwylan Talk Clothes Intro]]>><<pass 10>><</link>>
 			<br>
@@ -284,7 +290,7 @@
 			<<gwylanOptionsCafe>>
 		<</if>>
 
-		<<if $gwylanSeen.includes("yearning")>>
+		<<if Memories.Gwylan.has("yearning")>>
 			<<gwylanOptionsGift>>
 		<</if>>
 	<</if>>
@@ -293,7 +299,7 @@
 
 <<widget "gwylanOptionsSpecial">>
 	<<if !_hideRitualOptions>>
-		<<if $gwylanSeen.includes("ritual_beast")>>
+		<<if Memories.Gwylan.has("ritualBeast")>>
 			<<if $gwylan.timer.ritual and Time.date.dayDifference(new DateTime(V.gwylan.timer.ritual)) > 0>>
 				<<set _ritualDays to Time.date.dayDifference(new DateTime(V.gwylan.timer.ritual))>>
 				<<if _ritualDays gt 7>>
@@ -302,7 +308,7 @@
 				<</if>>
 				<<set $_askbr to true>>
 				<<icon "clothes/witch-hat-sage.png">><span class="pink">그윌란은 <<number _ritualDays>>일 뒤에 다음 의식을 준비할 것입니다.</span>
-			<<elseif $gwylanSeen.includes("ritual_sex_intro")>>
+			<<elseif Memories.Gwylan.has("ritualSexIntro")>>
 				<<set $_askbr to true>>
 				<<icon "clothes/witch-hat-sage.png">><<link [[`<<his>> 의식에서 그윌란을 돕는다 (?:??)`|Gwylan Ritual Select]]>><</link>>
 			<<else>>
@@ -312,14 +318,14 @@
 			<br>
 			<<if (!$gwylan.timer.sample or $gwylan.timer.sample lte Time.date.timeStamp) and !["meetAtCafe", "sample"].includes($gwylan.request.event)>>
 				<<set $_askbr to true>>
-				<<if $gwylanSeen.includes("sample")>>
+				<<if Memories.Gwylan.has("sample")>>
 					<<ind>><<link [[그윌란이 측정 부적을 교체하는 것을 돕는다|Gwylan Request Sample]]>><</link>>
 				<<else>>
 					<<ind>><<link [[그윌란에게 세상의 독에 대해 묻는다|Gwylan Request Sample]]>><</link>>
 				<</if>>
 				<br>
 			<</if>>
-		<<elseif !$gwylanSeen.includes("ritual_beast") and $gwylan.request.event is "meetAtShop" and !$daily.gwylan.preventProgress>>
+		<<elseif !Memories.Gwylan.has("ritualBeast") and $gwylan.request.event is "meetAtShop" and !$daily.gwylan.preventProgress>>
 			<<set $_askbr to true>>
 			<<socialiseicon "ask">><<link [[그윌란을 돕는다 (?:??)|Gwylan Forest Journey Prep]]>><<endevent>><</link>>
 			<br>
@@ -327,58 +333,78 @@
 	<</if>>
 
 	/* ToDo: Gwylan ToDo: Magic Tattoos */
-	<<if $gwylanSeen.includes("ritual_beast") and !$gwylanSeen.includes("tattoos_intro")>>
+	<<if Memories.Gwylan.has("ritualBeast") and !Memories.Gwylan.has("tattoosIntro")>>
 		<<set $_askbr to true>>
 		<<ind>><<link [[`<<his>> 문신에 대해 그윌란에게 묻는다`|Gwylan Talk Tattoos Intro]]>><</link>>
 		<br>
 	<</if>>
 	/* The Wraith's marks */
-	<<if $gwylanSeen.includes("tattoos_intro") and !$gwylanSeen.includes("wraith_brand") and W.wraithBrandParts().length gte 1>>
+	<<if Memories.Gwylan.has("tattoosIntro") and !Memories.Gwylan.has("wraith_brand") and W.wraithBrandParts().length gte 1>>
 		<<set $_askbr to true>>
 		<<ind>><<link [[그윌란에게 피부에 생긴 표식을 보여 준다|WLI Gwylan Brand Intro]]>><</link>>
 		<br>
 	<</if>>
-	<<if $gwylanSeen.includes("gwylan_ears") and !$gwylanSeen.includesAny("gwylan_ears_talk", "gwylan_tf_revealed") and $gwylanSeen.includes("hat_found")>>
+	<<if Memories.Gwylan.has("gwylanEarsSeen") and !Memories.Gwylan.hasAny("gwylanEarsTalk", "gwylanTfRevealed") and Memories.Gwylan.has("hatFound")>>
 		<<set $_askbr to true>>
 		<<icon "clothes/witch-hat-sage.png">><<link [[`<<his>> 모자에 달린 귀에 대해 그윌란에게 묻는다 (0:05)`|Gwylan Talk TF Ears]]>><<pass 5>><</link>>
 		<br>
 	<</if>>
-	<<if $gwylanSeen.includes("gwylan_tail") and !$gwylanSeen.includesAny("gwylan_tail_talk", "gwylan_tf_revealed")>>
+	<<if Memories.Gwylan.has("gwylanTailSeen") and !Memories.Gwylan.hasAny("gwylanTailTalk", "gwylanTfRevealed")>>
 		<<set $_askbr to true>>
 		<<ind>><<link [[`<<his>> 가짜 꼬리에 대해 그윌란에게 묻는다 (0:05)`|Gwylan Talk TF Tail]]>><<pass 5>><</link>>
 		<br>
 	<</if>>
-	<<if $gwylanSeen.includes("gwylan_fangs") and !$gwylanSeen.includesAny("gwylan_fangs_talk", "gwylan_tf_revealed")>>
+	<<if Memories.Gwylan.has("gwylanFangsSeen") and !Memories.Gwylan.hasAny("gwylanFangsTalk", "gwylanTfRevealed")>>
 		<<set $_askbr to true>>
 		<<ind>><<link [[`<<his>> 날카로운 이에 대해 그윌란에게 묻는다 (0:05)`|Gwylan Talk TF Fangs]]>><<pass 5>><</link>>
 		<br>
 	<</if>>
-	<<if $gwylanSeen.includesAll("gwylan_ears_talk", "gwylan_tail_talk", "gwylan_fangs_talk") and $settings.transformAnimalEnabled and ($gwylanTalked.includes("transformation") or $gwylanSeen.includes("player_tf")) and !$gwylanSeen.includes("gwylan_tf_revealed")>>
+	<<if Memories.Gwylan.hasAll("gwylanEarsTalk", "gwylanTailTalk", "gwylanFangsTalk") and $settings.transformAnimalEnabled and ($gwylan.clothesTalkedAbout.includes("transformation") or Memories.Gwylan.has("playerTf")) and !Memories.Gwylan.has("gwylanTfRevealed")>>
 		<<set $_askbr to true>>
 		<<icon "transformation.png">><<link [[`<<his>> 여우 같은 모습에 대해 그윌란을 추궁한다 (0:05)`|Gwylan Talk TF Revealed Confront]]>><<pass 5>><</link>>
 		<br>
 	<</if>>
 	<<if $avery_mansion>>
-		<<if $avery_mansion.fox.known and $avery_mansion.fox.end and !$brownFoxRevealed and $gwylanTalked.includes("fox_mask") and ($brownFoxWoundedHint or $gwylanSeen.includes("yearning") or _gwylanLovePercent gte 50 and currentSkillValue("skulduggery") gte 400)>>
+		<<if $avery_mansion.fox.known and $avery_mansion.fox.end and !Memories.Gwylan.has("brownFoxRevealed") and $gwylan.clothesTalkedAbout.includes("fox_mask") and (Memories.Gwylan.has("brownFoxWoundedHint") or Memories.Gwylan.has("yearning") or _gwylanLovePercent gte 50 and currentSkillValue("skulduggery") gte 400)>>
 			<<set $_askbr to true>>
 			<<icon "clothes/fox-mask.png">><<link [[`여우 가면을 써 보라고 <<him>>에게 부탁한다 (0:05)`|Gwylan Talk Brown Fox]]>><<pass 5>><</link>>
 			<br>
-		<<elseif $brownFoxRevealed and !$brownFoxMaskTalk and $gwylanTalked.includes("fox_mask") and $avery_fate>>
+		<<elseif Memories.Gwylan.has("brownFoxRevealed") and !Memories.Gwylan.has("brownFoxMaskTalk") and $gwylan.clothesTalkedAbout.includes("fox_mask") and $avery_fate>>
 			<<set $_askbr to true>>
 			<<icon "clothes/fox-mask.png">><<link [[갈색 여우 가면에 대해 묻는다 (0:05)|Gwylan Talk Brown Fox Mask]]>><<pass 5>><</link>>
 			<br>
 		<</if>>
 	<</if>>
+	/*
+	<<if !Memories.Gwylan.has("gwylanStoryTold") and Memories.Gwylan.has("loveInterest") and !$gwylan.wary>>
+		<<set $_askbr to true>>
+		<<ind>><<link [[<<him>>에게 <<his>> 이야기 하나를 들려달라고 한다|Gwylan Story Tell]]>><</link>>
+		<br>
+	<<elseif !Memories.Gwylan.hasAny("gwylanStoryRefuseWary", "gwylanStoryRefuseNonLI", "gwylanStoryTold") and _gwylanLovePercent gte 10>>
+		<<set $_askbr to true>>
+		<<ind>><<link [[<<him>>에게 <<his>> 이야기 하나를 들려달라고 한다|Gwylan Story Refuse]]>><</link>>
+		<br>
+	<</if>>
+	<<if false>>
+		<!-- Unimplemented -->
+		<<set $_askbr to true>>
+		<br>
+		<span class="blue"><<He>>【은는】 뭔가 고민이 있는 얼굴이다.</span>
+		<br>
+		<<ind>><<link [[무슨 일이냐고 <<him>>에게 묻는다|Gwylan Romance Unlock]]>><</link>>
+		<br>
+	<</if>>
+	*/
 	<<if $_askbr>><br><</if>>
 <</widget>>
 
 <<widget "gwylanOptionsRequest">>
-	<<if !$gwylan.request.event and $gwylanSeen.includes("hat_found")>>
+	<<if !$gwylan.request.event and Memories.Gwylan.has("hatFound")>>
 		<<set $_reqbr to true>>
 		<<socialiseicon "ask">><<link [[`도움이 필요한 일이 있는지 <<him>>에게 묻는다`|Gwylan Request]]>><</link>>
 		<br>
 	<</if>>
-	<<if Transformations.hasFlightWings() and $birdFly gte 1 and $gwylan.request.event isnot "preen" and !$plucked and $gwylanSeen.includesAny("preen", "request_preen")>>
+	<<if Transformations.hasFlightWings() and $birdFly gte 1 and $gwylan.request.event isnot "preen" and !$plucked and Memories.Gwylan.hasAny("preen", "requestPreen")>>
 		<<set $_reqbr to true>>
 		<<tficon "bird">><<link [[`당신의 깃털을 다듬어 달라고 <<him>>에게 부탁한다 (0:40)`|Gwylan Request Preen]]>><</link>><<lstress>><<garousal>>
 		<br>
@@ -430,7 +456,7 @@
 					<br>
 				<</if>>
 			<<case "ingredients">>
-				<<if $gwylan.request.special is "tutorial" and $gwylanTutorialShrooms + $foodstuff.wolfshroom.amount gte 3>>
+				<<if $gwylan.request.special is "tutorial" and $gwylan.tutorialShrooms + $foodstuff.wolfshroom.amount gte 3>>
 					<<set $_reqbr to true>>
 					<<foodstufficon "wolfshroom">><<link [[`늑대버섯을 <<him>>에게 준다`|Gwylan Request Tutorial Complete]]>><</link>>
 					<br>
@@ -522,7 +548,7 @@
 		<<socialiseicon "ask">><<link [[그윌란에게 눈이 보이지 않아도 돌아다니는 법을 묻는다|Gwylan Blindfold Adaptation]]>><</link>>
 		<br>
 	<</if>>
-	<<if playerChastity() and $gwylan.request.hold isnot "chastity" and ($gwylanSeen.includesAny("chastity", "partners") or $gwylanJordanChastity or $gwylan.request.event is "chastity" and !$gwylan.request.items?.length)>>
+	<<if playerChastity() and $gwylan.request.hold isnot "chastity" and (Memories.Gwylan.hasAny("chastityBelt", "loveInterest") or Memories.Gwylan.has("jordanChastityParasite") or $gwylan.request.event is "chastity" and !$gwylan.request.items?.length)>>
 		<<if $gwylan.requestLast?.hold is "chastity" and (!$gwylan.request.event or $gwylan.request.event is "chastity")>>
 			<<lockicon>><<link [[정조대를 제거하는 걸 도와달라고 부탁한다|Gwylan Chastity Removal]]>><<set $phase to "skip">><</link>>
 		<<else>>
@@ -530,7 +556,7 @@
 		<</if>>
 		<br>
 	<</if>>
-	<<if !$gwylan.taken and $worn.neck.name is "familiar collar" and $gwylanSeen.includes("familiar_collar") and $daily.gwylan.collar_lock isnot 2>>
+	<<if !$gwylan.taken and $worn.neck.name is "familiar collar" and Memories.Gwylan.has("familiarCollar") and $daily.gwylan.collarLock isnot "refusedRelock">>
 		<<if $worn.neck.cursed is 1>>
 			<<icon "clothes/familiar-collar.png">><<link [[사역마 목걸이를 풀어 달라고 그윌란에게 부탁한다|Gwylan Familiar Collar Unlock]]>><</link>>
 		<<else>>
@@ -538,52 +564,52 @@
 		<</if>>
 		<br>
 	<</if>>
-	<<if $gwylanSeen.includesAll("partners", "familiar_collar") and (!$gwylan.timer.petBed or $gwylan.timer.petBed and Time.date.dayDifference(new DateTime(V.gwylan.timer.petBed)) <= 1) and $gwylan.request.hold isnot "petBed" and ($tiredness gte 1000 or $gwylanSeen.includes("doggy_bed"))>>
+	<<if Memories.Gwylan.hasAll("loveInterest", "familiarCollar") and (!$gwylan.timer.petBed or $gwylan.timer.petBed and Time.date.dayDifference(new DateTime(V.gwylan.timer.petBed)) <= 1) and $gwylan.request.hold isnot "petBed" and ($tiredness gte 1000 or Memories.Gwylan.has("petBedIntro"))>>
 		<<if $gwylan.timer.petBed and Time.date.dayDifference(new DateTime(V.gwylan.timer.petBed)) <= 1>>
 			<<bedicon "gwylanpet">><<link [[펫 침대를 한 주 더 꺼내 둬 달라고 그윌란에게 부탁한다|Gwylan Dog Bed Request]]>><</link>>
-		<<elseif $gwylanSeen.includes("doggy_bed")>>
+		<<elseif Memories.Gwylan.has("petBedIntro")>>
 			<<bedicon "gwylanpet">><<link [[펫 침대를 다시 끌어내 달라고 그윌란에게 부탁한다|Gwylan Dog Bed Request]]>><</link>>
 		<<else>>
 			<<bedicon "default">><<link [[여기서 자도 되는지 그윌란에게 묻는다|Gwylan Dog Bed Request]]>><</link>>
 		<</if>>
 		<br>
 	<</if>>
-	<<if $location is "forest_shop" and !isGwylanAbsent() and !$gwylan.taken and $gwylanSeen.includesAll("petplay", "doggy_bed") and $worn.neck.collared is 1 and !$daily.gwylan.training and (!$gwylan.timer.petBed or Time.date.dayDifference(new DateTime(V.gwylan.timer.petBed)) <= 1) and $gwylan.request.hold isnot "petBed">>
+	<<if $location is "forest_shop" and !isGwylanAbsent() and !$gwylan.taken and Memories.Gwylan.hasAll("petplay", "petBedIntro") and $worn.neck.collared is 1 and !$daily.gwylan.training and (!$gwylan.timer.petBed or Time.date.dayDifference(new DateTime(V.gwylan.timer.petBed)) <= 1) and $gwylan.request.hold isnot "petBed">>
 		<<icon "child-toys/rope.png">><<link [[그윌란에게 재주를 보여 준다|Gwylan Pet Training]]>><</link>>
 		<br>
 	<</if>>
-	<<if $location is "forest_shop" and !isGwylanAbsent() and !$gwylan.taken and $gwylanSeen.includes("pet_training") and !$gwylan.punishment and !$daily.gwylan.hideSeek>>
+	<<if $location is "forest_shop" and !isGwylanAbsent() and !$gwylan.taken and Memories.Gwylan.has("pet_training") and !$gwylan.annoyed and !$daily.gwylan.hideSeek>>
 		<<icon "prison-run.png">><<link [[그윌란에게 숨바꼭질을 하자고 청한다|Gwylan Hide Seek]]>><</link>>
 		<br>
 	<</if>>
-	<<if $location is "forest_shop" and !isGwylanAbsent() and !$gwylan.taken and !($gwylan.wary gt 1) and $gwylanSeen.includes("petplay") and ($worn.neck.type.includes("leash") or ($worn.neck.name is "familiar collar" and $worn.neck.cursed is 1)) and !$daily.gwylan.leashPost and $exposed is 0 and Time.hour gte 7 and Time.hour lte 19>>
+	<<if $location is "forest_shop" and !isGwylanAbsent() and !$gwylan.taken and !($gwylan.wary gt 1) and Memories.Gwylan.has("petplay") and ($worn.neck.type.includes("leash") or ($worn.neck.name is "familiar collar" and $worn.neck.cursed is 1)) and !$daily.gwylan.leashPost and $exposed is 0 and Time.hour gte 7 and Time.hour lte 19>>
 		<<icon "clothes/familiar-collar.png">><<link [[그윌란에게 현관 포치에 목줄로 묶어 달라고 부탁한다|Gwylan Leash Post]]>><</link>>
 		<br>
 	<</if>>
-	<<if $location is "forest_shop" and !isGwylanAbsent() and !$gwylan.taken and $gwylanSeen.includes("dog_bowl") and $gwylan.timer.petBed gte Time.date.timeStamp and !$gwylan.punishment and !$daily.gwylan.supper and Time.hour gte 17 and Time.hour lte 21>>
+	<<if $location is "forest_shop" and !isGwylanAbsent() and !$gwylan.taken and Memories.Gwylan.has("dogBowl") and $gwylan.timer.petBed gte Time.date.timeStamp and !$gwylan.annoyed and !$daily.gwylan.supper and Time.hour gte 17 and Time.hour lte 21>>
 		<<icon "dog-bowl.png">><<link [[그윌란에게 저녁 식사를 달라고 부탁한다|Gwylan Supper]]>><</link>>
 		<br>
 	<</if>>
-	<<if $location is "forest_shop" and !isGwylanAbsent() and !$gwylan.taken and $gwylan.punishment and !$daily.gwylan.amends>>
+	<<if $location is "forest_shop" and !isGwylanAbsent() and !$gwylan.taken and $gwylan.annoyed and !$daily.gwylan.amends>>
 		<<socialiseicon "breakdown">><<link [[그윌란에게 어떻게 하면 바로잡을 수 있는지 묻는다|Gwylan Amends]]>><</link>>
 		<br>
 	<</if>>
-	<<if $location is "forest_shop" and !isGwylanAbsent() and !$gwylan.taken and !($gwylan.wary gt 1) and $gwylanSeen.includesAll("petplay", "familiar_collar") and $worn.neck.name is "familiar collar" and $worn.neck.cursed is 1 and !$gwylan.punishment and !$daily.gwylan.poseHold and $exposed is 0>>
+	<<if $location is "forest_shop" and !isGwylanAbsent() and !$gwylan.taken and !($gwylan.wary gt 1) and Memories.Gwylan.hasAll("petplay", "familiarCollar") and $worn.neck.name is "familiar collar" and $worn.neck.cursed is 1 and !$gwylan.annoyed and !$daily.gwylan.poseHold and $exposed is 0>>
 		<<icon "model.png">><<link [[그윌란에게 자세 버티기를 시험해 달라고 부탁한다|Gwylan Pose Hold]]>><</link>>
 		<br>
 	<</if>>
-	<<if $location is "forest_shop" and !isGwylanAbsent() and !$gwylan.taken and $gwylanSeen.includes("petplay") and ($daily.gwylan.hideSeek or $daily.gwylan.leashPost or $daily.gwylan.training) and !$daily.gwylan.wash and $exposed is 0>>
+	<<if $location is "forest_shop" and !isGwylanAbsent() and !$gwylan.taken and Memories.Gwylan.has("petplay") and ($daily.gwylan.hideSeek or $daily.gwylan.leashPost or $daily.gwylan.training) and !$daily.gwylan.wash and $exposed is 0>>
 		<<towelicon>><<link [[그윌란에게 씻겨 달라고 부탁한다|Gwylan Wash]]>><</link>>
 		<br>
 	<</if>>
-	<<if $gwylanSeen.includes("strong_wings_hawk") and !$gwylan.hawkCall and $syndromebird isnot 1 and $birdFly isnot 1>>
+	<<if Memories.Gwylan.has("strong_wings_hawk") and !$gwylan.hawkCall and $syndromebird isnot 1 and $birdFly isnot 1>>
 		<<birdicon "sing">><<link [[거대한 새를 찾는 법을 묻는다|Gwylan Hawk Call]]>><<pass 10>><</link>>
 		<br>
 	<</if>>
 	<<if !_hideHypnosisOptions>>
 		/* Match the icon to the wings the player actually has. */
 		<<set _wingIcon to Transformations.partActive("demon", "wings") ? "demon" : Transformations.partActive("fallenAngel", "wings") ? "fallenangel" : "angel">>
-		<<if $gwylanSeen.includes("request_intro") and Transformations.hasDivineWings() and !Transformations.hasFlightWings() and $gwylan.request.special isnot "strong wings" and !$gwylan.wingPotionReady>>
+		<<if Memories.Gwylan.has("requestIntro") and Transformations.hasDivineWings() and !Transformations.hasFlightWings() and $gwylan.request.special isnot "strong wings" and !$gwylan.wingPotionReady>>
 			<<set $_hypnobr to true>>
 			<<tficon _wingIcon>><<link [[그윌란에게 날개를 튼튼하게 만들어 달라고 부탁한다|Gwylan Strong Wings Ask]]>><</link>><<gwylanHypnoNote>>
 			<br>
@@ -598,7 +624,7 @@
 			<</if>>
 			<br>
 		<</if>>
-		<<if $gwylanSeen.includes("player_tf")>>
+		<<if Memories.Gwylan.has("playerTf")>>
 			<<if effectiveTransformationLevel("angel") gte 4 or (effectiveTransformationLevel("fallen") gte 2) or effectiveTransformationLevel("demon") gte 4 or effectiveTransformationLevel("wolf") gte 4 or effectiveTransformationLevel("cat") gte 4 or effectiveTransformationLevel("cow") gte 4 or effectiveTransformationLevel("bird") gte 4 or effectiveTransformationLevel("fox") gte 4>>
 				<<set $_hypnobr to true>>
 				<<icon "transformation.png">><<link [[내면의 자신을 받아들이도록 도와달라고 부탁한다|Gwylan Hypnosis Start]]>><<set $phase to "peace">><</link>><<gwylanHypnoNote>>
@@ -606,33 +632,33 @@
 			<</if>>
 		<</if>>
 		<<if numberOfEarSlime(true)>>
-			<<if ($gwylanJordanSlime or $gwylanSeen.includes("ear_slime_intro")) and !$gwylanSeen.includes("ear_slime")>>
+			<<if (Memories.Gwylan.has("jordanEarSlime") or Memories.Gwylan.has("earSlimeIntro")) and !Memories.Gwylan.has("earSlime")>>
 				<<set $_hypnobr to true>>
 				<<socialiseicon "ask">><<link [[`${earSlimeThoughts() ? "머릿속의 " + pluralise(numberOfEarSlime(true), "목소리", "목소리") : "귀에 붙은 " + pluralise(numberOfEarSlime(true), "슬라임", "슬라임")}에 대해 묻는다`|Gwylan Talk Ear Slime]]>><</link>>
 				<br>
-			<<elseif $gwylanSeen.includes("ear_slime")>>
+			<<elseif Memories.Gwylan.has("earSlime")>>
 				<<set $_hypnobr to true>>
 				<<hypnosisicon>><<link [[귀 슬라임을 잠재우는 걸 도와달라고 부탁한다|Gwylan Hypnosis Start]]>><<set $phase to "silence">><</link>><<gwylanHypnoNote>>
 				<br>
 			<</if>>
 		<</if>>
-		<<if $gwylanSeen.includes("request_intro") and $sleeptrouble gte 1>>
+		<<if Memories.Gwylan.has("requestIntro") and $sleeptrouble gte 1>>
 			<<set $_hypnobr to true>>
 			<<bedicon "zzz">><<link [[잠들기 어렵다고 그윌란에게 말한다|Gwylan Hypnosis Start]]>><<set $phase to "slumber">><</link>><<gwylanHypnoNote>>
 			<br>
 		<</if>>
-		<<if $gwylanSeen.includes("request_intro") and $insanityPermanent and $backgroundTraits.includes("insanity") and !$hypnosis_traits.clarity>>
+		<<if Memories.Gwylan.has("requestIntro") and $insanityPermanent and $backgroundTraits.includes("insanity") and !$hypnosis_traits.clarity>>
 			<<set $_hypnobr to true>>
 			<<symbol "trauma">><<link [[그윌란에게 머릿속의 소음을 잠재워 달라고 애원한다|Gwylan Hypnosis Start]]>><<set $phase to "clarity">><</link>><<gwylanHypnoNote>>
 			<br>
 		<</if>>
 		/* ToDo: Gwylan - make proper unlock condition */
-		<<if $gwylanSeen.includes("ritual_beast") and $hallucinations gte 2>>
+		<<if Memories.Gwylan.has("ritualBeast") and $hallucinations gte 2>>
 			<<set $_hypnobr to true>>
 			<<symbol "awareness">><<link [[환각에 대해 도와달라고 그윌란에게 부탁한다|Gwylan Hypnosis Start]]>><<set $phase to "insight">><</link>><<gwylanHypnoNote>>
 			<br>
 		<</if>>
-		<<if $gwylanSeen.includes("request_intro") and Object.keys(V.hypnosis_traits).filter(trait => ["suggestion", "dragonbrood", "scream", "cover", "deviancy", "crossdressing"].includes(trait) && V.hypnosis_traits[trait] >= 1).length>>
+		<<if Memories.Gwylan.has("requestIntro") and Object.keys(V.hypnosis_traits).filter(trait => ["suggestion", "dragonbrood", "scream", "cover", "deviancy", "crossdressing"].includes(trait) && V.hypnosis_traits[trait] >= 1).length>>
 			<<set $_hypnobr to true>>
 			<<hypnosisicon>><<link [[최면을 잊는 걸 도와달라고 부탁한다|Gwylan Hypnosis Start]]>><<set $phase to "removal">><</link>><<gwylanHypnoNote>>
 			<br>
@@ -648,7 +674,7 @@
 
 	/* ToDo: Gwylan - Telling Gwylan about misc troubles. Pool of possible scenes based on trauma, traits, etc. Could unlock hypnosis services.
 	'tell Gwylan you've been having trouble sleeping' etc.
-	V.gwylan.request.missed is 1 or V.gwylan.timer.lastSeen too high, say player feels bad about not seeing Gwylan
+	V.gwylan.request.missed is true or V.gwylan.timer.lastSeen too high, say player feels bad about not seeing Gwylan
 	*/
 
 	/* ToDo: Gwylan - basic service unrelated to hypno that can be done without cooldown? */
@@ -656,39 +682,45 @@
 <</widget>>
 
 <<widget "gwylanOptionsClothing">>
-	<<if $gwylanSeen.includes("clothes_intro")>>
+	<<if Memories.Gwylan.has("clothesTalkIntro")>>
 		<<if $daily.gwylan.enoughTalk>>
 			/* Nothing */
 		<<else>>
 			/* Get sets that the player can talk about */
 			<<set $_setsAtForestShop to getSpecialSets(sets => sets.shop.includes("forest"))>>
 			/* Get unlocked sets */
-			<<set $_setsUnlocked to getUnlockedSpecialSets().filter(set => $_setsAtForestShop.includes(set) && !$gwylanTalked.includes(set))>>
-			<<if !$gwylanSeen.includesAny("clothes_talk_cheated", "clothes_talk_bypassed")>>
+			<<set $_setsUnlocked to getUnlockedSpecialSets().filter(set => $_setsAtForestShop.includes(set) && !$gwylan.clothesTalkedAbout.includes(set))>>
+			<<if !Memories.Gwylan.hasAny("cheatedSpecialClothesTalked", "featSpecialClothesTalked")>>
 				/* Count cheat sets for one-time event */
-				<<set $_setsCheated to getUnlockedSpecialSets(V.specialClothes.filter(c => c.unlocked === 1).map(c => c.name)).filter(set => $_setsAtForestShop.includes(set) && !$gwylanTalked.includes(set))>>
+				<<set $_setsCheated to getUnlockedSpecialSets(V.specialClothes.filter(c => c.unlocked === 1).map(c => c.name)).filter(set => $_setsAtForestShop.includes(set) && !$gwylan.clothesTalkedAbout.includes(set))>>
 				<<set $_setsUnlocked to $_setsUnlocked.concat($_setsCheated)>>
 			<</if>>
-			<<if !$gwylanSeen.includes("clothes_talk_bypassed")>>
+			<<if !Memories.Gwylan.has("featSpecialClothesTalked")>>
 				/* Count feat sets for one-time event */
-				<<set $_setsBypassed to getUnlockedSpecialSets(V.specialClothes.filter(c => c.unlocked === 2).map(c => c.name)).filter(set => $_setsAtForestShop.includes(set) && !$gwylanTalked.includes(set))>>
+				<<set $_setsBypassed to getUnlockedSpecialSets(V.specialClothes.filter(c => c.unlocked === 2).map(c => c.name)).filter(set => $_setsAtForestShop.includes(set) && !$gwylan.clothesTalkedAbout.includes(set))>>
 				<<set $_setsUnlocked to $_setsUnlocked.concat($_setsBypassed)>>
 			<</if>>
 			<div class="no-numberify">
 				/* Talk to Gwylan about further heists after catsuit conversation */
-				<<if $gwylanTalked.includes("catsuit") and
-				(($bird?.hunts?.estate is "complete" and !$gwylanTalked.includes("heist_silver")) or
-				($lakestealgold is 1 and !$gwylanTalked.includes("heist_gold")) or
-				($compound?.symbol.includes("docks") and !$gwylanTalked.includes("symbol")) or
-				(($wrenHeist or $wrenSeen?.includes("heist")) and !$gwylanTalked.includes("heist_wren")))>>
+				<<if $gwylan.clothesTalkedAbout.includes("catsuit") and
+				(($bird?.hunts?.estate is "complete" and !$gwylan.clothesTalkedAbout.includes("heist_silver")) or
+				($lakestealgold is 1 and !$gwylan.clothesTalkedAbout.includes("heist_gold")) or
+				($compound?.symbol.includes("docks") and !$gwylan.clothesTalkedAbout.includes("symbol")) or
+				(($wren.heist.tonight or Memories.Wren.has("didHeistWithPc")) and !$gwylan.clothesTalkedAbout.includes("heist_wren")))>>
 					<<set $_catsuit to clone(setup.clothes.upper.find(item => item.name === "catsuit"))>>
 					<<set $_catsuit.colour to "black">>
 					<<clothingicon $_catsuit "upper">><<link [[`당신의 범죄 행각에 대해 <<him>>에게 말한다`|Gwylan Talk Heists]]>><<set $phase to "silver">><</link>>
 					<br>
 				<</if>>
-				<<if !$gwylanSeen.includes("clothes_talk_savescum") and _saveLoaded>>
+				<<if !Memories.Gwylan.has("orphanagePhoto")
+				and ((($saved_orphanage_picture is 1 or $saved_orphanage_picture is 3) and !$gwylan.clothesTalkedAbout.includes("orphanagePhoto"))
+				or ($saved_orphanage_picture is 2 and !$gwylan.clothesTalkedAbout.includes("orphanagePhotoCut")))>>
+					<<orphanagePhotoIcon>><<link [[`고아원에서 나온 ${$saved_orphanage_picture is 2 ? "잘린 " : ""}사진을 <<him>>에게 보여준다 (0:15)`|Gwylan Talk Photo]]>><<pass 15>><</link>>
+					<br>
+				<</if>>
+				<<if !Memories.Gwylan.has("savescumSpecialClothesTalked") and _saveLoaded>>
 					<<if localStorage.getItem("gwylanTalk") is "seen">>
-						<<set $gwylanSeen.pushUnique("clothes_talk_savescum")>>
+						<<run Memories.Gwylan.add("savescumSpecialClothesTalked")>>
 					<<elseif localStorage.getItem("gwylanTalk") is "nobody">>
 						<!-- Do nothing. Don't trigger savescum message if nobody happens -->
 					<<elseif !localStorage.getItem("gwylanTalk")>>
@@ -699,7 +731,7 @@
 				<</if>>
 				<<for $_label, _value range $_setsUnlocked>>
 					<<set $_subsetVals to Object.keys(setup.specialClothesSets).filter(set => setup.specialClothesSets[set].subsetOf?.includes(_value))>>
-					<<if $gwylanTalked.includesAll($_subsetVals)>>
+					<<if $gwylan.clothesTalkedAbout.includesAll($_subsetVals)>>
 						<<set $_clothesbr to true>>
 						/* If value is a set that includes other sets, such as 'halloween', do not show the talk link unless all of its subsets have been talked about already. */
 						/* Empty arrays are valid to bypass this check, which is intended. */
@@ -731,9 +763,9 @@
 								<br>
 							<<else>>
 								<<if $_subsetVals.length>>
-									<<link [[`$_clothingObject.text에 대해 <<him>>에게 묻는다 (0:_timeToPass)`|`Gwylan Talk Clothes `+ _incomingPassageText]]>><<set $gwylanPassTime to _timeToPass>><</link>><<glove>>
+									<<link [[`$_clothingObject.text에 대해 <<him>>에게 묻는다 (0:_timeToPass)`|`Gwylan Talk Clothes `+ _incomingPassageText]]>><<set $gwylan.passTime to _timeToPass>><</link>><<glove>>
 								<<else>>
-									<<link [[`$_clothingObject.text【을를】 <<him>>에게 보여준다 (0:_timeToPass)`|`Gwylan Talk Clothes `+ _incomingPassageText]]>><<set $gwylanPassTime to _timeToPass>><</link>><<glove>>
+									<<link [[`$_clothingObject.text【을를】 <<him>>에게 보여준다 (0:_timeToPass)`|`Gwylan Talk Clothes `+ _incomingPassageText]]>><<set $gwylan.passTime to _timeToPass>><</link>><<glove>>
 								<</if>>
 								<br>
 							<</if>>
@@ -767,6 +799,12 @@
 		<</for>>
 		<br>
 	<</if>>
+	/*
+	<<if $location is "forest_shop" and Memories.Gwylan.has("plumSaplingBought") and !Memories.Gwylan.has("plumSaplingGiven")>>
+		<<icon "tending/plum.png">><<link [[그윌란에게 자두나무 묘목을 준다|Gwylan Gifts Sapling]]>><<npcincr Gwylan dom 10>><</link>><<gggyearning>>
+		<br>
+	<</if>>
+	*/
 	<<if canGiftFood("Gwylan") and $location isnot "cliff">>
 		<<set $_giftbr to true>>
 		<<skinicon "give">><<link [[그윌란에게 음식을 준다|Gwylan Gifts List]]>><</link>>
@@ -777,11 +815,11 @@
 
 <<widget "gwylanOptionsCafe">>
 	<<if $daily.cafeEaten is undefined>><<set $daily.cafeEaten to 0>><</if>>
-	<<set $_schoolWalkAvailable to ($gwylanSeen.includes("cafe_walk") or ($gwylan.sea + ($gwylanTalked.count("fox_mask") * 20) + ($gwylanTalked.count("dark_pendant") * 20) gte 40)) or ($gwylan.robin gte 10 and $daily.robin_in_cafe and false)>> /* WARNING! Re-enable later for Gwybin cafe */
-	<<if $_schoolWalkAvailable and Time.schoolDay and ((Time.hour is 7 and Time.minute gte 45) or (Time.hour is 8 and Time.minute lte 35)) and !$daily.gwylan_skip_school>>
+	<<set $_schoolWalkAvailable to (Memories.Gwylan.has("cafeWalk") or ($gwylan.seaWatchedCount + ($gwylan.clothesTalkedAbout.count("fox_mask") * 20) + ($gwylan.clothesTalkedAbout.count("dark_pendant") * 20) gte 40)) or ($gwylan.robinInterest gte 10 and $daily.robin.inCafe and false)>> /* WARNING! Re-enable later for Gwybin cafe */
+	<<if $_schoolWalkAvailable and Time.schoolDay and ((Time.hour is 7 and Time.minute gte 45) or (Time.hour is 8 and Time.minute lte 35)) and !$daily.gwylan.skipSchool>>
 		<<set _passTime to "<<passTimeUntil 8 45>><<set $daily.gwylan.cafeSkip to true>>">><<set _passTimeDisplay to "0:" + ("0" + ((45 - Time.minute + 60) % 60)).slice(-2)>>
 		<<if _passTimeDisplay is "0:00">><<set _passTimeDisplay to "1:00">><</if>>
-	<<elseif $_schoolWalkAvailable and Time.schoolDay and Time.hour is 8 and Time.minute gt 35 and !$daily.gwylan_skip_school>>
+	<<elseif $_schoolWalkAvailable and Time.schoolDay and Time.hour is 8 and Time.minute gt 35 and !$daily.gwylan.skipSchool>>
 		<<set _passTime to "<<pass 10>><<set $daily.gwylan.cafeSkip to true>>">><<set _passTimeDisplay to "0:10">>
 	<<elseif Time.hour lte 7 or (Time.hour is 8 and Time.minute lt 10)>>
 		<<set _passTime to "<<pass 1 hour>>">><<set _passTimeDisplay to "1:00">>
@@ -852,21 +890,21 @@
 		<<if setup.inflation.canAfford(300, "cafe")>>
 			/* ToDo: Gwylan - bringing a milkshake to Gwylan at the forest shop */
 			<<if getRobinLocation() is "cafe">>
-				<<if $gwylanSeen.includes("yearning")>>
+				<<if Memories.Gwylan.has("yearning")>>
 					<<foodicon "milkshake">><<link [[밀크쉐이크를 사서 그윌란과 나눠 먹는다 (_passTimeDisplay <<printprice 300>>)|Gwylan Ocean Breeze Watch]]>>
 						<<set $phase to "milkshake">><<set $phase2 to 2>><<set $daily.cafeEaten += 1>><<money -300 "cafe">>
 						<<stress -12>><<willpower 1>>_passTime
 					<</link>><<llstress>><<gwillpower>>
 					<br>
 				<</if>>
-				<<if ($robinromance is 1 or $robinsexfriend)>>
+				<<if ($robin.romance or $robinsexfriend)>>
 					<<foodicon "milkshake">><<link [[밀크쉐이크를 사서 로빈과 나눠 먹는다 (_passTimeDisplay <<printprice 300>>)|Gwylan Ocean Breeze Watch]]>>
 						<<set $phase to "milkshake">><<set $phase2 to 3>><<set $daily.cafeEaten += 1>><<money -300 "cafe">>
 						<<stress -12>><<willpower 1>>_passTime
 					<</link>><<llstress>><<gwillpower>>
 					<br>
 				<</if>>
-				<<if $gwylanSeen.includes("yearning") and ($robinromance is 1 or $robinsexfriend)>>
+				<<if Memories.Gwylan.has("yearning") and ($robin.romance or $robinsexfriend)>>
 					<<foodicon "milkshake">><<link [[밀크쉐이크를 사서 둘 모두와 나눠 먹는다 (_passTimeDisplay <<printprice 300>>)|Gwylan Ocean Breeze Watch]]>>
 						<<set $phase to "milkshake">><<set $phase2 to 4>><<set $daily.cafeEaten += 1>><<money -300 "cafe">>
 						<<stress -12>><<willpower 1>>_passTime
@@ -874,7 +912,7 @@
 					<br>
 				<</if>>
 			<<else>>
-				<<if $gwylanSeen.includes("yearning")>>
+				<<if Memories.Gwylan.has("yearning")>>
 					<<foodicon "milkshake">><<link [[밀크쉐이크를 사서 나눠 먹는다 (_passTimeDisplay <<printprice 300>>)|Gwylan Ocean Breeze Watch]]>>
 						<<set $phase to "milkshake">><<set $phase2 to 1>><<set $daily.cafeEaten += 1>><<money -300 "cafe">>
 						<<stress -12>><<willpower 1>>_passTime
@@ -959,13 +997,13 @@
 <</widget>>
 
 <<widget "gwylanOptionsLeave">>
-	<<set $_schoolWalkAvailable to ($gwylanSeen.includes("cafe_walk") or ($gwylan.sea + ($gwylanTalked.count("fox_mask") * 20) + ($gwylanTalked.count("dark_pendant") * 20) gte 40)) or ($gwylan.robin gte 10 and $daily.robin_in_cafe and false)>> /* WARNING! Re-enable later for Gwybin cafe */
+	<<set $_schoolWalkAvailable to (Memories.Gwylan.has("cafeWalk") or ($gwylan.seaWatchedCount + ($gwylan.clothesTalkedAbout.count("fox_mask") * 20) + ($gwylan.clothesTalkedAbout.count("dark_pendant") * 20) gte 40)) or ($gwylan.robinInterest gte 10 and $daily.robin.inCafe and false)>> /* WARNING! Re-enable later for Gwybin cafe */
 	<<if $gwylan.request.event is "meetAtShop" and $location is "forest_shop" and gwylanCanForceRitual("beast") and !_ritualFailSafe and !$daily.gwylan.preventProgress>>
 		<<getouticon>><<link [[상점으로 돌아간다|Gwylan Forest Journey Cancel]]>><</link>><<if $daily.gwylan.eventCancelled>><<gwylanWillpowerDifficulty>><</if>>
 		/* ToDo: Gwylan - forcing player into ritual if it's been too long */
 	<<elseif $location is "cafe" and !(between($chef_state, 7, 8) and $chef_rework lte 30)>>
-		<<if $_schoolWalkAvailable and Time.schoolDay and !$daily.gwylan_skip_school>>
-			<<if $daily.robin_in_cafe>>
+		<<if $_schoolWalkAvailable and Time.schoolDay and !$daily.gwylan.skipSchool>>
+			<<if $daily.robin.inCafe>>
 				<<schoolicon "building">><<link [[일찍 학교로 걸어간다 (0:10)|Gwylan Walk School Robin]]>><<pass 10>><<set $daily.gwylan.cafeSkip to true>><<unset $cafe_study>><<storeon "cafe_balcony">><</link>>
 			<<else>>
 				<<schoolicon "building">><<link [[일찍 학교로 걸어간다 (0:10)|Gwylan Walk School Solo]]>><<pass 10>><<set $daily.gwylan.cafeSkip to true>><<unset $cafe_study>><<storeon "cafe_balcony">><</link>>
@@ -1036,10 +1074,10 @@
 		<<link [[기다렸다가 그윌란을 덮친다|Gwylan Forest Run Ambush]]>><<def 1>><<transform fox 1>><<set $phase to "ambush">><</link>><<skill_difficulty `currentSkillValue("skulduggery")` "속임수" 400 1000>>
 		<br>
 	<</if>>
-	<<if $beastRitual.stalked is "wolf" and ((effectiveTransformationLevel("wolf") gte 6) or $wolfpackleader gte 1)>>
+	<<if $beastRitual.stalked is "wolf" and ((effectiveTransformationLevel("wolf") gte 6) or $wolfPack.standing.pcLeadsPack)>>
 		<<if (effectiveTransformationLevel("wolf") gte 6)>>
 			<<link [[울부짖는다|Gwylan Forest Run Howl]]>><</link>><<wolfgirl>>
-		<<elseif $wolfpackleader gte 1>>
+		<<elseif $wolfPack.standing.pcLeadsPack>>
 			<<link [[울부짖는다|Gwylan Forest Run Howl]]>><</link>><<note "무리 우두머리" "red">>
 		<</if>>
 		<br>
@@ -1047,7 +1085,7 @@
 <</widget>>
 
 <<widget "gwylanPurgeEffect">><<silently>>
-	<<if $gwylanSeen.includes("ritual_beast") and $beastRitual or $gwylanSeen.includes("ritual_sex") and $sexRitual>>
+	<<if Memories.Gwylan.has("ritualBeast") and $beastRitual or Memories.Gwylan.has("ritualSex") and $sexRitual>>
 		<<set $_plus to _args[0]>>
 		<<switch $_plus>>
 			<<case 3>><<set $_text_output to " | <span class='teal'>+ + + 정화 효율</span>">>
@@ -1133,7 +1171,7 @@
 				<<set $worship.noBreasts to true>>
 				"좋아, 그 정도면 됐어." <<he>>【이가】 당신의 머리를 밀어내며 속삭인다.
 			<</if>>
-			<<if !$worship.promBreasts>><<set $worship.promBreasts to true>><<set _noBR to true>><<promiscuity1>><</if>>
+			<<if !$worship.promBreasts>><<set $worship.promBreasts to true>><<set _noBR to true>><<promiscuityMessage 1>><</if>>
 		<<case "nipples">>
 			<<set $worship.breasts-->><<set $worship.arousal += 4 + Math.floor(currentSkillValue("oralskill") / 40)>><<arousal 500>>
 			<<if $worship.actionLast is "nipples">>
@@ -1206,7 +1244,7 @@
 			<<else>>
 				<<he>>【이가】 부드럽게 신음한다.
 			<</if>>
-			<<if !$worship.promGenitals and $worship.control is "player">><<set $worship.promGenitals to true>><<set _noBR to true>><<promiscuity2>><</if>>
+			<<if !$worship.promGenitals and $worship.control is "player">><<set $worship.promGenitals to true>><<set _noBR to true>><<promiscuityMessage 2>><</if>>
 			<<if $worship.genitals gt 0>>
 				<<if $_fluid is "nectar">><<nectarfed 3>><<elseif $_fluid is "cream">><<stress -1>><</if>>
 			<</if>>
@@ -1426,10 +1464,10 @@
 			<br>
 		<<else>>
 			<<if $worship.breasts gte 1>>
-				<<link [[`그윌란의 <<npcChest 0>>에서 $_fluid【을를】 핥아낸다`|$passage]]>><<set $worship.action to "breasts">><</link>><<if !$worship.promBreasts>><<promiscuous1>><</if>>
+				<<link [[`그윌란의 <<npcChest 0>>에서 $_fluid【을를】 핥아낸다`|$passage]]>><<set $worship.action to "breasts">><</link>><<if !$worship.promBreasts>><<promiscuityLabel 1>><</if>>
 				<br>
 			<<else>>
-				<<link [[`그윌란의 <<npcChest 0>>【을를】 핥는다`|$passage]]>><<set $worship.action to "breasts">><</link>><<if !$worship.promBreasts>><<promiscuous1>><</if>>
+				<<link [[`그윌란의 <<npcChest 0>>【을를】 핥는다`|$passage]]>><<set $worship.action to "breasts">><</link>><<if !$worship.promBreasts>><<promiscuityLabel 1>><</if>>
 				<br>
 			<</if>>
 		<</if>>
@@ -1455,7 +1493,7 @@
 		<<if $worship.genitals gte 1>>
 			<<if hasSexStat("promiscuity", 2) or $worship.control is "Gwylan">>
 				<<set $_action to true>>
-				<<link [[`그윌란의 <<npcGenitals 0>>에서 $_fluid【을를】 핥아낸다`|$passage]]>><<set $worship.action to "genitals">><</link>><<if !$worship.promGenitals and $worship.control is "player">><<promiscuous2>><</if>>
+				<<link [[`그윌란의 <<npcGenitals 0>>에서 $_fluid【을를】 핥아낸다`|$passage]]>><<set $worship.action to "genitals">><</link>><<if !$worship.promGenitals and $worship.control is "player">><<promiscuityLabel 2>><</if>>
 			<<else>>
 				<!-- Concats value into string beforehand to prevent error -->
 				<<set $_fluid_string to "그윌란의 <<npcGenitals 0>>에서 직접 " + $_fluid + "【을를】 핥아 먹기">>
@@ -1465,7 +1503,7 @@
 		<<else>>
 			<<if hasSexStat("promiscuity", 2) or $worship.control is "Gwylan">>
 				<<set $_action to true>>
-				<<link [[`그윌란의 <<npcGenitals 0>>【을를】 핥는다`|$passage]]>><<set $worship.action to "genitals">><</link>><<if !$worship.promGenitals and $worship.control is "player">><<promiscuous2>><</if>>
+				<<link [[`그윌란의 <<npcGenitals 0>>【을를】 핥는다`|$passage]]>><<set $worship.action to "genitals">><</link>><<if !$worship.promGenitals and $worship.control is "player">><<promiscuityLabel 2>><</if>>
 			<<else>>
 				<<insufficientStat "promiscuity" "그윌란의 <<npcGenitals 0>>【을를】 애무하기엔">>
 			<</if>>
@@ -1508,14 +1546,13 @@
 	<</if>>
 	<<set $NPCList[0].skills.security to 600 + $_skillAdded + random(10, 100)>>
 	<<set $NPCList[0].skills.athletics to 600 + $_skillAdded + random(10, 100)>>
-	<<run statusCheck("Gwylan")>>
 	<<if _gwylanStatus.includes("wounded")>>
 		<<set $NPCList[0].skills.athletics -= 500>>
 	<</if>>
-	<<if _gwylanStatus.includesAny("reunion", "heat", "badEndReady") or $gwylan?.hunting gte 2>>
+	<<if _gwylanStatus.includesAny("reunion", "heat", "badEndReady") or ["ritualMissed", "ritualMissedRomanceState"].includes($gwylan?.hunting)>>
 		<<set $NPCList[0].bold to 10000>>
 		<<set $combatgoal to "confront">>
-	<<elseif $gwylan?.hunting is 1 and ($settings.hypnosisEnabled or $hypnosis_devotion)>>
+	<<elseif $gwylan?.hunting is "meetupMissed" and ($settings.hypnosisEnabled or $hypnosis_devotion)>>
 		<<set $NPCList[0].bold to 10000>>
 		<<set $combatgoal to "confront">>
 	<<else>>
@@ -1557,7 +1594,6 @@
 	<</if>>
 	<<set $NPCList[0].skills.security to 600 + $_skillAdded + random(10, 100)>>
 	<<set $NPCList[0].skills.athletics to 600 + $_skillAdded + random(10, 100)>>
-	<<run statusCheck("Gwylan")>>
 	<<if _gwylanStatus.includes("wounded")>>
 		<<set $NPCList[0].skills.athletics -= 500>>
 	<</if>>
@@ -2014,7 +2050,6 @@
 <</widget>>
 
 <<widget "gwylanCombatInit">>
-	<<run statusCheck("Gwylan")>>
 	<<set $enemyarousalmax to 1200>>
 	<<set $enemyarousal += C.npc.Gwylan.lust>>
 	<<if _gwylanStatus.includes("heat")>>
@@ -2061,7 +2096,7 @@
 <</widget>>
 
 <<widget "gwylanDesc">><<silently>>
-	<<if $forest_shop_intro or $gwylan_rescue or $gwylan_cafe_intro>>
+	<<if Memories.Gwylan.has("forestShopIntro") or Memories.Gwylan.has("forestRescue") or Memories.Gwylan.has("cafeSeen")>>
 		<<set _text_output to "그윌란">>
 	<<elseif _args.includes("the")>>
 		<<set _text_output to "소심한 <<nnpc_gendery 'Gwylan'>>">>
@@ -2072,7 +2107,7 @@
 <</silently>><<print _text_output>><</widget>>
 
 <<widget "shopkeeperDesc">><<silently>>
-	<<if $forest_shop_intro or $gwylan_rescue or $gwylan_cafe_intro>>
+	<<if Memories.Gwylan.has("forestShopIntro") or Memories.Gwylan.has("forestRescue") or Memories.Gwylan.has("cafeSeen")>>
 		<<set _text_output to "상점 주인">>
 	<<else>>
 		<<set _text_output to "<<nnpc_gendery 'Gwylan'>>">>
@@ -2081,8 +2116,8 @@
 <</silently>><<print _text_output>><</widget>>
 
 <<widget "gwylanRescueStats">>
-	<<if !$gwylanRescue>>
-		<<set $gwylanRescue to {
+	<<if !$gwylan.rescue>>
+		<<set $gwylan.rescue to {
 			seen: [],
 			failed: "",
 			count: 0,
@@ -2090,20 +2125,20 @@
 		}>>
 	<</if>>
 
-	<<if !$gwylanRescue.seen.includes(_args[1])>>
+	<<if !$gwylan.rescue.seen.includes(_args[1])>>
 		<<set _gwylanFirstRescue to _args[1]>>
 	<</if>>
 
 	<<if _args[0] is true>>
 		<<set $rescued++>>
-		<<set $gwylanRescue.count++>>
+		<<set $gwylan.rescue.count++>>
 		<<if _args[2] is "Eden" and !$edenCagedEscape>>
-			<<set $gwylanRescue.eden++>>
+			<<set $gwylan.rescue.eden++>>
 		<</if>>
-		<<set $gwylanRescue.seen.pushUnique(_args[1])>>
+		<<set $gwylan.rescue.seen.pushUnique(_args[1])>>
 	<<else>>
-		<<set $gwylanRescue.failed to _args[1]>>
-		<<set $gwylanRescue.seen.pushUnique(_args[1] + "Failed")>>
+		<<set $gwylan.rescue.failed to _args[1]>>
+		<<set $gwylan.rescue.seen.pushUnique(_args[1] + "Failed")>>
 	<</if>>
 <</widget>>
 
@@ -2113,7 +2148,7 @@
 	당신은 <<him>>에게 <<badEndProse _gwylanReunionSource "at">> 보냈던 시간에 대해 말해준다. <<He>>【은는】 당신의 머리를 쓰다듬으며 아무 말 없이 듣기만 한다. 이야기가 끝나자, <<he>>【이가】 당신의 이마에 입을 맞춘다.
 	<<switch _gwylanReunionSource>>
 		<<case "Underground Farm">>
-			<<if $brownFoxRevealed>>
+			<<if Memories.Gwylan.has("brownFoxRevealed")>>
 				"하이 엘크에서 도망치다니 운이 좋았네. <<nnpc_Hes "Remy">> 강력한 <<nnpc_gender "Remy">>【이】니까. 특히 <<nnpc_his "Remy">> 식인 여우와 함께라면 더더욱 그렇지."
 			<<else>>
 				"레미에게서 도망치다니 운이 좋았네. <<nnpc_Hes "Remy">> 강력한 <<nnpc_gender "Remy">>. "
@@ -2124,29 +2159,29 @@
 			<<else>>
 				"네가 여전히 인간이라는 걸 명심해. 놈들이 무슨 짓을 해도 그 사실은 변하지 않아." <<He>>【은는】 더욱 강하게 당신을 껴안는다.
 			<</if>>
-			<<if !$gwylanTalked.includes("underground_farm")>>
+			<<if !$gwylan.clothesTalkedAbout.includes("underground_farm")>>
 				<<set _badEndFollowup to true>>
 			<</if>>
 		<<case "Wolf Cave">>
 			"늑대들은 평소엔 참 얌전한데, 그 검은 놈은 점점 대담해지고 있네." <<he>>【이가】 말한다. "<<if resolveIfNamedBeastIsMonster("blackwolf")>><<nnpc_he "Black Wolf">>【이가】 <<else>>그 녀석이<</if>> 널 그렇게 만들다니 정말 유감이야."
-			<<if !$gwylanTalked.includes("loincloth")>>
+			<<if !$gwylan.clothesTalkedAbout.includes("loincloth")>>
 				<<set _badEndFollowup to true>>
 			<</if>>
 		<<case "Eden">>
 			"숲은 다 알고 있지." <<he>>【이가】 말한다. "<<nnpc_he "Eden">>【은는】 그저 빼앗고 파괴할 뿐이야." <<His>> 눈빛이 어두워진다.
-			<<if !$gwylanTalked.includes("loincloth")>>
+			<<if !$gwylan.clothesTalkedAbout.includes("loincloth")>>
 				<<set _badEndFollowup to true>>
 			<</if>>
 		<<case "Underground Dungeon">>
 			"그건 끔찍할 정도네. 사람을 쓰다 버릴 물건처럼 밀매하다니, 너처럼 탈출할 행운조차 얻지 못한 이들이 얼마나 많을지 상상하는 것만으로도 끔찍해." <<He>>【은는】 당신을 더 꽉 끌어안는다. "네가 탈출해서 정말 천만다행이야."
-			<<if !$gwylanTalked.includes("underground_brothel")>>
+			<<if !$gwylan.clothesTalkedAbout.includes("underground_brothel")>>
 				<<set _badEndFollowup to true>>
 			<</if>>
 		<<case "Mines">>
 			"우리 발밑에서 그런 사악한 일이 벌어지고 있다니 믿을 수가 없네." <<he>>【이가】 말한다. "살아 돌아오다니, 넌 정말 강해."
 		<<case "Asylum">>
-			"그런 취급을 받으면 누구라도 미쳐버릴 텐데." <<he>>【이가】 말한다. "<<if $gwylanSeen.includes("hypnosis_removal")>>기억해, 만약<<else>>만약<</if>> 그 <<nnpc_gender "Harper">>【이가】 네가 평소라면 절대 생각지도 못할 것들을 생각하게 만들었다면, <span class="blue">부디 상점으로 날 찾아와 줘</span>. 내가 도와줄 수 있으니까."
-			<<if !$gwylanTalked.includes("asylum")>>
+			"그런 취급을 받으면 누구라도 미쳐버릴 텐데." <<he>>【이가】 말한다. "<<if Memories.Gwylan.has("hypnosisRemoval")>>기억해, 만약<<else>>만약<</if>> 그 <<nnpc_gender "Harper">>【이가】 네가 평소라면 절대 생각지도 못할 것들을 생각하게 만들었다면, <span class="blue">부디 상점으로 날 찾아와 줘</span>. 내가 도와줄 수 있으니까."
+			<<if !$gwylan.clothesTalkedAbout.includes("asylum")>>
 				<<set _badEndFollowup to true>>
 			<</if>>
 		<<case "Prison">>
@@ -2156,7 +2191,7 @@
 			<<else>>
 				기지를 발휘해 탈출해서 다행이야."
 			<</if>>
-			<<if !$gwylanTalked.includes("prison")>>
+			<<if !$gwylan.clothesTalkedAbout.includes("prison")>>
 				<<set _badEndFollowup to true>>
 			<</if>>
 		<<case "Pound">>
@@ -2165,8 +2200,8 @@
 			"네 친구라고?" <<He>>【은는】 별로 놀란 눈치가 아니다. "<<nnpc_him "Kylar">>【을를】 그런 극단적인 수단으로 내몬 게 무엇이든 간에, 너희 둘 다 버텨내기 힘들었겠네."
 			<br><br>
 
-			<<if $syndromekylar is 1>>
-				<<if !$gwylanTalked.includes("vampire")>>
+			<<if $kylar.stockholm>>
+				<<if !$gwylan.clothesTalkedAbout.includes("vampire")>>
 					<<set _badEndFollowup to true>>
 				<</if>>
 				"힘들었지만, 이해해요." 당신이 말한다. "<<nnpc_Hes "Kylar">> 단지 오해했을 뿐이고, 친구가 필요한 거니까요.
@@ -2181,11 +2216,11 @@
 			"그건... 꽤 낯익은 이야기네." <<he>>【이가】 말한다. "엄청난 모험을 한 것 같아. 바다 한가운데의 마음이라니... 네가 그 깊은 속에서 길을 잃진 않았기를 바라."
 		<<case "Water Dragon Lab">>
 			"하필이면 병원 지하라니." <<he>>【이가】 말한다. "<<nnpc_He "Harper">>【이가】 네 것이 아니었던 걸 품게 하려고 널 거기 가둬 뒀구나." <<He>>【이가】 당신의 배 위에 손을 얹었다가 거둔다. "<span class="blue">안에서 아직 뭔가 꿈틀거린다면, 의사를 만나기 전에 내게 와.</span>"
-			<<if !$gwylanTalked.includes("tidebloom")>>
+			<<if !$gwylan.clothesTalkedAbout.includes("tidebloom")>>
 				<<set _badEndFollowup to true>>
 			<</if>>
 		<<default>>
-			그윌란이 새끼손가락을 <<his>> 귀에 집어넣는다. "방금 뭐라고? 미안, <span class="red">아무래도 여기 버그가 난 것 같네</span>. 내가 아니라 <span class="gold">개발자</span>에게 네가 뭘 하고 다녔는지 가서 말해봐."
+			그윌란이 <<his>> 귀에 새끼손가락을 집어넣는다. "방금 뭐라고? 미안, <span class="red">아무래도 여기 버그가 난 것 같네</span>. 내가 아니라 <span class="gold">PurityGuy</span>에게 네가 뭘 하고 다녔는지 가서 말해봐."
 	<</switch>>
 	<<else>>
 	당신은 <<him>>에게 어디에 있었는지 말해준다. <<He>>【은는】 당신의 머리를 쓰다듬으며 아무 말 없이 듣기만 한다. 이야기가 끝나자, <<he>>【이가】 당신의 이마에 입을 맞춘다.
@@ -2196,14 +2231,14 @@
 <</widget>>
 
 <<widget "schoolWalkChat">>
-	<<set _gwylan to statusCheck("Gwylan")>><<set _robin to statusCheck("Robin")>>
+	<<set _gwylan to statusCheck("Gwylan")>>
 	<<set _gwylanPresent to _args.includes("gwylan")>><<set _robinPresent to _args.includes("robin")>>
 	<<cleareventpool>>
 
 	<<if _gwylanPresent>>
-		<<if !$weekly.gwylan_school_talk_classes>>
+		<<if !$weekly.gwylan.schoolClassesTalk>>
 			<<addinlineevent "school_gwylan_classes" 1>>
-				<<set $weekly.gwylan_school_talk_classes to 1>>
+				<<set $weekly.gwylan.schoolClassesTalk to true>>
 				<<if _robinPresent>>
 					"수업은 잘 돼가?" 그윌란이 묻는다.
 				<<else>>
@@ -2226,7 +2261,7 @@
 						하지만 모든 학교 과제 때문에 스트레스를 받고 있다고.
 						<br><br>
 
-						그윌란이 몸을 기울여 당신을 안아준다<<if $gwylanSeen.includes("partners")>>, 그리고 당신의 뺨에 입을 맞춘다. <<stress -10>><<llstress>><<else>>. <<stress -5>><<lstress>><</if>>
+						그윌란이 몸을 기울여 당신을 안아준다<<if Memories.Gwylan.has("loveInterest")>>, 그리고 당신의 뺨에 입을 맞춘다. <<stress -10>><<llstress>><<else>>. <<stress -5>><<lstress>><</if>>
 						<br><br>
 
 						"안타깝네. 학교 시스템은 학생들의 정신 건강에 대해 매우 무정할 수 있어. 그들이 널 갉아먹게 두지 마, 넌 쉴 자격이 있어."
@@ -2287,7 +2322,7 @@
 						당신의 발이 물웅덩이에 거칠게 내리꽂히며 <<nnpc_him "Gwylan">>까지 흠뻑 적시자, <<nnpc_He "Gwylan">>【은는】 깜짝 놀라 비명을 지른다. 당신은 우쭐하게 웃는다. "어라."
 						<br><br>
 
-						<<nnpc_He "Gwylan">>【은는】 <<nnpc_his "Gwylan">> <<npcClothesText _gwylan "lower">>에서 물기를 털어내며 뚱한 표정을 짓지만, 당신은 <<nnpc_hes "Gwylan">> 역시 즐거워하고 있음을 똑똑히 볼 수 있다. "역시 그렇게 나올 줄 알았어. 이제 우리 둘 다 젖었네." <<nnpc_He "Gwylan">>【은는】 주위를 둘러보더니 "이리 와, 몸을 좀 말려야겠어"라고 말하며, 당신의 손을 잡고 비를 피해 근처 골목으로 달려간다. <<takeHandholdingVirginity "Gwylan" `(V.gwylanSeen.includes("partners") ? "romantic" : "consensual")`>>
+						<<nnpc_He "Gwylan">>【은는】 <<nnpc_his "Gwylan">> <<npcClothesText _gwylan "lower">>에서 물기를 털어내며 뚱한 표정을 짓지만, 당신은 <<nnpc_hes "Gwylan">> 역시 즐거워하고 있음을 똑똑히 볼 수 있다. "역시 그렇게 나올 줄 알았어. 이제 우리 둘 다 젖었네." <<nnpc_He "Gwylan">>【은는】 주위를 둘러보더니 "이리 와, 몸을 좀 말려야겠어"라고 말하며, 당신의 손을 잡고 비를 피해 근처 골목으로 달려간다. <<holdHands "Gwylan" `(Memories.Gwylan.has("loveInterest") ? "romantic" : "consensual")`>>
 						<br><br>
 
 						당신 둘은 몇 분간 몸을 말린 후 계속 나아간다. 골목을 나설 때 <<nnpc_He "Gwylan">>【이가】 장난스럽게 윙크한다.
@@ -2295,7 +2330,7 @@
 						당신은 기회를 틈타, 보고 있을 누군가를 향해 야한 자세를 몇 번 취한다. 그윌란이 키득거린다.
 						<br><br>
 
-						"착하지, 장난꾸러기 씨. 어서 몸 말리러 가자." <<nnpc_He "Gwylan">>【은는】 당신의 손을 잡고 비를 피해 골목으로 당신을 이끈다. <<takeHandholdingVirginity "Gwylan" `(V.gwylanSeen.includes("partners") ? "romantic" : "consensual")`>>
+						"착하지, 장난꾸러기 씨. 어서 몸 말리러 가자." <<nnpc_He "Gwylan">>【은는】 당신의 손을 잡고 비를 피해 골목으로 당신을 이끈다. <<holdHands "Gwylan" `(Memories.Gwylan.has("loveInterest") ? "romantic" : "consensual")`>>
 						<br><br>
 
 						당신은 몇 분간 몸을 말린 후 계속 나아간다.
@@ -2304,14 +2339,14 @@
 					<<if $face is "covered" or $worn.face.type.includes("mask")>>
 						<<set _gwylanFameFactor to ($fame.exhibitionism gte 1000 ? 1 : ($fame.exhibitionism gte 500 ? 0.5 : 0))>>
 					<</if>>
-					<<if _gwylanFameFactor gt 0>><<fameexhibitionism `1 * _gwylanFameFactor` "none" true>><</if>>
+					<<if _gwylanFameFactor gt 0>><<fameexhibitionism `1 * _gwylanFameFactor` true>><</if>>
 					<<dry_full>>
 					<br><br>
 				<<elseif $exposed gte 1>>
 					당신은 본능적으로 <<if ["naked", "bellyShow"].includes($worn.upper.type)>>당신의 $worn.upper.name【을를】 아래로 끌어내려 <</if>>당신의 <<exposedlower>>【을를】 숨기려 한다.
 					<br><br>
 
-					"아구, 미안해, 착하지. 이리 와, 몸 말리러 가자. 날 따라와." <<nnpc_He "Gwylan">>【은는】 당신의 손을 잡고, 비를 피해 골목으로 당신을 이끌며 <<nnpc_his "Gwylan">> 몸으로 당신을 가려준다. <<takeHandholdingVirginity "Gwylan" `(V.gwylanSeen.includes("partners") ? "romantic" : "consensual")`>>
+					"아구, 미안해, 착하지. 이리 와, 몸 말리러 가자. 날 따라와." <<nnpc_He "Gwylan">>【은는】 당신의 손을 잡고, 비를 피해 골목으로 당신을 이끌며 <<nnpc_his "Gwylan">> 몸으로 당신을 가려준다. <<holdHands "Gwylan" `(Memories.Gwylan.has("loveInterest") ? "romantic" : "consensual")`>>
 					<br><br>
 
 					당신은 몇 분간 몸을 말린 후 계속 나아간다.
@@ -2321,12 +2356,12 @@
 			<</addinlineevent>>
 		<</if>>
 
-		<<if $gwylanSeen.includes("yearning")>>
+		<<if Memories.Gwylan.has("yearning")>>
 			<<addinlineevent "school_gwylan_handholding" 1>>
-				잠시 말없이 걸어가고 있을 때, 그윌란의 손이 당신의 손에 스치는 것이 느껴진다. <<nnpc_He "Gwylan">>【은는】 자신이 무엇을 하고 있는지 깨닫기도 전에 멍하니 당신의 손을 잡는다. <<takeHandholdingVirginity "Gwylan" `(V.gwylanSeen.includes("partners") ? "romantic" : "consensual")`>>
+				잠시 말없이 걸어가고 있을 때, 그윌란의 손이 당신의 손에 스치는 것이 느껴진다. <<nnpc_He "Gwylan">>【은는】 자신이 무엇을 하고 있는지 깨닫기도 전에 멍하니 당신의 손을 잡는다. <<holdHands "Gwylan" `(Memories.Gwylan.has("loveInterest") ? "romantic" : "consensual")`>>
 				<br><br>
 
-				<<if $gwylanSeen.includes("partners")>>
+				<<if Memories.Gwylan.has("loveInterest")>>
 					<<nnpc_He "Gwylan">>【은는】 갑자기 당신의 손을 더 꽉 쥐고, <span class="lewd">당신의 뺨에 키스한다</span>. <<arousal 400>><<garousal>>
 				<<else>>
 					<<nnpc_He "Gwylan">>【은는】 얼굴을 붉히며, <span class="blue">손을 놓는다</span>.
@@ -2409,12 +2444,12 @@
 <<widget "gwylanRobin">>
 	<<set $_incr to _args[0] or 1>>
 	<<set $_cap to _args[1] or 0>>
-	/* Note: $_cap could be used to add automatic breakpoints based on `$gwylanSeen` properties. For now, they're done manually with argument */
+	/* Note: $_cap could be used to add automatic breakpoints based on gwylan's memories. For now, they're done manually with argument */
 
-	<<if !$_cap or $gwylan.robin + $_incr lte $_cap>>
-		<<set $gwylan.robin += $_incr>>
-	<<elseif $gwylan.robin lt $_cap and $gwylan.robin + $_incr gte $_cap>>
-		<<set $gwylan.robin to $_cap>>
+	<<if !$_cap or $gwylan.robinInterest + $_incr lte $_cap>>
+		<<set $gwylan.robinInterest += $_incr>>
+	<<elseif $gwylan.robinInterest lt $_cap and $gwylan.robinInterest + $_incr gte $_cap>>
+		<<set $gwylan.robinInterest to $_cap>>
 	<</if>>
 <</widget>>
 
@@ -2422,13 +2457,13 @@
 	<<set _softCorruption to Math.clamp(Math.ceil($world_corruption_soft / 10), 0, 10)>>
 	<<set _hardCorruption to Math.clamp($world_corruption_hard, 0, 10)>>
 	<<if $options.images is 1>>
-		<div id="divcharms">
+		<div id="div-charms">
 			<<if $world_corruption_soft gt 0 and $world_corruption_soft lt 10>>
 				<img id="map" src="img/misc/prop/charm-big-0b.png">
 			<<else>>
 				<img id="map" @src="'img/misc/prop/charm-big-' + Math.clamp(Math.ceil($world_corruption_soft / 10), 0, 10) + '.png'">
 			<</if>>
-			<img id="maparrow" @src="'img/misc/prop/charm-small-' + Math.clamp($world_corruption_hard, 0, 10) + '.png'">
+			<img id="map-arrow" @src="'img/misc/prop/charm-small-' + Math.clamp($world_corruption_hard, 0, 10) + '.png'">
 		</div>
 		<br>
 	<</if>>
@@ -2436,64 +2471,74 @@
 
 <<widget "gwylanClothesValentinesContents">>
 
-<<if $gwylanSeen.includes("romance")>>
-	"고백하자면, 발렌타인데이는 내가 일 년 중 가장 안 좋아하는 때였어. 내가 너한테 로맨틱하게 구는 걸 얼마나 망설였는지 알잖아. 한 번 시작되면 봇물 터지듯 다 쏟아져 나오니까."
-	<br><br>
+	<<if Memories.Gwylan.has("romance")>>
+		"고백하자면, 발렌타인데이는 내가 일 년 중 가장 안 좋아하는 때였어. 내가 너한테 로맨틱하게 구는 걸 얼마나 망설였는지 알잖아. 한 번 시작되면 봇물 터지듯 다 쏟아져 나오니까."
+		<br><br>
 
-	<<He>>【은는】 걸음을 멈추고, 장미 한 송이를 집어 든다. 분홍색 장미다. "그냥 가까이 지내는 걸로는 부족해. 사랑하는 사람과 함께하고 싶어 하는, 모든 걸 집어삼킬 듯한 그 괴로운 갈망이야. 그 사람을 잃을지도 모른다는 두려움이고.
-	현재의 기쁨으로 다스려지는, 미래에 대한 두려움이야. 사랑이 아플 때조차, 진정한 사랑이 정말로 아플 때조차 장미의 향기를 맡기 위해 걸음을 멈추는 거지."
-	<<He>>【은는】 당신의 목덜미에 <<his>> 머리를 파묻는다.
-	<br><br>
+		<<He>>【은는】 걸음을 멈추고, 장미 한 송이를 집어 든다. 분홍색 장미다. "그냥 가까이 지내는 걸로는 부족해. 사랑하는 사람과 함께하고 싶어 하는, 모든 걸 집어삼킬 듯한 그 괴로운 갈망이야. 그 사람을 잃을지도 모른다는 두려움이고.
+		현재의 기쁨으로 다스려지는, 미래에 대한 두려움이야. 사랑이 아플 때조차, 진정한 사랑이 정말로 아플 때조차 장미의 향기를 맡기 위해 걸음을 멈추는 거지."
+		<<He>>【은는】 당신의 목덜미에 <<his>> 머리를 파묻는다.
+		<br><br>
 
-	<<if isLoveInterest("Gwylan")>>
-		"나한텐 너무 벅찼어. 널 밀어내서 미안하지만, 지금 네가 나와 함께 있어서 행복해."
+		<<if isLoveInterest("Gwylan")>>
+			"나한텐 너무 벅찼어. 널 밀어내서 미안하지만, 지금 네가 나와 함께 있어서 행복해."
+		<<else>>
+			"네 약속을 기억하는 게 좋을 거야, 내 사랑."
+		<</if>>
+		<<He>>【은는】 계속해서 장미 꽃잎을 엄지로 문지르며 떼어낸다.
+	<<elseif Memories.Gwylan.has("yearning") or Memories.Gwylan.hasAll("ritualSex", "pinkRose")>>
+		"솔직히 말하면, 발렌타인데이는 일 년 중 제일 싫어하는 때야. 난 그렇게 낭만적인 사람은 아니거든." <<He>>【은는】 잠시 말을 멈춘다. "적어도 그러지 않으려고 노력은 해. 감정이 너무 복잡해지니까." '복잡하다'는 말에 <<his>> 눈빛이 널 향해 날카로워지는 듯하다.
+		"다 나쁜 것만은 아니지만, 결국엔 아프게 될 거야. 홀린 감정은 결국 비극으로 끝나게 되어 있어. 사랑은 아픈 거고, 진짜 사랑은 정말로 아프거든."
+		<br><br>
+
+		<<He>>【은는】 걸음을 멈추고, 장미 한 송이를 집어 든다. 분홍색 장미다. "특히 이런 마을에선 말이지. 가시가 있는데도, 겉보기엔 아주 예뻐. 하지만 부주의하게 쥐면 똑같이 손이 피투성이가 될 뿐이야."
+		<<His>> 손에 힘이 들어간다. 당장이라도 장미꽃을 짓이겨버릴 것처럼 보이지만, <<He>>【은는】 이내 멈칫한다.
+		<br><br>
+
+		"누군가는 항상 상처를 입게 되고, 그 고통을 평생 안고 살아가야 해." <<He>>【은는】 눈을 감고 장미를 다시 내려놓는다. "그 기쁨이 그만한 고통을 감수할 가치가 있을까? 그 기억들을 평생 견뎌낼 수 있을까?"
 	<<else>>
-		"네 약속을 기억하는 게 좋을 거야, 내 사랑."
+		"고백하자면, 발렌타인데이는 내가 일 년 중 가장 안 좋아하는 때야. 난 별로 로맨틱한 편이 아니거든."
+		<<He>>【은는】 걸음을 멈추고, 장미 한 송이를 집어 든다. 분홍색 장미다.
+		<br><br>
+
+		"겉보기엔 참 예뻐. 맹목적인 사랑의 꽃잎은 위안을 주는 것처럼 보이지. 너를... 따뜻하게 해줄 누군가와 함께, 그 꽃잎을 두르고 피난처로 삼을 수 있을 것처럼."
+		<<His>> 표정은 공허하고, 시선은 초점이 없다. <<he>>【은는】 두 손가락으로 장미꽃의 머리를 깔끔하게 꺾어버린다.
+		<br><br>
+
+		"이런 마을에서는 결국 비극으로 끝날 운명이야. 그런 감정들, 그런 사람은 결국 사라지고 흉측한 것만 남기지. 사랑은 아프고, 진정한 사랑은 정말로 아파."
+		<<He>>【은는】 <<his>> 손 안에서 장미꽃을 짓뭉개고, 망가진 꽃잎들을 불어 날린다. 꽃잎들은 환상의 미풍에 휩쓸린다. 잠시 허공에서 춤을 추던 꽃잎들은 묘할 정도로 정확하게 근처 창문을 통해 빠져나간다.
 	<</if>>
-	<<He>>【은는】 계속해서 장미 꽃잎을 엄지로 문지르며 떼어낸다.
-<<elseif $gwylanSeen.includes("yearning") or $gwylanSeen.includesAll("ritual_sex", "pink_rose")>>
-	"솔직히 말하면, 발렌타인데이는 일 년 중 제일 싫어하는 때야. 난 그렇게 낭만적인 사람은 아니거든." <<He>>【은는】 잠시 말을 멈춘다. "적어도 그러지 않으려고 노력은 해. 감정이 너무 복잡해지니까." '복잡하다'는 말에 <<his>> 눈빛이 널 향해 날카로워지는 듯하다.
-	"다 나쁜 것만은 아니지만, 결국엔 아프게 될 거야. 홀린 감정은 결국 비극으로 끝나게 되어 있어. 사랑은 아픈 거고, 진짜 사랑은 정말로 아프거든."
 	<br><br>
 
-	<<He>>【은는】 걸음을 멈추고, 장미 한 송이를 집어 든다. 분홍색 장미다. "특히 이런 마을에선 말이지. 가시가 있는데도, 겉보기엔 아주 예뻐. 하지만 부주의하게 쥐면 똑같이 손이 피투성이가 될 뿐이야."
-	<<His>> 손에 힘이 들어간다. 당장이라도 장미꽃을 짓이겨버릴 것처럼 보이지만, <<He>>【은는】 이내 멈칫한다.
-	<br><br>
-
-	"누군가는 항상 상처를 입게 되고, 그 고통을 평생 안고 살아가야 해." <<He>>【은는】 눈을 감고 장미를 다시 내려놓는다. "그 기쁨이 그만한 고통을 감수할 가치가 있을까? 그 기억들을 평생 견뎌낼 수 있을까?"
-<<else>>
-	"고백하자면, 발렌타인데이는 내가 일 년 중 가장 안 좋아하는 때야. 난 별로 로맨틱한 편이 아니거든."
-	<<He>>【은는】 걸음을 멈추고, 장미 한 송이를 집어 든다. 분홍색 장미다.
-	<br><br>
-
-	"겉보기엔 참 예뻐. 맹목적인 사랑의 꽃잎은 위안을 주는 것처럼 보이지. 너를... 따뜻하게 해줄 누군가와 함께, 그 꽃잎을 두르고 피난처로 삼을 수 있을 것처럼."
-	<<His>> 표정은 공허하고, 시선은 초점이 없다. <<he>>【은는】 두 손가락으로 장미꽃의 머리를 깔끔하게 꺾어버린다.
-	<br><br>
-
-	"이런 마을에서는 결국 비극으로 끝날 운명이야. 그런 감정들, 그런 사람은 결국 사라지고 흉측한 것만 남기지. 사랑은 아프고, 진정한 사랑은 정말로 아파."
-	<<He>>【은는】 <<his>> 손 안에서 장미꽃을 짓뭉개고, 망가진 꽃잎들을 불어 날린다. 꽃잎들은 환상의 미풍에 휩쓸린다. 잠시 허공에서 춤을 추던 꽃잎들은 묘할 정도로 정확하게 근처 창문을 통해 빠져나간다.
-<</if>>
-<br><br>
-
-<<link [[아무 말도 하지 않는다|Gwylan Talk Clothes Valentines Silent]]>><</link>>
-<br>
-<<if !$gwylanSeen.includes("romance")>>
-	<<if !_hasLI>>
-		<<link [[<<him>>의 말에 동의한다|Gwylan Talk Clothes Valentines Agree]]>><</link>>
+	<<link [[아무 말도 하지 않는다|Gwylan Talk Clothes Valentines Silent]]>><</link>>
+	<br>
+	<<if !Memories.Gwylan.has("romance")>>
+		<<if !_hasLI>>
+			<<link [[<<him>>의 말에 동의한다|Gwylan Talk Clothes Valentines Agree]]>><</link>>
+			<br>
+		<</if>>
+		<<if Memories.Gwylan.hasAny("yearning", "pinkRose") and _hasLI>>
+			<<link [[<<he>>【은는】 틀렸다고 말한다|Gwylan Talk Clothes Valentines Wrong]]>><<npcincr Gwylan dom 5>><</link>><<ggyearning>>
+		<<else>>
+			<<link [[왜 그런 생각을 하게 되었는지 묻는다|Gwylan Talk Clothes Valentines Ask]]>><</link>>
+		<</if>>
 		<br>
 	<</if>>
-	<<if $gwylanSeen.includesAny("yearning", "pink_rose") and _hasLI>>
-		<<link [[<<he>>【은는】 틀렸다고 말한다|Gwylan Talk Clothes Valentines Wrong]]>><<npcincr Gwylan dom 5>><</link>><<ggyearning>>
-	<<else>>
-		<<link [[왜 그런 생각을 하게 되었는지 묻는다|Gwylan Talk Clothes Valentines Ask]]>><</link>>
+	<<link [[<<him>>【을를】 안아 준다|Gwylan Talk Clothes Valentines Hug]]>><<npcincr Gwylan dom 2>><</link>><<gyearning>>
+	<br>
+	<<if Memories.Gwylan.has("loveInterest")>>
+		<<link [[<<him>>에게 사랑한다고 말한다|Gwylan Talk Clothes Valentines Love]]>><<npcincr Gwylan dom 5>><</link>><<ggyearning>>
+		<br>
 	<</if>>
-	<br>
-<</if>>
-<<link [[<<him>>【을를】 껴안는다|Gwylan Talk Clothes Valentines Hug]]>><<npcincr Gwylan dom 2>><</link>><<gyearning>>
-<br>
-<<if $gwylanSeen.includes("partners")>>
-	<<link [[<<him>>【을를】 사랑한다고 말한다|Gwylan Talk Clothes Valentines Love]]>><<npcincr Gwylan dom 5>><</link>><<ggyearning>>
-	<br>
-<</if>>
 
+<</widget>>
+
+<<widget "gwylanForestShopReturnRequest">>
+	<<He>>【은는】 마지막으로 한 번 더 숲 가장자리를 돌아본다. "나랑 같이 가게까지 걸어갈래? 같이 가면 더 안전할 거야."
+	<br><br>
+
+	<<link [[예|Forest Gwylan Walk Shop]]>><<set $phase to 1>><<if _args[0]>><<set $phase2 to "combatEnded">><</if>><<npcincr Gwylan dom 1>><</link>><<handholdingvirginitywarning>><<gyearning>>
+	<br>
+	<<link [[아니요|Forest Gwylan Walk Shop]]>><<set $phase to 2>><<if _args[0]>><<set $phase2 to "combatEnded">><</if>><</link>>
+	<br>
 <</widget>>

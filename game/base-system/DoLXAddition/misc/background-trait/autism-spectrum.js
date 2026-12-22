@@ -1142,9 +1142,9 @@ function autismObligations() {
 
 	/* Rent counts only when it is close and the money is not already put aside, which is when it starts
 	   occupying the PC rather than simply existing on a calendar. */
-	const due = Number(V.rentTime);
+	const due = Number(V.bailey.rent.daysUntilDue);
 	if (Number.isFinite(due) && due <= autismRentNoticeDays) {
-		const owed = (Number(V.rentMoney) || 0) + (Number(V.babyRent) || 0);
+		const owed = (Number(V.bailey.rent.amount) || 0) + (Number(V.bailey.rent.extraForChildren) || 0);
 		if (owed > 0 && (Number(V.baileyDeposit) || 0) < owed) {
 			list.push({ label: due <= 0 ? "월세 연체" : `월세 납부일까지 ${due}일 남음`, weight: autismObligationWeights.rent });
 		}
@@ -1183,7 +1183,7 @@ function autismObligationLabels() {
  * out: this asks whether the money was there to hand over, not what the final bill comes to.
  */
 function autismRentCanPay() {
-	const owed = (Number(V.rentMoney) || 0) + (Number(V.babyRent) || 0);
+	const owed = (Number(V.bailey.rent.amount) || 0) + (Number(V.bailey.rent.extraForChildren) || 0);
 	const held = setup.inflation?.rentPayable ? Number(setup.inflation.rentPayable()) : Number(V.money);
 	return (Number.isFinite(held) ? held : 0) >= owed;
 }
@@ -1401,6 +1401,28 @@ const autismPrivateRooms = Object.freeze([
 	"School Toilets",
 	"School Boy's Toilets",
 	"School Girl's Toilets",
+	"Water Dragon Hidden Beach",
+	"Water Dragon Nest Discovery 3",
+	"Water Dragon Nest",
+	"Water Dragon Nest Bed",
+	"Water Dragon Nest Sleep",
+	"Water Dragon Nest Tend",
+	"Water Dragon Nest Kitchen",
+	"Water Dragon Nest Decorate",
+	"Water Dragon Nest Arrange",
+	"Water Dragon Nest Mirror",
+	"Water Dragon Nest Wardrobe",
+	"Water Dragon Nest Clutch",
+	"Water Dragon Nest Warm",
+	"Water Dragon Nest Hatching",
+	"Water Dragon Nest Hatching 2",
+	"Water Dragon Nest Hatchling Feed",
+	"Water Dragon Nest Hatchling Play",
+	"Water Dragon Nest Hatchling Watch",
+	"Water Dragon Egg Laying",
+	"Water Dragon Egg Laying Realistic End",
+	"Water Dragon Pregnancy Labour",
+	"Water Dragon Pregnancy Laying End",
 ]);
 
 function autismPrivacyTier(passage = V.passage) {

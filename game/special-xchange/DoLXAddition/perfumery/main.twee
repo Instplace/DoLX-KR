@@ -1,5 +1,7 @@
+
 :: Perfumery Workstation
-<<effects>><<pass 2>>
+<<effects>>
+<<if $perfumeryTableTurn isnot State.turns>><<set $perfumeryTableTurn to State.turns>><<pass 2>><</if>>
 <<if setup.perfumery.access()>>
 	<<set $outside to 0>>
 	<<perfumeryUI "station">>
@@ -135,7 +137,7 @@
 	<<case "made">>
 		<<if _pm.tone is "good">>
 			"향수를 직접 만들었다고?" 로빈이 화단에서 고개를 돌려 당신을 본다. "정원에서 딴 꽃을 썼어?" <<nnpc_He "Robin">>【은는】 기뻐 보이고, 조심스럽게 당신의 손목을 잡아 냄새를 맡다가 쑥스럽게 웃으며 놓는다.
-			<<if $robinromance is 1>>잠시 뒤 <<nnpc_he "Robin">>【이가】 다시 당신의 손목을 잡는데, 이번에는 놓지 않는다.<</if>>
+			<<if $robin.romance>>잠시 뒤 <<nnpc_he "Robin">>【이가】 다시 당신의 손목을 잡는데, 이번에는 놓지 않는다.<</if>>
 		<<elseif _pm.tone is "bad">>
 			당신이 향수를 직접 만들었다고 말하자 로빈이 다시 당신의 손목을 본다. "만드는 데 시간이 엄청 걸렸겠다." <<nnpc_he "Robin">>【이가】 격려하려는 듯한 목소리로 말한다. <<nnpc_He "Robin">>【은는】 작게 미소 짓지만 다시 냄새를 맡아 보자고는 하지 않는다.
 		<<else>>
@@ -429,7 +431,7 @@
 		그윌란이 레시피를 베끼다가 당신의 향수 냄새를 알아채고 쓰던 손을 멈춘다. "뭘 만들고 있었어?" <<nnpc_he "Gwylan">>【이가】 연필을 내려놓으며 묻는다. "여기서도 냄새가 나는걸."
 	<</if>>
 	<br><br>
-	<<set _pmYearn to $gwylanSeen?.includes("yearning") and _pm.tone isnot "bad" ? 1 : 0>>
+	<<set _pmYearn to Memories.Gwylan.has("yearning") and _pm.tone isnot "bad" ? 1 : 0>>
 	<<link "그윌란이 맞혀 보게 한다" "Perfumery Moment Reply">><<set _pmOut to setup.perfumeryCharacters.commit(_pm.id, _pm.ctx, "guess", { dom: _pmYearn })>><<set $perfumeryMoment.pm to Object.assign(clone(_pm), { choice: "guess", outcome: _pmOut })>><</link>><br><<if _pmYearn>><<gyearning>><</if>>
 	<<link "추출 방법을 설명한다" "Perfumery Moment Reply">><<set _pmOut to setup.perfumeryCharacters.commit(_pm.id, _pm.ctx, "explain", { dom: _pmYearn })>><<set $perfumeryMoment.pm to Object.assign(clone(_pm), { choice: "explain", outcome: _pmOut })>><</link>><br><<if _pmYearn>><<gyearning>><</if>>
 	<<link "비밀로 한다" "Perfumery Moment Reply">><<set _pmOut to setup.perfumeryCharacters.commit(_pm.id, _pm.ctx, "keep", {})>><<set $perfumeryMoment.pm to Object.assign(clone(_pm), { choice: "keep", outcome: _pmOut })>><</link>><br>
@@ -847,7 +849,7 @@
 		<</if>>
 		<br><br>
 		<<for _avB range setup.perfumeryCharacters.averyDeliverable()>>
-			<<capture _avB>><<link `"건넨다: " + _avB.name.replace(/[<>\[\]|$_@]/g, "")` "Perfumery Avery Scene">><<set $perfumeryAveryScene.bottle to _avB.id>><<set $perfumeryAveryScene.step to "framing">><</link>> <<perfumeryIcon _avB>><br><</capture>>
+			<<capture _avB>><<link `"건넨다: " + Util.escapeMarkup(_avB.name)` "Perfumery Avery Scene">><<set $perfumeryAveryScene.bottle to _avB.id>><<set $perfumeryAveryScene.step to "framing">><</link>> <<perfumeryIcon _avB>><br><</capture>>
 		<</for>>
 		<<link "아직 준비되지 않았다고 말한다" "Perfumery Avery Scene">><<set $perfumeryAveryScene.step to "later">><</link>><br>
 	<</if>>

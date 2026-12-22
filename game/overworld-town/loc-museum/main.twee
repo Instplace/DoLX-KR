@@ -1,3 +1,4 @@
+
 :: Widgets Museum [widget]
 <<widget "museumdonate">>
 	<<museumAntiqueStatus "antiquebox" "talk">>
@@ -66,6 +67,7 @@
 	<<museumAntiqueStatus "antiqueshovelhandle" "talk">>
 	<<museumAntiqueStatus "antiquerustypickaxe" "talk">>
 	<<museumAntiqueStatus "antiquepurplediamond" "talk">>
+	<<museumAntiqueStatus "antiqueserpentsknife" "talk">>
 <</widget>>
 
 <<widget "museumtalk">>
@@ -85,12 +87,12 @@
 			<</if>>
 		<</capture>>
 	<</for>>
-	<<if !$daily.winterStoryTime>>
+	<<if !$daily.museum.toldPaintingStory>>
 		<<if $bleedingWardCheckpoint and $museumAntiques.paintings.paintingward is "museum">>
-			<<icon _museumPaintingText.paintingward.icon>><<link [[윈터에게 중단했던 '피 흘리는 병동' 이야기를 마저 들려달라고 부탁한다 (0:15)|Bleeding Ward Resume]]>><<set $daily.winterStoryTime to true>><</link>>
+			<<icon _museumPaintingText.paintingward.icon>><<link [[윈터에게 중단했던 '피 흘리는 병동' 이야기를 마저 들려달라고 부탁한다 (0:15)|Bleeding Ward Resume]]>><<set $daily.museum.toldPaintingStory to true>><</link>>
 			<br>
 		<</if>>
-		<<if $museumAntiques.paintings.paintingward is "museum" and !$bleedingWardCheckpoint and !$breedingWard and !$daily.breedingWard>>
+		<<if $museumAntiques.paintings.paintingward is "museum" and !$bleedingWardCheckpoint and !Memories.Winter.has("pcMadeBreedingWardJoke")>>
 			<<icon _museumPaintingText.paintingward.icon>><<link[['피 흘리는 병동' 이야기를 다시 곱씹어 본다|Museum Breeding Ward]]>><</link>>
 			<br>
 		<</if>>
@@ -99,19 +101,32 @@
 				<<if $museumAntiques.paintings[_labelP] is "talk">>
 					<<set _painting to _museumPaintingText[_labelP].journalName.toLowerCase()>>
 					<<icon _museumPaintingText[_labelP].icon>>
-					<<link [[`_painting【을를】 물어본다 (0:30)`|`Museum `+ _museumPaintingText[_labelP].key + ` Story`]]>><<set $daily.winterStoryTime to true>><<npcincr Winter love 3>><</link>><<gglove "Winter" "simple">>
+					<<link [[`_painting【을를】 물어본다 (0:30)`|`Museum `+ _museumPaintingText[_labelP].key + ` Story`]]>><<set $daily.museum.toldPaintingStory to true>><<npcincr Winter love 3>><</link>><<gglove "Winter" "simple">>
 					<<if _labelP is "paintingsnake">><<note "긴 이야기가 될 것입니다..." "red">> | <span class="red tooltip-anchor" tooltip="<span class='red'>이 장면에는 신체 훼손을 포함해 다른 곳에서는 볼 수 없는 불쾌한 콘텐츠가 포함되어 있습니다. 이는 어떤 토글이나 설정으로도 막을 수 없습니다. 경고했습니다.</span>\"><i>(!콘텐츠 경고!)</i></span><</if>> <!-- Appears even with blind stats enabled. Intentional -->
 					<br>
 				<<elseif $museumAntiques.paintings[_labelP] is "museum">>
 					<<set _painting to "'" + _museumPaintingText[_labelP].name + "'">>
 					<<icon _museumPaintingText[_labelP].icon>>
-					<<link [[`윈터에게 _painting 이야기를 다시 들려달라고 부탁한다 (0:30)`|`Museum `+ _museumPaintingText[_labelP].key + ` Story`]]>><<set $daily.winterStoryTime to true>><</link>>
+					<<link [[`윈터에게 _painting 이야기를 다시 들려달라고 부탁한다 (0:30)`|`Museum `+ _museumPaintingText[_labelP].key + ` Story`]]>><<set $daily.museum.toldPaintingStory to true>><</link>>
 					<<if _labelP is "paintingsnake">><<note "긴 이야기가 될 것입니다..." "red">> | <span class="red tooltip-anchor" tooltip="<span class='red'>이 장면에는 신체 훼손을 포함해 다른 곳에서는 볼 수 없는 불쾌한 콘텐츠가 포함되어 있습니다. 이는 어떤 토글이나 설정으로도 막을 수 없습니다. 경고했습니다.</span>\"><i>(!콘텐츠 경고!)</i></span><</if>> <!-- Appears even with blind stats enabled. Intentional -->
 					<br>
 				<</if>>
 			<</capture>>
 		<</for>>
 	<</if>>
+<</widget>>
+
+<!-- Lets the PC pick the safe word for Winter's demonstrations, then links on to the passage given as the first argument.
+The word is stored escaped so it can be printed in prose, so it's decoded again to fill the textbox. -->
+<<widget "museumSafeWordChoice">>
+	<<if $museum.demonstrations.safeWord is "" or $museum.demonstrations.safeWord is undefined>><<set $museum.demonstrations.safeWord to "Marshmallow">><</if>>
+	<<set _safeWord to Util.unescape($museum.demonstrations.safeWord.replace(/&#91;/g, "[").replace(/&#93;/g, "]"))>>
+	<<textbox "_safeWord" _safeWord>>
+	<br>
+
+	<<link "다음" _args[0]>>
+		<<set $museum.demonstrations.safeWord to Util.escape(_safeWord || "Marshmallow").replace(/\[/g, "&#91;").replace(/\]/g, "&#93;")>>
+	<</link>>
 <</widget>>
 
 :: Museum Lock
@@ -129,10 +144,10 @@
 <br>
 
 :: Museum
-<<set $outside to 0>><<set $location to "museum">><<effects>>
+<<set $outside to 0>><<set $location to "museum">><<effects>><<rng>>
 
-<<if $museumintro isnot 1 and $passagePrev is "Oxford Street">>
-	<<set $museumintro to 1>><<set $phase to 0>>
+<<if !Memories.Winter.has("firstMuseumVisit") and $passagePrev is "Oxford Street">>
+	<<run Memories.Winter.add("firstMuseumVisit")>><<set $phase to 0>>
 
 	<<npc Winter>><<person1>>당신은 어두컴컴한 박물관으로 들어선다. 높은 천장 바로 아래에 있는 작은 창문들은 어둠을 거의 걷어내지 못한다. 다른 방들도 별반 다르지 않다.
 	<br><br>
@@ -144,7 +159,7 @@
 	<br>
 	<<link [[고분고분하게 대답한다|Museum Intro]]>><<sub 1>><<set $phase to 1>><<npcincr Winter love 1>><</link>><<glove>>
 	<br>
-	<<link [[유혹적으로 대답한다|Museum Intro]]>><<set $phase to 2>><<npcincr Winter love -1>><</link>><<promiscuous1>><<llove>>
+	<<link [[유혹적으로 대답한다|Museum Intro]]>><<set $phase to 2>><<npcincr Winter love -1>><</link>><<promiscuityLabel 1>><<llove>>
 	<br>
 <<elseif $bell_timer lte 0 and $passagePrev is "Oxford Street">>
 	<<npc Winter>><<generate2>><<person2>>
@@ -165,8 +180,8 @@
 	<br>
 	<<link [[범인을 쫓는다|Museum Attack]]>><</link>>
 	<br>
-<<elseif $museumhorseintro is undefined and $museumAntiques.museumCount gte 10 and $passagePrev is "Oxford Street">>
-	<<set $museumhorseintro to 0>>
+<<elseif $museum.demonstrations.horseDemonstration is undefined and $museumAntiques.museumCount gte 10 and $passagePrev is "Oxford Street">>
+	<<set $museum.demonstrations.horseDemonstration to "asked">>
 	<<npc Winter>><<person1>>당신은 어두컴컴한 박물관으로 들어선다. 윈터가 전시대 위에 홀로 놓인 놋쇠 냄비를 쳐다보고 있다. "어디에 둬야 할지 모르겠군." <<he>>【이가】 한숨을 쉰다. <<He>>【은는】 당신을 알아본다. "네가 오길 바라고 있었어. 이미 많은 도움을 줬으니, 부탁 하나만 더 하고 싶어." <<He>>【은는】 방구석으로 걸어간다. 그곳에는 더러운 천 아래에 커다란 무언가가 숨겨져 있다. <<He>>【이가】 천을 잡아당기자 나무로 된 말이 드러난다.
 	<br><br>
 
@@ -190,8 +205,8 @@
 
 	<<link [[다음|Museum]]>><<endevent>><</link>>
 	<br>
-<<elseif $museumduckintro is undefined and $museumAntiques.museumCount gte 20 and $passagePrev is "Oxford Street">>
-	<<set $museumduckintro to 0>>
+<<elseif $museum.demonstrations.duckingStoolDemonstration is undefined and $museumAntiques.museumCount gte 20 and $passagePrev is "Oxford Street">>
+	<<set $museum.demonstrations.duckingStoolDemonstration to "asked">>
 	<<npc Winter>><<generate2>><<person2>>당신은 어두컴컴한 박물관으로 들어선다. 한 <<person>>【이가】 당신을 스쳐 지나간다.
 	<br><br>
 	<<person1>>
@@ -218,20 +233,40 @@
 
 	<<link [[다음|Museum]]>><<endevent>><</link>>
 	<br>
-<<elseif $museumfamoushorseintro is undefined and $museum_horse_success and ((fameSum('business', 'good', 'social', 'model')/8000) gte 0.25) and $passagePrev is "Oxford Street">>
-	<<set $museumfamoushorseintro to 0>>
+<<elseif $museum.demonstrations.paidHorseDemonstration is undefined and $museum.demonstrations.pcEnduredHorse and ((Fame.sum('business', 'good', 'social', 'model')/8000) gte 0.25) and $passagePrev is "Oxford Street">>
+	<<set $museum.demonstrations.paidHorseDemonstration to "asked">>
 	<<npc Winter>><<person1>>당신은 박물관에 들어선다. 윈터는 몇몇 방문객과 이야기를 나누다가 당신과 눈이 마주치자 재빨리 달려온다. "박물관에 예전보다 훨씬 많은 사람이 오고 있어. 네 시연이 많은 관심을 끌었거든!" <<he>>【이가】 말한다. "이제 입장료를 받아도 될 것 같아. 네가 괜찮다면, 이걸 더 큰 행사로 만들고 싶어. 마을 사람들을 교육하는 좋은 기회가 될 거야. 물론 수익의 일부는 너에게 줄게. 잠시 생각해보고 알려줘."
 	<br><br>
 	윈터는 고전 연극 가면을 구경하는 다른 손님 무리로 이동하며, 당신에게 선택지를 고려할 시간을 준다.
 	<br><br>
 	<<link [[다음|Museum]]>><<endevent>><</link>>
+<<elseif !Memories.Bailey.has("pcSawWithKnifeAtMuseum") and $museumAntiques.antiques.antiqueserpentsknife is "museum" and $museum.serpentsKnifeDonated isnot undefined and new DateTime($museum.serpentsKnifeDonated).dayDifference(Time.date) gte 7 and $rng lte 10 and $passagePrev is "Oxford Street">>
+	<<run Memories.Bailey.add("pcSawWithKnifeAtMuseum")>>
+	<<npc Winter>><<person1>>당신은 박물관에 들어서다 똬리 튼 뱀 칼이 전시된 곳 근처에서 들려오는 목소리를 듣는다. <span class="purple">베일리다.</span> 윈터와 이야기를 나누고 있다.
+	<br><br>
+
+	베일리는 웃고 있다. 윈터에게 보이려는 얄팍한 연기다. "이게 어쩌다 그쪽 손에 들어왔는지 궁금했을 뿐이에요."
+	<br><br>
+
+	"기증받은 겁니다." 윈터가 말한다. "당신 기분이 어떻든 이건 마을의 유산입니다. 이곳에 있어야지, 누구 한 사람의 것이 아니에요."
+	<br><br>
+
+	"그렇군요." 베일리가 칼을 잠시 더 바라본다. "잘 간수하시리라 믿습니다."
+	<br><br>
+
+	<<nnpc_He "Bailey">>【은는】 출구 쪽으로, 그러니까 당신 쪽으로 걸어온다. <<nnpc_He "Bailey">>【은는】 당신을 힐끗 쳐다보지만, 당신 곁을 지나치면서도 아무 말도 하지 않는다.<<stress 3>><<gstress>>
+	<br><br>
+
+	<<nnpc_him "Bailey">> 뒤로 문이 닫힌다. 윈터는 한숨을 쉬며 고개도 들지 않은 채 유리를 닦는다.
+	<br><br>
+	<<link [[다음|Museum]]>><<endevent>><</link>>
 <<else>>
 	당신은 박물관 안에 있다. 역사적 가치가 있는 물건들이 벽을 덮고 받침대 위에 놓여 있다.
-	<<if $museuminterest gte 100>>
+	<<if $museum.publicInterest gte 100>>
 		방문객들이 건물에 가득 차 흥미롭게 골동품들을 살펴보고 있다. 윈터는 과로한 듯 보이지만 만족스러워 보인다.
-	<<elseif $museuminterest gte 60>>
+	<<elseif $museum.publicInterest gte 60>>
 		건물은 골동품을 구경하러 온 방문객들로 가득하다.
-	<<elseif $museuminterest gte 20>>
+	<<elseif $museum.publicInterest gte 20>>
 		몇몇 다른 방문객들이 전시품을 살펴보고 있다.
 	<<else>>
 		건물 안에는 당신 외에 다른 방문객이 없다.
@@ -241,25 +276,25 @@
 		<<orgasmLocation "museum">>
 	<</if>>
 
-	<<if $museumhorseintro is 0>>
-		<<museumicon "horse">><<link [[나무 말 시연에 동의한다|Museum Horse Agree]]>><<set $museumhorseintro to 1>><</link>>
+	<<if $museum.demonstrations.horseDemonstration is "asked">>
+		<<museumicon "horse">><<link [[나무 말 시연에 동의한다|Museum Horse Agree]]>><<set $museum.demonstrations.horseDemonstration to "agreed">><</link>>
 		<br>
-	<<elseif $museumhorseintro is 1 and $museumhorse isnot 1>>
-		<<museumicon "horse">><<link [[나무 말을 시연한다 (1:00)|Museum Horse]]>><<pass 60>><<set $museumhorse to 1>><</link>><<gpain>><<exhibitionist1>>
-		<br>
-	<</if>>
-	<<if $museumfamoushorseintro is 0 and $museumhorse isnot 1>>
-		<<museumicon "horse">><<link [[유료 나무 말 시연에 동의한다|Museum Famous Horse Agree]]>><<set $museumfamoushorseintro to 1>><</link>>
-		<br>
-	<<elseif $museumfamoushorseintro is 1 and $museumhorse isnot 1>>
-		<<museumicon "horse">><<link [[돈을 받고 나무 말을 시연한다 (1:30)|Museum Famous Horse]]>><<set $museumhorse to 1>><</link>><<gpain>><<exhibitionist1>>
+	<<elseif $museum.demonstrations.horseDemonstration is "agreed" and !$museum.demonstrations.horseDoneThisWeek>>
+		<<museumicon "horse">><<link [[나무 말을 시연한다 (1:00)|Museum Horse]]>><<pass 60>><<set $museum.demonstrations.horseDoneThisWeek to true>><</link>><<gpain>><<exhibitionismLabel 1>>
 		<br>
 	<</if>>
-	<<if $museumduckintro is 0>>
-		<<museumicon "duck">><<link [[물고문 의자 시연에 동의한다|Museum Duck Agree]]>><<set $museumduckintro to 1>><</link>>
+	<<if $museum.demonstrations.paidHorseDemonstration is "asked" and !$museum.demonstrations.horseDoneThisWeek>>
+		<<museumicon "horse">><<link [[유료 나무 말 시연에 동의한다|Museum Famous Horse Agree]]>><<set $museum.demonstrations.paidHorseDemonstration to "agreed">><</link>>
 		<br>
-	<<elseif $museumduckintro is 1 and $museumduck isnot 1>>
-		<<museumicon "duck">><<link [[물고문 의자를 시연한다 (1:00)|Museum Duck]]>><<pass 60>><<set $museumduck to 1>><</link>><<exhibitionist1>>
+	<<elseif $museum.demonstrations.paidHorseDemonstration is "agreed" and !$museum.demonstrations.horseDoneThisWeek>>
+		<<museumicon "horse">><<link [[돈을 받고 나무 말을 시연한다 (1:30)|Museum Famous Horse]]>><<set $museum.demonstrations.horseDoneThisWeek to true>><</link>><<gpain>><<exhibitionismLabel 1>>
+		<br>
+	<</if>>
+	<<if $museum.demonstrations.duckingStoolDemonstration is "asked">>
+		<<museumicon "duck">><<link [[물고문 의자 시연에 동의한다|Museum Duck Agree]]>><<set $museum.demonstrations.duckingStoolDemonstration to "agreed">><</link>>
+		<br>
+	<<elseif $museum.demonstrations.duckingStoolDemonstration is "agreed" and !$museum.demonstrations.duckingStoolDoneThisWeek>>
+		<<museumicon "duck">><<link [[물고문 의자를 시연한다 (1:00)|Museum Duck]]>><<pass 60>><<set $museum.demonstrations.duckingStoolDoneThisWeek to true>><</link>><<exhibitionismLabel 1>>
 		<br>
 	<</if>>
 	<<if $museumAntiqueJournalHints is undefined>>
@@ -293,7 +328,7 @@
 		<<icon "clothes/ivory-necklace.png">><<link [[상아 목걸이를 판다|Museum Sell Ivory Necklace]]>><</link>>
 		<br>
 	<</if>>
-	<<if $antiquemoney gt ($museumAntiques.antiques.antiqueivorynecklace is "found" ? 2000 : 0)>>
+	<<if $antiqueMoney gt ($museumAntiques.antiques.antiqueivorynecklace is "found" ? 2000 : 0)>>
 		<<highicon>><<link [[골동품을 판매한다|Museum Sell]]>><<if $museumAntiques.antiques.antiquesilvermask is "found">><<set $phase to 1>><<else>><<set $phase to 0>><</if>><<museumdonate>><</link>>
 		<br>
 	<</if>>
@@ -696,16 +731,16 @@
 	<<elseif _speechAttitudeResolved is "flamboyant">>
 	당신은 <<him>>【을를】 향해 환한 눈빛을 보낸다. "그다지 환영하는 분위기는 아니네요." 당신이 말한다. "제가 관심을 보이는 걸 좋아하실 줄 알았어요."
 	<<elseif _speechAttitudeResolved is "meek">>
-	"저-저는 제가 관심을 보이는 걸 좋아하실 줄 알았어요." 당신이 말한다.
+		"저-저는 제가 관심을 보이는 걸 좋아하실 줄 알았어요." 당신이 말한다.
 	<<elseif (_speechAttitudeResolved is "bratty" or _speechAttitudeResolved is "cruel")>>
-	당신은 허리에 손을 얹는다. "원래 사람들을 그렇게 맞이하세요?" 당신이 묻는다. "제가 관심을 보이는 걸 좋아하실 줄 알았는데."
+		당신은 허리에 손을 얹는다. "원래 사람들을 그렇게 맞이하세요?" 당신이 묻는다. "제가 관심을 보이는 걸 좋아하실 줄 알았는데."
 	<<elseif _speechAttitudeResolved is "confident">>
 	당신은 <<his>> 노려보는 시선을 마주 본다. "제가 관심을 보이면 기뻐하실 줄 알았어요." 당신이 말한다.
 	<<else>>
-	"제가 관심을 보이는 걸 좋아하실 줄 알았어요." 당신이 말한다.
+		"제가 관심을 보이는 걸 좋아하실 줄 알았어요." 당신이 말한다.
 	<</if>>
 	<br><br>
-<<his>> 이마에 핏줄이 불끈거리며 당신을 쳐다본다. "어른에게 그런 식으로 말하면 안 돼." <<he>>【이가】 말한다. "하지만 내가 무례했군."
+	<<his>> 이마에 핏줄이 불끈거리며 당신을 쳐다본다. "어른에게 그런 식으로 말하면 안 돼." <<he>>【이가】 말한다. "하지만 내가 무례했군."
 
 <<elseif $phase is 1>>
 	<<if _speechAttitudeResolved is "docile">>
@@ -715,16 +750,16 @@
 	<<elseif _speechAttitudeResolved is "flamboyant">>
 	"물론이죠." 당신이 빈 손을 내보이며 말한다. "제대로 감상할게요."
 	<<elseif _speechAttitudeResolved is "meek">>
-	당신은 고개를 끄덕이고, 양손을 옆에 단단히 붙인다.
+		당신은 고개를 끄덕이고, 양손을 옆에 단단히 붙인다.
 	<<elseif (_speechAttitudeResolved is "bratty" or _speechAttitudeResolved is "cruel")>>
-	당신은 주먹을 쥐고 고개를 돌린다. "그러시겠죠." 당신이 말한다. "어쨌든 이 멍청한 것들을 만지고 싶지도 않았다고요."
+		당신은 주먹을 쥐고 고개를 돌린다. "그러시겠죠." 당신이 말한다. "어쨌든 이 멍청한 것들을 만지고 싶지도 않았다고요."
 	<<elseif _speechAttitudeResolved is "confident">>
 	"알겠습니다." 당신이 말한다. 당신은 양손을 옆에 단단히 붙인다.
 	<<else>>
-	"알겠습니다." 당신은 양손을 옆에 단단히 붙인 채 말한다.
+		"알겠습니다." 당신은 양손을 옆에 단단히 붙인 채 말한다.
 	<</if>>
 	<br><br>
-"좋아." <<he>>【이가】 말한다. "내 조심성을 용서해, 하지만 이것들 중 일부는 매우 오래된 것들이라서."
+	"좋아." <<he>>【이가】 말한다. "내 조심성을 용서해, 하지만 이것들 중 일부는 매우 오래된 것들이라서."
 
 <<else>>
 	<<if _speechAttitudeResolved is "docile">>
@@ -736,15 +771,15 @@
 	<<elseif _speechAttitudeResolved is "flamboyant">>
 	"그럼 저를 바짝 감독하는 게 좋겠어요." 당신이 속삭인다. "값을 매길 수 없는 걸 만질지도 모르니까요."
 	<<elseif _speechAttitudeResolved is "meek">>
-	"전 아주 더러워요." 당신이 속삭인다. "씻는 것 좀 도와주시겠어요?"
+		"전 아주 더러워요." 당신이 속삭인다. "씻는 것 좀 도와주시겠어요?"
 	<<elseif (_speechAttitudeResolved is "bratty" or _speechAttitudeResolved is "cruel")>>
-	"괜찮아요." 당신이 속삭인다. "제가 만지고 싶은 골동품은 당신뿐이에요."
+		"괜찮아요." 당신이 속삭인다. "제가 만지고 싶은 골동품은 당신뿐이에요."
 	<<else>>
-	"제가 만지고 싶은 건 당신뿐이에요." 당신이 속삭인다.
+		"제가 만지고 싶은 건 당신뿐이에요." 당신이 속삭인다.
 	<</if>>
-<<promiscuity1>>
+	<<promiscuityMessage 1>>
 
-"이 무슨 무례함인가." <<he>>【이가】 비웃는다. "더 나은 걸 기대하지는 말았어야 했는데. 이 건물에서 널 금지시키지 않을 거라고 생각하지 마."
+	"이 무슨 무례함인가." <<he>>【이가】 비웃는다. "더 나은 걸 기대하지는 말았어야 했는데. 이 건물에서 널 금지시키지 않을 거라고 생각하지 마."
 
 <</if>>
 <br><br>
@@ -761,7 +796,7 @@
 :: Museum Sell
 <<set $outside to 0>><<set $location to "museum">><<effects>>
 <<npc Winter>><<person1>>
-<<set _antiqueSaleAmount to $antiquemoney - ($museumAntiques.antiques.antiqueivorynecklace is "found" ? 2000 : 0)>>
+<<set _antiqueSaleAmount to $antiqueMoney - ($museumAntiques.antiques.antiqueivorynecklace is "found" ? 2000 : 0)>>
 
 윈터는 장갑 한 켤레를 끼고 물건들을 감정한다.
 <<if $phase is 1>>
@@ -783,7 +818,7 @@
 <<He>>【은는】 물건들을 뒷방으로 가져간다.
 <br><br>
 
-<<money `antiqueSaleValue(_antiqueSaleAmount)` "museumAntique">><<set $antiquemoneyhistory += _antiqueSaleAmount>><<set $antiquemoney -= _antiqueSaleAmount>>
+<<money `antiqueSaleValue(_antiqueSaleAmount)` "museumAntique">><<set $antiqueMoneyHistory += _antiqueSaleAmount>><<set $antiqueMoney -= _antiqueSaleAmount>>
 
 <<link [[다음|Museum]]>><<endevent>><</link>>
 <br>
@@ -797,7 +832,7 @@
 
 "대단한 작품이군." <<he>>【이가】 말한다. <<He>>【은는】 테이블 위에 <<printmoney `previewSaleValue(antiqueSaleValue(2000), "museumAntique")`>>【을를】 놓은 뒤, 목걸이를 들고 뒷방으로 들어간다.
 <<glove>><<npcincr Winter love 1>>
-<<money `antiqueSaleValue(2000)` "museumAntique">><<set $antiquemoneyhistory += 2000>><<set $antiquemoney -= 2000>>
+<<money `antiqueSaleValue(2000)` "museumAntique">><<set $antiqueMoneyHistory += 2000>><<set $antiqueMoney -= 2000>>
 <<museumAntiqueStatus "antiqueivorynecklace" "talk">><<world_corruption "hard" 2>>
 <br><br>
 
@@ -829,7 +864,7 @@
 윈터가 <<his>> 손바닥에서 금 목걸이를 돌려본다. "이건 굉장하군." <<he>>【이가】 말한다. "주목할 만한 인물이 착용했던 것 같군. 어디서 찾았나?"
 <br><br>
 
-<<link [[말해준다|Museum Tell]]>><<set $winterlakeknown to 1>><</link>>
+<<link [[말해준다|Museum Tell]]>><<run Memories.Winter.add("pcToldWhereGoldNecklaceWasFound")>><</link>>
 <br>
 <<link [[비밀로 한다|Museum Secret]]>><</link>>
 <br>
@@ -877,7 +912,7 @@
 <<set $outside to 0>><<set $location to "museum">><<effects>>
 <<npc Winter>><<person1>><<museumClearHint "antiqueivorynecklace">>
 
-<<if $necklaceThief is "player">>
+<<if $ivoryWraith.necklace.takenBy is "pc">>
 	"상아 목걸이 말인가?" 윈터가 말한다. "보내야만 했어. 끔찍한 일이지만, 그런 물건을 입수하면 시장실에 보고하라는 지시를 받았거든. 그들이 사람을 보내 가져갔어." <<He>>【은는】 고개를 젓는다. "그런 부류와는 엮이지 않는 게 최선이야."
 <<else>>
 	"네 덕분에," 윈터가 말을 시작한다, "상아 목걸이를 찾았지. 시장실에서 그것에 대해 끊임없이 전화가 왔어. 그들이 사람을 보내 가져갔어." <<He>>【은는】 고개를 젓는다. "아름다운 작품이었는데 말이야."
@@ -1583,7 +1618,7 @@
 <<npc Winter>><<person1>>
 
 윈터가 자루를 움켜쥔다. "이런 건 근처 광산에서 흔히 쓰였지." <<he>>【이가】 말한다.
-<<if !$mine.diamond_talk>>
+<<if !Memories.Winter.has("pcToldWherePurpleDiamondWasFound")>>
 	"너 거기 간 건 아니겠지?"
 <</if>>
 <br><br>
@@ -1594,10 +1629,24 @@
 
 <<museumClearHint "antiquepurplediamond">>
 <<npc Winter>><<person1>>
-<<set $mine.diamond_talk to 1>>
+<<run Memories.Winter.add("pcToldWherePurpleDiamondWasFound")>>
 
 윈터가 넋을 잃고 다이아몬드를 바라본다. 당신이 윈터의 어깨를 붙잡고 흔들자, 정신이 번쩍 든 듯하다. "미안, 내가 왜 이랬는지 모르겠군." <<he>>【이가】 민망한 얼굴로 말한다. "이건 대체 어디서 찾았나?"
 <br><br>
 당신은 윈터에게 무너진 광산 구간을 치우고 물에 잠긴 터널을 헤엄쳐 지나, 이것을 발견한 기이한 방에 이르기까지의 이야기를 들려준다. 윈터는 귀를 기울여 듣는다. "광산에 들어갔다니! 다시는 거기 가면 안 돼. 광산은 아주 위험해. 이유가 있어서 폐쇄된 거야."
+<br><br>
+<<link [[다음|Museum]]>><<endevent>><</link>>
+
+:: Museum Coiled Serpent Knife
+<<effects>>
+
+<<museumClearHint "antiqueserpentsknife">>
+<<set $museum.serpentsKnifeDonated to Time.date.timeStamp>>
+<<npc Winter>><<person1>>
+
+"스위치블레이드로군." 윈터가 칼자루에 박힌 루비를 누르자 칼날이 손잡이에서 튀어나오고, 하마터면 칼을 떨어뜨릴 뻔한다. <<He>>【은는】 헛기침을 하며 침착함을 되찾는다. "스프링 장치가 숨겨져 있어. 팽팽하게 감겨 있다가 한꺼번에 풀리는 거지."
+<br><br>
+
+"놀라울 만큼 상태가 좋군. 유리장 안에 보관해 두겠어." <<He>>【은는】 칼날을 접어 넣는다. "이 칼은 실패한 암살 현장 여러 곳에서 발견되었는데, 한 번도 노린 상대의 피를 맛보지 못했다는 소문이 있어. 어떤 이들 사이에서는 '겁쟁이의 칼'이라고 불리기도 하지."
 <br><br>
 <<link [[다음|Museum]]>><<endevent>><</link>>

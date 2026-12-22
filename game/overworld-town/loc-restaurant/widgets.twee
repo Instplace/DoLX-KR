@@ -1,0 +1,170 @@
+
+:: Widgets Restaurant [widget]
+
+<<widget "restaurantInit">>
+	<<set $restaurantRep to 0>>
+	<<set $restaurantState to "fine">>
+	<<set $deliverySmallStat to 0>>
+	<<set $deliveryMediumStat to 0>>
+	<<set $deliveryLargeStat to 0>>
+<</widget>>
+
+<<widget "restaurantRep">>
+	<<set $restaurantRep += _args[0]>>
+	<<set $restaurantRep to Math.clamp($restaurantRep, 0, 100)>>
+<</widget>>
+
+<<widget "deliveryGenerate">>
+	<<set $daily.restaurantDelivery[_args[0]] to {}>>
+
+	<<rng 6>>
+	<<if $rng is 6>>
+		<<set $daily.restaurantDelivery[_args[0]].location to "starfish">>
+	<<elseif $rng is 5>>
+		<<set $daily.restaurantDelivery[_args[0]].location to "barb">>
+	<<elseif $rng is 4>>
+		<<set $daily.restaurantDelivery[_args[0]].location to "domus">>
+	<<elseif $rng is 3>>
+		<<set $daily.restaurantDelivery[_args[0]].location to "danube">>
+	<<elseif $rng is 2>>
+		<<set $daily.restaurantDelivery[_args[0]].location to "wolf">>
+	<<else>>
+		<<set $daily.restaurantDelivery[_args[0]].location to "nightingale">>
+	<</if>>
+	<<rng 2>>
+	<<if $rng is 2>>
+		<<set $daily.restaurantDelivery[_args[0]].order to "pungent">>
+	<<else>>
+		<<set $daily.restaurantDelivery[_args[0]].order to "none">>
+	<</if>>
+
+<</widget>>
+
+<<widget "deliveryEnd">>
+	<<set $daily.restaurantDelivery[_args[0]].done to true>>
+<</widget>>
+
+<<widget "deliveryList">>
+
+	<<if $daily.restaurantDeliverySet isnot true>>
+		<<set $daily.restaurantDeliverySet to true>>
+		<<set $daily.restaurantDelivery to {}>>
+	<</if>>
+	<<if !$daily.restaurantDelivery.small or $daily.restaurantDelivery.small?.done>>
+		<<deliveryGenerate "small">>
+	<</if>>
+	<<if !$daily.restaurantDelivery.medium or $daily.restaurantDelivery.medium?.done>>
+		<<deliveryGenerate "medium">>
+	<</if>>
+	<<if !$daily.restaurantDelivery.large or $daily.restaurantDelivery.large?.done>>
+		<<deliveryGenerate "large">>
+	<</if>>
+
+	<span class="lblue">작은</span> 배달이 기다리고 있다. 목적지는 <<deliveryDestination $daily.restaurantDelivery.small.location>>
+	<span class="gold">보수는 £5.</span>
+	<<if $daily.restaurantDelivery.small.order is "pungent">>
+		<span class="purple">진한 냄새가 난다.</span>
+	<</if>>
+	<br>
+	<<icon "delivery-small.png">><<link [[작은 배달을 받는다|Delivery]]>><<wearProp "delivery small">><<set $daily.restaurantDelivery.current to $daily.restaurantDelivery.small>><<set $daily.restaurantDelivery.current.size to "small">><</link>>
+	<br><br>
+	<span class="lblue">중간 크기</span> 배달이 기다리고 있다. 목적지는 <<deliveryDestination $daily.restaurantDelivery.medium.location>>
+	<span class="gold">보수는 £10.</span>
+	<<if $daily.restaurantDelivery.medium.order is "pungent">>
+		<span class="purple">진한 냄새가 난다.</span>
+	<</if>>
+	<br>
+	<<icon "delivery-medium.png">><<link [[중간 크기 배달을 받는다|Delivery]]>><<wearProp "delivery medium">><<set $daily.restaurantDelivery.current to $daily.restaurantDelivery.medium>><<set $daily.restaurantDelivery.current.size to "medium">><</link>>
+	<br><br>
+	<span class="lblue">큰</span> 배달이 기다리고 있다. 목적지는 <<deliveryDestination $daily.restaurantDelivery.large.location>>
+	<span class="gold">보수는 £15.</span>
+	<<if $daily.restaurantDelivery.large.order is "pungent">>
+		<span class="purple">진한 냄새가 난다.</span>
+	<</if>>
+	<br>
+	<<icon "delivery-large.png">><<link [[큰 배달을 받는다|Delivery]]>><<wearProp "delivery large">><<set $daily.restaurantDelivery.current to $daily.restaurantDelivery.large>><<set $daily.restaurantDelivery.current.size to "large">><</link>>
+	<br><br>
+
+<</widget>>
+
+<<widget "deliveryDestination">>
+	<<if _args[0] is "starfish">>
+		근처의 호텔이다. 5분밖에 걸리지 않을 것이다.
+	<<elseif _args[0] is "barb">>
+		바브 가의 아파트다. 15분쯤 걸린다.
+	<<elseif _args[0] is "domus">>
+		도무스 가의 집이다. 20분쯤 걸린다.
+	<<elseif _args[0] is "danube">>
+		다뉴브 가의 집이다. 25분쯤 걸린다.
+	<<elseif _args[0] is "wolf">>
+		울프 가의 신전이다. 20분쯤 걸린다.
+	<<elseif _args[0] is "nightingale">>
+		나이팅게일 가의 병원이다. 15분쯤 걸린다.
+	<</if>>
+<</widget>>
+
+<<widget "deliveryJobComplete">>
+	<span class="teal">당신은
+	<<if $daily.restaurantDelivery.current.size is "small">>
+		작은
+		<<set $deliverySmallStat += 1>>
+		<<set $daily.restaurantDelivery.small.done to true>>
+	<<elseif $daily.restaurantDelivery.current.size is "medium">>
+		중간 크기의
+		<<set $deliveryMediumStat += 1>>
+		<<set $daily.restaurantDelivery.medium.done to true>>
+	<<elseif $daily.restaurantDelivery.current.size is "large">>
+		큰
+		<<set $deliveryLargeStat += 1>>
+		<<set $daily.restaurantDelivery.large.done to true>>
+	<</if>>
+	배달을 성공적으로 마쳤다.</span><<gcool>><<restaurantRep 1>>
+	<<deliveryEnd $daily.restaurantDelivery.current.size>>
+<</widget>>
+
+<<widget "deliveryJobFail">>
+	<span class="pink">당신은 배달에 실패했다.</span> <<lcool>><<restaurantRep -1>>
+	<<set $restaurantDeliveryFailed to 1>>
+	<<deliveryEnd $daily.restaurantDelivery.current.size>>
+<</widget>>
+
+<<widget "restaurantDisplayInit">><<nobr>>
+	<<set $restaurantDisplayTimer to 6>>
+	<<set $restaurantDisplaySquidUpper to 0>>
+	<<set $restaurantDisplaySquidLower to 0>>
+	<<set $restaurantDisplayInterest to 0>>
+<</nobr>><</widget>>
+
+<<widget "restaurantDisplayEnd">><<nobr>>
+	<<unset $restaurantDisplaySquidUpper>>
+	<<unset $restaurantDisplaySquidLower>>
+	<<unset $restaurantDisplayTimer>>
+	<<unset $restaurantDisplayInterest>>
+<</nobr>><</widget>>
+
+<<widget "restaurantDisplayLinks">><<nobr>>
+	<<if $arousal gte $arousalmax>>
+		열기가 차오르다가, 더는 참을 수 없는 지경에 이른다. <<orgasm>>
+		<br><br>
+		<<if isBestialityOnForAnyCreature()>>
+			숨어 있던 틈새 사방에서 오징어들이 쏟아져 나와, 무방비한 당신을 틈타 의상 속으로 떼 지어 들어온다.
+			<<set $restaurantDisplaySquidLower to 3>>
+			<br><br>
+		<</if>>
+		유리 너머로 목소리가 들리지만 무슨 말인지는 알아들을 수 없다. 어리둥절해하는 사람도 있고, 즐거운 미소를 짓는 사람도 있다. 그들은 방금 무슨 일이 있었는지 정확히 알고 있다.<<gginterest>><<restaurantDisplayInterest 2>>
+		<br><br>
+	<</if>>
+	<<if $restaurantDisplayTimer lte 0>>
+		<<link [[다음|Restaurant Display End]]>><<endevent>><<unset $restaurantDisplayTimer>><</link>>
+		<br>
+	<<else>>
+		<<link [[다음|Restaurant Display]]>><<endevent>><<pass 10>><<set $restaurantDisplayTimer -= 1>><</link>>
+		<br>
+	<</if>>
+<</nobr>><</widget>>
+
+<<widget "restaurantDisplayInterest">>
+	<<if _args[0]>>
+		<<set $restaurantDisplayInterest += _args[0]>>
+	<</if>>
+<</widget>>

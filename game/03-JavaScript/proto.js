@@ -1,4 +1,3 @@
-/* eslint-disable no-unsafe-finally */
 /**
  * ############# PURE EVIL ###################
  * Overwrites JSON.parse and JSON.stringify to
@@ -62,6 +61,7 @@ JSON.stringify = function (o, userReplacer, ...args) {
 			} catch (e) {
 				console.error(`JSON.parse에서 치명적인 오류가 발생했습니다. 계속 진행을 시도합니다`, e);
 			} finally {
+				// eslint-disable-next-line no-unsafe-finally
 				return userReplacer ? userReplacer(key, nextVal) : nextVal;
 			}
 		},

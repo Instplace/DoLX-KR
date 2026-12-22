@@ -1,3 +1,4 @@
+
 :: Scene Viewer
 <<if !$scenesSearch>>
 	<<set $scenesSearch to {
@@ -95,7 +96,6 @@
 
 /*Scenes when player viewing can be tracked*/
 <<widget "seenPassageChecks">>
-	<<set $_robin to statusCheck("Robin")>>
 	<<if $scenePassages is undefined>>
 		<<set $scenePassages to []>>
 	<</if>>
@@ -113,7 +113,7 @@
 	<<if C.npc.Avery.init is 1>>
 		<<run $scenePassages.pushUnique("Park Lichen")>>
 	<</if>>
-	<<if $_robin.init is 1>>
+	<<if C.npc.Robin.init is 1>>
 		<<run $scenePassages.pushUnique("Robin Intro")>>
 	<</if>>
 	<<if $bun_value gte 10000>>
@@ -138,27 +138,25 @@
 	<<if $halloween_whitney_proposed>>
 		<<run $scenePassages.pushUnique("halloweenwhitney")>>
 	<</if>>
-	<<if $halloween_kylar_proposed>>
+	<<if $kylar.halloween.metPcInPark>>
 		<<run $scenePassages.pushUnique("halloweenkylar")>>
 	<</if>>
-	<!-- Intentional breakless design for this switch.
-		Example: If $farm_stage is 4, it will run cases 4, 3 and 2. -->
 	<<run
-		switch (Math.clamp($farm_stage, 0, 12)) {
-			case 12: $scenePassages.pushUnique("AlexFarmWorkStage12");
-			case 11: $scenePassages.pushUnique("AlexFarmWorkStage11");
-			case 10: $scenePassages.pushUnique("AlexFarmWorkStage10");
-			case 9: $scenePassages.pushUnique("AlexFarmWorkStage9");
-			case 8: $scenePassages.pushUnique("AlexFarmWorkStage8");
-			case 7: $scenePassages.pushUnique("AlexFarmWorkStage7");
-			case 6: $scenePassages.pushUnique("AlexFarmWorkStage6");
-			case 5: $scenePassages.pushUnique("AlexFarmWorkStage5");
-			case 4: $scenePassages.pushUnique("AlexFarmWorkStage4");
-			case 3: $scenePassages.pushUnique("AlexFarmWorkStage3");
-			case 2: $scenePassages.pushUnique("AlexFarmIntro");
-		}
+		[
+			[2, "AlexFarmIntro"],
+			[3, "AlexFarmWorkStage3"],
+			[4, "AlexFarmWorkStage4"],
+			[5, "AlexFarmWorkStage5"],
+			[6, "AlexFarmWorkStage6"],
+			[7, "AlexFarmWorkStage7"],
+			[8, "AlexFarmWorkStage8"],
+			[9, "AlexFarmWorkStage9"],
+			[10, "AlexFarmWorkStage10"],
+			[11, "AlexFarmWorkStage11"],
+			[12, "AlexFarmWorkStage12"],
+		].filter(([stage]) => $alexFarm.stage >= stage).forEach(([, scene]) => $scenePassages.pushUnique(scene));
 	>>
-	<<if $farm?.milking?.alexNightEvent>>
+	<<if $alexFarm.milking.alexCaughtPcAtNight>>
 		<<run $scenePassages.pushUnique("AlexFarmSelfMilkingCaught")>>
 	<</if>>
 	<<if $bullyevent gt 0>>
@@ -194,47 +192,44 @@
 	<<if $loft_whitney>>
 		<<run $scenePassages.pushUnique("WhitneyOrphanageLoft")>>
 	<</if>>
-	<!-- Intentional breakless design for this switch.
-		Example: If $_robin.cdquest is 3, it will run cases 3, 2 and 1. -->
 	<<run
-		switch (Math.clamp($_robin.cdquest, 0, 6)) {
-			case 6: $scenePassages.pushUnique("RobinCrossdressing6", "RobinCrossdressing6I");
-			case 5: $scenePassages.pushUnique("RobinCrossdressing5");
-			case 4: $scenePassages.pushUnique("RobinCrossdressing4");
-			case 3: $scenePassages.pushUnique("RobinCrossdressing3");
-			case 2: $scenePassages.pushUnique("RobinCrossdressing2");
-			case 1: $scenePassages.pushUnique("RobinCrossdressing1");
-		}
+		[
+			[1, "RobinCrossdressing1"],
+			[2, "RobinCrossdressing2"],
+			[3, "RobinCrossdressing3"],
+			[4, "RobinCrossdressing4"],
+			[5, "RobinCrossdressing5"],
+			[6, "RobinCrossdressing6"],
+			[7, "RobinCrossdressing6I"],
+		].filter(([step]) => $robin.crossdressingStory.step >= step).forEach(([, scene]) => $scenePassages.pushUnique(scene));
 	>>
-	<<if $robinfirstrentfight is 1>>
+	<<if Memories.Robin.has("baileyUsedRobinAsLeverage")>>
 		<<run $scenePassages.pushUnique("RentFirstRobinFight")>>
 	<</if>>
-	<<if $robinPunishments.includes("docks")>>
+	<<if $robin.punishment.placesSentTo.includes("docks")>>
 		<<run $scenePassages.pushUnique("RobinDocks")>>
 	<</if>>
-	<<if $robinPunishments.includes("landfill")>>
+	<<if $robin.punishment.placesSentTo.includes("landfill")>>
 		<<run $scenePassages.pushUnique("RobinLandfill")>>
 	<</if>>
-	<<if $robinPunishments.includes("pillory")>>
+	<<if $robin.punishment.placesSentTo.includes("pillory")>>
 		<<run $scenePassages.pushUnique("RobinPillory")>>
 	<</if>>
-	<<if $kylarSeen.includes("basement")>>
+	<<if Memories.Kylar.has("tookPcToBasement")>>
 		<<run $scenePassages.pushUnique("KylarBasement")>>
 	<</if>>
-	<<if $syndromekylar is 1>>
+	<<if $kylar.stockholm>>
 		<<run $scenePassages.pushUnique("KylarAbduction")>>
 	<</if>>
-	<<if $kylar_sleep_abduction is 1>>
+	<<if Memories.Kylar.has("pcSleptAtManor")>>
 		<<set $scenePassages.pushUnique("KylarManorSleep")>>
 	<</if>>
-	<!-- Intentional breakless design for this switch.
-		Example: If $kylar_manor_secret is 2, it will run cases 2 and 1. -->
 	<<run
-		switch (Math.clamp($kylar_manor_secret, 0, 3)) {
-			case 3: $scenePassages.pushUnique("KylarMonstranceAccost");
-			case 2: $scenePassages.pushUnique("KylarMonstranceAsk");
-			case 1: $scenePassages.pushUnique("KylarManorSecret");
-		}
+		[
+			[1, "KylarManorSecret"],
+			[2, "KylarMonstranceAsk"],
+			[3, "KylarMonstranceAccost"],
+		].filter(([stage]) => $kylar.altar.storyStage >= stage).forEach(([, scene]) => $scenePassages.pushUnique(scene));
 	>>
 	<<if $syndromeeden>>
 		<<set $scenePassages.pushUnique("EdenIntro")>>
@@ -242,10 +237,10 @@
 	<<if $edenradiointro gte 2>>
 		<<set $scenePassages.pushUnique("EdenRadioIntro")>>
 	<</if>>
-	<<if $wraithPrison?.vision>>
+	<<if Memories.IvoryWraith.has("pcFinishedSchismVision")>>
 		<<set $scenePassages.pushUnique("Schism")>>
 	<</if>>
-	<<if $christmas_wraith>>
+	<<if $ivoryWraith.pcSawChristmasMirrorVision>>
 		<<set $scenePassages.pushUnique("Christmas Mirror")>>
 	<</if>>
 	<<if $temple_rank is "monk" or $temple_rank is "priest">>
@@ -306,43 +301,43 @@
 			<<set $scenePassages.pushUnique("NightmareMine")>>
 		<</if>>
 	<</if>>
-	<<if $harper_appointments.hypnosis gte 1>>
+	<<if $harper.appointments.hypnosisStage gte 1>>
 		<<set $scenePassages.pushUnique("HarperHypnosisIntro")>>
 	<</if>>
-	<<if $harper_appointments.hypnosis gte 2>>
+	<<if $harper.appointments.hypnosisStage gte 2>>
 		<<set $scenePassages.pushUnique("HarperHypnosisTrance1")>>
 	<</if>>
-	<<if $harper_appointments.hypnosis gte 3>>
+	<<if $harper.appointments.hypnosisStage gte 3>>
 		<<set $scenePassages.pushUnique("HarperHypnosisTrance2")>>
 	<</if>>
-	<<if $harper_appointments.hypnosis gte 4>>
+	<<if $harper.appointments.hypnosisStage gte 4>>
 		<<set $scenePassages.pushUnique("HarperHypnosisTrance3")>>
 	<</if>>
-	<<if $harper_appointments.hypnosis gte 5>>
+	<<if $harper.appointments.hypnosisStage gte 5>>
 		<<set $scenePassages.pushUnique("HarperHypnosisTrance4")>>
 	<</if>>
-	<<if $harper_appointments.exam gte 1>>
+	<<if $harper.appointments.examStage gte 1>>
 		<<set $scenePassages.pushUnique("HarperHypnosisExam1")>>
 	<</if>>
-	<<if $harper_appointments.exam gte 2>>
+	<<if $harper.appointments.examStage gte 2>>
 		<<set $scenePassages.pushUnique("HarperHypnosisExam2")>>
 	<</if>>
-	<<if $harper_appointments.exam gte 3>>
+	<<if $harper.appointments.examStage gte 3>>
 		<<set $scenePassages.pushUnique("HarperHypnosisExam3")>>
 	<</if>>
-	<<if $harper_appointments.dog gte 1>>
+	<<if $harper.appointments.dogStage gte 1>>
 		<<set $scenePassages.pushUnique("HarperDogIntro")>>
 	<</if>>
-	<<if $harper_appointments.dog gte 2>>
+	<<if $harper.appointments.dogStage gte 2>>
 		<<set $scenePassages.pushUnique("HarperDog1")>>
 	<</if>>
-	<<if $harper_appointments.dog gte 3>>
+	<<if $harper.appointments.dogStage gte 3>>
 		<<set $scenePassages.pushUnique("HarperDog2")>>
 	<</if>>
-	<<if $harper_appointments.dog gte 4>>
+	<<if $harper.appointments.dogStage gte 4>>
 		<<set $scenePassages.pushUnique("HarperDog3")>>
 	<</if>>
-	<<if $harper_appointments.dog gte 5>>
+	<<if $harper.appointments.dogStage gte 5>>
 		<<set $scenePassages.pushUnique("HarperDog4")>>
 	<</if>>
 	<<if $hookah_plot gte 1>>
@@ -351,7 +346,7 @@
 	<<if $hookah_plot gte 3>>
 		<<set $scenePassages.pushUnique("TownHallComputer")>>
 	<</if>>
-	<<if $syndromewolves>>
+	<<if $wolfPack.standing.stockholm>>
 		<<set $scenePassages.pushUnique("BlackWolfIntro")>>
 	<</if>>
 	<<if $pound?.progress gte 5>>
@@ -648,7 +643,7 @@
 				name:"휘트니 학교 괴롭힘 정조대 규칙",
 				startPassage:"Scene Viewer passages",
 				passages:["Bully Chastity"],
-				manualVariableChanges:"<<set $sceneViewSwitch to 'schoolBully'>><<set $bullyevent to 15>><<set $whitneyskirtcheck to 1>><<set $settings.forcedCrossdressingEnabled to true>><<set C.npc.Whitney.dom to 14>><<set $worn.genitals to setup.clothes.genitals[0]>><<unset $whitneychastity>><<unset $whitneyReunionScene>>",
+				manualVariableChanges:"<<set $sceneViewSwitch to 'schoolBully'>><<set $bullyevent to 9>><<set $whitneyskirtcheck to 1>><<set $settings.forcedCrossdressingEnabled to true>><<set C.npc.Whitney.dom to 14>><<set $worn.genitals to setup.clothes.genitals[0]>><<unset $whitneychastity>><<unset $whitneyReunionScene>>",
 				unlocked: $scenePassages.includes("WhitneySchoolBullySkirt"),
 				lockedMessage: $player.sex isnot "m" ? "남성 전용 장면" : "잠김"
 			},
@@ -706,35 +701,35 @@
 				name:"방에서 여장한 로빈",
 				startPassage:"Robin CD Door SV Start",
 				passages:["Robin CD Door SV Start","Robin CD Door Answer", "Robin CD Door Ignore","Robin CD Door Encourage","Robin CD Door Discourage"],
-				manualVariableChanges:"<<set $NPCName[$NPCNameList.indexOf(\"Robin\")].crossdress to 2>>",
+				manualVariableChanges:"<<set $robin.crossdressingStory.comfortableAt to \"atOrphanage\">>",
 				unlocked: $scenePassages.includes("RobinCrossdressing2")
 			},
 			"RobinCrossdressing3":{
 				name:"고아원에서 여장한 로빈",
 				startPassage:"Robin CD Socialise SV Start",
 				passages:["Robin CD Socialise SV Start", "Robin CD Socialise", "Robin CD Socialise Defend", "Robin CD Socialise Change"],
-				manualVariableChanges:"<<set $NPCName[$NPCNameList.indexOf(\"Robin\")].crossdress to 3>><<set Time.setTime(16)>>",
+				manualVariableChanges:"<<set $robin.crossdressingStory.comfortableAt to \"atOrphanage\">><<set Time.setTime(16)>>",
 				unlocked: $scenePassages.includes("RobinCrossdressing3")
 			},
 			"RobinCrossdressing4":{
 				name:"음료 가판대에서 여장한 로빈",
 				startPassage:"Robin's Stand CD SV Intro",
 				passages:["Robin's Stand CD SV Intro", "Robin's Stand CD Explain Demo", "Robin's Stand CD Explain Full", "Robin's Stand CD Accept", "Robin's Stand CD Refuse", "Robin's Stand CD Intervene", "Robin's Stand CD Listen", "Robin's Stand CD Wait", "Robin's Stand CD Reassure", "Robin's Stand CD Discourage"],
-				manualVariableChanges:"<<set $NPCName[$NPCNameList.indexOf(\"Robin\")].crossdress to 4>><<set Time.timeTravel(Time.getNextWeekdayDate(7))>><<set Time.setTime(9, 0)>>",
+				manualVariableChanges:"<<set $robin.crossdressingStory.comfortableAt to \"inPublic\">><<set Time.timeTravel(Time.getNextWeekdayDate(7))>><<set Time.setTime(9, 0)>>",
 				unlocked: $scenePassages.includes("RobinCrossdressing4")
 			},
 			"RobinCrossdressing5":{
 				name:"등교 전 여장한 로빈",
 				startPassage:"Robin School CD SV Intro",
 				passages:["Robin School CD SV Intro", "Robin School CD Interrupt", "Robin School CD Compliment","Robin School CD Refuse","Robin School CD Accept","Robin School CD Change","Robin School CD Walk"],
-				manualVariableChanges:"<<set $NPCName[$NPCNameList.indexOf(\"Robin\")].crossdress to 5>><<set Time.timeTravel(Time.getNextWeekdayDate(1))>><<set Time.setTime(7, 0)>>",
+				manualVariableChanges:"<<set $robin.crossdressingStory.comfortableAt to \"atSchool\">><<set Time.timeTravel(Time.getNextWeekdayDate(1))>><<set Time.setTime(7, 0)>>",
 				unlocked: $scenePassages.includes("RobinCrossdressing5")
 			},
 			"RobinCrossdressing6":{
 				name:"식당에서 여장한 로빈",
 				startPassage:"Canteen Lunch Robin CD 1",
 				passages:["Canteen Lunch Robin CD 1", "Canteen Lunch Robin CD 2"],
-				manualVariableChanges:"<<set $NPCName[$NPCNameList.indexOf(\"Robin\")].crossdress to 6>><<set Time.timeTravel(Time.getNextWeekdayDate(1))>><<set Time.setTime(12, 0)>>",
+				manualVariableChanges:"<<set $robin.crossdressingStory.comfortableAt to \"atSchool\">><<set Time.timeTravel(Time.getNextWeekdayDate(1))>><<set Time.setTime(12, 0)>>",
 				unlocked: $scenePassages.includes("RobinCrossdressing6")
 			},
 			"RobinCrossdressing6I":{
@@ -742,14 +737,14 @@
 				startPassage:"School Infirmary Robin CD Intro",
 				passages:["School Infirmary Robin CD Intro", "School Infirmary Robin CD Kiss", "School Infirmary Robin CD No Sex", "School Infirmary Robin CD Receive Oral", "School Infirmary Robin CD Penetrate", "School Infirmary Robin CD Get Penetrated", "School Infirmary Robin CD Give Oral", "School Infirmary Robin CD Aftercare"],
 				/* TODO: update this when we figure out how much time the above passage is meant to take */
-				manualVariableChanges:"<<set $NPCName[$NPCNameList.indexOf(\"Robin\")].crossdress to 6>><<set Time.timeTravel(Time.getNextWeekdayDate(1))>><<set Time.setTime(12, 0)>>",
+				manualVariableChanges:"<<set $robin.crossdressingStory.comfortableAt to \"atSchool\">><<set Time.timeTravel(Time.getNextWeekdayDate(1))>><<set Time.setTime(12, 0)>>",
 				unlocked: $scenePassages.includes("RobinCrossdressing6I")
 			},
 			"RentFirstRobinFight":{
 				name:"첫 월세 로빈 싸움",
 				startPassage:"Rent First Robin SV",
 				passages:["Rent Pay","Rent Seduce","Rent Refuse","Rent First Robin Fight","Rent First Robin Fight Finish"],
-				manualVariableChanges:"<<set $robinpaid to 1>><<set $robinromance to 1>><<set $bus to \"home\">><<set $robinfirstrentfight to 0>><<set $baileydefeatedchain to 3>><<unset $baileyReunionScene>><<set $rentTime to 0>><<set $robinmissing to 0>><<set $hoursGoneFromHome to 0>>",
+				manualVariableChanges:"<<set $robin.rent.pcPaysForRobin to true>><<set $robin.romance to true>><<set $bus to \"home\">><<run Memories.Robin.delete(\"baileyUsedRobinAsLeverage\")>><<set $bailey.fights.pcWinsSinceLastPaid to 3>><<unset $bailey.reunionToPlay>><<set $bailey.rent.daysUntilDue to 0>><<set $robin.punishment.current to \"none\">><<set $hoursGoneFromHome to 0>>",
 				unlocked: $scenePassages.includes("RentFirstRobinFight")
 			},
 			"RobinDocks":{
@@ -770,14 +765,14 @@
 				name:"로빈 형틀 인트로",
 				startPassage:"Robin Pillory Intro",
 				passages:["Robin Pillory Intro","Robin Pillory Truth","Robin Pillory Evade"],
-				manualVariableChanges:"<<set $robinPillory to {}>>",
+				manualVariableChanges:"<<set $robin.punishment.pillory to {}>>",
 				unlocked: $scenePassages.includes("RobinPillory")
 			},
 			"RobinPillory":{
 				name:"로빈 형틀",
 				startPassage:"Robin Pillory Watch",
 				passages:["Robin Pillory Watch","Robin Pillory Failure","Robin Pillory Failure 2","Robin Pillory Failure 3","Robin Pillory Failure Optimism","Robin Pillory Failure Pessimism","Robin Pillory Lockpick","Robin Pillory Distractions","Robin Pillory Speech","Robin Pillory Fruit","Robin Pillory Money","Robin Pillory Crime","Robin Pillory Flower","Robin Pillory Escape","Robin Pillory Escape End","Robin Pillory Escape Sex","Robin Pillory Escape Sex Finish","Robin Pillory Escape Orphanage","Robin Pillory Bath","Robin Pillory Bath Wait","Robin Pillory Finish"],
-				manualVariableChanges:"<<set $robinPillory to {locks: 3, danger: 0, distractions: [], known: true}>><<run Time.setTime(15,0)>><<set C.npc.Robin.virginity.vaginal to true>><<set C.npc.Robin.virginity.anal to true>>",
+				manualVariableChanges:"<<set $robin.punishment.pillory to {locks: 3, danger: 0, distractions: [], known: true}>><<run Time.setTime(15,0)>><<set C.npc.Robin.virginity.vaginal to true>><<set C.npc.Robin.virginity.anal to true>>",
 				unlocked: $scenePassages.includes("RobinPillory")
 			},
 			"RobinUndergroundDice":{
@@ -835,7 +830,7 @@
 				passages:["Kylar Abduction Intro","Kylar Abduction Intro Nod","Kylar Abduction Intro Angry","Kylar Abduction Intro Plead","Kylar Abduction Intro Silent","Kylar Abduction Intro Kiss","Kylar Abduction Intro Turn","Kylar Abduction Intro Bite","Kylar Abduction Intro End","Kylar Abduction","Kylar Abduction Weaken","Kylar Abduction Rest","Kylar Abduction Event Response","Kylar Abduction Rape","Kylar Abduction Rape Finish","Kylar Abduction Rage","Kylar Abduction Stupid","Kylar Abduction Grass","Kylar Abduction Formal","Kylar Abduction Goth","Kylar Abduction Swimsuit","Kylar Abduction Normal","Kylar Abduction Kneel","Kylar Abduction Feet","Kylar Abduction Dance","Kylar Abduction Dance Cool","Kylar Abduction Dance Sophisticated","Kylar Abduction Dance Sensual","Kylar Abduction Dance Sexual","Kylar Abduction Dance Berate","Kylar Abduction Dance Compliment","Kylar Abduction Release","Kylar Abduction Comfort","Kylar Abduction Leave","Kylar Abduction Release 2","Kylar Abduction Release 3","Kylar Abduction Release Investigate","Kylar Abduction Release Investigate 2","Kylar Abduction Release Investigate 3","Kylar Abduction Release Investigate 4","Kylar Abduction Release Investigate 5","Kylar Abduction Release 4","Kylar Abduction Free","Kylar Abduction Free Wait","Kylar Abduction Free Rescue","Kylar Abduction Free Rescue 2","Kylar Abduction Free Rescue 3","Kylar Abduction Free Rescue 4","Kylar Abduction Free Rescue 5","Kylar Abduction Free Rescue Reassure","Kylar Abduction Free Rescue Mock","Kylar Abduction Free Rescue Leave","Kylar Abduction Free Rescue 6","Kylar Abduction Free Rescue Inform","Kylar Abduction Free Rescue Quiet","Kylar Abduction Free Rescue Thank","Kylar Abduction Free Rescue Angry","Kylar Abduction Free Rescue Silent","Kylar Abduction Free Refuse","Kylar Abduction Free Guilt","Kylar Abduction Free Silent","Kylar Abduction Laptop","Kylar Abduction Free Pictures","Kylar Abduction Free Video","Kylar Abduction Free Browser","Kylar Abduction Free Bailey","Kylar Abduction Free Peek","Kylar Abduction Free Corridor","Kylar Abduction Free Flicker","Kylar Abduction Free Flicker Room","Kylar Abduction Free Flicker Torch","Kylar Abduction Free Flicker Room 2","Kylar Abduction Free Water","Kylar Abduction Free Water Room","Kylar Abduction Free Scurry","Kylar Abduction Free Scurry Room","Kylar Abduction Free Cabinet","Kylar Abduction Free Hunt","Kylar Abduction Free Hunt Hide","Kylar Abduction Free Hunt Run","Kylar Abduction Free Breeze","Kylar Abduction Free Stairs","Kylar Abduction Free Sneak","Kylar Abduction Free Investigate","Kylar Abduction Free Investigate 2","Kylar Abduction Free Capture","Kylar Abduction Free Leave","Kylar Abduction Free Reassure","Kylar Abduction Free Mock","Kylar Abduction Free Leave 2","Kylar Abduction Hypnosis Pretend","Kylar Abduction Hypnosis","Kylar Abduction Hypnosis Resist","Kylar Abduction Hypnosis Let","Kylar Abduction Hypnosis Curious","Kylar Abduction Hypnosis Curious Let",
 						"Kylar Abduction Event End","Kylar Abduction Neck Resist","Kylar Abduction Neck Headbutt","Kylar Abduction Neck Kiss","Kylar Abduction Knife Agree","Kylar Abduction Knife Disagree","Kylar Abduction Knife Whimper","Kylar Abduction Circle Encourage","Kylar Abduction Circle Discourage","Kylar Abduction Circle Nothing","Kylar Abduction Camera Smile","Kylar Abduction Camera Frown","Kylar Abduction Camera Glare","Kylar Abduction Camera Close","Kylar Abduction Food","Kylar Abduction Food Veg","Kylar Abduction Food Veg Suggest","Kylar Abduction Food Veg Bite","Kylar Abduction Food Meat","Kylar Abduction Food Meat Eat","Kylar Abduction Food Meat Refuse","Kylar Abduction Food Fruit","Kylar Abduction Food Nothing","Kylar Abduction Food Kiss","Kylar Abduction Food Spit","Kylar Abduction Food Turn","Kylar Abduction Song Like","Kylar Abduction Song Hate","Kylar Abduction Song Silent","Kylar Abduction Kids Insult","Kylar Abduction Kids Nice","Kylar Abduction Kids Terrible","Kylar Abduction Kids Silent","Kylar Abduction Parents Encourage","Kylar Abduction Parents Silent","Kylar Abduction Draw Agree","Kylar Abduction Draw Refuse","Kylar Abduction Draw Nice","Kylar Abduction Draw Horrible","Kylar Abduction Draw Silent",
 						"Kylar Abduction Stockholm","Kylar Abduction Stockholm 2","Kylar Abduction Stockholm Offer","Kylar Abduction Stockholm Tease","Kylar Abduction Stockholm Silent","Kylar Abduction Stockholm 3","Kylar Abduction Stockholm Dress","Kylar Abduction Stockholm Dress Refuse","Kylar Abduction Stockholm 4","Kylar Abduction Stockholm 5","Kylar Abduction Stockholm 6","Kylar Abduction Stockholm 7","Kylar Abduction Stockholm Tease 2","Kylar Abduction Stockholm Ignore 2","Kylar Abduction Stockholm 8","Kylar Abduction Stockholm Refuse","Kylar Abduction Stockholm Agree","Kylar Abduction Stockholm Leave","Kylar Abduction Stockholm Suggest","Kylar Abduction Stockholm Tell","Kylar Abduction Stockholm Ignore","Kylar Abduction Stockholm Kiss","Kylar Abduction Stockholm End"],
-				manualVariableChanges:"<<set $kylar_camera to 2>><<set $syndromekylar to 0>>",
+				manualVariableChanges:"<<set $kylar.owlCamera to \"accepted\">><<set $kylar.stockholm to false>>",
 				unlocked: $scenePassages.includes("KylarAbduction")
 			},
 			"KylarManorSleep":{
@@ -1033,91 +1028,91 @@
 				name:"하퍼 최면 인트로",
 				startPassage:"SV Doctor Harper's Office",
 				passages:["SV Doctor Harper's Office","Doctor Harper's Office Trance", "Doctor Harper's Office Trance Resist"],
-				manualVariableChanges:"<<set $harper_appointments.hypnosis to 0>><<set $phase to 'intro'>>",
+				manualVariableChanges:"<<set $harper.appointments.hypnosisStage to 0>><<set $phase to 'intro'>>",
 				unlocked: $scenePassages.includes("HarperHypnosisIntro")
 			},
 			"HarperHypnosisTrance1":{
 				name:"하퍼 최면 트랜스 1",
 				startPassage:"SV Doctor Harper's Office",
 				passages:["SV Doctor Harper's Office","Doctor Harper's Office Trance","Doctor Harper's Office Camera", "Doctor Harper's Office Trance Resist", "Doctor Harper's Office Camera Resist"],
-				manualVariableChanges:"<<set $harper_appointments.hypnosis to 1>><<set $phase to 'hypno'>>",
+				manualVariableChanges:"<<set $harper.appointments.hypnosisStage to 1>><<set $phase to 'hypno'>>",
 				unlocked: $scenePassages.includes("HarperHypnosisTrance1")
 			},
 			"HarperHypnosisTrance2":{
 				name:"하퍼 최면 트랜스 2",
 				startPassage:"SV Doctor Harper's Office",
 				passages:["SV Doctor Harper's Office","Doctor Harper's Office Trance","Doctor Harper's Office Camera2", "Doctor Harper's Office Trance Resist", "Doctor Harper's Office Camera Resist"],
-				manualVariableChanges:"<<set $harper_appointments.hypnosis to 2>><<set $phase to 'hypno'>>",
+				manualVariableChanges:"<<set $harper.appointments.hypnosisStage to 2>><<set $phase to 'hypno'>>",
 				unlocked: $scenePassages.includes("HarperHypnosisTrance2")
 			},
 			"HarperHypnosisTrance3":{
 				name:"하퍼 최면 트랜스 3",
 				startPassage:"SV Doctor Harper's Office",
 				passages:["SV Doctor Harper's Office","Doctor Harper's Office Trance","Doctor Harper's Office Camera3", "Doctor Harper's Office Trance Resist", "Doctor Harper's Office Camera Resist"],
-				manualVariableChanges:"<<set $harper_appointments.hypnosis to 3>><<set $phase to 'hypno'>>",
+				manualVariableChanges:"<<set $harper.appointments.hypnosisStage to 3>><<set $phase to 'hypno'>>",
 				unlocked: $scenePassages.includes("HarperHypnosisTrance3")
 			},
 			"HarperHypnosisTrance4":{
 				name:"하퍼 최면 트랜스 4",
 				startPassage:"SV Doctor Harper's Office",
 				passages:["SV Doctor Harper's Office","Doctor Harper's Office Trance","Doctor Harper's Office Camera3","Doctor Harper's Office Camera Molestation","Doctor Harper's Office Camera Molestation Finish", "Doctor Harper's Office Trance Resist", "Doctor Harper's Office Camera Resist"],
-				manualVariableChanges:"<<set $harper_appointments.hypnosis to 4>><<set $phase to 'hypno'>>",
+				manualVariableChanges:"<<set $harper.appointments.hypnosisStage to 4>><<set $phase to 'hypno'>>",
 				unlocked: $scenePassages.includes("HarperHypnosisTrance4")
 			},
 			"HarperHypnosisExam1":{
 				name:"하퍼 최면 진찰 1",
 				startPassage:"SV Doctor Harper's Office",
 				passages:["SV Doctor Harper's Office","Doctor Harper's Office Exam"],
-				manualVariableChanges:"<<set $harper_appointments.exam to 0>><<set $phase to 'exam1'>>",
+				manualVariableChanges:"<<set $harper.appointments.examStage to 0>><<set $phase to 'exam1'>>",
 				unlocked: $scenePassages.includes("HarperHypnosisExam1")
 			},
 			"HarperHypnosisExam2":{
 				name:"하퍼 최면 진찰 2",
 				startPassage:"SV Doctor Harper's Office",
 				passages:["SV Doctor Harper's Office","Doctor Harper's Office Exam"],
-				manualVariableChanges:"<<set $harper_appointments.exam to 1>><<set $phase to 'exam2'>>",
+				manualVariableChanges:"<<set $harper.appointments.examStage to 1>><<set $phase to 'exam2'>>",
 				unlocked: $scenePassages.includes("HarperHypnosisExam2")
 			},
 			"HarperHypnosisExam3":{
 				name:"하퍼 최면 진찰 3",
 				startPassage:"SV Doctor Harper's Office",
 				passages:["SV Doctor Harper's Office","Doctor Harper's Office Exam"],
-				manualVariableChanges:"<<set $harper_appointments.exam to 2>><<set $phase to 'exam3'>>",
+				manualVariableChanges:"<<set $harper.appointments.examStage to 2>><<set $phase to 'exam3'>>",
 				unlocked: $scenePassages.includes("HarperHypnosisExam3")
 			},
 			"HarperHypnosisDogIntro":{
 				name:"하퍼 개 인트로",
 				startPassage:"SV Doctor Harper's Office",
 				passages:["SV Doctor Harper's Office", "Doctor Harper's Office Trance Dog", "Doctor Harper's Office Trance Resist"],
-				manualVariableChanges:"<<set $harper_appointments.dog to 0>><<unset $harper_appointments.dog_intro>><<set $phase to 'dog'>>",
+				manualVariableChanges:"<<set $harper.appointments.dogStage to 0>><<run Memories.Harper.delete('firstTherapyDog')>><<set $phase to 'dog'>>",
 				unlocked: $scenePassages.includes("HarperDogIntro")
 			},
 			"HarperHypnosisDog1":{
 				name:"하퍼 개 1",
 				startPassage:"SV Doctor Harper's Office",
 				passages:["SV Doctor Harper's Office", "Doctor Harper's Office Trance Dog", "Doctor Harper's Office Trance Resist", "Doctor Harper's Office Trance Dog Resist", "Doctor Harper's Office Dog Happy"],
-				manualVariableChanges:"<<set $harper_appointments.dog to 1>><<set $phase to 'dog'>>",
+				manualVariableChanges:"<<set $harper.appointments.dogStage to 1>><<set $phase to 'dog'>>",
 				unlocked: $scenePassages.includes("HarperDog1")
 			},
 			"HarperHypnosisDog2":{
 				name:"하퍼 개 2",
 				startPassage:"SV Doctor Harper's Office",
 				passages:["SV Doctor Harper's Office", "Doctor Harper's Office Trance Dog", "Doctor Harper's Office Trance Resist", "Doctor Harper's Office Trance Dog Resist", "Doctor Harper's Office Dog Strip", "Doctor Harper's Office Dog Strip Licking"],
-				manualVariableChanges:"<<set $harper_appointments.dog to 2>><<set $phase to 'dog'>>",
+				manualVariableChanges:"<<set $harper.appointments.dogStage to 2>><<set $phase to 'dog'>>",
 				unlocked: $scenePassages.includes("HarperDog2")
 			},
 			"HarperHypnosisDog3":{
 				name:"하퍼 개 3",
 				startPassage:"SV Doctor Harper's Office",
 				passages:["SV Doctor Harper's Office", "Doctor Harper's Office Trance Dog", "Doctor Harper's Office Trance Resist", "Doctor Harper's Office Trance Dog Resist", "Doctor Harper's Office Dog Strip"],
-				manualVariableChanges:"<<set $harper_appointments.dog to 3>><<set $phase to 'dog'>>",
+				manualVariableChanges:"<<set $harper.appointments.dogStage to 3>><<set $phase to 'dog'>>",
 				unlocked: $scenePassages.includes("HarperDog3")
 			},
 			"HarperHypnosisDog4":{
 				name:"하퍼 개 4",
 				startPassage:"SV Doctor Harper's Office",
 				passages:["SV Doctor Harper's Office", "Doctor Harper's Office Trance Dog", "Doctor Harper's Office Trance Resist", "Doctor Harper's Office Trance Dog Resist", "Doctor Harper's Office Dog Strip", "Doctor Harper's Office Dog Strip Licking", "Doctor Harper's Office Dog Molestation", "Doctor Harper's Office Dog Molestation Finish", "Doctor Harper's Office Dog Focus", "Doctor Harper's Office Dog Wake"],
-				manualVariableChanges:"<<set $harper_appointments.dog to 4>><<set $phase to 'dog'>>",
+				manualVariableChanges:"<<set $harper.appointments.dogStage to 4>><<set $phase to 'dog'>>",
 				unlocked: $scenePassages.includes("HarperDog4")
 			},
 			"MoorFlower":{
@@ -1145,7 +1140,7 @@
 				name:"검은 늑대 인트로",
 				startPassage:"ForestHuntDebug",
 				passages:["ForestHuntDebug","Forest Wolf Molestation","Forest Wolf Molestation Finish","Forest Wolf Cave Intro","Forest Wolf Molestation Resist","Forest Wolf Molestation Resist Finish","Forest Wolf Cave Rape","Forest Wolf Cave Rape Finish","Forest Wolf Cave Rape End"],
-				manualVariableChanges:"<<set $location to 'forest'>><<set $forestHunter to 'Black Wolf'>><<set $syndromewolves to 0>>",
+				manualVariableChanges:"<<set $location to 'forest'>><<set $forestHunter to 'Black Wolf'>><<set $wolfPack.standing.stockholm to false>>",
 				unlocked: $scenePassages.includes("BlackWolfIntro")
 			},
 			"FreeTheBlackDog":{
@@ -1467,6 +1462,7 @@
 			Object.assign(V, retainedKeys);
 			delete V.frozenValues;
 			Time.set();
+			Skin.recache();
 		}
 		if (V.frozenXchangeValues) {
 			const retainedKeys = Object.fromEntries(
@@ -1564,7 +1560,7 @@
 
 등 뒤에서 누군가 당신의 어깨에 손을 얹는다. <span class="red"><<baileyTitleNarration>>【이】다.</span>
 <br><br>
-<<if $robinStand?.selfSufficient isnot 1 and $robinfirstrentfight and ($baileypaychain lt 2 or $rentTime lte -1)>>
+<<if $robinStand?.selfSufficient isnot 1 and Memories.Robin.has("baileyUsedRobinAsLeverage") and ($bailey.rent.paymentsInARow lt 2 or $bailey.rent.daysUntilDue lte -1)>>
 	<<rentduerobin 0>>
 <<else>>
 	<<rentdue 0>>
@@ -1579,22 +1575,21 @@
 
 <<link [[들어간다|Robin Caught CD]]>><</link>>
 <br>
-<<link [[나간다|Orphanage]]>><<set $fromRobinRoom to true>><<endevent>><</link>>
+<<link [[나간다|Orphanage]]>><<set $robin.room.pcJustLeft to true>><<endevent>><</link>>
 <br>
 
 :: Robin CD Door SV Start
 <<set $outside to 0>><<set $location to "home">><<effects>>
-<<set _robin to statusCheck("Robin")>>
 <<npc Robin>><<person1>>
 
 당신은 <<him>>【와과】 협동 게임을 한다. 막 스테이지를 클리어하려는 순간, 문에서 노크 소리가 들린다.
 <br><br>
 
 로빈은 아직
-<<if _robin.pronoun is "f" and !npcIsGenderflipped("Robin")>>
-	<<npcClothesText _robin "upper">>【와과】 가슴 압박 붕대를
+<<if C.npc.Robin.pronoun is "f" and !npcIsGenderflipped("Robin")>>
+	<<npcClothesText `C.npc.Robin` "upper">>【와과】 가슴 압박 붕대를
 <<else>>
-	<<npcClothesText _robin "upper">>【을를】
+	<<npcClothesText `C.npc.Robin` "upper">>【을를】
 <</if>> 입은 채로 얼굴을 붉힌다. "이거 좀 보기 안 좋지?"
 <br><br>
 <<link [[로빈이 대답하게 둔다|Robin CD Door Answer]]>><</link>>
@@ -1632,7 +1627,7 @@
 <<He>>【은는】 천천히 몸을 일으킨다. "옷 좀 갈아입고 올게. 나 보고 싶으면 _inLocation으로 와. 거기 있을 거야."
 <br><br>
 
-<<if _robin.lovestage gte 5>>
+<<if $robin.loveMilestone gte 5>>
 	<<link [[무슨 일인지 묻는다|Robin's Stand CD Explain Full]]>><<npcincr Robin love 3>><</link>><<gglove>>
 <<else>>
 	<<link [[무슨 일인지 묻는다|Robin's Stand CD Explain Demo]]>><</link>>
@@ -1644,17 +1639,17 @@
 	<<link [[설치를 돕겠다고 제안한다 (0:30)|Robin's Lemonade Set]]>><<pass 30>><<npcincr Robin love 1>><</link>><<glove>>
 <</if>>
 <br>
-<<link [[떠난다|Orphanage]]>><<set $fromRobinRoom to true>><<endevent>><</link>>
+<<link [[떠난다|Orphanage]]>><<set $robin.room.pcJustLeft to true>><<endevent>><</link>>
 <br>
 
 :: Robin School CD SV Intro
 <<npc Robin>><<person1>>
-<<set _robin to statusCheck("Robin")>>로빈의 방에 들어서자, 로빈은 거울 앞에서
-<<print (_robin.pronoun is "m" ? "여학생용" : "남학생용")>> 교복을 자기 몸에 대보고 있다.
+당신이 로빈의 방에 들어가자, <<he>>【은는】 거울 앞에 서서
+<<print (C.npc.Robin.pronoun is "m" ? "여학생용" : "남학생용")>> 교복을 자기 몸에 대보고 있다.
 <<He>>【은는】 자신의 모습에 집중하느라 처음에는 당신을 눈치채지 못하는 것 같다.
 <br><br>
 
-<<if $robinromance is 1>>
+<<if $robin.romance>>
 	<<link [[칭찬한다|Robin School CD Compliment]]>><</link>>
 <<else>>
 	<<link [[방해한다|Robin School CD Interrupt]]>><</link>>
@@ -2054,7 +2049,7 @@
 <<effects>>
 <<npc Harper>><<person1>>
 
-당신이 문을 두드리자, 문 반대편에서 <<if !$harperSeen>><<personsimple>><<else>>하퍼<</if>>의 목소리가 들린다. "들어와." 당신은 안으로 들어간다.
+당신이 문을 두드리자, 문 반대편에서 <<if !Memories.Harper.has("metAsDoctor")>><<personSimple>><<else>>하퍼<</if>>의 목소리가 들린다. "들어와." 당신은 안으로 들어간다.
 <br><br>
 
 <<if $phase is "intro">>
@@ -2109,7 +2104,7 @@
 		에이버리는 <<his>> 표정을 읽을 수 없는 얼굴로 당신이 옷을 벗는 것을 지켜본다. 당신이 무릎을 꿇자, 에이버리는 목걸이를 들고 앞으로 다가온다. <<He>>【은는】 목걸이가 딱 맞을 때까지 조인다. 그러고는 <<he>>【이가】 한 칸 더 조인다.
 
 		<<if $phase is 1>>
-			<<exhibitionism5>>
+			<<exhibitionismMessage 5>>
 		<<else>>
 			<br><br>
 		<</if>>
@@ -2228,4 +2223,4 @@
 <br>
 <<link [[세련되게|Avery Spa]]>><<set $spa.behaviour to "sophisticated">><</link>><<note "+ 호감?" "teal">>
 <br>
-<<link [[매혹적으로|Avery Spa]]>><<set $spa.behaviour to "alluring">><</link>><<promiscuous1>><<note "+ 호감?" "teal">>
+<<link [[매혹적으로|Avery Spa]]>><<set $spa.behaviour to "alluring">><</link>><<promiscuityLabel 1>><<note "+ 호감?" "teal">>

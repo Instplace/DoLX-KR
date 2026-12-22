@@ -1,4 +1,4 @@
-/* eslint-disable no-undef, jsdoc/require-description-complete-sentence */
+/* eslint-disable no-undef */
 /**
  * Adds the macros <<condition>> and <<compute>>.
  *

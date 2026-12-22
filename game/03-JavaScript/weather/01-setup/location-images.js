@@ -556,6 +556,68 @@ setup.LocationImages = {
 			},
 		},
 	},
+	beach_festival: {
+		folder: "beach-festival",
+		base: {
+			water: {
+				image: "water.png",
+			},
+			ship: {
+				image: "boat.png",
+			},
+		},
+		emissive: {
+			ship: {
+				image: "emissive-boat.png",
+				condition: () => Weather.lightsOn || Weather.bloodMoon,
+				size: 1,
+				blur: 0,
+			},
+		},
+		reflective: {
+			mask: {
+				image: "reflective.png",
+				alpha: 1,
+				compositeOperation: "overlay",
+				horizon: 50,
+				// max height for the sky is 142
+				reflectHeight: 85,
+			},
+		},
+		layerTop: {
+			promenade: {
+				image: "promenade.png",
+			},
+			snow: {
+				condition: () => Weather.isSnow,
+				image: "snow.png",
+			},
+		},
+		emissiveTop: {
+			lamp: {
+				image: "emissive.png",
+				condition: () => Weather.lightsOn || Weather.bloodMoon,
+				size: 1,
+				blur: 0,
+			},
+		},
+		weather: {
+			fogDistributionCurve: 1,
+			rainSplashEnabled: false,
+			fogEnabled: true,
+
+			groundBounds: {
+				splashes: {
+					top: 0,
+					bottom: 0,
+				},
+				fog: {
+					top: 21,
+					bottom: 0,
+				},
+			},
+		},
+	},
 	blitz: {
 		folder: "blitz",
 		base: {
@@ -721,7 +783,22 @@ setup.LocationImages = {
 	// The underground colosseum: fully indoor, like the Arcology interiors.
 	colosseum: {
 		folder: "colosseum",
-		weather: { precipitationEnabled: false },
+		weather: {
+			precipitationEnabled: false,
+			fogDistributionCurve: 1,
+			rainSplashEnabled: false,
+			fogEnabled: false,
+			groundBounds: {
+				splashes: {
+					top: 0,
+					bottom: 0,
+				},
+				fog: {
+					top: 0,
+					bottom: 0,
+				},
+			},
+		},
 		base: {
 			default: {
 				image: "base.png",
@@ -1752,7 +1829,7 @@ setup.LocationImages = {
 		folder: "fields",
 		base: {
 			watchtower: {
-				condition: () => V.farm.tower >= 1,
+				condition: () => V.alexFarm.upgrades.tower >= 1,
 				image: "watchtower.png",
 			},
 			spring: {
@@ -1785,7 +1862,7 @@ setup.LocationImages = {
 			},
 		},
 		emissive: {
-			condition: () => V.farm.tower >= 1 && Weather.lightsOn,
+			condition: () => V.alexFarm.upgrades.tower >= 1 && Weather.lightsOn,
 			image: "emissive.png",
 			color: "#deae66",
 			blur: 0,
@@ -2003,11 +2080,11 @@ setup.LocationImages = {
 		emissive: {
 			lights: {
 				image: "emissive.png",
-				condition: () => Weather.lightsOn && !V.gwylan?.timer?.nobody && !V.yearningLetter,
+				condition: () => Weather.lightsOn && !V.gwylan?.timer?.nobody && V.gwylan?.yearningLetter === undefined,
 			},
 			tower: {
 				image: "emissive-tower-only.png",
-				condition: () => Weather.lightsOn && !V.gwylan?.timer?.nobody && V.yearningLetter,
+				condition: () => Weather.lightsOn && !V.gwylan?.timer?.nobody && !!V.gwylan?.yearningLetter,
 			},
 		},
 		weather: {
@@ -2068,6 +2145,40 @@ setup.LocationImages = {
 				},
 				fog: {
 					top: 27,
+					bottom: 0,
+				},
+			},
+		},
+	},
+	starfish_street_festival: {
+		folder: "starfish-street-festival",
+		base: {
+			street: {
+				image: "base.png",
+			},
+			snow: {
+				condition: () => Weather.isSnow,
+				image: "snow.png",
+			},
+		},
+		emissive: {
+			image: "emissive.png",
+			condition: () => Weather.lightsOn || Weather.bloodMoon,
+			size: 1,
+			blur: 0,
+		},
+		weather: {
+			fogDistributionCurve: 1.5,
+			rainSplashEnabled: true,
+			fogEnabled: true,
+
+			groundBounds: {
+				splashes: {
+					top: 18,
+					bottom: 0,
+				},
+				fog: {
+					top: 23,
 					bottom: 0,
 				},
 			},
@@ -3505,7 +3616,22 @@ setup.LocationImages = {
 	// The X-Change Station on Relay Street.
 	arcology_xstation: {
 		folder: "arcology-xstation",
-		weather: { precipitationEnabled: false },
+		weather: {
+			precipitationEnabled: false,
+			fogDistributionCurve: 1,
+			rainSplashEnabled: false,
+			fogEnabled: false,
+			groundBounds: {
+				splashes: {
+					top: 0,
+					bottom: 0,
+				},
+				fog: {
+					top: 0,
+					bottom: 0,
+				},
+			},
+		},
 		base: {
 			default: {
 				image: "base.png",
@@ -3538,7 +3664,22 @@ setup.LocationImages = {
 	// The Glasshouse private lift lobby.
 	arcology_glassdoor: {
 		folder: "arcology-glassdoor",
-		weather: { precipitationEnabled: false },
+		weather: {
+			precipitationEnabled: false,
+			fogDistributionCurve: 1,
+			rainSplashEnabled: false,
+			fogEnabled: false,
+			groundBounds: {
+				splashes: {
+					top: 0,
+					bottom: 0,
+				},
+				fog: {
+					top: 0,
+					bottom: 0,
+				},
+			},
+		},
 		base: {
 			default: {
 				image: "base.png",
@@ -3571,7 +3712,22 @@ setup.LocationImages = {
 	// Afterimage, the cafe on Relay Street.
 	arcology_cafe: {
 		folder: "arcology-cafe",
-		weather: { precipitationEnabled: false },
+		weather: {
+			precipitationEnabled: false,
+			fogDistributionCurve: 1,
+			rainSplashEnabled: false,
+			fogEnabled: false,
+			groundBounds: {
+				splashes: {
+					top: 0,
+					bottom: 0,
+				},
+				fog: {
+					top: 0,
+					bottom: 0,
+				},
+			},
+		},
 		base: {
 			default: {
 				image: "base.png",
@@ -3604,7 +3760,22 @@ setup.LocationImages = {
 	// Unit Exchange and Halden Trust.
 	arcology_bank: {
 		folder: "arcology-bank",
-		weather: { precipitationEnabled: false },
+		weather: {
+			precipitationEnabled: false,
+			fogDistributionCurve: 1,
+			rainSplashEnabled: false,
+			fogEnabled: false,
+			groundBounds: {
+				splashes: {
+					top: 0,
+					bottom: 0,
+				},
+				fog: {
+					top: 0,
+					bottom: 0,
+				},
+			},
+		},
 		base: {
 			default: {
 				image: "base.png",
@@ -3637,7 +3808,22 @@ setup.LocationImages = {
 	// Kessler Arms.
 	arcology_arms: {
 		folder: "arcology-arms",
-		weather: { precipitationEnabled: false },
+		weather: {
+			precipitationEnabled: false,
+			fogDistributionCurve: 1,
+			rainSplashEnabled: false,
+			fogEnabled: false,
+			groundBounds: {
+				splashes: {
+					top: 0,
+					bottom: 0,
+				},
+				fog: {
+					top: 0,
+					bottom: 0,
+				},
+			},
+		},
 		base: {
 			default: {
 				image: "base.png",
@@ -3670,7 +3856,22 @@ setup.LocationImages = {
 	// The Printworks.
 	arcology_print: {
 		folder: "arcology-print",
-		weather: { precipitationEnabled: false },
+		weather: {
+			precipitationEnabled: false,
+			fogDistributionCurve: 1,
+			rainSplashEnabled: false,
+			fogEnabled: false,
+			groundBounds: {
+				splashes: {
+					top: 0,
+					bottom: 0,
+				},
+				fog: {
+					top: 0,
+					bottom: 0,
+				},
+			},
+		},
 		base: {
 			default: {
 				image: "base.png",
@@ -3703,7 +3904,22 @@ setup.LocationImages = {
 	// The calibration station.
 	arcology_calib: {
 		folder: "arcology-calib",
-		weather: { precipitationEnabled: false },
+		weather: {
+			precipitationEnabled: false,
+			fogDistributionCurve: 1,
+			rainSplashEnabled: false,
+			fogEnabled: false,
+			groundBounds: {
+				splashes: {
+					top: 0,
+					bottom: 0,
+				},
+				fog: {
+					top: 0,
+					bottom: 0,
+				},
+			},
+		},
 		base: {
 			default: {
 				image: "base.png",
@@ -3736,7 +3952,22 @@ setup.LocationImages = {
 	// Island bars: The Ballast, Halcyon, The Static Room.
 	arcology_bar: {
 		folder: "arcology-bar",
-		weather: { precipitationEnabled: false },
+		weather: {
+			precipitationEnabled: false,
+			fogDistributionCurve: 1,
+			rainSplashEnabled: false,
+			fogEnabled: false,
+			groundBounds: {
+				splashes: {
+					top: 0,
+					bottom: 0,
+				},
+				fog: {
+					top: 0,
+					bottom: 0,
+				},
+			},
+		},
 		base: {
 			default: {
 				image: "base.png",
@@ -3769,7 +4000,22 @@ setup.LocationImages = {
 	// Pulse.
 	arcology_club: {
 		folder: "arcology-club",
-		weather: { precipitationEnabled: false },
+		weather: {
+			precipitationEnabled: false,
+			fogDistributionCurve: 1,
+			rainSplashEnabled: false,
+			fogEnabled: false,
+			groundBounds: {
+				splashes: {
+					top: 0,
+					bottom: 0,
+				},
+				fog: {
+					top: 0,
+					bottom: 0,
+				},
+			},
+		},
 		base: {
 			default: {
 				image: "base.png",
@@ -3802,7 +4048,22 @@ setup.LocationImages = {
 	// Lumen Clinic, Second Skin and the health shop.
 	arcology_clinic: {
 		folder: "arcology-clinic",
-		weather: { precipitationEnabled: false },
+		weather: {
+			precipitationEnabled: false,
+			fogDistributionCurve: 1,
+			rainSplashEnabled: false,
+			fogEnabled: false,
+			groundBounds: {
+				splashes: {
+					top: 0,
+					bottom: 0,
+				},
+				fog: {
+					top: 0,
+					bottom: 0,
+				},
+			},
+		},
 		base: {
 			default: {
 				image: "base.png",
@@ -3835,7 +4096,22 @@ setup.LocationImages = {
 	// The Civic Registry.
 	arcology_registry: {
 		folder: "arcology-registry",
-		weather: { precipitationEnabled: false },
+		weather: {
+			precipitationEnabled: false,
+			fogDistributionCurve: 1,
+			rainSplashEnabled: false,
+			fogEnabled: false,
+			groundBounds: {
+				splashes: {
+					top: 0,
+					bottom: 0,
+				},
+				fog: {
+					top: 0,
+					bottom: 0,
+				},
+			},
+		},
 		base: {
 			default: {
 				image: "base.png",
@@ -3868,7 +4144,22 @@ setup.LocationImages = {
 	// Enforcement headquarters.
 	arcology_enforcement: {
 		folder: "arcology-enforcement",
-		weather: { precipitationEnabled: false },
+		weather: {
+			precipitationEnabled: false,
+			fogDistributionCurve: 1,
+			rainSplashEnabled: false,
+			fogEnabled: false,
+			groundBounds: {
+				splashes: {
+					top: 0,
+					bottom: 0,
+				},
+				fog: {
+					top: 0,
+					bottom: 0,
+				},
+			},
+		},
 		base: {
 			default: {
 				image: "base.png",
@@ -3901,7 +4192,22 @@ setup.LocationImages = {
 	// The contract office.
 	arcology_contracts: {
 		folder: "arcology-contracts",
-		weather: { precipitationEnabled: false },
+		weather: {
+			precipitationEnabled: false,
+			fogDistributionCurve: 1,
+			rainSplashEnabled: false,
+			fogEnabled: false,
+			groundBounds: {
+				splashes: {
+					top: 0,
+					bottom: 0,
+				},
+				fog: {
+					top: 0,
+					bottom: 0,
+				},
+			},
+		},
 		base: {
 			default: {
 				image: "base.png",
@@ -3934,7 +4240,22 @@ setup.LocationImages = {
 	// Dome Broadcast studio.
 	arcology_broadcast: {
 		folder: "arcology-broadcast",
-		weather: { precipitationEnabled: false },
+		weather: {
+			precipitationEnabled: false,
+			fogDistributionCurve: 1,
+			rainSplashEnabled: false,
+			fogEnabled: false,
+			groundBounds: {
+				splashes: {
+					top: 0,
+					bottom: 0,
+				},
+				fog: {
+					top: 0,
+					bottom: 0,
+				},
+			},
+		},
 		base: {
 			default: {
 				image: "base.png",
@@ -3967,7 +4288,22 @@ setup.LocationImages = {
 	// The Intelligence Division.
 	arcology_intel: {
 		folder: "arcology-intel",
-		weather: { precipitationEnabled: false },
+		weather: {
+			precipitationEnabled: false,
+			fogDistributionCurve: 1,
+			rainSplashEnabled: false,
+			fogEnabled: false,
+			groundBounds: {
+				splashes: {
+					top: 0,
+					bottom: 0,
+				},
+				fog: {
+					top: 0,
+					bottom: 0,
+				},
+			},
+		},
 		base: {
 			default: {
 				image: "base.png",
@@ -4000,7 +4336,22 @@ setup.LocationImages = {
 	// Skyline Residences lobby.
 	arcology_residences: {
 		folder: "arcology-residences",
-		weather: { precipitationEnabled: false },
+		weather: {
+			precipitationEnabled: false,
+			fogDistributionCurve: 1,
+			rainSplashEnabled: false,
+			fogEnabled: false,
+			groundBounds: {
+				splashes: {
+					top: 0,
+					bottom: 0,
+				},
+				fog: {
+					top: 0,
+					bottom: 0,
+				},
+			},
+		},
 		base: {
 			default: {
 				image: "base.png",
@@ -4033,7 +4384,22 @@ setup.LocationImages = {
 	// The training hall.
 	arcology_training: {
 		folder: "arcology-training",
-		weather: { precipitationEnabled: false },
+		weather: {
+			precipitationEnabled: false,
+			fogDistributionCurve: 1,
+			rainSplashEnabled: false,
+			fogEnabled: false,
+			groundBounds: {
+				splashes: {
+					top: 0,
+					bottom: 0,
+				},
+				fog: {
+					top: 0,
+					bottom: 0,
+				},
+			},
+		},
 		base: {
 			default: {
 				image: "base.png",
@@ -4066,7 +4432,22 @@ setup.LocationImages = {
 	// The compute floor.
 	arcology_compute: {
 		folder: "arcology-compute",
-		weather: { precipitationEnabled: false },
+		weather: {
+			precipitationEnabled: false,
+			fogDistributionCurve: 1,
+			rainSplashEnabled: false,
+			fogEnabled: false,
+			groundBounds: {
+				splashes: {
+					top: 0,
+					bottom: 0,
+				},
+				fog: {
+					top: 0,
+					bottom: 0,
+				},
+			},
+		},
 		base: {
 			default: {
 				image: "base.png",
@@ -4099,7 +4480,22 @@ setup.LocationImages = {
 	// The holo studio.
 	arcology_studio: {
 		folder: "arcology-studio",
-		weather: { precipitationEnabled: false },
+		weather: {
+			precipitationEnabled: false,
+			fogDistributionCurve: 1,
+			rainSplashEnabled: false,
+			fogEnabled: false,
+			groundBounds: {
+				splashes: {
+					top: 0,
+					bottom: 0,
+				},
+				fog: {
+					top: 0,
+					bottom: 0,
+				},
+			},
+		},
 		base: {
 			default: {
 				image: "base.png",
@@ -4132,7 +4528,22 @@ setup.LocationImages = {
 	// Inside the seawall.
 	arcology_hatch: {
 		folder: "arcology-hatch",
-		weather: { precipitationEnabled: false },
+		weather: {
+			precipitationEnabled: false,
+			fogDistributionCurve: 1,
+			rainSplashEnabled: false,
+			fogEnabled: false,
+			groundBounds: {
+				splashes: {
+					top: 0,
+					bottom: 0,
+				},
+				fog: {
+					top: 0,
+					bottom: 0,
+				},
+			},
+		},
 		base: {
 			default: {
 				image: "base.png",
@@ -4165,7 +4576,22 @@ setup.LocationImages = {
 	// A Dockside Flats stairwell.
 	arcology_stairwell: {
 		folder: "arcology-stairwell",
-		weather: { precipitationEnabled: false },
+		weather: {
+			precipitationEnabled: false,
+			fogDistributionCurve: 1,
+			rainSplashEnabled: false,
+			fogEnabled: false,
+			groundBounds: {
+				splashes: {
+					top: 0,
+					bottom: 0,
+				},
+				fog: {
+					top: 0,
+					bottom: 0,
+				},
+			},
+		},
 		base: {
 			default: {
 				image: "base.png",
@@ -4198,7 +4624,22 @@ setup.LocationImages = {
 	// The foundry floor.
 	arcology_foundry: {
 		folder: "arcology-foundry",
-		weather: { precipitationEnabled: false },
+		weather: {
+			precipitationEnabled: false,
+			fogDistributionCurve: 1,
+			rainSplashEnabled: false,
+			fogEnabled: false,
+			groundBounds: {
+				splashes: {
+					top: 0,
+					bottom: 0,
+				},
+				fog: {
+					top: 0,
+					bottom: 0,
+				},
+			},
+		},
 		base: {
 			default: {
 				image: "base.png",
@@ -4231,7 +4672,22 @@ setup.LocationImages = {
 	// The trading post.
 	arcology_tradingpost: {
 		folder: "arcology-tradingpost",
-		weather: { precipitationEnabled: false },
+		weather: {
+			precipitationEnabled: false,
+			fogDistributionCurve: 1,
+			rainSplashEnabled: false,
+			fogEnabled: false,
+			groundBounds: {
+				splashes: {
+					top: 0,
+					bottom: 0,
+				},
+				fog: {
+					top: 0,
+					bottom: 0,
+				},
+			},
+		},
 		base: {
 			default: {
 				image: "base.png",
@@ -4264,7 +4720,22 @@ setup.LocationImages = {
 	// The black market.
 	arcology_blackmarket: {
 		folder: "arcology-blackmarket",
-		weather: { precipitationEnabled: false },
+		weather: {
+			precipitationEnabled: false,
+			fogDistributionCurve: 1,
+			rainSplashEnabled: false,
+			fogEnabled: false,
+			groundBounds: {
+				splashes: {
+					top: 0,
+					bottom: 0,
+				},
+				fog: {
+					top: 0,
+					bottom: 0,
+				},
+			},
+		},
 		base: {
 			default: {
 				image: "base.png",
@@ -4297,7 +4768,22 @@ setup.LocationImages = {
 	// The chip cutter.
 	arcology_cutter: {
 		folder: "arcology-cutter",
-		weather: { precipitationEnabled: false },
+		weather: {
+			precipitationEnabled: false,
+			fogDistributionCurve: 1,
+			rainSplashEnabled: false,
+			fogEnabled: false,
+			groundBounds: {
+				splashes: {
+					top: 0,
+					bottom: 0,
+				},
+				fog: {
+					top: 0,
+					bottom: 0,
+				},
+			},
+		},
 		base: {
 			default: {
 				image: "base.png",
@@ -4330,7 +4816,22 @@ setup.LocationImages = {
 	// The Unit Exchange hall.
 	arcology_exchangehall: {
 		folder: "arcology-exchangehall",
-		weather: { precipitationEnabled: false },
+		weather: {
+			precipitationEnabled: false,
+			fogDistributionCurve: 1,
+			rainSplashEnabled: false,
+			fogEnabled: false,
+			groundBounds: {
+				splashes: {
+					top: 0,
+					bottom: 0,
+				},
+				fog: {
+					top: 0,
+					bottom: 0,
+				},
+			},
+		},
 		base: {
 			default: {
 				image: "base.png",
@@ -4363,7 +4864,22 @@ setup.LocationImages = {
 	// Halcyon, the window bar on Neon Strip.
 	arcology_halcyon: {
 		folder: "arcology-halcyon",
-		weather: { precipitationEnabled: false },
+		weather: {
+			precipitationEnabled: false,
+			fogDistributionCurve: 1,
+			rainSplashEnabled: false,
+			fogEnabled: false,
+			groundBounds: {
+				splashes: {
+					top: 0,
+					bottom: 0,
+				},
+				fog: {
+					top: 0,
+					bottom: 0,
+				},
+			},
+		},
 		base: {
 			default: {
 				image: "base.png",
@@ -4396,7 +4912,22 @@ setup.LocationImages = {
 	// The Static Room.
 	arcology_gambling: {
 		folder: "arcology-gambling",
-		weather: { precipitationEnabled: false },
+		weather: {
+			precipitationEnabled: false,
+			fogDistributionCurve: 1,
+			rainSplashEnabled: false,
+			fogEnabled: false,
+			groundBounds: {
+				splashes: {
+					top: 0,
+					bottom: 0,
+				},
+				fog: {
+					top: 0,
+					bottom: 0,
+				},
+			},
+		},
 		base: {
 			default: {
 				image: "base.png",
@@ -4429,7 +4960,22 @@ setup.LocationImages = {
 	// Second Skin augmentation parlour.
 	arcology_augment: {
 		folder: "arcology-augment",
-		weather: { precipitationEnabled: false },
+		weather: {
+			precipitationEnabled: false,
+			fogDistributionCurve: 1,
+			rainSplashEnabled: false,
+			fogEnabled: false,
+			groundBounds: {
+				splashes: {
+					top: 0,
+					bottom: 0,
+				},
+				fog: {
+					top: 0,
+					bottom: 0,
+				},
+			},
+		},
 		base: {
 			default: {
 				image: "base.png",
@@ -4462,7 +5008,22 @@ setup.LocationImages = {
 	// The sky terrace on Skyline Avenue.
 	arcology_terrace: {
 		folder: "arcology-terrace",
-		weather: { precipitationEnabled: false },
+		weather: {
+			precipitationEnabled: false,
+			fogDistributionCurve: 1,
+			rainSplashEnabled: false,
+			fogEnabled: false,
+			groundBounds: {
+				splashes: {
+					top: 0,
+					bottom: 0,
+				},
+				fog: {
+					top: 0,
+					bottom: 0,
+				},
+			},
+		},
 		base: {
 			default: {
 				image: "base.png",
@@ -6055,6 +6616,49 @@ setup.LocationImages = {
 				},
 				fog: {
 					top: 9,
+					bottom: 0,
+				},
+			},
+		},
+	},
+	quinn_mansion: {
+		folder: "quinn-mansion",
+		base: {
+			default: {
+				condition: () => !Weather.isSnow,
+				image: "base.png",
+			},
+			snow: {
+				condition: () => Weather.isSnow,
+				image: "snow.png",
+			},
+		},
+		emissive: {
+			bloodmoon: {
+				condition: () => Weather.bloodMoon,
+				image: "emissive-blood.png",
+				color: "#e63e3e66",
+				size: 15,
+			},
+			lights: {
+				condition: () => !Weather.bloodMoon && Weather.lightsOn,
+				image: "emissive.png",
+				color: "#deae66",
+				size: 4,
+			},
+		},
+		weather: {
+			fogDistributionCurve: 1.5,
+			rainSplashEnabled: false,
+			fogEnabled: true,
+
+			groundBounds: {
+				splashes: {
+					top: 0,
+					bottom: 0,
+				},
+				fog: {
+					top: 20,
 					bottom: 0,
 				},
 			},

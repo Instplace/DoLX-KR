@@ -1,3 +1,4 @@
+
 :: Canteen
 <<endevent>>
 <<set $outside to 0>><<set $location to "school">><<schooleffects>><<effects>><<sydneySchedule>>
@@ -41,15 +42,15 @@
 		<<if $schoolstate is "early">>
 		<<elseif $schoolstate is "late">>
 		<<elseif $schoolstate is "lunch">>
-			<<run statusCheck("Robin")>>
+			<<run getRobinLocation()>>
 
-			<<if _robin_location is "school" and ($robinReunionScene is "dungeon" or $robinReunionScene is "dungeonRobin") and $exposed lte 0 and $xchange.pill.clone is "none">>
+			<<if _robin_location is "school" and ($robin.reunion.whichToPlay is "dungeon" or $robin.reunion.whichToPlay is "dungeonRobin") and $exposed lte 0 and $xchange.pill.clone is "none">>
 				<<npc Robin>><<person1>>
-				<<if $robinReunionScene is "dungeon">><<set $robinPostMortem to true>><</if>>
+				<<if $robin.reunion.whichToPlay is "dungeon">><<set $robin.reunion.pcCanTellAboutUb to true>><</if>>
 				테이블 중 한 곳에서 숨을 들이마시는 소리가 들린다. 소리가 난 방향으로 고개를 돌리자, 붐비는 테이블에 앉아 입을 떡 벌리고 있는 로빈이 보인다.
 				근처에는 당신과 함께 찍은 액자 사진이 놓여 있다. <<He>>【이가】 벌떡 일어나 당신을 향해 달려온다.
 				<br><br>
-				<<if $robinReunionScene is "dungeon">>
+				<<if $robin.reunion.whichToPlay is "dungeon">>
 					"믿을 수 없어!" <<he>>【이가】 당신의 가슴에 얼굴을 묻기 전에 소리친다. "나-나는 네가 영원히 사라진 줄 알았어!"
 					<br>
 					마침내 로빈은 조금 진정한다. <<He>>【은는】 눈물이 그렁그렁한 눈으로 당신을 바라본다.
@@ -61,7 +62,7 @@
 					"우리 둘 다 집으로 돌아왔어." <<he>>【이가】 훌쩍이며 말한다. "네가 돌아와서 정말 기뻐."
 				<</if>>
 				<br><br>
-				<<unset $robinReunionScene>>
+				<<unset $robin.reunion.whichToPlay>>
 				<<if C.npc.Kylar.state is "active">>
 					<<if C.npc.Kylar.rage gte 60>>
 						당신이 대답하려고 입을 열지만, 그럴 틈도 없이 카일라가 두 사람 사이를 비집고 들어온다.
@@ -94,8 +95,7 @@
 						당신은 로빈에게 괜찮다고 말한다. <<He>>【은는】 고개를 끄덕이고 마지막으로 당신을 한 번 꽉 껴안은 다음, <<his>> 테이블로 돌아간다.
 						<br>
 						카일라가 식당 건너편에서 지켜본다. <<nnpc_his "Kylar">> 얼굴에 걱정스러운 기색이 어려 있다.
-						<<run statusCheck("Kylar")>>
-						<<if _kylarStatus.includes("Love")>>
+						<<if kylarStatus("Love")>>
 							<<npcincr Kylar rage 1>><<gksuspicion>>
 						<</if>>
 					<</if>>
@@ -108,7 +108,7 @@
 				<br>
 			<<else>>
 				<<if C.npc.Robin.init is 0 and $xchange.pill.clone is "none">>
-					<<set $robindebt to 0>><<set $robindebtlimit to 5>>
+					<<set $robin.rent.missedPayments to 0>><<set $robin.rent.missedPaymentLimit to 5>>
 					<<npc Robin>><<person1>>등 뒤에서 외치는 목소리가 들린다. "야!" 로빈이다. <<Hes>> 고아원의 또 다른 원생이다.
 					<<Hes>> 비슷한 나이인데도 항상 당신을 잘 따랐다.
 					<<He>>【이가】 당신을 향해 달려오다가 제때 속도를 줄이지 못하고 부딪히는 바람에, <<his>> 식판을 거의 엎지를 뻔한다.
@@ -122,7 +122,7 @@
 					<<foodicon "eat">><<link [[로빈과 함께 식사한다 (0:20)|Canteen Lunch Robin]]>><<stress -6>><<trauma -2>><<pass 20>><<set $daily.school.lunchEaten to 1>><<npcincr Robin love 1>><</link>><<glove>><<ltrauma>><<lstress>>
 					<br>
 				<<elseif _robin_location is "school" and C.npc.Robin.init is 1 and $daily.school.lunchEaten isnot 1 and $exposed lte 0>>
-					<<if C.npc.Robin.cdquest is 5 and C.npc.Robin.trauma lte 20>>
+					<<if $robin.crossdressingStory.step is 5 and C.npc.Robin.trauma lte 20>>
 						로빈이 점심을 먹고 있는 것이 보인다. <<npc Robin>><<person1>><<he>>【은는】 약간의 주목을 끈 것 같다.<<endevent>>
 						<br>
 						<<if $xchange.pill.clone is "none">>
@@ -208,8 +208,8 @@
 <</if>>
 
 :: Canteen Stay
-<<switch $robinexit>>
-	<<case "leave">>
+<<switch $robin.school.canteenGoodbye>>
+	<<case "pcStayingInCanteen">>
 		<<if Time.hour gte 13 and Time.minute gte 5>>
 			"나 벌써 수업에 늦어서, 지금 진짜 가봐야 해. 너도 곧 수업에 오는 거 잊지 마!"
 		<<else>>
@@ -217,7 +217,7 @@
 		<</if>>
 		로빈이 손을 흔들어 작별 인사를 하고 떠난다.
 		<br><br>
-	<<case "library">>
+	<<case "pcGoingToLibrary">>
 		<<if Time.hour gte 13 and Time.minute gte 5>>
 			"나 벌써 수업에 늦어서, 지금 진짜 가봐야 해. 볼일 다 끝나면 수업 오는 거 잊지 마!"
 		<<else>>
@@ -225,29 +225,37 @@
 		<</if>>
 		로빈이 손을 흔들어 작별 인사를 하고 떠난다.
 		<br><br>
-	<<case "whitney leave">>
+	<<case "goingToClassTogether">>
+		<<if Time.hour gte 13 and Time.minute gte 5>>
+			"우리 벌써 수업에 늦었어, 이제 진짜 가야 해."
+			<br><br>
+		<<elseif Time.hour gte 13>>
+			"좋은 자리에 앉으려면 슬슬 가야 해."
+			<br><br>
+		<</if>>
+	<<case "warnedAboutWhitney">>
 		"그럼 나중에 봐. 휘트니랑 다시 마주치지 않도록 조심해, 알았지?" 로빈이 손을 흔들어 작별 인사를 하고 떠난다.
 		<br><br>
-	<<case "whitney concern">>
+	<<case "worriedAboutWhitney">>
 		"네가 그렇다면야..." 로빈은 여전히 걱정스러운 표정이지만, <<nnpc_he "Robin">>【은는】 매점을 떠나며 작별 인사를 한다.
 		<br><br>
 	<<default>>
 <</switch>>
 
 <<if C.npc.Kylar.state is "active">>
-	<<switch $kylarexit>>
-		<<case "jealous robin" "jealous both">>
-			<<if $robinromance is 1 and C.npc.Robin.dom gte 50 and C.npc.Kylar.love gte 60>>
-				로빈이 사라지자, 카일라가 당신의 테이블로 성큼성큼 다가와 얼굴을 붙잡고는 같은 자리에 거칠게 키스한다. "<<if $kylarexit is "jealous robin">><<nnpc_him "Robin">><<else>>쟤들<</if>>【은는】 필요 없어." <<nnpc_he "Kylar">>【이가】 쉭쉭거린다. "<<if $kylarexit is "jealous both">>둘 다. <</if>>너한텐 나만 있으면 돼." <<nnpc_He "Kylar">>【은는】 당신의 다른 쪽 뺨에도 똑같이 거칠게 키스하고는 걸어간다.
+	<<switch $kylar.school.canteenGoodbye>>
+		<<case "jealousOfRobin" "jealousOfRobinAndSydney">>
+			<<if $robin.romance and C.npc.Robin.dom gte 50 and C.npc.Kylar.love gte 60>>
+				로빈이 사라지자, 카일라가 당신의 테이블로 성큼성큼 다가와 얼굴을 붙잡고는 같은 자리에 거칠게 키스한다. "<<if $kylar.school.canteenGoodbye is "jealousOfRobin">><<nnpc_him "Robin">><<else>>쟤들<</if>>【은는】 필요 없어." <<nnpc_he "Kylar">>【이가】 쉭쉭거린다. "<<if $kylar.school.canteenGoodbye is "jealousOfRobinAndSydney">>둘 다. <</if>>너한텐 나만 있으면 돼." <<nnpc_He "Kylar">>【은는】 당신의 다른 쪽 뺨에도 똑같이 거칠게 키스하고는 걸어간다.
 			<<else>>
 				카일라가 <<nnpc_him "Robin">>의 뒷모습을 노려보지만, 로빈은 전혀 눈치채지 못한 듯하다.
 			<</if>>
 			<br><br>
-		<<case "rage">>
+		<<case "druggedPc">>
 			<<npc Kylar>><<person1>>
 			<span class="red">일어서자 몸이 비틀거린다.</span> 머리가 핑 도는 기분이다. "괜찮아?" 짙어지는 안갯속에서 카일라의 목소리가 들린다. "양호실에 가야 해." <<He>>【이가】 당신의 어깨에 팔을 두르고 문 쪽으로 이끈다. 당신은 정신을 잃는다.
 			<br><br>
-		<<case "rage robin">>
+		<<case "druggedPcInFrontOfRobin">>
 			<<npc Kylar>><<person1>><<npc Robin 2>>
 			<span class="red">일어서자 몸이 비틀거린다.</span> 머리가 핑 도는 기분이다. "괜찮아?" 짙어지는 안갯속에서 로빈의 목소리가 들린다. <<person2>>시야가 흐려지면서 <<His>> 걱정스러운 얼굴이 눈앞에 어른거린다.
 			<br><br>
@@ -257,14 +265,14 @@
 	<</switch>>
 <</if>>
 
-<<unset $kylarexit>>
-<<unset $robinexit>>
+<<unset $kylar.school.canteenGoodbye>>
+<<unset $robin.school.canteenGoodbye>>
 
 <<switch $phase2>>
 	<<case "library">>
 		<<link [[도서관으로 간다 (0:02)|School Library]]>><<pass 2>><<endevent>><</link>>
 	<<case "abduction">>
-		<<link [[다음|Kylar Abduction Intro]]>><<endevent>><<unset $kylar_mad>><<badEndTracking "Kylar Abduction" { reason: "kylarAbduction" }>><</link>>
+		<<link [[다음|Kylar Abduction Intro]]>><<endevent>><<unset $kylar.stalking.willAbductPc>><<badEndTracking "Kylar Abduction" { reason: "kylarAbduction" }>><</link>>
 	<<case "basement">>
 		<<link [[다음|Kylar Basement]]>><<endevent>><</link>>
 	<<default>>
@@ -633,14 +641,14 @@
 
 	<<link [[갈취한다|Canteen Students Rob]]>><<detention 6>><</link>><<ggdelinquency>>
 	<br>
-	<<link [[추파를 던진다|Canteen Students Flirt]]>><</link>><<promiscuous1>>
+	<<link [[추파를 던진다|Canteen Students Flirt]]>><</link>><<promiscuityLabel 1>>
 	<br>
 	<<link [[떠난다|Canteen]]>><<endevent>><</link>>
 <<elseif $rng gte 51>>
 	당신은 학생들에게 다가간다. <<person1>><<person>>【이가】 당신을 의심스럽게 쳐다본다. "뭘 원해?"
 	<br><br>
 
-	<<link [[추파를 던진다|Canteen Students Flirt]]>><</link>><<promiscuous1>>
+	<<link [[추파를 던진다|Canteen Students Flirt]]>><</link>><<promiscuityLabel 1>>
 	<br>
 
 	<<link [[떠난다|Canteen]]>><<endevent>><</link>>
@@ -804,14 +812,14 @@
 <<set $outside to 0>><<set $location to "school">><<schooleffects>><<effects>>
 
 당신은 테이블에 유혹적으로 기대어 <<person>>에게 말을 건다. "긴장돼 보이네, 내가 도와줄 일이라도 있어?"
-<<promiscuity1>>
+<<promiscuityMessage 1>>
 
 <<if $xchange.pill.clone is "Whitney">>
 	<<He>>【은는】 완전히 얼이 빠진 채 가만히 서서 얼굴을 붉힌다. 당신이 정말 진심인지, 아니면 자신을 엿 먹이려는 수작인지 알 수 없어 하다가 마침내 조심스레 입을 뗀다. "그-그러니까... 하고 싶어? 우-우리... 어, 어디 조용한 데 갈래?" <<He>>【은는】 불안해 보이면서도 <<his>> 말에는 음탕한 속셈이 그대로 드러난다.
 	<br><br>
 
 	<<if $promiscuity gte 15>>
-		<<link [[수락한다|Canteen Student Encounter]]>><<set $sexstart to 1>><</link>><<promiscuous2>>
+		<<link [[수락한다|Canteen Student Encounter]]>><<set $sexstart to 1>><</link>><<promiscuityLabel 2>>
 		<br>
 	<</if>>
 	<<link [[거절한다|Canteen]]>><<endevent>><</link>>
@@ -820,7 +828,7 @@
 	<br><br>
 
 	<<if hasSexStat("promiscuity", 2)>>
-		<<link [[수락한다|Canteen Student Encounter]]>><<set $sexstart to 1>><</link>><<promiscuous2>>
+		<<link [[수락한다|Canteen Student Encounter]]>><<set $sexstart to 1>><</link>><<promiscuityLabel 2>>
 		<br>
 	<</if>>
 	<<link [[거절한다|Canteen]]>><<endevent>><</link>>
@@ -838,7 +846,7 @@
 		<br><br>
 
 		<<if hasSexStat("promiscuity", 2)>>
-			<<link [[수락한다|Canteen Student Encounter]]>><<set $sexstart to 1>><</link>><<promiscuous2>>
+			<<link [[수락한다|Canteen Student Encounter]]>><<set $sexstart to 1>><</link>><<promiscuityLabel 2>>
 			<br>
 		<</if>>
 		<<link [[거절한다|Canteen]]>><<endevent>><</link>>
@@ -860,7 +868,7 @@
 	<<maninit>>
 	<<set $enemytrust += 100>>
 	당신과 그 <<person>>【은는】 둘만 있을 창고를 찾는다.
-	<<set $daily.school.canteenApproach to 1>> <<promiscuity2>>
+	<<set $daily.school.canteenApproach to 1>> <<promiscuityMessage 2>>
 <</if>>
 
 <<effects>>
@@ -983,7 +991,7 @@
 			<br><br>
 
 			<<if hasSexStat("promiscuity", 4) or $ejactrait is 1>>
-				<<link [[다 먹는다|Canteen Lunch Sandwich Finish]]>><<set $phase to 1>><</link>><<if $ejactrait is 1>><<ejacTrait>><</if>><<if hasSexStat("promiscuity", 4)>><<promiscuous4>><</if>>
+				<<link [[다 먹는다|Canteen Lunch Sandwich Finish]]>><<set $phase to 1>><</link>><<if $ejactrait is 1>><<ejacTrait>><</if>><<if hasSexStat("promiscuity", 4)>><<promiscuityLabel 4>><</if>>
 			<<else>>
 				<<insufficientStat "promiscuity" "안에 무엇이 들었는지 알면서도 계속 먹기엔">>
 			<</if>>
@@ -999,8 +1007,8 @@
 			근처 테이블에서 킥킥거리는 소리가 들린다. 그 <<person>>【은는】 <<person2>><<person>>【와과】 함께 당신을 보며 속삭인다.
 			<br><br>
 
-			<<if hasSexStat("promiscuity", 4) or $submissive gte 1500>>
-				<<link [[다 먹는다|Canteen Lunch Sandwich Finish]]>><<sub 1>><<set $phase to 0>><</link>><<if $submissive gte 1500>><<submissivetext>><</if>><<if hasSexStat("promiscuity", 4)>><<promiscuous4>><</if>>
+			<<if hasSexStat("promiscuity", 4) or displaySubmissiveOption(1500)>>
+				<<link [[다 먹는다|Canteen Lunch Sandwich Finish]]>><<sub 1>><<set $phase to 0>><<if !hasSexStat("promiscuity", 4) and effectiveTransformationLevel("wolf") gte 6 and $submissive lt 1500>><<wolfSubmissive 1500>><</if>><</link>><<if $submissive gte 1500>><<submissiveText 1500>><</if>><<if hasSexStat("promiscuity", 4)>><<promiscuityLabel 4>><</if>>
 			<<else>>
 				<<insufficientStat "custom" "안에 무엇이 들었는지 알면서도 계속 먹기엔" "blue" "음란하거나 반항적">>
 			<</if>>
@@ -1031,7 +1039,7 @@
 	당신은 굴욕당한 척 시선을 아래로 내린다.
 <</if>>
 <<if hasSexStat("promiscuity", 4)>>
-	<<promiscuity4>>
+	<<promiscuityMessage 4>>
 <<elseif $awareness lt 0>>
 	<br><br>
 <<else>>
@@ -1350,7 +1358,7 @@
 <<link [[기다린다|Canteen Lunch Whitney Milking 3]]>><<set $phase to 0>><</link>>
 <br>
 <<if hasSexStat("promiscuity", 3)>>
-	<<link [[모유를 마신다|Canteen Lunch Whitney Milking 3]]>><<set $phase to 1>><</link>><<promiscuous3>>
+	<<link [[모유를 마신다|Canteen Lunch Whitney Milking 3]]>><<set $phase to 1>><</link>><<promiscuityLabel 3>>
 	<br>
 <</if>>
 
@@ -1360,7 +1368,7 @@
 <<if $phase is 0>> /* Wait */
 	휘트니가 컵을 잡고 <<his>> 입술로 가져가, 소란스럽게 꿀꺽꿀꺽 마신다. <<He>>【은는】 컵을 테이블에 다시 내려놓고 <<his>> 입가를 닦는다. "딱 필요했던 거야. 고마워, 걸레년." <<he>>【이가】 말하며, 식당을 떠나기 위해 돌아선다.<<npcincr Whitney lust 5>><<glust>>
 <<elseif $phase is 1>> /* Drink the milk */
-	당신은 컵을 잡고 입술로 가져가 마신다. 휘트니의 눈이 당신의 입술에 고정된다.<<promiscuity3>>
+	당신은 컵을 잡고 입술로 가져가 마신다. 휘트니의 눈이 당신의 입술에 고정된다.<<promiscuityMessage 3>>
 
 	<<He>>【이가】 당신이 다 마시자 컵을 가져가, 당신의 입술이 막 닿았던 가장자리를 핥는다. "좋은 구경 시켜줘서 고마워, 걸레년." <<he>>【이가】 칭찬하며, 식당을 떠나기 위해 돌아선다.<<npcincr Whitney lust 5>><<glust>>
 <</if>>

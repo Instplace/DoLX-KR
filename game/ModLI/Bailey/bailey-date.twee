@@ -6,14 +6,12 @@
 :: Bailey Date Menu
 <<effects>><<speechresolve>>
 <<endevent>><<npc Bailey>><<person1>>
-/* Bailey prices his time against what rent tops out at, so the tiers stay
-proportional when a player scales rent up or down. */
 <<set _spankPrice to baileyPrice("spank")>>
 <<set _shortPrice to baileyPrice("short")>>
 <<set _mediumPrice to baileyPrice("medium")>>
 <<set _allNightPrice to baileyPrice("allNight")>>
 
-<<if $rentTime lte 0>> /* should be inaccessible */
+<<if $bailey.rent.daysUntilDue lte 0>> /* should be inaccessible */
 	<<He>>【은는】 당신이 정신이라도 놓았냐는 듯한 눈으로 쳐다본다.
 	<br><br>
 	"내 시간을 돈 주고 사겠다고?" <<He>>【은는】 의자에 등을 기댄다. "먼저 갚을 것부터 갚아."
@@ -37,9 +35,9 @@ proportional when a player scales rent up or down. */
 		"돈을 내면 저와 시간을 보내 주실 건가요?" 당신이 묻는다.
 	<</if>>
 	<br><br>
-	<<if $baileyDateShort gte 3>>
+	<<if $bailey.mod.dates.timesShort gte 3>>
 		베일리는 장부에 무언가를 적는다. <<He>>【은는】 놀란 기색이 없다. "내놔."
-	<<elseif $baileyDateShort gte 1>>
+	<<elseif $bailey.mod.dates.timesShort gte 1>>
 		베일리는 장부에 무언가를 적는다. 한참 뒤, <<he>>【이가】 펜을 내려놓고 당신을 쳐다본다. "또? 처음에 돈 낭비한 걸로는 부족했나?"
 	<<else>>
 		베일리는 장부에 무언가를 적는다. 한참 뒤, <<he>>【이가】 펜을 내려놓고 당신을 쳐다본다.
@@ -49,7 +47,7 @@ proportional when a player scales rent up or down. */
 	<br><br>
 
 	/* Food Gift */
-	<<if $syndromeBaileyBuild gt 1 and C.npc.Bailey and canGiftFood("Bailey")>>
+	<<if $bailey.syndrome.build gt 1 and C.npc.Bailey and canGiftFood("Bailey")>>
 		<<skinicon "give">><<link [[베일리에게 식사를 가져다준다|Bailey Gifts List]]>><</link>>
 		<br>
 		<br>
@@ -62,14 +60,14 @@ proportional when a player scales rent up or down. */
 			<<set _icon to `sex-toys/${_toy.name.replace(/ /g, "-")}.png`>>
 			<span @class="`clothes-${_toy.colour}`"><<icon _icon>></span>
 			<<capture _toy>>
-				<<link [[베일리에게 _toy.colour _toy.name【을를】 선물한다|Bailey Gift Strap-on]]>><<set $baileyGiftToy to _toy.name>><</link>>
+				<<link [[베일리에게 _toy.colour _toy.name【을를】 선물한다|Bailey Gift Strap-on]]>><<set $bailey.mod.giftToy to _toy.name>><</link>>
 			<</capture>>
 			<br>
 		<</for>>
 	<</if>>
 
 	/* Spanking*/
-	<<if $daily.baileySpankingProper>>
+	<<if $daily.bailey.mod.spankingProper>>
 		<span class="blue">"<<printprice _spankPrice>> 있어요. 엉덩이를 제대로 때려 주세요." (오늘은 이미 부탁했다.)</span>
 		<br>
 	<<elseif setup.inflation.canAfford(_spankPrice, "baileySpank")>>
@@ -81,11 +79,11 @@ proportional when a player scales rent up or down. */
 	<</if>>
 
 	/* Short Date */
-	<<if $daily.baileyDate>>
+	<<if $daily.bailey.mod.date>>
 		<span class="blue">"<<printprice _shortPrice>> 있어요. 저를 데려가 주세요." (오늘은 이미 베일리와 시간을 보냈다.)</span>
 		<br>
 	<<elseif setup.inflation.canAfford(_shortPrice, "baileyDate")>>
-		<<link [["<<printprice _shortPrice>> 있어요. 저를 데려가 주세요." (1:00)|Bailey Date Short]]>><<money `-_shortPrice` "baileyDate">><<pass 5>><<set $daily.baileyDate to 1>><</link>>
+		<<link [["<<printprice _shortPrice>> 있어요. 저를 데려가 주세요." (1:00)|Bailey Date Short]]>><<money `-_shortPrice` "baileyDate">><<pass 5>><<set $daily.bailey.mod.date to 1>><</link>>
 		<br>
 	<<else>>
 		<span class="blue">"<<printprice _shortPrice>> 있어요. 저를 데려가 주세요." (돈이 부족하다.)</span>
@@ -93,18 +91,18 @@ proportional when a player scales rent up or down. */
 	<</if>>
 
 	/* Medium Date, requires short date done */
-	<<if $baileyDateShort gte 1>>
-		<<if $baileyDateScheduled>>
+	<<if $bailey.mod.dates.timesShort gte 1>>
+		<<if $bailey.mod.dates.scheduled>>
 			<span class="blue">"<<printprice _mediumPrice>> 있어요. 저녁을 사 드릴게요." (오늘 밤에 이미 데이트가 예약되어 있다.)</span>
 			<br>
-		<<elseif $daily.baileyDate>>
+		<<elseif $daily.bailey.mod.date>>
 			<span class="blue">"<<printprice _mediumPrice>> 있어요. 저녁을 사 드릴게요." (오늘은 이미 베일리와 시간을 보냈다.)</span>
 			<br>
 		<<elseif Time.hour gte 19>>
 			<span class="blue">"<<printprice _mediumPrice>> 있어요. 저녁을 사 드릴게요." (오늘 밤 저녁 예약을 잡기에는 너무 늦었다. 아침에 부탁하자.)</span>
 			<br>
 		<<elseif setup.inflation.canAfford(_mediumPrice, "baileyDate")>>
-			<<link [["<<printprice _mediumPrice>> 있어요. 저녁을 사 드릴게요." (0:05)|Bailey Date Medium Schedule]]>><<pass 5>><<money `-_mediumPrice` "baileyDate">><<set $daily.baileyDate to 1>><</link>>
+			<<link [["<<printprice _mediumPrice>> 있어요. 저녁을 사 드릴게요." (0:05)|Bailey Date Medium Schedule]]>><<pass 5>><<money `-_mediumPrice` "baileyDate">><<set $daily.bailey.mod.date to 1>><</link>>
 			<br>
 		<<else>>
 			<span class="blue">"<<printprice _mediumPrice>> 있어요. 저녁을 사 드릴게요." (돈이 부족하다.)</span>
@@ -113,18 +111,18 @@ proportional when a player scales rent up or down. */
 	<</if>>
 
 	/* All Night Date, requires Medium date done */
-	<<if $baileyDateMedium gte 1>>
-		<<if $baileyDateAllNightScheduled>>
+	<<if $bailey.mod.dates.timesMedium gte 1>>
+		<<if $bailey.mod.dates.allNightScheduled>>
 			<span class="blue">"<<printprice _allNightPrice>> 있어요. 밤을 함께 보내고 싶어요." (오늘 밤에 이미 데이트가 예약되어 있다.)</span>
 			<br>
-		<<elseif $daily.baileyDate>>
+		<<elseif $daily.bailey.mod.date>>
 			<span class="blue">"<<printprice _allNightPrice>> 있어요. 밤을 함께 보내고 싶어요." (오늘은 이미 베일리와 시간을 보냈다.)</span>
 			<br>
 		<<elseif Time.hour gte 19>>
 			<span class="blue">"<<printprice _allNightPrice>> 있어요. 밤을 함께 보내고 싶어요." (오늘 밤 예약을 잡기에는 너무 늦었다. 아침에 부탁하자.)</span>
 			<br>
 		<<elseif setup.inflation.canAfford(_allNightPrice, "baileyDate")>>
-			<<link [["<<printprice _allNightPrice>> 있어요. 밤을 함께 보내고 싶어요." (0:15)|Bailey Date All Night Schedule]]>><<pass 15>><<money `-_allNightPrice` "baileyDate">><<set $daily.baileyDate to 1>><</link>>
+			<<link [["<<printprice _allNightPrice>> 있어요. 밤을 함께 보내고 싶어요." (0:15)|Bailey Date All Night Schedule]]>><<pass 15>><<money `-_allNightPrice` "baileyDate">><<set $daily.bailey.mod.date to 1>><</link>>
 			<br>
 		<<else>>
 			<span class="blue">"<<printprice _allNightPrice>> 있어요. 밤을 함께 보내고 싶어요." (돈이 부족하다.)</span>
@@ -136,14 +134,14 @@ proportional when a player scales rent up or down. */
 	<br>
 	<<set _catprice to baileyPrice("catEars") + 500>>
 	<<if setup.inflation.canAfford(_catprice, "catEars")>>
-		<<if !$baileyCatEars>>
+		<<if !$bailey.mod.catEars>>
 			<<link [["<<printprice _catprice>>【을를】 드릴 테니 고양이 귀를 달아 주세요." (0:05)|Bailey Cat Ears]]>><<pass 5>><</link>>
 		<<else>>
 			<<link [["<<printprice _catprice>>【을를】 드릴 테니 고양이 귀를 다시 달아 주세요." (0:05)|Bailey Cat Ears]]>><<pass 5>><</link>>
 		<</if>>
 		<br>
 	<<else>>
-		<<if !$baileyCatEars>>
+		<<if !$bailey.mod.catEars>>
 			<span class="blue">"<<printprice _catprice>>【을를】 드릴 테니 고양이 귀를 달아 주세요." (돈이 부족하다.)</span>
 		<<else>>
 			<span class="blue">"<<printprice _catprice>>【을를】 드릴 테니 고양이 귀를 다시 달아 주세요." (돈이 부족하다.)</span>
@@ -152,9 +150,9 @@ proportional when a player scales rent up or down. */
 	<</if>>
 
 	/* Change what you call Bailey */
-	<<if $syndromeBailey>>
+	<<if $bailey.syndrome.active>>
 		<br>
-		<<socialiseicon>><<link [[<<him>>【을를】 부르는 호칭을 바꾼다|Bailey Title Choose]]>><<set $baileyTitleFrom to "date_menu">><</link>>
+		<<socialiseicon>><<link [[<<him>>【을를】 부르는 호칭을 바꾼다|Bailey Title Choose]]>><<set $bailey.mod.titleChosenFrom to "date_menu">><</link>>
 		<br>
 	<</if>>
 
@@ -164,12 +162,12 @@ proportional when a player scales rent up or down. */
 <</if>>
 
 
-/* Short date: 50% of Bailey's max rent. */
+/* SHORT DATE */
 
 :: Bailey Date Short
 <<pass 10>><<effects>>
 <<endevent>><<npc Bailey>><<person1>>
-<<set $baileyDateShort += 1>>
+<<set $bailey.mod.dates.timesShort += 1>>
 
 당신은 <<him>>에게 돈을 내민다.
 <br><br>
@@ -196,26 +194,26 @@ proportional when a player scales rent up or down. */
 :: Bailey Date Short Arrive
 <<effects>>
 <<person1>>
-<<set $baileyDateShortStole to false>><<set $baileyDateShortLeaned to false>><<set $baileyDateShortListened to false>><<set $baileyDateShortIntimidated to false>>
+<<set $bailey.mod.dates.short.stole to false>><<set $bailey.mod.dates.short.leaned to false>><<set $bailey.mod.dates.short.listened to false>><<set $bailey.mod.dates.short.intimidated to false>>
 
 베일리는 당신을 마을 서쪽의 수상쩍은 간판 없는 건물로 데려간다. <<He>>【이가】 문을 밀어 보자 열린다.
 <br><br>
 
-<<generateNPC 2 a>><<person2>>안에서 <<personsimple>>【이가】 기다리고 있다. <<He>>【은는】 베일리를 올려다보고, 이어서 당신을 쳐다본다.
+<<generateNPC 2 a>><<person2>>안에서 <<personSimple>>【이가】 기다리고 있다. <<He>>【은는】 베일리를 올려다보고, 이어서 당신을 쳐다본다.
 <br><br>
 
 "이 애는 누구지?" <<he>>【이가】 묻는다.
 <br><br>
 
 <<person1>>
-<<if $syndromeBailey>>
+<<if $bailey.syndrome.active>>
 	"내 거야." 베일리가 말한다.
 <<else>>
 	"내 사람 중 하나야." 베일리가 말한다.
 <</if>>
 <br><br>
 
-당신은 주위를 둘러본다. 일종의 심문실 같다. <<He>>【은는】 <<person2>><<personsimple>>의 맞은편에 앉는다. 탁자 주위에는 의자가 두 개뿐이다.
+당신은 주위를 둘러본다. 일종의 심문실 같다. <<He>>【은는】 <<person2>><<personSimple>>의 맞은편에 앉는다. 탁자 주위에는 의자가 두 개뿐이다.
 <br><br>
 
 <<link [[베일리 옆에 선다|Bailey Date Short Arrive Stand]]>><</link>>
@@ -251,7 +249,7 @@ proportional when a player scales rent up or down. */
 베일리는 당신을 쳐다보지 않는다.
 <br><br>
 
-<<person2>>베일리 맞은편에 앉은 <<personsimple>>【이가】 계속 떠들어 댄다. 지불금에 관한 이야기 같다.
+<<person2>>베일리 맞은편에 앉은 <<personSimple>>【이가】 계속 떠들어 댄다. 지불금에 관한 이야기 같다.
 <br><br>
 
 <<link [[다음|Bailey Date Short Meeting]]>><</link>>
@@ -266,14 +264,14 @@ proportional when a player scales rent up or down. */
 당신은 방을 가로질러 베일리의 다리 옆에 무릎을 꿇는다.
 <br><br>
 
-<<if $syndromeBailey>>
+<<if $bailey.syndrome.active>>
 	<<He>>【은는】 당신을 쳐다보지 않지만, <<his>> 손이 당신의 머리 위에 얹힌다.<<npcincr Bailey lust 1>><<glust "Bailey">>
 <<else>>
 	베일리는 당신을 한 번 내려다보고는 다시 하던 대화로 돌아간다.<<npcincr Bailey lust 1>><<glust "Bailey">>
 <</if>>
 <br><br>
 
-<<person2>>베일리 맞은편에 앉은 <<personsimple>>【이가】 계속 떠들어 댄다. 지불금에 관한 이야기 같다.
+<<person2>>베일리 맞은편에 앉은 <<personSimple>>【이가】 계속 떠들어 댄다. 지불금에 관한 이야기 같다.
 <br><br>
 
 <<link [[다음|Bailey Date Short Meeting]]>><</link>>
@@ -285,10 +283,10 @@ proportional when a player scales rent up or down. */
 <<person1>>
 <<set $phase to "watch">>
 
-당신은 방 건너편에서 베일리와 <<person2>><<personsimple>>【이가】 나누는 이야기를 듣는다.
+당신은 방 건너편에서 베일리와 <<person2>><<personSimple>>【이가】 나누는 이야기를 듣는다.
 <br><br>
 
-<<person2>><<personsimple>>【은는】 불안해 보인다. <<person1>>베일리는 여느 때처럼 흔들림이 없다.
+<<person2>><<personSimple>>【은는】 불안해 보인다. <<person1>>베일리는 여느 때처럼 흔들림이 없다.
 <br><br>
 
 둘은 너무 모호하게 말해서 정확히 무슨 이야기인지 알 수 없다. "지불금"에 관한 이야기라는 것만 어렴풋이 알아듣는다.
@@ -302,7 +300,7 @@ proportional when a player scales rent up or down. */
 <<effects>>
 <<person1>>
 
-<<person2>><<personsimple>>【이가】 탁자 위에 서류철을 올려놓는다. 회의가 시작된다.
+<<person2>><<personSimple>>【이가】 탁자 위에 서류철을 올려놓는다. 회의가 시작된다.
 <br><br>
 
 <<set $skulduggerydifficulty to 500>><<link [[훔칠 만한 것을 찾는다|Bailey Date Short Steal]]>><<set $skulduggerydifficulty to 500>><</link>><<skulduggerydifficulty>>
@@ -324,21 +322,21 @@ proportional when a player scales rent up or down. */
 
 <<if $skulduggerysuccess is 1>>
 	<<if $phase is "kneel">>
-		<<person2>><<personsimple>>【이가】 탁자에 서류를 내려놓는다. 맨 위에 베일리의 이름이 찍혀 있다. <span class="green">당신이 있는 자리에서도 서류 가장자리에는 손이 닿는다. 당신은 서류를 천천히 끌어당겨 바닥에 대고 접는다.</span>
+		<<person2>><<personSimple>>【이가】 탁자에 서류를 내려놓는다. 맨 위에 베일리의 이름이 찍혀 있다. <span class="green">당신이 있는 자리에서도 서류 가장자리에는 손이 닿는다. 당신은 서류를 천천히 끌어당겨 바닥에 대고 접는다.</span>
 	<<else>>
-		<<person2>><<personsimple>>【이가】 탁자에 서류를 내려놓는다. 맨 위에 베일리의 이름이 찍혀 있다. <span class="green"><<person2>><<personssimple>> 시선이 베일리 쪽을 향한 틈에 당신은 서류를 탁자 가장자리로 미끄러뜨려 손바닥 안에 한 번 접어 쥔다.</span>
+		<<person2>><<personSimple>>【이가】 탁자에 서류를 내려놓는다. 맨 위에 베일리의 이름이 찍혀 있다. <span class="green"><<person2>><<personsSimple>> 시선이 베일리 쪽을 향한 틈에 당신은 서류를 탁자 가장자리로 미끄러뜨려 손바닥 안에 한 번 접어 쥔다.</span>
 	<</if>>
 	<br><br>
 
 	<<person1>>베일리는 눈치챈다. <<He>>【은는】 아무 말도 하지 않는다.
 	<br><br>
 
-	<<set $baileyDateShortStole to true>>
+	<<set $bailey.mod.dates.short.stole to true>>
 <<else>>
 	<<if $phase is "kneel">>
-		<span class="red">당신의 손이 종이를 스치며 큰 소리를 낸다.</span> <<person2>><<personsimple>>【이가】 당신을 내려다본다. <<He>>【은는】 서류를 탁자 가장자리에서 끌어당긴다.
+		<span class="red">당신의 손이 종이를 스치며 큰 소리를 낸다.</span> <<person2>><<personSimple>>【이가】 당신을 내려다본다. <<He>>【은는】 서류를 탁자 가장자리에서 끌어당긴다.
 	<<else>>
-		<span class="red"><<person2>><<personssimple>> 시선이 당신의 손으로 떨어진다.</span> <<person2>><<personsimple>>【이가】 아무 말 없이 서류를 탁자 위로 도로 끌어당긴다.
+		<span class="red"><<person2>><<personsSimple>> 시선이 당신의 손으로 떨어진다.</span> <<person2>><<personSimple>>【이가】 아무 말 없이 서류를 탁자 위로 도로 끌어당긴다.
 	<</if>>
 	<br><br>
 
@@ -355,11 +353,11 @@ proportional when a player scales rent up or down. */
 <<person1>>
 <<skulduggerycheck "silent">>
 
-당신은 베일리와 <<person2>><<personsimple>>【이가】 사업 이야기를 나누는 것을 듣는다. 두 사람은 너무 모호하게 말해서 이해할 수 없다. 어느 순간 베일리가 <<nnpc_him "Bailey">>에게 건네진 서류를 훑어본다. <<person2>><<personsimple>>【은는】 초조해 보인다.
+당신은 베일리와 <<person2>><<personSimple>>【이가】 사업 이야기를 나누는 것을 듣는다. 두 사람은 너무 모호하게 말해서 이해할 수 없다. 어느 순간 베일리가 <<nnpc_him "Bailey">>에게 건네진 서류를 훑어본다. <<person2>><<personSimple>>【은는】 초조해 보인다.
 <br><br>
 
 <<if $skulduggerysuccess is 1>>
-	<span class="green"><<person2>><<personsimple>>【이가】 <<him>> 뒤의 문을 몇 번이나 힐끗거리는 것이 보인다. 베일리는 알아채지 못한 듯하다.</span>
+	<span class="green"><<person2>><<personSimple>>【이가】 <<him>> 뒤의 문을 몇 번이나 힐끗거리는 것이 보인다. 베일리는 알아채지 못한 듯하다.</span>
 	<br><br>
 
 	<<person1>>
@@ -389,18 +387,18 @@ proportional when a player scales rent up or down. */
 	<<person1>>
 	<br><br>
 
-	베일리는 서류에서 눈을 들어 당신을 곁눈질한다. <<He>>【은는】 시선을 <<person2>><<personsimple>>에게 옮긴다.<<person1>> <<his>> 눈 속에 무언가가 타오른다. "알겠다."
+	베일리는 서류에서 눈을 들어 당신을 곁눈질한다. <<He>>【은는】 시선을 <<person2>><<personSimple>>에게 옮긴다.<<person1>> <<his>> 눈 속에 무언가가 타오른다. "알겠다."
 	<br><br>
 
-	<<set $baileyDateShortListened to true>>
+	<<set $bailey.mod.dates.short.listened to true>>
 <<else>>
-	<<person2>><<personsimple>>의 말에서 뭔가를 알아챈 것 같다. 당신이 입을 연다.
+	<<person2>><<personSimple>>의 말에서 뭔가를 알아챈 것 같다. 당신이 입을 연다.
 	<br><br>
 
 	당신이 말하기도 전에 <span class="red">베일리의 손이 당신의 팔을 붙잡는다</span>. "조용히."<<npcincr Bailey love -1>><<llove "Bailey">>
 	<br><br>
 
-	<<person1>>베일리는 <<person2>><<personsimple>>에게서 눈을 떼지 않는다.
+	<<person1>>베일리는 <<person2>><<personSimple>>에게서 눈을 떼지 않는다.
 <</if>>
 <br><br>
 
@@ -414,25 +412,25 @@ proportional when a player scales rent up or down. */
 <<set $seductiondifficulty to 6000>><<seductioncheck>>
 
 <<if $phase is "kneel">>
-	당신은 탁자에서 떨어진 펜을 줍는 척하며 탁자 밑으로 기어 <<person2>><<personssimple>> 다리 쪽으로 다가간다.
+	당신은 탁자에서 떨어진 펜을 줍는 척하며 탁자 밑으로 기어 <<person2>><<personsSimple>> 다리 쪽으로 다가간다.
 <<else>>
 	당신은 탁자 위 서류를 더 잘 보려는 척하며 탁자 위로 몸을 숙인다.
 <</if>>
 <br><br>
 
 <<if $seductionrating gte $seductionrequired>>
-	<span class="green">"보스가 싫어할 텐데..." <<person2>><<personsimple>>【이가】 말끝을 흐리며 당신을 음흉하게 훑어본다.</span>
+	<span class="green">"보스가 싫어할 텐데..." <<person2>><<personSimple>>【이가】 말끝을 흐리며 당신을 음흉하게 훑어본다.</span>
 	<br><br>
 
 	한 박자의 침묵 뒤 베일리가 입을 연다. "거래는 성사된 거지?"
 	<br><br>
 
-	<<person2>><<personsimple>>【은는】 더듬거리며 시선을 당신에게서 베일리에게로 돌린다. "예, 예. 성사입니다."
+	<<person2>><<personSimple>>【은는】 더듬거리며 시선을 당신에게서 베일리에게로 돌린다. "예, 예. 성사입니다."
 	<br><br>
 
-	<<set $baileyDateShortLeaned to true>>
+	<<set $bailey.mod.dates.short.leaned to true>>
 <<else>>
-	<<person2>><<personsimple>>【은는】 <span class="red">당신을 거의 쳐다보지도 않는다.</span>
+	<<person2>><<personSimple>>【은는】 <span class="red">당신을 거의 쳐다보지도 않는다.</span>
 	<br><br>
 
 	베일리가 당신에게만 들릴 만큼 낮게 속삭인다. "꼴사납군."<<npcincr Bailey love -1>><<llove "Bailey">>
@@ -447,24 +445,24 @@ proportional when a player scales rent up or down. */
 <<effects>>
 <<person1>>
 
-베일리와 <<person2>><<personsimple>>의 대화가 틀어지는 것 같다. <<person2>><<personsimple>>【은는】 물러서지 않고, 베일리의 목소리에는 짜증이 묻어난다.
+베일리와 <<person2>><<personSimple>>의 대화가 틀어지는 것 같다. <<person2>><<personSimple>>【은는】 물러서지 않고, 베일리의 목소리에는 짜증이 묻어난다.
 <br><br>
 
 <<if $phase is "kneel">>
 	당신은 무릎 꿇고 있던 자리에서 천천히 일어나 꼿꼿이 선다.
 	<br><br>
 <</if>>
-당신은 팔짱을 끼고 <<person2>><<personsimple>>【을를】 노려본다.
+당신은 팔짱을 끼고 <<person2>><<personSimple>>【을를】 노려본다.
 <br><br>
 
 "거래는 성사된 거지?" 베일리가 침착하게 묻는다.
 <br><br>
 
 <<if $physiqueSuccess is 1>>
-	<span class="green"><<person2>><<personsimple>>【은는】 불안한 듯 당신 쪽을 힐끗 본다. <<his>> 시선이 팔짱 낀 팔과 단단한 체격에 머문다. <<He>>【은는】 끙 소리를 내며 내뱉는다. "좋아."</span>
-	<<set $baileyDateShortIntimidated to true>>
+	<span class="green"><<person2>><<personSimple>>【은는】 불안한 듯 당신 쪽을 힐끗 본다. <<his>> 시선이 팔짱 낀 팔과 단단한 체격에 머문다. <<He>>【은는】 끙 소리를 내며 내뱉는다. "좋아."</span>
+	<<set $bailey.mod.dates.short.intimidated to true>>
 <<else>>
-	<span class="red"><<person2>><<personsimple>>【이가】 코웃음 친다. "네 <<if $player.gender_appearance is "m">>애송이<<else>>계집애<</if>>한테 물러서라고 해."</span>
+	<span class="red"><<person2>><<personSimple>>【이가】 코웃음 친다. "네 <<if $player.gender_appearance is "m">>애송이<<else>>계집애<</if>>한테 물러서라고 해."</span>
 	<br><br>
 
 	베일리가 당신을 노려본다.<<npcincr Bailey love -1>><<llove "Bailey">>
@@ -479,7 +477,7 @@ proportional when a player scales rent up or down. */
 <<effects>>
 <<person1>>
 
-당신은 베일리와 <<person2>><<personsimple>>【이가】 거래하는 모습을 조용히 지켜본다.
+당신은 베일리와 <<person2>><<personSimple>>【이가】 거래하는 모습을 조용히 지켜본다.
 <br><br>
 
 둘은 너무 모호하게 말해서 정확히 무슨 이야기인지 알 수 없다.
@@ -493,17 +491,17 @@ proportional when a player scales rent up or down. */
 <<effects>>
 <<person1>>
 
-<<person2>><<personsimple>>【이가】 문 쪽을 힐끗 본다.
+<<person2>><<personSimple>>【이가】 문 쪽을 힐끗 본다.
 <br><br>
 
 문이 열린다. 덩치 큰 형체 둘이 들어선다.
 <br><br>
 
-<<if $baileyDateShortListened>>
+<<if $bailey.mod.dates.short.listened>>
 	둘이 한 걸음도 더 떼기 전에, 뒤에서 형체 둘이 더 들어와 그들의 어깨에 손을 얹는다. 당신은 그들이 베일리의 부하들임을 알아본다. 밖에서 기다리고 있었던 것이다.
 	<br><br>
 
-	<<person2>><<personsimple>>【이가】 당신을 노려본다.
+	<<person2>><<personSimple>>【이가】 당신을 노려본다.
 	<br><br>
 <<else>>
 	침입자들이 문가에 자리를 잡는다. 방이 좁아지는 것 같다.
@@ -516,11 +514,11 @@ proportional when a player scales rent up or down. */
 베일리가 서류철을 집어 들고 일어선다. "여기서 끝났군."
 <br><br>
 
-<<person2>><<personsimple>>【은는】 아무 말도 하지 않은 채 당신과 베일리를 번갈아 노려본다.
+<<person2>><<personSimple>>【은는】 아무 말도 하지 않은 채 당신과 베일리를 번갈아 노려본다.
 <br><br>
 
 <<person1>>
-<<if $syndromeBailey>>
+<<if $bailey.syndrome.active>>
 	베일리의 손이 당신의 어깨에 닿는다. <<He>>【은는】 당신을 자기 앞으로 밀어 내보낸다.
 <<else>>
 	베일리가 걸어 나간다. 당신은 뒤따른다.
@@ -541,25 +539,25 @@ proportional when a player scales rent up or down. */
 밖으로 나오자 베일리가 부하들에게 고개를 끄덕이고, 부하들은 제각각 다른 방향으로 흩어진다.
 <br><br>
 
-<<if $baileyDateShortStole>>
+<<if $bailey.mod.dates.short.stole>>
 	<<He>>【은는】 당신을 돌아보며 기대하듯 손을 내민다. 당신은 훔친 서류를 <<his>> 손에 올려놓는다. <<He>>【은는】 서류를 펼쳐 한 번 훑어보고는 들고 있던 서류철에 끼워 넣는다.
 	<br><br>
 
 	"잘했다."<<npcincr Bailey love 1>><<glove "Bailey">>
 	<br><br>
-<<elseif $baileyDateShortListened>>
+<<elseif $bailey.mod.dates.short.listened>>
 	<<He>>【은는】 부하들이 떠나는 것을 지켜보다가 당신을 돌아본다. 만족한 듯하다.
 	<br><br>
 
 	"눈썰미가 좋군."<<npcincr Bailey love 1>><<glove "Bailey">>
 	<br><br>
-<<elseif $baileyDateShortLeaned>>
+<<elseif $bailey.mod.dates.short.leaned>>
 	<<He>>【은는】 당신을 돌아보며 눈으로 온몸을 훑는다.
 	<br><br>
 
 	"몸 쓸 줄 아는군. 좋아."<<npcincr Bailey love 1>><<glove "Bailey">>
 	<br><br>
-<<elseif $baileyDateShortIntimidated>>
+<<elseif $bailey.mod.dates.short.intimidated>>
 	<<He>>【은는】 당신을 돌아보며 팔을 잡는다. 평소처럼 끌어당기는 대신, 힘을 가늠하듯 꾹 쥐어 본다.
 	<br><br>
 
@@ -581,7 +579,7 @@ proportional when a player scales rent up or down. */
 고아원으로 돌아가는 길은 대체로 별일 없이 지나간다. 베일리는 당신을 쳐다보지 않고 걷는다.
 <br><br>
 
-<<if $syndromeBaileyBuild gte 1>>
+<<if $bailey.syndrome.build gte 1>>
 	<<His>> 손이 당신의 허리 아래쪽 오목한 곳에 닿는다.
 	<<rng>>
 	<<if $rng lt 25>>
@@ -613,16 +611,16 @@ proportional when a player scales rent up or down. */
 <<He>>【은는】 당신을 안으로 이끈다.
 <br><br>
 
-<<link [[다음|Orphanage]]>><<endevent>><<unset $baileyDateShortIntimidated, $baileyDateShortLeaned, $baileyDateShortListened, $baileyDateShortStole>><</link>>
+<<link [[다음|Orphanage]]>><<endevent>><<unset $bailey.mod.dates.short.intimidated, $bailey.mod.dates.short.leaned, $bailey.mod.dates.short.listened, $bailey.mod.dates.short.stole>><</link>>
 <br>
 
 
-/* Medium date: 100% of Bailey's max rent. */
+/* MEDIUM DATE */
 
 :: Bailey Date Medium Schedule
 <<effects>><<speechresolve>>
 <<endevent>><<npc Bailey>><<person1>>
-<<set $baileyDateScheduled to true>><<set $baileyDateSchedDay to Time.days>>
+<<set $bailey.mod.dates.scheduled to true>>
 
 <<if (_speechAttitudeResolved is "meek" or _speechAttitudeResolved is "shy")>>
 	"저, 저를 저녁 식사에 데려가 주시면 <<printprice `baileyPrice("medium")`>>【을를】 드릴게요." 당신이 말한다. "저, 비용은 전부 제가 낼게요."
@@ -644,8 +642,8 @@ proportional when a player scales rent up or down. */
 베일리는 돈을 받아 센다. <<He>>【은는】 당신을 쳐다보지도 않고 재킷 주머니에 접어 넣는다.
 <br><br>
 
-<<if $baileyDateMedium is 0>> "<span class="green">저녁 7시.</span> 정각이다." <<He>>【은는】 다시 장부로 돌아간다. "내 시간 낭비하지 말고, 날 망신시키지도 마."
-<<elseif $baileyDateMedium is 1>> "<span class="green">저녁 7시.</span>" <<He>>【은는】 곧바로 일로 돌아간다. "환불은 없다."
+<<if $bailey.mod.dates.timesMedium is 0>> "<span class="green">저녁 7시.</span> 정각이다." <<He>>【은는】 다시 장부로 돌아간다. "내 시간 낭비하지 말고, 날 망신시키지도 마."
+<<elseif $bailey.mod.dates.timesMedium is 1>> "<span class="green">저녁 7시.</span>" <<He>>【은는】 곧바로 일로 돌아간다. "환불은 없다."
 <<else>> "<span class="green">저녁 7시.</span>" <<He>>【은는】 당신을 훑어본다. "기다리게 하지 마."
 <</if>>
 <br><br>
@@ -657,7 +655,7 @@ proportional when a player scales rent up or down. */
 :: Bailey Date Medium Pickup
 <<pass 5>><<effects>>
 <<endevent>><<npc Bailey>><<person1>>
-<<set $baileyDateAttended to true>>
+<<set $bailey.mod.dates.attended to true>>
 
 당신은 현관문에 기대 서 있는 베일리에게 다가간다.
 <br><br>
@@ -673,12 +671,12 @@ proportional when a player scales rent up or down. */
 <<elseif $worn.upper.type.includes("formal") or $worn.lower.type.includes("formal")>> <<He>>【은는】 당신을 훑어본다. 한 번 고개를 끄덕이고는 문에서 몸을 떼며 당신을 위해 문을 열어 준다. 당신을 먼저 내보낸 뒤 <<his>> 차로 이끈다.
 	<br><br>
 	<<He>>【은는】 당신을 위해 조수석 문을 열어 준다.
-	<<if $baileyDateMedium is 0>> "타."
-	<<elseif $baileyDateMedium is 1>> "먼저 타."
+	<<if $bailey.mod.dates.timesMedium is 0>> "타."
+	<<elseif $bailey.mod.dates.timesMedium is 1>> "먼저 타."
 	<<else>> <<He>>【은는】 당신의 허리를 받쳐 차에 태워 준다.
 	<</if>>
 	<br><br>
-	<<link [[다음|Bailey Date Medium Car]]>><<set $baileyDateMedium += 1>><<set $baileyDateBill to 6000>><</link>>
+	<<link [[다음|Bailey Date Medium Car]]>><<set $bailey.mod.dates.timesMedium += 1>><<set $bailey.mod.dates.bill to 6000>><</link>>
 	<br>
 <<else>> <<He>>【은는】 비웃으며 당신을 훑어본다.
 	<br><br>
@@ -754,16 +752,16 @@ proportional when a player scales rent up or down. */
 <<effects>>
 <<person1>>
 
-<<generateNPC 2 a>><<person2>>식당 입구에 있던 <<personsimple>>【은는】 베일리를 발견하자마자 자세를 바로 한다.
+<<generateNPC 2 a>><<person2>>식당 입구에 있던 <<personSimple>>【은는】 베일리를 발견하자마자 자세를 바로 한다.
 <br><br>
 
 "<<if C.npc.Bailey.pronoun is "m">>선생님<<else>>사모님<</if>>! 평, 평소처럼 드릴까요?" <<he>>【이가】 더듬거리며 말한다.
 <br><br>
 
-<<person1>>베일리가 고개를 끄덕인다. <<He>>【은는】 이곳이 제집인 양 침착해 보인다. <<person2>><<personsimple>>【은는】 허둥지둥 메뉴판 두 개를 챙긴다. <<He>>【은는】 두 사람에게 따라오라고 손짓한다.
+<<person1>>베일리가 고개를 끄덕인다. <<He>>【은는】 이곳이 제집인 양 침착해 보인다. <<person2>><<personSimple>>【은는】 허둥지둥 메뉴판 두 개를 챙긴다. <<He>>【은는】 두 사람에게 따라오라고 손짓한다.
 <br><br>
 
-<<person1>>베일리의 손이 당신의 허리께로 옮겨 간다. <<He>>【은는】 <<person2>><<personsimple>>【을를】 따라가도록 당신을 이끈다.<<npcincr Bailey lust 1>><<arousal 300>><<garousal>>
+<<person1>>베일리의 손이 당신의 허리께로 옮겨 간다. <<He>>【은는】 <<person2>><<personSimple>>【을를】 따라가도록 당신을 이끈다.<<npcincr Bailey lust 1>><<arousal 300>><<garousal>>
 <br><br>
 
 <<link [[계속한다|Bailey Date Medium Restaurant 2]]>><</link>>
@@ -774,13 +772,13 @@ proportional when a player scales rent up or down. */
 <<effects>>
 <<person1>>
 
-<<person2>><<personsimple>>【이가】 두 사람을 식당 안쪽에 숨은 듯 놓인 테이블로 안내한다. <<person1>>베일리가 당신의 의자를 빼 주고 기다린다. 당신이 앉는다. <<He>>【은는】 의자를 밀어 넣어 준 뒤, 문이 보이는 맞은편 자리에 앉는다.
+<<person2>><<personSimple>>【이가】 두 사람을 식당 안쪽에 숨은 듯 놓인 테이블로 안내한다. <<person1>>베일리가 당신의 의자를 빼 주고 기다린다. 당신이 앉는다. <<He>>【은는】 의자를 밀어 넣어 준 뒤, 문이 보이는 맞은편 자리에 앉는다.
 <br><br>
 
 <<person1>><<Hes>> 가짜 미소를 띤 채 메뉴판을 노려보고 있다.
 <br><br>
 
-<<person2>><<personsimple>>【은는】 주문을 기다리며 근처를 서성인다.
+<<person2>><<personSimple>>【은는】 주문을 기다리며 근처를 서성인다.
 <br><br>
 
 당신은 손에 든 메뉴판을 본다.
@@ -797,9 +795,9 @@ proportional when a player scales rent up or down. */
 :: Bailey Date Medium Order Top
 <<effects>>
 <<person1>>
-<<set $baileyDateBill += 4000>>
+<<set $bailey.mod.dates.bill += 4000>>
 
-당신은 자신이 먹을 근사한 것을 주문한다. <<person2>><<personsimple>>【이가】 당신을 바라본다.
+당신은 자신이 먹을 근사한 것을 주문한다. <<person2>><<personSimple>>【이가】 당신을 바라본다.
 <br><br>
 
 "그럼 <<nnpc_him "Bailey">>【은는】 무엇으로 하시겠습니까?"
@@ -818,12 +816,12 @@ proportional when a player scales rent up or down. */
 :: Bailey Date Medium Order Vodka
 <<effects>>
 <<person1>>
-<<set $baileyDateBill += 4000>>
+<<set $bailey.mod.dates.bill += 4000>>
 
 베일리가 메뉴판에서 눈을 들어 힐끗 본다.<<npcincr Bailey love 1>><<glove "Bailey">>
 <br><br>
 
-두 사람 모두 주문한다. <<person2>><<personsimple>>【은는】 메뉴판을 걷어 곧장 주방으로 총총 사라진다.
+두 사람 모두 주문한다. <<person2>><<personSimple>>【은는】 메뉴판을 걷어 곧장 주방으로 총총 사라진다.
 <br><br>
 
 <<link [[다음|Bailey Date Medium Restaurant 3]]>><</link>>
@@ -833,12 +831,12 @@ proportional when a player scales rent up or down. */
 :: Bailey Date Medium Order Other
 <<effects>>
 <<person1>>
-<<set $baileyDateBill += 3000>>
+<<set $bailey.mod.dates.bill += 3000>>
 
 베일리는 메뉴판에서 눈을 들지 않는다.
 <br><br>
 
-두 사람 모두 주문한다. <<person2>><<personsimple>>【은는】 메뉴판을 걷어 곧장 주방으로 총총 사라진다.
+두 사람 모두 주문한다. <<person2>><<personSimple>>【은는】 메뉴판을 걷어 곧장 주방으로 총총 사라진다.
 <br><br>
 
 <<link [[다음|Bailey Date Medium Restaurant 3]]>><</link>>
@@ -852,7 +850,7 @@ proportional when a player scales rent up or down. */
 베일리는 메뉴판에서 눈을 들지 않는다. <<He>>【은는】 턱을 씰룩인다.<<npcincr Bailey love -1>><<llove "Bailey">>
 <br><br>
 
-두 사람 모두 주문한다. <<person2>><<personsimple>>【은는】 메뉴판을 걷어 곧장 주방으로 총총 사라진다.
+두 사람 모두 주문한다. <<person2>><<personSimple>>【은는】 메뉴판을 걷어 곧장 주방으로 총총 사라진다.
 <br><br>
 
 <<link [[다음|Bailey Date Medium Restaurant 3]]>><</link>>
@@ -863,7 +861,7 @@ proportional when a player scales rent up or down. */
 <<effects>>
 <<person1>>
 
-두 사람 모두 주문한다. <<person2>><<personsimple>>【은는】 메뉴판을 걷어 주방으로 향한다.
+두 사람 모두 주문한다. <<person2>><<personSimple>>【은는】 메뉴판을 걷어 주방으로 향한다.
 <br><br>
 
 <<link [[다음|Bailey Date Medium Restaurant 3]]>><</link>>
@@ -880,7 +878,7 @@ proportional when a player scales rent up or down. */
 "네 뒤치다꺼리까지는 안 한다, 꼬맹이."
 <br><br>
 
-두 사람 모두 주문한다. <<person2>><<personsimple>>【은는】 메뉴판을 걷어 곧장 주방으로 총총 사라진다.
+두 사람 모두 주문한다. <<person2>><<personSimple>>【은는】 메뉴판을 걷어 곧장 주방으로 총총 사라진다.
 <br><br>
 
 <<link [[다음|Bailey Date Medium Restaurant 3]]>><</link>>
@@ -897,11 +895,11 @@ proportional when a player scales rent up or down. */
 <<generateNPC 3 a>><<person3>><<rng>><<if $rng lt 25>> 방 건너편의 누군가가 베일리와 눈이 마주친다. <<person1>><<He>>【은는】 잔을 들어 올린다. 완벽한 미소다.
 <<elseif $rng lt 50>> <<person3>><<person>>【이가】 인사하러 테이블에 들른다. <<person1>>베일리는 <<person3>><<he>>【이가】 한 말에 웃음을 터뜨린다. 연습한 듯한 웃음소리다.
 <<elseif $rng lt 75>> <<person1>>방 건너편에서 누군가 <<him>>에게 손을 흔든다. <<He>>【은는】 마주 손을 흔든다.
-	<<if $syndromeBailey>>
+	<<if $bailey.syndrome.active>>
 		<br><br>
 		당신은 <<his>> 눈을 지켜본다. 눈은 움직이지 않는다.
 	<</if>>
-<<else>> <<person3>><<person>>【이가】 테이블 가까이 지나간다. <<person1>>베일리의 손이 당신의 팔로 옮겨 간다. <<His>> 손은 <<person3>><<personsimple>>【이가】<<person1>> <<his>> 시야에서 사라질 때까지 당신에게서 떨어지지 않는다.<<arousal 200>><<garousal>>
+<<else>> <<person3>><<person>>【이가】 테이블 가까이 지나간다. <<person1>>베일리의 손이 당신의 팔로 옮겨 간다. <<His>> 손은 <<person3>><<personSimple>>【이가】<<person1>> <<his>> 시야에서 사라질 때까지 당신에게서 떨어지지 않는다.<<arousal 200>><<garousal>>
 <</if>>
 <br><br>
 
@@ -1011,9 +1009,9 @@ proportional when a player scales rent up or down. */
 <<He>>【은는】 공개된 자리에서만 그러는 듯이 당신에게 따뜻하게 미소 짓는다. <<Hes>> 연기를 아주 과하게 하고 있다.
 <br><br>
 
-<<if $scienceproject is "won" and !$baileySeen.includes("scienceComment")>> <<baileySeenAdd "scienceComment">> "네 과학 박람회 프로젝트가 호평을 받았다고 들었다." <<he>>【이가】 고개를 끄덕이며 말한다. <<if C.npc.Bailey.dom lt 30>> "처음엔 잘못 들은 줄 알았지." <<elseif C.npc.Bailey.dom gte 70>> "네가 해낼 줄 알았다." <<else>> "잘했다." <</if>>
-<<elseif $mathsproject is "won" and !$baileySeen.includes("mathsComment")>> <<baileySeenAdd "mathsComment">> "수학 대회에서 우승했다고 들었다." <<he>>【이가】 고개를 끄덕이며 말한다. <<if C.npc.Bailey.dom lt 30>> "처음엔 잘못 들은 줄 알았지." <<elseif C.npc.Bailey.dom gte 70>> "네가 해낼 줄 알았다." <<else>> "잘했다." <</if>>
-<<elseif $englishPlay is "done" and !$baileySeen.includes("englishComment")>> <<baileySeenAdd "englishComment">> "학교 연극이 호평을 받았다고 들었다." <<he>>【이가】 고개를 끄덕이며 말한다. <<if C.npc.Bailey.dom lt 30>> "처음엔 잘못 들은 줄 알았지." <<elseif C.npc.Bailey.dom gte 70>> "네가 해낼 줄 알았다." <<else>> "잘했다." <</if>>
+<<if $scienceproject is "won" and !$bailey.mod.seen.includes("scienceComment")>> <<baileySeenAdd "scienceComment">> "네 과학 박람회 프로젝트가 호평을 받았다고 들었다." <<he>>【이가】 고개를 끄덕이며 말한다. <<if C.npc.Bailey.dom lt 30>> "처음엔 잘못 들은 줄 알았지." <<elseif C.npc.Bailey.dom gte 70>> "네가 해낼 줄 알았다." <<else>> "잘했다." <</if>>
+<<elseif $mathsproject is "won" and !$bailey.mod.seen.includes("mathsComment")>> <<baileySeenAdd "mathsComment">> "수학 대회에서 우승했다고 들었다." <<he>>【이가】 고개를 끄덕이며 말한다. <<if C.npc.Bailey.dom lt 30>> "처음엔 잘못 들은 줄 알았지." <<elseif C.npc.Bailey.dom gte 70>> "네가 해낼 줄 알았다." <<else>> "잘했다." <</if>>
+<<elseif $englishPlay is "done" and !$bailey.mod.seen.includes("englishComment")>> <<baileySeenAdd "englishComment">> "학교 연극이 호평을 받았다고 들었다." <<he>>【이가】 고개를 끄덕이며 말한다. <<if C.npc.Bailey.dom lt 30>> "처음엔 잘못 들은 줄 알았지." <<elseif C.npc.Bailey.dom gte 70>> "네가 해낼 줄 알았다." <<else>> "잘했다." <</if>>
 <<elseif $fame.model gte 400>> "네가 모델로 이름을 알리고 있다고 들었다." <<he>>【이가】 말한다.<<set _fameComment to true>>
 <<elseif $fame.business gte 400>> "네가 사업 감각이 꽤 있다고 들었다." <<he>>【이가】 말한다.<<set _fameComment to true>>
 <<elseif $fame.social gte 400>> "네가 높은 곳에 있는 사람들과 친분을 쌓고 있다고 들었다." <<he>>【이가】 말한다.<<set _fameComment to true>>
@@ -1032,7 +1030,7 @@ proportional when a player scales rent up or down. */
 <<if !_chatBored>><<stress -3>><<lstress>><</if>>
 <br><br>
 
-<<person2>><<personsimple>>【이가】 당신의 음식<<if $baileyDateBill gt 6000>>과 술<</if>>을 가져온다.
+<<person2>><<personSimple>>【이가】 당신의 음식<<if $bailey.mod.dates.bill gt 6000>>과 술<</if>>을 가져온다.
 <br><br>
 
 <<link [[다음|Bailey Date Medium Eat]]>><</link>>
@@ -1047,9 +1045,9 @@ proportional when a player scales rent up or down. */
 <br><br>
 
 <<rng>><<if $rng lt 25>> <<clearsinglenpc 2>><<generateNPC 3 a>><<person3>>근처 테이블의 <<person>>【이가】 계속 베일리를 힐끗거린다. 베일리는 알아채지 못했거나, 못 본 척한다.
-<<elseif $rng lt 50>> 당신은 <<person2>><<personsimple>>【이가】 다른 종업원에게 속삭이는 것을 목격한다. 둘 다 당신의 테이블을 힐끗 본다.
+<<elseif $rng lt 50>> 당신은 <<person2>><<personSimple>>【이가】 다른 종업원에게 속삭이는 것을 목격한다. 둘 다 당신의 테이블을 힐끗 본다.
 <<elseif $rng lt 75>> 베일리의 휴대폰이 한 번 진동한다. <<He>>【은는】 탁자 밑에서 확인하고, 한 손으로 무언가를 입력한 뒤 <<his>> 표정 하나 바꾸지 않고 집어넣는다.
-<<else>> <<person2>><<personsimple>>【이가】 베일리가 주문하지 않은 요리를 가져온다. "서비스입니다." <<person2>><<he>>【이가】 말한다. <<person1>>베일리는 예상했다는 듯 고개를 끄덕인다.
+<<else>> <<person2>><<personSimple>>【이가】 베일리가 주문하지 않은 요리를 가져온다. "서비스입니다." <<person2>><<he>>【이가】 말한다. <<person1>>베일리는 예상했다는 듯 고개를 끄덕인다.
 <</if>>
 <br><br>
 
@@ -1082,7 +1080,7 @@ proportional when a player scales rent up or down. */
 <br>
 <<link [[베일리의 자리라고 말해 준다|Bailey Date Medium Incident Seat]]>><</link>>
 <br>
-<<link [[물러서지 않는다|Bailey Date Medium Incident Defiant]]>><</link>><<defianttext 500>>
+<<link [[물러서지 않는다|Bailey Date Medium Incident Defiant]]>><</link>><<defiantText 500>>
 <br>
 
 
@@ -1110,7 +1108,7 @@ proportional when a player scales rent up or down. */
 <</if>>
 <br><br>
 
-<<person3>><<personsimple>>【이가】 당신을 음흉하게 쳐다본다. "왜 그래, <<girl>>【아야】, 그러지 말고. 말 좀 해 봐."
+<<person3>><<personSimple>>【이가】 당신을 음흉하게 쳐다본다. "왜 그래, <<girl>>【아야】, 그러지 말고. 말 좀 해 봐."
 <br><br>
 
 "실례합니다." 탁자 위로 그림자가 드리운다. <span class="bailey-red"><<baileyTitleNarration>>【이】다.</span>
@@ -1119,7 +1117,7 @@ proportional when a player scales rent up or down. */
 <<person1>><<He>>【은는】 정중한 미소를 띤 채 서 있다. "제 보호 대상에게 볼일이 있으십니까?"
 <br><br>
 
-<<person3>><<personsimple>>【은는】 천천히 베일리를 돌아보고 얼굴이 하얗게 질린다. <<person4>><<His>> 친구는 일어서다가 의자를 뒤로 넘어뜨린다. 의자가 멈추기도 전에 둘 다 사라진다.
+<<person3>><<personSimple>>【은는】 천천히 베일리를 돌아보고 얼굴이 하얗게 질린다. <<person4>><<His>> 친구는 일어서다가 의자를 뒤로 넘어뜨린다. 의자가 멈추기도 전에 둘 다 사라진다.
 <br><br>
 
 <<person1>>베일리가 자리에 앉는다. <<His>> 미소가 뻣뻣하다.
@@ -1153,10 +1151,10 @@ proportional when a player scales rent up or down. */
 그들이 웃는다.
 <br><br>
 
-"베일리라." <<person3>><<personsimple>>【이가】 씩 웃는다. "그래, 그렇겠지."
+"베일리라." <<person3>><<personSimple>>【이가】 씩 웃는다. "그래, 그렇겠지."
 <br><br>
 
-<<person4>>"<<nnpc_he "Bailey">>【이가】 왜 너 같은 애랑 여기 있겠어?" 다른 <<personsimple>>【이가】 말한다.
+<<person4>>"<<nnpc_he "Bailey">>【이가】 왜 너 같은 애랑 여기 있겠어?" 다른 <<personSimple>>【이가】 말한다.
 <br><br>
 
 당신 뒤에서 탁자 위로 그림자가 드리운다. <span class="bailey-red"><<baileyTitleNarration>>【이】다.</span>
@@ -1165,7 +1163,7 @@ proportional when a player scales rent up or down. */
 <<person1>>"어떤 애 말입니까?" 베일리가 정중한 미소를 띠며 묻는다. <<He>>【은는】 당신의 어깨에 손을 얹는다. "제 보호 대상에게 볼일이 있으십니까?"
 <br><br>
 
-<<person3>><<personsimple>>【은는】 천천히 베일리를 돌아보고 얼굴이 하얗게 질린다. <<person4>><<His>> 친구는 일어서다가 의자를 뒤로 넘어뜨린다. 의자가 멈추기도 전에 둘 다 사라진다.
+<<person3>><<personSimple>>【은는】 천천히 베일리를 돌아보고 얼굴이 하얗게 질린다. <<person4>><<His>> 친구는 일어서다가 의자를 뒤로 넘어뜨린다. 의자가 멈추기도 전에 둘 다 사라진다.
 <br><br>
 
 <<person1>>베일리는 자리에 앉기 전에 당신의 어깨를 꽉 쥔다.<<npcincr Bailey lust 1>><<glust "Bailey">><<stress -3>><<lstress>>
@@ -1197,16 +1195,16 @@ proportional when a player scales rent up or down. */
 <</if>>
 <br><br>
 
-공기가 차갑게 식는다. <<person3>><<personsimple>>【은는】 일 초쯤 당신을 멍하니 쳐다보다가 <<he>>【이가】 비웃는다. "네가 대체 뭔데 그래?"
+공기가 차갑게 식는다. <<person3>><<personSimple>>【은는】 일 초쯤 당신을 멍하니 쳐다보다가 <<he>>【이가】 비웃는다. "네가 대체 뭔데 그래?"
 <br><br>
 
-<<person4>>다른 <<personsimple>>【은는】 얼굴이 하얗게 질린다. 당신 뒤에서 탁자 위로 그림자가 드리운다. <span class="bailey-red"><<baileyTitleNarration>>【이】다.</span>
+<<person4>>다른 <<personSimple>>【은는】 얼굴이 하얗게 질린다. 당신 뒤에서 탁자 위로 그림자가 드리운다. <span class="bailey-red"><<baileyTitleNarration>>【이】다.</span>
 <br><br>
 
 <<person1>>"<<pShes "Bailey">> 내 거다." 베일리가 당신의 어깨에 손을 얹는다. <<Hes>> 따뜻하지만 가식적인 미소를 띠고 있다. "<<phim "Bailey">>【이가】 한 말 들었지? 일어나."
 <br><br>
 
-<<person3>><<personsimple>>【은는】 허둥지둥 일어선다. <<person4>><<His>> 친구는 일어서다가 의자를 뒤로 넘어뜨린다. 의자가 멈추기도 전에 둘 다 사라진다.
+<<person3>><<personSimple>>【은는】 허둥지둥 일어선다. <<person4>><<His>> 친구는 일어서다가 의자를 뒤로 넘어뜨린다. 의자가 멈추기도 전에 둘 다 사라진다.
 <br><br>
 
 <<person1>>베일리는 그들이 떠나는 것을 지켜본다. <<He>>【은는】 자리에 앉기 전에 당신의 어깨를 한 번 쥔다.<<npcincr Bailey lust 1>><<glust "Bailey">><<npcincr Bailey love 1>><<glove "Bailey">><<stress -6>><<lstress>><<trauma -2>><<ltrauma>>
@@ -1221,23 +1219,23 @@ proportional when a player scales rent up or down. */
 
 <<pass 20>>
 
-<<person2>><<personsimple>>【이가】 계산서를 테이블에 놓는다.
+<<person2>><<personSimple>>【이가】 계산서를 테이블에 놓는다.
 <br><br>
 
 베일리가 당신을 쳐다보며 기다린다.
 <br><br>
 
-<<if setup.inflation.canAfford($baileyDateBill, "baileyDateMeal")>>
-	<<link [[지불한다 (<<printmoney $baileyDateBill>>)|Bailey Date Medium Pay]]>><<money `-$baileyDateBill` "baileyDate">><<set $baileyDatePcPaid to true>><</link>>
+<<if setup.inflation.canAfford($bailey.mod.dates.bill, "baileyDateMeal")>>
+	<<link [[지불한다 (<<printmoney $bailey.mod.dates.bill>>)|Bailey Date Medium Pay]]>><<money `-$bailey.mod.dates.bill` "baileyDate">><<set $bailey.mod.dates.pcPaid to true>><</link>>
 	<br>
-	<<link [[지불하지 않는다|Bailey Date Medium Refuse Pay]]>><<set $baileyDatePcPaid to false>><<npcincr Bailey love -2>><</link>><<lllove "Bailey">>
+	<<link [[지불하지 않는다|Bailey Date Medium Refuse Pay]]>><<set $bailey.mod.dates.pcPaid to false>><<npcincr Bailey love -2>><</link>><<lllove "Bailey">>
 	<br>
 <<else>>
 	계산서를 감당할 만큼의 돈을 가지고 있지 않다.
 	<br><br>
 	베일리는 코웃음 치며 거의 눈치채지 못할 만큼 살짝 고개를 젓는다. <<He>>【은는】 계산서를 집어 든다. 당신을 쳐다보지도 않고 현금을 내려놓는다.
 	<br><br>
-	"내가 낸다." <<he>>【이가】 말한다.<<npcincr Bailey love -1>><<llove "Bailey">><<set $baileyDatePcPaid to false>><<baileyBrat 1 "bill">>
+	"내가 낸다." <<he>>【이가】 말한다.<<npcincr Bailey love -1>><<llove "Bailey">><<set $bailey.mod.dates.pcPaid to false>><<baileyBrat 1 "bill">>
 	<br><br>
 	<<link [[다음|Bailey Date Medium Drive Home]]>><</link>>
 	<br>
@@ -1299,12 +1297,12 @@ proportional when a player scales rent up or down. */
 <br>
 
 :: Bailey Date Medium End
-<<set $baileyDateScheduled to false>><<set $baileyDateAttended to false>>
+<<set $bailey.mod.dates.scheduled to false>><<set $bailey.mod.dates.attended to false>>
 <<pass 30>><<effects>>
 <<person1>>
 
 고아원에 도착한다.
-<<if $baileyDatePcPaid>> 베일리가 차에서 내린다. <<He>>【은는】 차 앞을 돌아 당신을 위해 문을 열어 준다.
+<<if $bailey.mod.dates.pcPaid>> 베일리가 차에서 내린다. <<He>>【은는】 차 앞을 돌아 당신을 위해 문을 열어 준다.
 	<br><br>
 	"저녁 잘 먹었다." <<he>>【이가】 말한다.<<stress -6>><<lstress>><<trauma -3>><<ltrauma>><<npcincr Bailey love 1>><<glove "Bailey">>
 	<br><br>
@@ -1317,19 +1315,16 @@ proportional when a player scales rent up or down. */
 <</if>>
 <br><br>
 
-<<link [[다음|Orphanage]]>><<endevent>><<unset $baileyDateBill, $baileyDatePcPaid>><</link>>
+<<link [[다음|Orphanage]]>><<endevent>><<unset $bailey.mod.dates.bill, $bailey.mod.dates.pcPaid>><</link>>
 <br>
 
 
-/*
- * All night date: 250% of Bailey's max rent.
- * Unlocks Bailey's Flat (baileySeen "flatUnlock").
- */
+/* ALL NIGHT DATE */
 
 :: Bailey Date All Night Schedule
 <<effects>><<speechresolve>>
 <<endevent>><<npc Bailey>><<person1>>
-<<set $baileyDateAllNightScheduled to true>><<set $baileyDateSchedDay to Time.days>>
+<<set $bailey.mod.dates.allNightScheduled to true>>
 
 <<if (_speechAttitudeResolved is "meek" or _speechAttitudeResolved is "shy")>>
 	"저, 저 <<printprice `baileyPrice("allNight")`>> 있어요." 당신이 말한다. 돈을 내미는 손이 떨린다. "밤을 함께 보내고 싶어요."
@@ -1367,7 +1362,7 @@ proportional when a player scales rent up or down. */
 :: Bailey Date All Night Pickup
 <<pass 5>><<effects>>
 <<endevent>><<npc Bailey>><<person1>>
-<<set $baileyDateAttended to true>>
+<<set $bailey.mod.dates.attended to true>>
 
 당신은 현관문에 기대 서 있는 베일리에게 다가간다.
 <br><br>
@@ -1386,7 +1381,7 @@ proportional when a player scales rent up or down. */
 	<br><br>
 	두 사람은 고아원을 나서 건물을 돌아 베일리의 차가 세워진 곳으로 간다.
 	<br><br>
-	<<link [[다음|Bailey Date All Night Car]]>><<set $baileyDateAllNight += 1>><</link>>
+	<<link [[다음|Bailey Date All Night Car]]>><<set $bailey.mod.dates.timesAllNight += 1>><</link>>
 	<br>
 <</if>>
 
@@ -1879,7 +1874,7 @@ proportional when a player scales rent up or down. */
 	<<set $enemyanger to 0>>
 	<<set $enemyhealth to 600>><<set $enemyhealthmax to 600>>
 	<<healthMultiplier>>
-	<<promiscuity1>>
+	<<promiscuityMessage 1>>
 <</if>>
 
 <<effects>>
@@ -1956,7 +1951,7 @@ proportional when a player scales rent up or down. */
 당신은 이불 아래 베일리의 품 안에서 잠에 빠져든다.
 <br><br>
 
-<<set $baileySleepConfig to "beside">>
+<<set $bailey.mod.flat.sleepArrangement to "beside">>
 <<link [[다음|Bailey Date All Night Sleep]]>><<endevent>><</link>>
 <br>
 
@@ -1974,7 +1969,7 @@ proportional when a player scales rent up or down. */
 당신은 <<he>>【이가】 나가라고 할 줄 알면서도 <<him>> 곁에 눕는다. <<He>>【은는】 아무 말도 하지 않는다. 당신은 <<his>> 곁에서 잠이 든다.
 <br><br>
 
-<<set $baileySleepConfig to "beside">>
+<<set $bailey.mod.flat.sleepArrangement to "beside">>
 <<link [[다음|Bailey Date All Night Sleep]]>><<endevent>><</link>>
 <br>
 
@@ -2080,7 +2075,7 @@ proportional when a player scales rent up or down. */
 	<<set $enemyanger to 0>>
 	<<set $enemyhealth to 600>><<set $enemyhealthmax to 600>>
 	<<healthMultiplier>>
-	<<promiscuity1>>
+	<<promiscuityMessage 1>>
 <</if>>
 
 <<effects>>
@@ -2122,7 +2117,7 @@ proportional when a player scales rent up or down. */
 	베일리가 몸을 뗀다. 두 사람 모두 아무 말도 하지 않는다.
 	<<He>>【은는】 이불을 끌어올린다.
 	<br><br>
-	<<set $baileySleepConfig to "beside">>
+	<<set $bailey.mod.flat.sleepArrangement to "beside">>
 	<<clotheson>><<endcombat>>
 	<<link [[다음|Bailey Date All Night Sleep]]>><</link>>
 	<br>
@@ -2142,7 +2137,7 @@ proportional when a player scales rent up or down. */
 당신은 이불 아래 베일리의 품 안에서 잠에 빠져든다.
 <br><br>
 
-<<set $baileySleepConfig to "beside">>
+<<set $bailey.mod.flat.sleepArrangement to "beside">>
 <<link [[다음|Bailey Date All Night Sleep]]>><<endevent>><</link>>
 <br>
 
@@ -2163,7 +2158,7 @@ proportional when a player scales rent up or down. */
 당신은 문을 닫고 침대에 눕는다. 시트는 생각보다 부드럽다.
 <br><br>
 
-<<set $baileySleepConfig to "alone_bed">>
+<<set $bailey.mod.flat.sleepArrangement to "alone_bed">>
 <<if $awareness gte 0 or $arousal gte 9000>>
 	<<link [[자위한다|Bailey Date All Night Masturbation]]>><<set $masturbationstart to 1>><</link>>
 	<br>
@@ -2205,7 +2200,7 @@ proportional when a player scales rent up or down. */
 당신은 베일리가 찾아 준 담요를 끌어다 덮는다.
 <br><br>
 
-<<set $baileySleepConfig to "alone_couch">>
+<<set $bailey.mod.flat.sleepArrangement to "alone_couch">>
 <<link [[다음|Bailey Date All Night Sleep]]>><<endevent>><</link>>
 <br>
 
@@ -2218,7 +2213,7 @@ proportional when a player scales rent up or down. */
 	<<set $masturbationstat += 1>>
 	<<masturbationstart>>
 	<<set $timer to random(10, 30)>>
-	<<set $baileyWatchingMasturbation to false>>
+	<<set $bailey.mod.sex.watchingPcMasturbate to false>>
 
 	집은 조용하다. 옆방에서 소파 스프링이 가라앉는 소리가 들린다.
 	<br><br>
@@ -2227,15 +2222,15 @@ proportional when a player scales rent up or down. */
 <</if>>
 
 <<masturbationeffects>>
-<<if $baileyWatchingMasturbation>>
+<<if $bailey.mod.sex.watchingPcMasturbate>>
 	<span class="lewd">누군가 당신을 보고 있는 것 같은 느낌이 든다.</span>
 	<br><br>
 <</if>>
 
 <<masturbationactions>>
 
-<<if $timer lte 5 and !$baileyWatchingMasturbation>>
-	<<set $baileyWatchingMasturbation to true>>
+<<if $timer lte 5 and !$bailey.mod.sex.watchingPcMasturbate>>
+	<<set $bailey.mod.sex.watchingPcMasturbate to true>>
 <</if>>
 
 <<masturbationControls "timer">>
@@ -2245,19 +2240,19 @@ proportional when a player scales rent up or down. */
 <<effects>>
 
 <<if $finish is 1>> <<set $finish to 0>>
-	<<if $baileyWatchingMasturbation>> 당신은 이불을 끌어올리고 가만히 누워 있는다.
+	<<if $bailey.mod.sex.watchingPcMasturbate>> 당신은 이불을 끌어올리고 가만히 누워 있는다.
 		<br><br>
 		문 건너편에서 마룻바닥이 삐걱거리는 소리가 들린다. 그러고는 아무것도 들리지 않는다.
 	<<else>> 당신은 이불을 끌어올린다. 시트는 따뜻하다. 집이 당신 주위에서 웅웅거린다.
 	<</if>>
 	<br><br>
-	<<set $baileySleepConfig to "alone_bed">>
-	<<unset $baileyWatchingMasturbation>>
+	<<set $bailey.mod.flat.sleepArrangement to "alone_bed">>
+	<<unset $bailey.mod.sex.watchingPcMasturbate>>
 	<<endmasturbation>>
 	<<endcombat>>
 	<<link [[다음|Bailey Date All Night Sleep]]>><</link>>
 	<br>
-<<else>> <<unset $baileyWatchingMasturbation>>
+<<else>> <<unset $bailey.mod.sex.watchingPcMasturbate>>
 	<<endmasturbation>>
 	<<endcombat>>
 	<<include "Bailey Date All Night Masturbation Caught">>
@@ -2311,8 +2306,8 @@ proportional when a player scales rent up or down. */
 집은 조용하다. 블라인드 너머의 건물이 생기로 웅웅거린다.
 <br><br>
 
-<<if $baileySleepConfig is "beside">> 옆에서 베일리의 규칙적인 숨소리가 들린다. <<Hes>> 아직 완전히 잠들지는 않았다.
-<<elseif $baileySleepConfig is "alone_bed">> 거실에서 베일리가 움직이는 소리가 들린다. 발소리. 욕실 문. 무언가를 내려놓는 달그락 소리. 소파가 삐걱거리는 소리. 그리고, 정적.
+<<if $bailey.mod.flat.sleepArrangement is "beside">> 옆에서 베일리의 규칙적인 숨소리가 들린다. <<Hes>> 아직 완전히 잠들지는 않았다.
+<<elseif $bailey.mod.flat.sleepArrangement is "alone_bed">> 거실에서 베일리가 움직이는 소리가 들린다. 발소리. 욕실 문. 무언가를 내려놓는 달그락 소리. 소파가 삐걱거리는 소리. 그리고, 정적.
 <<else>> 침실 문이 닫혀 있다. 베일리의 소리는 전혀 들리지 않는다.
 <</if>>
 <br><br>
@@ -2328,12 +2323,12 @@ proportional when a player scales rent up or down. */
 :: Bailey Date All Night Morning
 <<set _target to 6 * 60 + 30>>
 <<set $sleephour to Math.floor(((_target - (Time.hour * 60 + Time.minute) + 1440) % 1440) / 60)>>
-<<set _restless to $baileyNightmareRestless is true>>
+<<set _restless to $bailey.mod.nightmareRestless is true>>
 <<if _restless>>
 	<<set $sleephour to random(1, Math.max(1, $sleephour))>>
-	<<unset $baileyNightmareRestless>>
+	<<unset $bailey.mod.nightmareRestless>>
 <</if>>
-<<if $baileySleepConfig is "beside">><<set $bedGuest to "Bailey">><</if>>
+<<if $bailey.mod.flat.sleepArrangement is "beside">><<set $bedGuest to "Bailey">><</if>>
 <<sleep _restless>>
 <<set _toPass to (_target - (Time.hour * 60 + Time.minute) + 1440) % 1440>>
 <<if _toPass gt 0>><<pass _toPass>><</if>>
@@ -2344,8 +2339,8 @@ proportional when a player scales rent up or down. */
 당신은 잠에서 깬다. 집 안 전체에서 커피 냄새가 난다.
 <br><br>
 
-<<if $baileySleepConfig is "alone_couch" and not $syndromeBailey>> 당신은 소파에 있다. 부엌에서 베일리가 움직이는 소리가 들린다. 당신은 덮고 잔 담요를 재빨리 개고 일어선다.
-<<else>> 당신은 베일리의 침대에 홀로 있다.<<if $baileySleepConfig is "alone_couch" and $syndromeBailey>> 소파에서 잠든 기억이 난다. 베일리가 당신을 여기로 옮겨 놓은 게 분명하다.<<stress -6>><<lstress>><</if>>
+<<if $bailey.mod.flat.sleepArrangement is "alone_couch" and not $bailey.syndrome.active>> 당신은 소파에 있다. 부엌에서 베일리가 움직이는 소리가 들린다. 당신은 덮고 잔 담요를 재빨리 개고 일어선다.
+<<else>> 당신은 베일리의 침대에 홀로 있다.<<if $bailey.mod.flat.sleepArrangement is "alone_couch" and $bailey.syndrome.active>> 소파에서 잠든 기억이 난다. 베일리가 당신을 여기로 옮겨 놓은 게 분명하다.<<stress -6>><<lstress>><</if>>
 	<br><br>
 	방 건너편 탁자 위 사육장 안에서 뱀이 미끄러지듯 움직인다. 최근에 먹이를 먹은 것 같다.
 	<br><br>
@@ -2356,10 +2351,10 @@ proportional when a player scales rent up or down. */
 베일리가 커피 머그잔을 든 채 부엌에서 나온다. <<Hes>> 이미 옷을 갖춰 입었다.
 <br><br>
 
-<<He>>【은는】 창가를 향해 선 채로 마신다.<<if $baileySeen.includes("coffeeMug")>> 조리대 위에는 커피가 담긴 두 번째 머그잔이 놓여 있다.<</if>>
+<<He>>【은는】 창가를 향해 선 채로 마신다.<<if $bailey.mod.seen.includes("coffeeMug")>> 조리대 위에는 커피가 담긴 두 번째 머그잔이 놓여 있다.<</if>>
 <br><br>
 
-<<if $baileySeen.includes("coffeeMug")>>
+<<if $bailey.mod.seen.includes("coffeeMug")>>
 	<<foodicon "coffee">><<link [[조리대 위의 커피를 마신다|Bailey Date All Night Coffee Drink]]>><</link>>
 <<else>>
 	<<foodicon "coffee">><<link [[커피를 달라고 한다|Bailey Date All Night Coffee]]>><</link>>
@@ -2375,10 +2370,10 @@ proportional when a player scales rent up or down. */
 <<pass 5>><<effects>><<speechresolve>><<endevent>>
 <<npc Bailey>><<person1>>
 
-<<if $baileyCoffee>>
+<<if $bailey.mod.coffee>>
 	당신이 평소처럼 커피를 달라고 하려던 참에, 카운터 위에 이미 커피가 담긴 머그잔이 하나 더 놓여 있는 것이 눈에 들어온다. 베일리를 힐끗 보니, 베일리는 자기 머그잔으로 커피를 마시고 있다.
 	<br><br>
-	당신은 카운터로 가서 머그잔을 집어 든다.<<wearProp "coffee">> 조심스럽게 냄새를 맡아 본다. <<if $baileyCoffee.length>><<print formatList($baileyCoffee.map(i => ({milk:"우유",cream:"크림",sugar:"설탕",honey:"꿀"})[i] || i), "【와과】")>>【을를】 넣어 만든 것 같다.<<else>>그냥 블랙커피다.<</if>><<baileySeenAdd "coffeeMug">>
+	당신은 카운터로 가서 머그잔을 집어 든다.<<wearProp "coffee">> 조심스럽게 냄새를 맡아 본다. <<if $bailey.mod.coffee.length>><<print formatList($bailey.mod.coffee.map(i => ({milk:"우유",cream:"크림",sugar:"설탕",honey:"꿀"})[i] || i), "【와과】")>>【을를】 넣어 만든 것 같다.<<else>>그냥 블랙커피다.<</if>><<baileySeenAdd "coffeeMug">>
 	<br><br>
 
 	<<ind>><<link [[베일리에게 당신을 위해 만든 거냐고 묻는다|Bailey Date All Night Coffee For You]]>><</link>>
@@ -2406,17 +2401,17 @@ proportional when a player scales rent up or down. */
 	"알아서 마셔." 베일리가 어깨를 으쓱한다. 베일리는 창밖에서 눈을 떼지 않는다. "어지르지 마."
 	<br><br>
 
-	<<if $baileyWeekendVisits gte 3>>
+	<<if $bailey.mod.flat.weekendVisits gte 3>>
 		당신은 부엌에 들어가 머그잔을 집어 든다. 커피 옆에는 전에 본 기억이 없는 재료들이 놓여 있다. 우유, 크림, 설탕, 꿀이다.
 		<br><br>
 
-		<<ind>><<link [[써도 되는지 베일리에게 묻는다|Bailey Date All Night Coffee Ingredients]]>><<set $baileyCoffee to []>><<set $phase to "ask">><</link>>
+		<<ind>><<link [[써도 되는지 베일리에게 묻는다|Bailey Date All Night Coffee Ingredients]]>><<set $bailey.mod.coffee to []>><<set $phase to "ask">><</link>>
 		<br>
-		<<ind>><<link [[당신 주려고 사 둔 거냐고 베일리에게 묻는다|Bailey Date All Night Coffee Ingredients]]>><<set $baileyCoffee to []>><<set $phase to "bought">><</link>>
+		<<ind>><<link [[당신 주려고 사 둔 거냐고 베일리에게 묻는다|Bailey Date All Night Coffee Ingredients]]>><<set $bailey.mod.coffee to []>><<set $phase to "bought">><</link>>
 		<br>
-		<<ind>><<link [[커피에 넣어 마신다|Bailey Date All Night Coffee Ingredients]]>><<set $baileyCoffee to []>><<set $phase to 0>><</link>>
+		<<ind>><<link [[커피에 넣어 마신다|Bailey Date All Night Coffee Ingredients]]>><<set $bailey.mod.coffee to []>><<set $phase to 0>><</link>>
 		<br>
-		<<foodicon "coffee">><<link [[그냥 블랙으로 마신다|Bailey Date All Night Coffee Made]]>><<set $baileyCoffee to []>><</link>>
+		<<foodicon "coffee">><<link [[그냥 블랙으로 마신다|Bailey Date All Night Coffee Made]]>><<set $bailey.mod.coffee to []>><</link>>
 		<br>
 	<<else>>
 		당신은 부엌에 들어가 머그잔을 집어 든다. 커피메이커의 주전자에서 잔을 채운다.
@@ -2467,36 +2462,36 @@ proportional when a player scales rent up or down. */
 	<br><br>
 <</if>>
 
-<<if $baileyCoffee.length is 0>>
+<<if $bailey.mod.coffee.length is 0>>
 	<<wearProp "coffee">>당신은 커피메이커의 주전자에서 머그잔을 채운다. 우유, 크림, 설탕, 꿀이 눈앞에 놓여 있다.
 <<else>>
-	<<switch $baileyCoffee.at(-1)>>
+	<<switch $bailey.mod.coffee.at(-1)>>
 		<<case "milk">><<wearProp "bottle of milk">>당신은 커피에 우유를 한 방울 붓는다.
 		<<case "cream">><<wearProp "cream">>당신은 크림을 한 숟갈 넣어 젓는다.
 		<<case "sugar">><<wearProp "sugar">>당신은 설탕을 한 숟갈 넣는다.
 		<<case "honey">><<wearProp "honey">>당신은 꿀을 살짝 둘러 넣는다.
 	<</switch>>
-	이제 당신의 커피에는 <<print formatList($baileyCoffee.map(i => ({milk:"우유",cream:"크림",sugar:"설탕",honey:"꿀"})[i] || i), "【와과】")>>【이가】 들어 있다.
+	이제 당신의 커피에는 <<print formatList($bailey.mod.coffee.map(i => ({milk:"우유",cream:"크림",sugar:"설탕",honey:"꿀"})[i] || i), "【와과】")>>【이가】 들어 있다.
 <</if>>
 <br><br>
 
-<<if !$baileyCoffee.includes("milk")>>
-	<<foodstufficon "bottle_of_milk">><<link [[우유를 넣는다|Bailey Date All Night Coffee Ingredients]]>><<run $baileyCoffee.pushUnique("milk")>><<set $phase to 0>><</link>>
+<<if !$bailey.mod.coffee.includes("milk")>>
+	<<foodstufficon "bottle_of_milk">><<link [[우유를 넣는다|Bailey Date All Night Coffee Ingredients]]>><<run $bailey.mod.coffee.pushUnique("milk")>><<set $phase to 0>><</link>>
 	<br>
 <</if>>
-<<if !$baileyCoffee.includes("cream")>>
-	<<foodstufficon "cream">><<link [[크림을 넣는다|Bailey Date All Night Coffee Ingredients]]>><<run $baileyCoffee.pushUnique("cream")>><<set $phase to 0>><</link>>
+<<if !$bailey.mod.coffee.includes("cream")>>
+	<<foodstufficon "cream">><<link [[크림을 넣는다|Bailey Date All Night Coffee Ingredients]]>><<run $bailey.mod.coffee.pushUnique("cream")>><<set $phase to 0>><</link>>
 	<br>
 <</if>>
-<<if !$baileyCoffee.includes("sugar")>>
-	<<foodstufficon "sugar">><<link [[설탕을 넣는다|Bailey Date All Night Coffee Ingredients]]>><<run $baileyCoffee.pushUnique("sugar")>><<set $phase to 0>><</link>>
+<<if !$bailey.mod.coffee.includes("sugar")>>
+	<<foodstufficon "sugar">><<link [[설탕을 넣는다|Bailey Date All Night Coffee Ingredients]]>><<run $bailey.mod.coffee.pushUnique("sugar")>><<set $phase to 0>><</link>>
 	<br>
 <</if>>
-<<if !$baileyCoffee.includes("honey")>>
-	<<foodstufficon "honey">><<link [[꿀을 넣는다|Bailey Date All Night Coffee Ingredients]]>><<run $baileyCoffee.pushUnique("honey")>><<set $phase to 0>><</link>>
+<<if !$bailey.mod.coffee.includes("honey")>>
+	<<foodstufficon "honey">><<link [[꿀을 넣는다|Bailey Date All Night Coffee Ingredients]]>><<run $bailey.mod.coffee.pushUnique("honey")>><<set $phase to 0>><</link>>
 	<br>
 <</if>>
-<<if $baileyCoffee.length>>
+<<if $bailey.mod.coffee.length>>
 	<<foodicon "coffee">><<link [[이 정도면 됐다|Bailey Date All Night Coffee Made]]>><<set $phase to 0>><</link>>
 <<else>>
 	<<foodicon "coffee">><<link [[그냥 블랙으로 마신다|Bailey Date All Night Coffee Made]]>><<set $phase to 0>><</link>>
@@ -2506,8 +2501,8 @@ proportional when a player scales rent up or down. */
 
 :: Bailey Date All Night Coffee Made
 <<pass 5>><<effects>><<person1>><<wearProp "coffee">>
-<<if $baileyCoffee.length>>
-	당신은 <<print formatList($baileyCoffee.map(i => ({milk:"우유",cream:"크림",sugar:"설탕",honey:"꿀"})[i] || i), "【와과】")>>【을를】 넣은 커피를 마시기로 한다. 숟가락으로 전부 섞는다.
+<<if $bailey.mod.coffee.length>>
+	당신은 <<print formatList($bailey.mod.coffee.map(i => ({milk:"우유",cream:"크림",sugar:"설탕",honey:"꿀"})[i] || i), "【와과】")>>【을를】 넣은 커피를 마시기로 한다. 숟가락으로 전부 섞는다.
 <<else>>
 	당신은 그냥 블랙으로 마시기로 한다.
 <</if>>
@@ -2554,7 +2549,7 @@ proportional when a player scales rent up or down. */
 :: Bailey Date All Night Coffee Drink
 <<pass 5>><<effects>><<endevent>>
 <<npc Bailey>><<person1>><<wearProp "coffee">>
-당신은 머그잔을 들어 한 모금 마신다. <<if $baileyCoffee.length>><<print formatList($baileyCoffee.map(i => ({milk:"우유",cream:"크림",sugar:"설탕",honey:"꿀"})[i] || i), "【와과】").toUpperFirst()>><<else>>블랙<</if>>, 당신이 늘 마시던 그대로다.<<tiredness -6>><<ltiredness>>
+당신은 머그잔을 들어 한 모금 마신다. <<if $bailey.mod.coffee.length>><<print formatList($bailey.mod.coffee.map(i => ({milk:"우유",cream:"크림",sugar:"설탕",honey:"꿀"})[i] || i), "【와과】").toUpperFirst()>><<else>>블랙<</if>>, 당신이 늘 마시던 그대로다.<<tiredness -6>><<ltiredness>>
 <br><br>
 
 "단정히 차려입어." 베일리가 말한다. "고아원까지 태워다 줄 테니."
@@ -2687,8 +2682,8 @@ proportional when a player scales rent up or down. */
 <<pass 15>><<set $location to "home">><<set $outside to 0>><<effects>><<endevent>>
 <<npc Bailey>><<person1>>
 <<baileySeenAdd "flatUnlock">>
-<<set $baileyDateAllNightScheduled to false>>
-<<set $baileyDateAttended to false>>
+<<set $bailey.mod.dates.allNightScheduled to false>>
+<<set $bailey.mod.dates.attended to false>>
 
 베일리는 고아원 앞에 차를 세운다.
 <br><br>
@@ -2702,11 +2697,11 @@ proportional when a player scales rent up or down. */
 건물 곳곳에서 고아들이 하루를 시작할 채비를 하는 소리가 들린다.
 <br><br>
 
-<<link [[다음|Orphanage]]>><<endevent>><<unset $baileyCoffee, $baileySleepConfig, $baileyWeekendRound>><</link>>
+<<link [[다음|Orphanage]]>><<endevent>><<unset $bailey.mod.coffee, $bailey.mod.flat.sleepArrangement, $bailey.mod.flat.weekendRound>><</link>>
 <br>
 
 
-/* Bailey gift system */
+/* BAILEY GIFT SYSTEM */
 
 
 :: Bailey Gifts List
@@ -2751,7 +2746,7 @@ proportional when a player scales rent up or down. */
 	<br><br>
 	베일리는 한입 먹고 천천히 씹다가 삼킨다.
 	<br><br>
-	<<if $syndromeBailey>>
+	<<if $bailey.syndrome.active>>
 		"나쁘지 않군." 베일리가 말한다. "잘했다."<<glove "Bailey">><<npcincr Bailey love 2>>
 	<<else>>
 		"요리할 줄 아는군." 베일리가 말한다. "좋아."<<glove "Bailey">><<npcincr Bailey love 2>>

@@ -4,7 +4,6 @@
 <<if $phase is 1>>
 	/* endevent was called before setting phase to 1, regen all npcs */
 	<<set _withRobin to 1>>
-	<<set _robin to statusCheck("Robin")>>
 	<<npc Robin 1>><<generate2>><<generate3>><<generate4>>
 <</if>>
 
@@ -63,7 +62,7 @@
 <</if>>
 <<if _withRobin>>
 	<br><br>
-	<<if _robin.dom gte 70>>
+	<<if C.npc.Robin.dom gte 70>>
 		로빈은 아무 소리도 내지 않았고, 희미한 불빛 속에서 당신은 <<his>> 눈이 결의로 가득 찬 것을 볼 수 있다.
 		<br><br>
 
@@ -73,7 +72,7 @@
 	<</if>>
 	<br><br>
 
-	<<if _virginityShow>>당신은 로빈이 <<person>>에게 끌려가는 모습을 무력하게 바라본다.<<set $undergroundbrothelwithRobin to true>><</if>>
+	<<if _virginityShow>>당신은 로빈이 <<person>>에게 끌려가는 모습을 무력하게 바라본다.<<set $robin.ub.arrivedWithPc to true>><</if>>
 	<<if $worn.neck.type.includes("leash")>>
 		<<person3>><<person>>【은는】 당신의 목줄 끝을 잡고 있다<<if !_virginityShow>>. 한 손에는 그것을, 다른 손에는 로빈의 목줄을 들고 있다<</if>>. <<He>>【은는】 방 끝의 문을 향해 당신을 이끈다.
 	<<else>>
@@ -101,7 +100,6 @@
 <<set $outside to 0>><<set $location to "underground">><<effects>>
 <<if $phase is 1>>
 	<<set _withRobin to 1>>
-	<<set _robin to statusCheck("Robin")>>
 <</if>>
 
 <<if $phase is 2>>
@@ -125,7 +123,7 @@
 	어둠 속에서 더듬거리다 보니, 매트리스 같은 것 위로 떨어진 것을 알게 된다. 잠긴 금속 문과 구석에 수도꼭지도 있지만, 그 외에는 방이 텅 비어 있다.
 	<br><br>
 
-	<<person1>>"거기 있어?" 근처에서 로빈의<<if _robin.dom lte 40>> 떨리는<</if>> 목소리가 들린다.
+	<<person1>>"거기 있어?" 근처에서 로빈의<<if C.npc.Robin.dom lte 40>> 떨리는<</if>> 목소리가 들린다.
 	<<his>> 목소리가 들리는 곳을 따라가 보니, 당신들을 연결하는 작은 구멍이 벽에 나 있는 것을 발견한다.
 <<else>>/* 2 npcs are present */
 	당신은 한쪽에 금속 바닥 해치가 늘어선 다른 복도로 들어간다. <<person2>><<He>>【은는】 그중 하나를 열고 당신을 안으로 밀어 넣는다. 그래도 무언가 부드러운 것 위에 떨어진다.
@@ -145,7 +143,7 @@
 	"water": 0,
 	"escape": 0
 }>>
-<<if _withRobin or $undergroundbrothelwithRobin>>
+<<if _withRobin or $robin.ub.arrivedWithPc>>
 	<<set $undergroundbrothel.robin to true>>
 	<<set $undergroundbrothel.robinTopics to {
 		"cold": "논의되지 않음",
@@ -156,7 +154,7 @@
 	}>>
 	<<set $undergroundbrothel.robinTalk to 0>>
 	<<seenPassage "RobinUnderground">>
-	<<unset $undergroundbrothelwithRobin>>
+	<<unset $robin.ub.arrivedWithPc>>
 <</if>>
 /* Staff who remember a well-behaved contract worker can book you onto a short unpaid contract instead. */
 <<set _contractDaysWorked to Math.floor($badEndStats.filter(b => b.source === "Underground Dungeon" && b.trackedEnd && (b.reasonStart === "uDungeonContract" || b.reasonEnd === "uDungeonContractServed")).reduce((total, b) => total + b.trackedEnd - b.trackedStart, 0) / 86400)>>
@@ -214,12 +212,12 @@
 <<elseif $undergroundbrothel.timepass is false>>
 	<<undergroundCellOptions>>
 
-<<elseif _wraithEvent and !$wraithUnderground>>
-	<<set $wraithUnderground to true>>
+<<elseif _wraithEvent and !$ivoryWraith.visitedPcInUbCell>>
+	<<set $ivoryWraith.visitedPcInUbCell to true>>
 	<<set $undergroundbrothel.water to 1>>
 	불빛이 잠깐 깜박이며 켜진다. 당신은 몸에 힘을 주지만, 방은 여전히 봉쇄되어 있다. 희미한 흰빛이 당신 위에 떠 있다.
 	당신이 쳐다보자, 창백한 망토를 두른 인물이 <<wraithEyes>> 눈으로 당신을 내려다보고 있다.
-	<<if $wraith.state is "active">>
+	<<if $ivoryWraith.state is "active">>
 		그것은 목에 걸린 상아 목걸이를 문지른다.
 	<</if>>
 	<br><br>
@@ -228,13 +226,13 @@
 	물을 마시자 안도감에 몸에 힘이 풀린다. <<stress -12>><<trauma -12>><<pain -50>><<lstress>><<ltrauma>><<lpain>>
 	<br><br>
 
-	<<if $wraith.state is "haunt">>
-		<<if $wraithPrison?.vision is true>>
+	<<if $ivoryWraith.state is "haunt">>
+		<<if Memories.IvoryWraith.has("pcFinishedSchismVision")>>
 			"<span class="wraith">사라져라. 물에 빠져라. 두 번 말하게 하지 마라.</span>"
 		<<else>>
 			"<span class="wraith">홀로. 황량하게. 네 고통은 아직 끝나지 않았다.</span>"
 		<</if>>
-	<<elseif $wraith.state is "despair">>
+	<<elseif $ivoryWraith.state is "despair">>
 		"<span class="wraith">우리의 고통은 아직 끝나지 않았다. <<pcPetname "Wraith">>.</span>"
 	<<else>>
 		"<span class="wraith">우리 안에서 죽어 마땅한 자는 없다.</span>"
@@ -249,7 +247,7 @@
 <<elseif $undergroundbrothel.time is 2 and $settings.bodyWritingLevel gte 3>>
 	<<undergroundRobinTopic "tattoo" "undiscussed">><<run delete $undergroundbrothel.robinSpoke>>
 	<<if $undergroundbrothel.robin>>
-		<<set $robinTattoo.pushUnique("164")>>
+		<<set $robin.ub.tattoos.pushUnique("164")>>
 	<</if>>
 	희미한 분홍빛 조명이 켜져 방을 밝힌다. 눈이 적응하기도 전에 문 하나가 열리고 여러 사람이 들어온다.
 	네 명쯤 되는 것 같다.
@@ -553,16 +551,16 @@
 <<if C.npc.Whitney.state is "dungeon">>
 	휘트니가
 <<else>>
-	<<persony>>【이가】 
+	<<boyOrGirl>>【이가】 
 <</if>>
 한 무리의 <<people>>【이가】 지켜보는 가운데 무대 위에서 잔인하게 박히고 있다.
 무대를 제외하고는 조명이 꺼져, 방 가장자리는 어둠에 잠겨 있다.
 <br><br>
 
 <<if $undergroundbrothel.robin>>
-	<<set _robin to statusCheck("Robin")>><<npc "Robin">><<person1>>
+	<<npc "Robin">><<person1>>
 	당신은 몰래 로빈의 독방으로 돌아간다. 다행히 이쪽에서는 잠겨 있지 않다.
-	<<if _robin.dom lte 20 or _robin.trauma gte 70>>
+	<<if C.npc.Robin.dom lte 20 or C.npc.Robin.trauma gte 70>>
 		로빈은 얻어맞을 거라 생각한 듯 움츠러들며 <<his>> 고개를 돌린다,
 	<<else>>
 		문이 열리자 로빈은 침을 삼키고 몸을 움츠린다,
@@ -574,7 +572,7 @@
 당신은 방 안으로 살금 들어가 옆으로 돈다. 아무도 당신을 눈치채지 못한다. 당신은 반대편까지 가서 계단을 올라, 숲으로 나온다.
 <br><br>
 
-<<if _robin>>
+<<if $undergroundbrothel.robin>>
 	<<link [[다음|Underground Robin Escape Orphanage]]>><<set $phase to 1>><<set $stress -= 1000>><</link>>
 <<else>>
 	<<badEndTrackingEnd "Underground Dungeon" { reason: "uDungeonSneak" }>>
@@ -620,7 +618,7 @@
 <<set _withRobin to _fromUB ? $undergroundbrothel.robin : false>>
 <<rngWraith>>
 <<if _wraithEvent>>
-	<<set _drown to ($wraith.state is "haunt" ? "Drown" : "Don't")>>
+	<<set _drown to ($ivoryWraith.state is "haunt" ? "Drown" : "Don't")>>
 	<div style="text-indent: 6em;"><span class="wraith-flicker">_drown</span></div>
 	<br><br>
 <</if>>
@@ -641,11 +639,10 @@
 	<br><br>
 
 	<<if _withRobin>>
-		<<set _robin to statusCheck("Robin")>>
 		<<npc Robin 1>>
 		로빈이 마침내 당신 옆 수면 위로 떠오른다.
 		<br><br>
-		<<if _robin.dom gte 40>>
+		<<if C.npc.Robin.dom gte 40>>
 			<<set _swimtestdiff to 400>>
 			<<He>>【은는】 어떻게든 물 위에 떠 있으려 애쓰지만, 가쁜 숨은 <<him>>에게 도움이 되지 않는다.
 			"잡아!" <<he>>【은는】 당신이 <<him>>에게 가까이 떠내려가자 소리친다. "여기서 헤어지면 안 돼!"
@@ -665,7 +662,7 @@
 	<</if>>
 <</if>>
 <<if _fromUB>>
-	<<badEndTrackingEnd "Underground Dungeon" { reason: _robin ? "uDungeonLakeRobin" : "uDungeonLake" }>>
+	<<badEndTrackingEnd "Underground Dungeon" { reason: _withRobin ? "uDungeonLakeRobin" : "uDungeonLake" }>>
 	<<dungeonescape>>
 	<<specialClothesUnlock "set" "underground_brothel">>
 <</if>>

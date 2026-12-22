@@ -1,3 +1,4 @@
+
 :: Widgets End Combat [widget]
 
 <<widget "endcombat">>
@@ -91,7 +92,7 @@
 			<<if $encounterHit is undefined>>
 				<<earnFeat "Hitless">>
 			<</if>>
-			<<if $NPCList[0].fullDescription is "Ivory Wraith" and $wraith.type is "man">>
+			<<if $NPCList[0].fullDescription is "Ivory Wraith" and $ivoryWraith.fight.combatType is "man">>
 				<<earnFeat "Ghost Buster">>
 			<</if>>
 		<</if>>
@@ -281,7 +282,7 @@
 				<</if>>
 				<br>
 			<<elseif $assertiveaction is "defiant">>
-				<<def `($assertive / 40)`>>
+				<<if !(V.xchange.blackmail.activeQuest?.id is 10)>><<def `($assertive / 40)`>><</if>>
 				<span class="brat">주도권을 쥐는 건 즐겁다.</span>
 				<br>
 			<</if>>
@@ -302,7 +303,7 @@
 			심장이 마구 뛴다.
 			<span class="green">추격전의 스릴이 당신에게 활기를 불어넣는다.</span>
 			<<if $stalk_taunted is "success">>
-				<span class="green">당신의 대담한 도발 덕분에 더욱 그렇다.</span> <<transform fox 1>><<promiscuity2>>
+				<span class="green">당신의 대담한 도발 덕분에 더욱 그렇다.</span> <<transform fox 1>><<promiscuityMessage 2>>
 			<<else>>
 				<<lstress>><<garousal>>
 				<br>
@@ -310,7 +311,7 @@
 			<</if>>
 			<<stress -8>><<arousal 200>><<transform fox 1>>
 		<<elseif $stalk_taunted is "success">>
-			심장이 마구 뛴다. <span class="green">대담한 도발 후의 탈출이 당신에게 활기를 불어넣는다.</span> <<transform fox 1>><<promiscuity2>>
+			심장이 마구 뛴다. <span class="green">대담한 도발 후의 탈출이 당신에게 활기를 불어넣는다.</span> <<transform fox 1>><<promiscuityMessage 2>>
 		<</if>>
 	<</if>>
 
@@ -385,7 +386,7 @@
 	<<unset $hypnosis_deviancy_check>>
 	<<unset $animOverride>>
 	<<unset $encounterDialogue>>
-	<<unset $baileySafeWordEncounter>>
+	<<unset $bailey.mod.safeWord.encounter>>
 	<<unset $playerWasSpikedInEncounter>>
 	<<unset $doubleVaginalDialogue>>
 	<<unset $doubleAnalDialogue>>
@@ -497,7 +498,7 @@
 	<<set $underwatertime to 0>>
 	<<if $underwater isnot 1>>
 		<<if !$oxygenRecovery>>
-			<<oxygenrefresh>>
+			<<oxygenRefresh>>
 		<</if>>
 		<<set $suffocating to 0>>
 	<</if>>
@@ -889,9 +890,27 @@
 <<widget "endevent">>
 	<<unset $speechSaidLines>>
 	<<if $dancing is 1>>
-		<<famedance>>
+		<<exposure>>
+		<<if $exposed is 1>>
+			<<fameexhibitionism `$audience * 2`>>
+		<<elseif $exposed gte 2>>
+			<<fameexhibitionism `$audience * 4`>>
+		<</if>>
+		<<if $dancelocation>>
+			<<switch $dancelocation>>
+				<<case "stage">><<set _timeSource to "danubeDanceTips">>
+				<<case "club">><<set _timeSource to "stripClubDanceTips">>
+				<<default>><<set _timeSource to $dancelocation + "DanceTips">>
+			<</switch>>
+		<<else>>
+			<<set _timeSource to "danceTips">>
+		<</if>>
+		<<run _timeSource = toCamelCase(_timeSource)>>
+		<<timeTrackingEnd _timeSource>>
+		<<timeTrackingManual _timeSource $dance.time "minute">>
 		<<unset $dance_place>>
-		<<unset $dance_stage_cum>>
+		<<unset $dance.stageCum>>
+		<<unset $dance.stageGoo>>
 	<</if>>
 
 	<<set $molestavoid to 1>>
@@ -905,25 +924,24 @@
 	/* Every NPC is gone, so no player body part can still be in contact with one */
 	<<run clearOrphanedNpcState()>>
 
-	<<set $dancelocation to 0>>
+	<<set $dancelocation to "">>
 	<<set $forceddance to 0>>
 
 	<<set $consensual to 0>>
-	<<set $danceaction to 0>>
-	<<set $danceactiondefault to 0>>
+	<<set $dance.action to 0>>
+	<<set $dance.actionDefault to 0>>
 	<<set $attention to 0>>
 	<<set $audience to 0>>
 	<<set $audienceexcitement to 0>>
 	<<set $audiencearousal to 0>>
 	<<set $audiencemod to 1>>
 	<<set $venuemod to 1>>
-	<<set $danceevent to 0>>
+	<<set $dance.event to 0>>
 	<<set $dancing to 0>>
 	<<set $privatedanceoffered to 0>>
 	<<unset $drinkskip>>
 	<<set $trance to 0>>
-	<<set $robinhugging to 0>>
-	<<set $robinroomentered to 0>>
+	<<set $robin.room.visit to {}>>
 	<<set $crossdressing to 0>>
 	<<unset $tip_add>>
 	<<unset $monster>>
@@ -939,10 +957,12 @@
 	<<unset $sydneyComments>>
 	<<unset $sydneyUniqueComments>>
 	<<unset $gwylanComments>>
-	<<unset $gwylanUniqueComments>>
-	<<unset $baileyUniqueComments>>
-	<<unset $robinUniqueComments>>
+	<<if $gwylan>>
+		<<unset $gwylan.uniqueComments>>
+	<</if>>
+	<<unset $robin.sex.encounterLinesSaid>>
 	<<unset $averyUniqueComments>>
+	<<unset $bailey.mod.sex.encounterLinesSaid>>
 	<<unset $whitneyUniqueComments>>
 	<<unset $speechSaidLines>>
 	<<unset $noBodyWriting>>

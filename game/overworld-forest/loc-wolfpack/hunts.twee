@@ -1,20 +1,22 @@
+
 :: Wolf Cave Hunt
 <<set $location to "wolf_cave">><<effects>>
 
-<<if $wolfpacktrust gte 18 or $wolfpackleader gte 1>>
+<<if $wolfPack.standing.trust gte 18 or $wolfPack.standing.pcLeadsPack>>
 	<<if playerIsPregnant() and playerBellySize() gte 15>>
 		<<set _pregnancy to getPlayerPregnancy()>>
 		<<npc "Black Wolf">>
-		당신은 <<wolf_cave_plural>>【을를】 따라가려 하지만, 검은 늑대가 몸을 돌려 당신의 배 주위 냄새를 맡는다.
+		당신은 <<wolf_cave_plural>>【을를】 따라가려 하지만, 검은 늑대가 몸을 돌려 당신의 냄새를 맡는다.
 		<<if $monster is 1>>
-			"남아라! 어린 것들 지켜라. 배 보호해라."
 			<<if childBaseSpecies(_pregnancy.donorSpecies) is "wolf" and couldBeDonor(_pregnancy, "Black Wolf")>>
-				<<bhe>>【이가】 자랑스럽게 당신의 배를 바라본다.<<set $blackWolfPregnancyHunt to true>>
+				"남아라! 어린 것들 지켜라. 몸 보호해라." <<bHe>>【은는】 자랑스럽게 당신의 배를 바라본다.<<set $blackWolf.hunt.huntingForPregnantPc to true>>
+			<<else>>
+				"남아라! 어린 것들 지켜라. 배 보호해라."
 			<</if>>
 		<<else>>
 			<<bHe>>
 			<<if childBaseSpecies(_pregnancy.donorSpecies) is "wolf" and couldBeDonor(_pregnancy, "Black Wolf")>>
-				평소보다 더 자신감 있어 보이며, 명백히 <<set $blackWolfPregnancyHunt to true>>
+				평소보다 더 자신감 있어 보이며, 명백히 <<set $blackWolf.hunt.huntingForPregnantPc to true>>
 			<</if>>
 			당신과 당신의 커져가는 배를 보호하기 위해, 당신이 어린 <<wolf_cave_plural>>【와과】 함께 머물기를 원한다.
 		<</if>>
@@ -25,12 +27,12 @@
 		<br><br>
 
 		<<destinationwolfcave>>
-	<<elseif $blackWolfNotHunting>>
+	<<elseif $blackWolf.hunt.stayedAtCave>>
 		<<npc "Black Wolf">>
 		검은 늑대는 <<bhis>> 바위에서 <<bhis>> 부푼 배를 드러낸 채 앉아 지켜보고 있다.
 		<<endevent>>
 		<br><br>
-		<<if $wolfpackleader gte 1>>
+		<<if $wolfPack.standing.pcLeadsPack>>
 			무리 구성원들이 흥분해서 서로를 할퀴고 물어뜯으며 짖고 울부짖는다. 하지만 아직 아무도 달리기 시작하지 않았다. 모두가 당신을 쳐다보고 있다.
 		<<else>>
 			무리 구성원들은 누가 사냥을 이끌지를 두고 으르렁거리며 서로 물어뜯는다.
@@ -85,13 +87,13 @@
 		<<else>>
 			<<bHe>> 떠나기 전에 당신의 임신한 배를 핥는다.
 		<</if>>
-	<<elseif $wolfpackleader is 1 and (statusCheck("Black Wolf").love lt 125 or $wolfpackharmony lt 18)>>
+	<<elseif $wolfPack.standing.pcLeadsPack and (C.npc["Black Wolf"].love lt 125 or $wolfPack.mood.harmony lt 18)>>
 		<<if $monster is 1>>
 			"우두머리가 사냥 이끌어야 한다."
 		<<else>>
 			<<bHe>> 못마땅해 보이지만, 그럼에도 당신의 결정에 따른다.
 		<</if>>
-		<<if $wolfpackharmony lt 18>>
+		<<if $wolfPack.mood.harmony lt 18>>
 			<<npcincr "Black Wolf" love -1>><<llove>>
 		<</if>>
 	<<else>>
@@ -106,9 +108,9 @@
 	<br><br>
 	<<bHe>>【은는】 어린 <<wolf_cave_plural>>【와과】 당신을 남겨두고, 나무 사이로 떠나는 무리를 이끌기 위해 뛰쳐나간다.
 	<<endevent>>
-<<elseif $blackWolfNotHunting>>
+<<elseif $blackWolf.hunt.stayedAtCave>>
 	무리는 당신과 검은 늑대를 어린 <<wolf_cave_plural>>【와과】 함께 남겨두고 나무 사이로 떠난다.
-	<<if $wolfpackleader gte 1>>
+	<<if $wolfPack.standing.pcLeadsPack>>
 		<<npc "Black Wolf">>
 		<<if $monster is 1>>
 			<br><br>
@@ -122,7 +124,7 @@
 <br><br>
 
 
-<<if $wolfpackferocity gte 15 and $rng gte 91>>
+<<if $wolfPack.mood.ferocity gte 15 and $rng gte 91>>
 	<<link [[다음|Wolf Cave Bear]]>><</link>>
 <<else>>
 	<<destinationwolfcave>>
@@ -132,7 +134,7 @@
 <<location "forest">><<effects>>
 당신은 강가를 따라 무리와 함께 달린다. 부드러운 풀밭에 다다른다. <<wolf_cave_plural>> 중 몇몇이 휴식을 위해 눕는다.
 <br><br>
-<<if $wolfpackleader gte 1>>
+<<if $wolfPack.standing.pcLeadsPack>>
 	<<link [[휴식한다 (1:00)|Wolf River Rest]]>><<tiredness -12>><</link>>
 	<br>
 	<<link [[쉴 시간 없다|Wolf River Rouse]]>><</link>>
@@ -178,9 +180,9 @@
 	당신은 둘 다 알아보지 못한다.
 <</if>>
 <br><br>
-<<foodstufficon "wolfshroom">><<link [[붉은 버섯을 줍는다|Wolf Cliff2]]>><<set $wolfpackshroom to "red">><</link>>
+<<foodstufficon "wolfshroom">><<link [[붉은 버섯을 줍는다|Wolf Cliff2]]>><<set $blackWolf.hunt.mushroomPcCarries to "red">><</link>>
 <br>
-<<icon "tending/mushroom-aphrodisiac.png">><<link [[분홍 버섯을 줍는다|Wolf Cliff2]]>><<set $wolfpackshroom to "pink">><<arousal 600>><</link>><<garousal>>
+<<icon "tending/mushroom-aphrodisiac.png">><<link [[분홍 버섯을 줍는다|Wolf Cliff2]]>><<set $blackWolf.hunt.mushroomPcCarries to "pink">><<arousal 600>><</link>><<garousal>>
 <br>
 <<refuseicon>><<link [[그냥 둔다|Wolf Cliff2]]>><</link>>
 <br>
@@ -219,14 +221,14 @@
 <<if $athleticsSuccess>>
 	사슴들은 당신을 위해 속도를 늦추지 않지만, <span class="green">당신은 따라잡을 수 있다.</span> 당신은 곧 공터에 도착한다. 반대편에는 홀로 있는 사슴 한 마리가 서 있다. 사슴은 무리를 보자 풀을 뜯는 것을 멈추고 겁에 질려 달아나기 시작한다.
 	<br><br>
-	<<if 20 + $wolfpackharmony + $wolfpackferocity gte $rng>>
+	<<if 20 + $wolfPack.mood.harmony + $wolfPack.mood.ferocity gte $rng>>
 		사슴은 숲속을 뛰어다니며 나무 사이를 헤치고 시야에서 사라진다. 검은 늑대가 무리에서 이탈해 그 뒤를 쫓는다. 당신이 또 다른 공터로 들어서자, 검은 늑대가 <<bhis>> 사냥감 위에 의기양양하게 서 있는 것을 발견한다.
 		<br><br>
 		<<if random(1,5) is 1>>
 			<<endevent>><<beastNEWinit 1 wolf>><<saveNPC 0 rival_wolf>>
 			무리가 사냥감 주위로 모여들지만, 포식을 시작하기도 전에 무언가가 그들을 멈춰 세운다. 다른 무리가 당신 앞에 모습을 드러낸다. 이빨을 드러낸 채, 그들은 위협적인 자세로 다가온다.
 			<br><br>
-			<<if $wolfpackleader is 1>>
+			<<if $wolfPack.standing.pcLeadsPack>>
 				그들의 우두머리인 더 큰 <<beasttype>>【은는】 <<bhis>> 시선을 당신에게 고정하고 있다.
 				<<if $monster is 1>>
 					"네가 우두머리?" <<bhe>>【이가】 으르렁거린다. "무리 물러서라! 사냥감 지금 내놔!"
@@ -248,7 +250,7 @@
 				<<link [[우두머리와 싸운다|Wolf Rival Challenge]]>><</link>>
 				<br>
 				<<if hasSexStat("deviancy", 2)>>
-					<<link [[무리에게 자신을 바친다|Wolf Rival Offer]]>><</link>><<deviant2>>
+					<<link [[무리에게 자신을 바친다|Wolf Rival Offer]]>><</link>><<deviancyLabel 2>>
 					<br>
 				<</if>>
 				<<link [[후퇴한다|Wolf Rival Retreat]]>><</link>>
@@ -267,7 +269,7 @@
 				<br><br>
 				<<if hasSexStat("deviancy", 2)>>
 					<<endevent>><<loadNPC 0 rival_wolf>>
-					<<link [[무리에게 자신을 바친다|Wolf Rival Offer]]>><</link>><<deviant2>>
+					<<link [[무리에게 자신을 바친다|Wolf Rival Offer]]>><</link>><<deviancyLabel 2>>
 					<br>
 				<</if>>
 				<<link [[도망친다|Wolf Rival Flee]]>><</link>><<athleticsdifficulty 1 1000>>
@@ -323,7 +325,7 @@
 	무리의 마지막이 도착하기 전에, <<beasttype 0>>【이가】 사체를 뛰어넘어 언덕 아래로, 검은 늑대를 향해 똑바로 돌진한다.
 	<br><br>
 
-	<<if $wolfpackharmony + $wolfpackferocity + 20 gte $rng>>
+	<<if $wolfPack.mood.harmony + $wolfPack.mood.ferocity + 20 gte $rng>>
 		검은 늑대는 <<bhis 1>> 자리를 지킨다. 공격자는 방향을 틀어 숲속으로 달아난다.
 		<br><br>
 
@@ -383,7 +385,7 @@
 		<br><br>
 
 		<<set $skulduggerydifficulty to 400>>
-		<<link [[그들의 주의를 끈다|Wolf Hunters Distract]]>><<set $phase to 0>><</link>><<skulduggerydifficulty>><<exhibitionist5>>
+		<<link [[그들의 주의를 끈다|Wolf Hunters Distract]]>><<set $phase to 0>><</link>><<skulduggerydifficulty>><<exhibitionismLabel 5>>
 		<br>
 	<<else>>
 		다른 사람들과 마주하니 당신의 <<lewdness>> 상태가 더 의식된다. 그들에게 당신을 보이게 할 수는 없다.
@@ -395,7 +397,7 @@
 		<br><br>
 
 		<<set $skulduggerydifficulty to 600>>
-		<<link [[그들의 주의를 끈다|Wolf Hunters Distract]]>><<set $phase to 1>><</link>><<skulduggerydifficulty>><<exhibitionist3>>
+		<<link [[그들의 주의를 끈다|Wolf Hunters Distract]]>><<set $phase to 1>><</link>><<skulduggerydifficulty>><<exhibitionismLabel 3>>
 		<br>
 	<<else>>
 		다른 사람들과 마주하니 당신의 <<lewdness>> 상태가 더 의식된다. 그들에게 당신을 보이게 할 수는 없다.
@@ -415,15 +417,15 @@
 :: Wolf Deer2
 <<location "forest">><<effects>>
 <<npc "Black Wolf">>
-<<if $phase is 0>><<set $wolfpackshroom to "none">>
+<<if $phase is 0>><<set $blackWolf.hunt.mushroomPcCarries to "none">>
 	<<wearProp "wolfshroom">>
 	당신은 붉은 버섯을 부수어 검은 늑대의 먹이에 뿌린다. <<bHe>>【이가】 당신을 발견하고 으르렁거리지만, 당신이 아무것도 가져가지 않는 것을 보고는 누그러진다. <<bHe>>【은는】 <<bhis>> 자리로 돌아가 계속 먹는다. 몇 시간 동안 <<bhe>>【은는】 점점 더 영역 의식이 강해져, 사슴에게 다가오는 다른 <<wolf_cave_plural>> 무리를 쏘아본다.
 	<<gferocity>>
 	<br><br>
-<<elseif $phase is 1>><<set $wolfpackshroom to "none">>
+<<elseif $phase is 1>><<set $blackWolf.hunt.mushroomPcCarries to "none">>
 	<<wearProp "pinkshroom">>
 	당신은 분홍 버섯을 부수어 검은 늑대의 먹이에 뿌린다. <<bHe>>【이가】 당신을 발견하고 으르렁거리지만, 당신이 아무것도 가져가지 않는 것을 보고는 누그러진다. <<bHe>>【은는】 <<bhis>> 자리로 돌아가 계속 먹는다. 몇 시간 동안 <<bhe>>【은는】 무기력해진다. 다른 <<wolf_cave_plural>> 무리는 이를 눈치채고 평소에는 허락되지 않았을 사슴 부위를 노린다.
-	<<lferocity>><<set $wolfpackpoisoned to 1>>
+	<<lferocity>><<set $blackWolf.poisonedByPinkMushroom to true>>
 	<br><br>
 <</if>>
 <<endevent>><<beastNEWinit 1 wolf>>
@@ -431,7 +433,7 @@
 <br><br>
 <<endevent>>
 
-<<set $huntstate to "success">>
+<<set $wolfPack.hunt.stage to "success">>
 <<wolfhuntevents>>
 
 :: Wolf Hunters Attack
@@ -440,7 +442,7 @@
 무리는 야영지 주위에 자리를 잡고, 사방에서 돌진한다!
 <br><br>
 
-<<if $wolfpackharmony + $wolfpackferocity - 20 gte $rng>>
+<<if $wolfPack.mood.harmony + $wolfPack.mood.ferocity - 20 gte $rng>>
 
 	사냥꾼들은 재빨리 반응하지만, 충분히 빠르지는 못하다. <<person1>><<person>>【이가】 앉아 있던 자리에 둔 <<his>> 총에 손을 뻗지만, 너무 늦었다. 검은 늑대가 달려들어 <<his>> 팔을 붙잡는다.
 	<br><br>
@@ -477,14 +479,14 @@
 <<generate1>><<generate2>><<generate3>>
 <<if $phase is 0>>
 	<<flaunting>> 당신은 나무들 사이의 안전한 곳에서 알몸으로 나온다. 등 뒤 어딘가에서 무리 동료 중 하나가 낑낑거리는 소리가 들리지만, 당신은 멈추지 않는다. 이제 사냥꾼들이 더 선명하게 보이고, 당신은 그들 한가운데로 똑바로 걸어 들어간다.
-	<<exhibitionism5>>
+	<<exhibitionismMessage 5>>
 
 	그들은 당신을 보고 입을 떡 벌린다. 가장 가까이 있던 <<person1>><<person>>【이가】 먼저 입을 연다. "이런, 숲의 님프가 아니신가. 우리 몸 좀 덥혀주러 오셨나 보네." <<He>>【이가】 일어서자, 다른 이들도 따라 일어선다.
 	<br><br>
 
 <<elseif $phase is 1>>
 	<<flaunting>> 당신은 그렇게 노출된 상태임에도 불구하고, 나무들 사이의 안전한 곳에서 모습을 드러낸다. 등 뒤 어딘가에서 무리 동료 중 하나가 낑낑거리는 소리가 들리지만, 당신은 멈추지 않는다. 이제 사냥꾼들이 더 선명하게 보이고, 당신은 그들 한가운데로 똑바로 걸어 들어간다.
-	<<exhibitionism3>>
+	<<exhibitionismMessage 3>>
 
 	그들은 당신을 보고 입을 떡 벌린다. 가장 가까이 있던 <<person1>><<person>>【이가】 먼저 입을 연다. "옷을 제대로 챙겨 입는 걸 잊었나 보네." <<He>>【이가】 일어서자, 다른 이들도 따라 일어선다.
 	<br><br>
@@ -566,7 +568,6 @@
 
 :: Wolf Hunters Valuables
 <<location "forest">><<effects>>
-<<set $wolfpackrob to 1>>
 <<speechresolve>>
 
 <<if (_speechAttitudeResolved is "meek" or _speechAttitudeResolved is "shy")>>
@@ -605,7 +606,7 @@
 <<stress -12>><<lstress>>
 <br><br>
 
-<<if $wolfpackspray isnot 1>><<set $wolfpackspray to 1>>
+<<if !$wolfPack.hunt.tookSprayCharge>><<set $wolfPack.hunt.tookSprayCharge to true>>
 	<<wearProp "pepper spray">>
 	당신은 그들의 물건 속에서 이상한 원통을 발견한다. 후추 스프레이 충전기처럼 보이지만, 바닥에 컴퓨터 칩이 노출되어 있다. 당신은 그것을 집어넣는다.
 	<<gspraymax>><<set $spraymax += 1>><<spray 5>>
@@ -652,8 +653,8 @@
 <<stress -12>><<lstress>>
 <br><br>
 
-<<if $wolfpackspray isnot 1>>
-	<<set $wolfpackspray to 1>>
+<<if !$wolfPack.hunt.tookSprayCharge>>
+	<<set $wolfPack.hunt.tookSprayCharge to true>>
 	<<wearProp "pepper spray">>
 	당신은 그들의 물건 속에서 이상한 원통을 발견한다. 후추 스프레이 충전기처럼 보이지만, 바닥에 컴퓨터 칩이 노출되어 있다. 당신은 그것을 집어넣는다.
 	<<gspraymax>><<set $spraymax += 1>><<spray 5>>
@@ -754,7 +755,7 @@
 무리가 동굴로 살금살금 다가간다. <<beasttype 0>>의 눈이 뜨이고, 무리는 <<bhim 0>>에게 달려든다.
 <br><br>
 
-<<if $wolfpackharmony + $wolfpackferocity + 20 gte $rng>>
+<<if $wolfPack.mood.harmony + $wolfPack.mood.ferocity + 20 gte $rng>>
 
 	<<beasttype 0>>【은는】 일어서려 하지만, 너무 늦었다. 여러 개의 턱이 <<bhis 0>> 몸에 단단히 박힌다. <<bHe 0>>【은는】 고통에 울부짖으며 공격자들을 후려치지만, 그들은 안전하게 뒤로 물러난다.
 	<br><br>
@@ -997,7 +998,7 @@
 	검은 늑대가 하울링하고, 당신과 무리가 함께한다. 숲은 당신의 승리의 노래로 메아리친다. <<stress -12>><<trauma -6>><<llstress>><<ltrauma>><<gharmony>><<gferocity>>
 	<br><br>
 
-	<<if $wolfpackharmony gte $wolfpackferocity>>
+	<<if $wolfPack.mood.harmony gte $wolfPack.mood.ferocity>>
 		검은 늑대가 당신의 옆구리를 툭 친다.
 		<<if $monster is 1>>
 			"좋은 지도자, 강하게 행동한다." <<bhe>>【이가】 말한다. "위대한 지도자, 힘을 증명한다. 무리는 <<ppackbrother>>【을를】 둬서 운이 좋다."
@@ -1011,7 +1012,7 @@
 		<</if>>
 	<</if>>
 <<else>>
-	<<if $wolfpackharmony gte $wolfpackferocity>>
+	<<if $wolfPack.mood.harmony gte $wolfPack.mood.ferocity>>
 		검은 늑대가 당신에게 부드럽게 코를 비빈다.
 		<<if $monster is 1>>
 			"지도자, 용감하게 싸웠다." <<bhe>>【이가】 말한다. "하지만 무리는 힘을 존중한다. 무리가 따르게 하려면 지도자는 강해야 한다."
@@ -1151,9 +1152,9 @@
 
 당신은 몇 분 동안 그 자리에 머물며 숨을 고르고, 떨리는 다리에 억지로 힘을 되찾는다. 마침내 무리가 사슴 근처에 남기고 간 발자국 흔적을 발견하고, 비교적 안전한 동굴까지 쭉 따라간다.<<gharmony>><<lferocity>>
 <br><br>
-<<set $huntstate to "finished">>
-<<if $wolfstate is "hunt">>
-	<<set $wolfstate to "cave">>
+<<set $wolfPack.hunt.stage to "finished">>
+<<if $wolfPack.hunt.packLocation is "hunt">>
+	<<set $wolfPack.hunt.packLocation to "cave">>
 <</if>>
 
 <<link [[다음|Wolf Cave Clearing]]>><</link>>
@@ -1252,21 +1253,21 @@
 	<<link [[앞질러 달려본다 (0:30)|Wolf Cave Hunt Outrun]]>><<set $phase to 0>><</link>><<athleticsdifficulty 600 1200>>
 <<else>>
 	<<if (_speechAttitudeResolved is "meek" or _speechAttitudeResolved is "shy")>>
-		선두에 서고 싶지 않아서, 당신은 고개를 숙이고 다른 누군가가 이끌어주기를 기다린다.<<if $wolfpackleader gte 1>> 등 뒤에서 검은 늑대가 으르렁거리는 소리가 들린다.<</if>>
+		선두에 서고 싶지 않아서, 당신은 고개를 숙이고 다른 누군가가 이끌어주기를 기다린다.<<if $wolfPack.standing.pcLeadsPack>> 등 뒤에서 검은 늑대가 으르렁거리는 소리가 들린다.<</if>>
 	<<elseif _speechAttitudeResolved is "polite">>
-		당신은 뒤로 물러나 다른 누군가가 지휘를 맡게 한다. 직접 앞장서겠다고 고집하기보다 무리의 질서를 지키는 편이 낫다고 판단한 것이다.<<if $wolfpackleader gte 1>> 검은 늑대의 불쾌한 으르렁 소리가 등 뒤에서 들려온다.<</if>>
+		당신은 뒤로 물러나 다른 누군가가 지휘를 맡게 한다. 직접 앞장서겠다고 고집하기보다 무리의 질서를 지키는 편이 낫다고 판단한 것이다.<<if $wolfPack.standing.pcLeadsPack>> 검은 늑대의 불쾌한 으르렁 소리가 등 뒤에서 들려온다.<</if>>
 	<<elseif _speechAttitudeResolved is "docile">>
-		당신은 선두에 도전하는 대신 물러나, 더 강한 늑대들이 앞서 가게 둔다.<<if $wolfpackleader gte 1>> 당신이 주저하는 것을 보고 검은 늑대가 으르렁거린다.<</if>>
+		당신은 선두에 도전하는 대신 물러나, 더 강한 늑대들이 앞서 가게 둔다.<<if $wolfPack.standing.pcLeadsPack>> 당신이 주저하는 것을 보고 검은 늑대가 으르렁거린다.<</if>>
 	<<elseif _speechAttitudeResolved is "flamboyant">>
-		당신은 과시하듯 작게 어깨를 으쓱하며 선두를 다른 이에게 넘기고 다른 늑대들 뒤에 선다.<<if $wolfpackleader gte 1>> 검은 늑대가 날카롭고 언짢은 으르렁으로 답한다.<</if>>
+		당신은 과시하듯 작게 어깨를 으쓱하며 선두를 다른 이에게 넘기고 다른 늑대들 뒤에 선다.<<if $wolfPack.standing.pcLeadsPack>> 검은 늑대가 날카롭고 언짢은 으르렁으로 답한다.<</if>>
 	<<elseif _speechAttitudeResolved is "bratty">>
-		당신은 일부러 선두를 거부하고 다른 누군가가 먼저 달려들기를 기다린다.<<if $wolfpackleader gte 1>> 검은 늑대가 등 뒤에서 으르렁거리는데, 분명 탐탁지 않아 하는 눈치다.<</if>>
+		당신은 일부러 선두를 거부하고 다른 누군가가 먼저 달려들기를 기다린다.<<if $wolfPack.standing.pcLeadsPack>> 검은 늑대가 등 뒤에서 으르렁거리는데, 분명 탐탁지 않아 하는 눈치다.<</if>>
 	<<elseif _speechAttitudeResolved is "cruel">>
-		당신은 위험이 애쓸 가치가 없다고 판단하고, 대신 다른 늑대가 선두를 두고 아등바등하게 둔다.<<if $wolfpackleader gte 1>> 검은 늑대의 으르렁 소리는 <<bhe>>【이가】 그것을 실패로 여긴다는 점을 분명히 한다.<</if>>
+		당신은 위험이 애쓸 가치가 없다고 판단하고, 대신 다른 늑대가 선두를 두고 아등바등하게 둔다.<<if $wolfPack.standing.pcLeadsPack>> 검은 늑대의 으르렁 소리는 <<bhe>>【이가】 그것을 실패로 여긴다는 점을 분명히 한다.<</if>>
 	<<elseif _speechAttitudeResolved is "confident">>
-		당신은 무리의 분위기를 가늠해 보고, 굳이 밀어붙이지 않고 다른 늑대가 선두를 맡게 하기로 한다.<<if $wolfpackleader gte 1>> 그런데도 검은 늑대는 등 뒤에서 짜증스럽게 으르렁거린다.<</if>>
+		당신은 무리의 분위기를 가늠해 보고, 굳이 밀어붙이지 않고 다른 늑대가 선두를 맡게 하기로 한다.<<if $wolfPack.standing.pcLeadsPack>> 그런데도 검은 늑대는 등 뒤에서 짜증스럽게 으르렁거린다.<</if>>
 	<<else>>
-		선두에 서고 싶지 않아서, 당신은 고개를 숙이고 다른 누군가가 이끌어주기를 기다린다.<<if $wolfpackleader gte 1>> 등 뒤에서 검은 늑대가 으르렁거리는 소리가 들린다.<</if>>
+		선두에 서고 싶지 않아서, 당신은 고개를 숙이고 다른 누군가가 이끌어주기를 기다린다.<<if $wolfPack.standing.pcLeadsPack>> 등 뒤에서 검은 늑대가 으르렁거리는 소리가 들린다.<</if>>
 	<</if>>
 	<br><br>
 	마침내, 더 큰 늑대가 지휘를 맡자 사냥이 시작된다.
@@ -1380,7 +1381,7 @@
 	당신 역시 배가 고파 눈을 돌린다. 눈에 들어온 것은 낮은 사과나무, 잘 익어 맛있는 열매가 달려있다.
 	<<endevent>>
 
-	<<set $huntstate to "success">>
+	<<set $wolfPack.hunt.stage to "success">>
 	<<wolfhuntevents>>
 <<else>>
 	계속 달린 탓에 팔다리가 뻐근하고 아프다. 고통이 너무 심해 깊이 느껴지고, 다리에 경련이 퍼지기 시작한다. 통나무를 굴려내기 전에 땅에 쓰러진다.
@@ -1390,7 +1391,7 @@
 	무리는 실망하고 배고파하며 낑낑거리고 울부짖는다. 그들은 여전히 음식을 필사적으로 찾아 곧 당신을 내버려 둔다. 당신은 검은 늑대가 먹을 작은 토끼를 잡아 충분히 잘 먹는다.
 	<br><br>
 
-	<<set $huntstate to "failure">>
+	<<set $wolfPack.hunt.stage to "failure">>
 	<<wolfhuntevents>>
 <</if>>
 
@@ -1399,7 +1400,7 @@
 
 싸움에 뛰어들고 싶지 않아, 당신은 더 쉬운 먹이를 찾아 무리에서 슬쩍 빠져나온다. 몇 미터 떨어진 곳에서 낮은 사과나무가 잘 익은 열매로 가지를 늘어뜨리고 있고, 먹이를 찾는 동안 사냥꾼의 덫에 걸린 토끼도 눈에 띈다.
 <br><br>
-<<if $wolfpackharmony + $wolfpackferocity gte $rng>>
+<<if $wolfPack.mood.harmony + $wolfPack.mood.ferocity gte $rng>>
 	사슴은 마지막 탈출을 시도하며, 당신을 뛰어넘어 통나무를 향해 달려가지만, <span class="green">도착하기 전에 <<wolf_cave_singular>> 한 마리에게 덮쳐진다.</span>
 	<br><br>
 	무리는 흥분하여 울부짖는다. 큰 사냥감이었고, 오늘 밤 모두 배불리 먹을 것이다.
@@ -1407,12 +1408,12 @@
 	당신 역시 배가 고파 눈을 돌린다. 눈에 들어온 것은 낮은 사과나무, 잘 익어 맛있는 열매가 달려있다.
 	<<endevent>>
 
-	<<set $huntstate to "success">>
+	<<set $wolfPack.hunt.stage to "success">>
 	<<wolfhuntevents>>
 <<else>>
 	사슴은 마지막 탈출을 시도하며, 당신을 뛰어넘어 통나무 위로 올라선다. <<wolf_cave_singular>> 한 마리가 뒤따르려 하지만, 사슴이 반대편에 도착하는 순간 쓰러진 나무가 반으로 부러진다.
 	<br><br>
-	<<if $wolfpackleader gte 1>>
+	<<if $wolfPack.standing.pcLeadsPack>>
 		무리 구성원들이 당신에게 등을 돌리고, 으르렁거리며 피부를 물어뜯는다. 일부 나이 든 <<wolf_cave_plural>>은 당신이 거기 서서 아무것도 하지 않은 것을 꾸짖는다.
 		"<<print ["우두머리가 정말 자격이 있는가?", "무리원이 약하다."][random(0,1)]>>"
 		<br><br>
@@ -1420,6 +1421,6 @@
 	그들은 여전히 음식을 필사적으로 찾아 곧 당신을 내버려 둔다. 당신은 검은 늑대가 먹을 작은 토끼를 잡아 충분히 잘 먹는다.
 	<<endevent>>
 
-	<<set $huntstate to "failure">>
+	<<set $wolfPack.hunt.stage to "failure">>
 	<<wolfhuntevents>>
 <</if>>

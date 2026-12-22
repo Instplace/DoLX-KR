@@ -1,3 +1,4 @@
+
 :: Widgets Tending [widget]
 <<widget "plots_init">>
 	<!--
@@ -108,7 +109,7 @@
 	관리 스킬이 높을수록 개간 시간이 줄어든다.
 	<br><br>
 
-	<<if _location is "garden" and $robin.autoWater and C.npc.Robin.trauma < 50 and ["orphanage", "garden", "bath"].includes(getRobinLocation()) and Time.hour is 16 and between(Time.minute, 30, 59) and orphanagePlotsPlanted() and !orphanagePlotsWatered() and Weather.precipitation !== "rain" and (Weather.precipitation !== "snow" or V.alex_greenhouse >= 3)>>
+	<<if _location is "garden" and $robin.orphanage.watersGarden and C.npc.Robin.trauma < 50 and ["orphanage", "garden", "bath"].includes(getRobinLocation()) and Time.hour is 16 and between(Time.minute, 30, 59) and orphanagePlotsPlanted() and !orphanagePlotsWatered() and Weather.precipitation !== "rain" and (Weather.precipitation !== "snow" or V.alex_greenhouse >= 3)>>
 		<<if $robin.waterTogether>>
 			<span class="green">로빈이 물뿌리개를 들고 이곳에서 당신과 함께 물을 주려고 기다리고 있다.</span>
 			<br><br>
@@ -129,6 +130,11 @@
 		});
 	})>>
 	<<set _blockedSeeds to $plants_known.filter(type => setup.foodstuff[type]?.tending && !_readyBeds.some(bed => _seedsByBed[bed].includes(type)))>>
+
+	<<if _readyBeds.length gte 1 and $plants_known.length gt _brokenSeeds.length>>
+		<<link "<span class='collapse-all-dropdowns-label'>모두 접기</span><span class='expand-all-dropdowns-label'>모두 펼치기</span>">><<run toggleAllDropdowns()>><</link>>
+		<br><br>
+	<</if>>
 
 	<<set $_i to 0>>
 
@@ -152,17 +158,17 @@
 
 			<<set _harvestMult to 1>>
 			<<if $location is "alex_farm">>
-				<<if $farm.tractor gte 3>>
+				<<if $alexFarm.tractor gte 3>>
 					<<set _harvestMult to 0.7>>
 					<<set _tractor to 0.25>>
-				<<elseif $farm.tractor gte 2>>
+				<<elseif $alexFarm.tractor gte 2>>
 					<<set _harvestMult to 0.8>>
 					<<set _tractor to 0.5>>
-				<<elseif $farm.tractor gte 1>>
+				<<elseif $alexFarm.tractor gte 1>>
 					<<set _harvestMult to 0.9>>
 					<<set _tractor to 1>>
 				<</if>>
-				<<if $farm.tractorharvester is true and $farm.tractor gte 1>>
+				<<if $alexFarm.tractorharvester is true and $alexFarm.tractor gte 1>>
 					<<set _harvestMult *= (0.5 * _tractor)>>
 				<</if>>
 			<</if>>
@@ -208,9 +214,11 @@
 						<span class="blue">지금은 이곳에 심을 수 있는 씨앗이 없다.</span>
 						<br>
 					<<else>>
-						<details class="journal">
-							<summary class="journal">씨앗 심기 (<<= _seedsByBed[_plantbed.bed].length>>개 가능)</summary>
-							<<tendingPlantSeedsOptions _location _plantbed `_seedsByBed[_plantbed.bed]`>>
+						<details class="journal" open @data-dropdown-id="_location + 'PlantSeeds' + $_i">
+							<summary class="journal link-internal"><span class="numbered-label-text">씨앗 심기 (<<= _seedsByBed[_plantbed.bed].length>>개 가능)</span></summary>
+							<div class="px-2 py-1">
+								<<tendingPlantSeedsOptions _location _plantbed `_seedsByBed[_plantbed.bed]`>>
+							</div>
 						</details>
 					<</if>>
 				<<else>>
@@ -244,7 +252,7 @@
 		<<run _plotsToWater.forEach(plot => _totalTimeToWater += setup.tending.wateringTimes[plot.size])>>
 		<<set $_time to getTimeString(_totalTimeToWater)>>
 
-		<<if $farm_attack_timer is 0>>
+		<<if $alexFarm.assault.daysUntilNext is 0>>
 			<<set $_hoursUntilAttack to (24 - Time.hour)>>
 		<</if>>
 		<<if $location is "alex_farm" and _plotsToWater.length gte $_hoursUntilAttack>>
@@ -267,9 +275,14 @@
 			<br>
 		<</for>>
 		<<if _blockedSeeds.length gte 1>>
-			<details class="journal">
-				<summary class="journal">심을 수 없는 씨앗 (<<= _blockedSeeds.length>>)</summary>
-				<<tendingUnplantableSeeds _readyBeds `_blockedSeeds`>>
+			<<if _water_needed gte 1>>
+				<br>
+			<</if>>
+			<details class="journal" open @data-dropdown-id="_location + 'UnplantableSeeds'">
+				<summary class="journal link-internal"><span class="numbered-label-text">심을 수 없는 씨앗 (<<= _blockedSeeds.length>>)</span></summary>
+				<div class="px-2 py-1">
+					<<tendingUnplantableSeeds _readyBeds `_blockedSeeds`>>
+				</div>
 			</details>
 			<br>
 		<</if>>
@@ -334,24 +347,24 @@
 	<<set _seedList to _args[2]>>
 
 	<<switch _location>>
-		<<case "farm">> <<set _irrigation to ($farm.irrigation ? $farm.irrigation : 0)>>
-		<<case "garden">> <<set _irrigation to ($farm and $farm.greenhouse ? _plantbed.length : 0)>>
+		<<case "farm">> <<set _irrigation to ($alexFarm.upgrades.irrigatedFields ? $alexFarm.upgrades.irrigatedFields : 0)>>
+		<<case "garden">> <<set _irrigation to ($alexFarm and $alexFarm.greenhouse ? _plantbed.length : 0)>>
 		<<default>> <<set _irrigation to 0>>
 	<</switch>>
 
 	<<set _plantMult to 1>>
 	<<if $location is "alex_farm">>
-		<<if $farm.tractor gte 3>>
+		<<if $alexFarm.tractor gte 3>>
 			<<set _plantMult to 0.7>>
 			<<set _tractor to 0.25>>
-		<<elseif $farm.tractor gte 2>>
+		<<elseif $alexFarm.tractor gte 2>>
 			<<set _plantMult to 0.8>>
 			<<set _tractor to 0.5>>
-		<<elseif $farm.tractor gte 1>>
+		<<elseif $alexFarm.tractor gte 1>>
 			<<set _plantMult to 0.9>>
 			<<set _tractor to 1>>
 		<</if>>
-		<<if $farm.tractorseeddrill is true and $farm.tractor gte 1>>
+		<<if $alexFarm.tractorseeddrill is true and $alexFarm.tractor gte 1>>
 			<<set _plantMult *= (0.5 * _tractor)>>
 		<</if>>
 	<</if>>
@@ -451,20 +464,20 @@
 	<</if>>
 
 	<<if $location is "alex_farm">>
-		<<if $farm.tractor gte 1>>
+		<<if $alexFarm.tractor gte 1>>
 			<<set _baseTiredness = Math.round(_baseTiredness * 0.8)>>
 		<</if>>
-		<<if $farm.tractor gte 3>>
+		<<if $alexFarm.tractor gte 3>>
 			<<set _baseTime = Math.round(_baseTime * 0.7)>>
 			<<set _tractor = 0.25>>
-		<<elseif $farm.tractor gte 2>>
+		<<elseif $alexFarm.tractor gte 2>>
 			<<set _baseTime = Math.round(_baseTime * 0.8)>>
 			<<set _tractor = 0.5>>
-		<<elseif $farm.tractor gte 1>>
+		<<elseif $alexFarm.tractor gte 1>>
 			<<set _baseTime = Math.round(_baseTime * 0.9)>>
 			<<set _tractor = 1>>
 		<</if>>
-		<<if $farm.tractorplough is true and $farm.tractor gte 1>>
+		<<if $alexFarm.tractorplough is true and $alexFarm.tractor gte 1>>
 			<<set _baseTime = Math.round(_baseTime * (0.5 * _tractor))>>
 			<<set _baseTiredness = Math.round(_baseTiredness * (0.5 * _tractor))>>
 		<</if>>
@@ -472,7 +485,7 @@
 
 	<<set _timeString to getTimeString(_baseTime)>>
 
-	<<if $farm_attack_timer is 0>>
+	<<if $alexFarm.assault.daysUntilNext is 0>>
 		<<set $_timeUntilAttack to ((23 - Time.hour) * 60) + (60 - Time.minute)>>
 	<</if>>
 	<<if pcAreArmsBound("both")>>
@@ -593,28 +606,28 @@
 		<</if>>
 		<br>
 	<<elseif $location is "home" and orphanagePlotsPlanted() and ["orphanage", "garden", "bath", "sleep"].includes(getRobinLocation())>>
-		<<if $robin.autoWater and C.npc.Robin.trauma gte 50 and ((Time.hour gte 16 and Time.minute gte 30) or Time.hour gte 17) and !orphanagePlotsWatered()>>
+		<<if $robin.orphanage.watersGarden and C.npc.Robin.trauma gte 50 and ((Time.hour gte 16 and Time.minute gte 30) or Time.hour gte 17) and !orphanagePlotsWatered()>>
 			<span class="red">로빈은 트라우마가 너무 심해 당신을 위해 정원에 물을 줄 수 없다.</span>
-			<<set $robin.autoWater to false>><<set $robin.waterTogether to false>>
+			<<set $robin.orphanage.watersGarden to false>><<set $robin.waterTogether to false>>
 			<br>
 		<<elseif Weather.precipitation is "snow">>
 			<<if $alex_greenhouse gte 3>>
-				<<if $daily.robin.watered>>
-					<<if $daily.robin.watered is "together">>
+				<<if $daily.robin.whoWateredGarden>>
+					<<if $daily.robin.whoWateredGarden is "together">>
 						<span class="green">로빈과 함께 정원에 물을 주었다.</span>
-					<<elseif $daily.robin.watered is "alone">>
+					<<elseif $daily.robin.whoWateredGarden is "alone">>
 						<span class="green">로빈이 당신을 위해 정원에 물을 주었다.</span>
 					<</if>>
 				<</if>>
-			<<elseif $robin.autoWater and ((Time.hour gte 16 and Time.minute gte 30) or Time.hour gte 17) and !orphanagePlotsWatered()>>
+			<<elseif $robin.orphanage.watersGarden and ((Time.hour gte 16 and Time.minute gte 30) or Time.hour gte 17) and !orphanagePlotsWatered()>>
 				<span class="blue">로빈은 눈이 오는 동안 정원에 물을 주지 않는다.</span>
 			<</if>>
 			<br>
-		<<elseif $daily.robin.watered>>
-			<<if $daily.robin.watered is "together">>
+		<<elseif $daily.robin.whoWateredGarden>>
+			<<if $daily.robin.whoWateredGarden is "together">>
 				<span class="green">로빈과 함께 정원에 물을 주었다.</span>
 				<br>
-			<<elseif $daily.robin.watered is "alone">>
+			<<elseif $daily.robin.whoWateredGarden is "alone">>
 				<span class="green">로빈이 당신을 위해 정원에 물을 주었다.</span>
 				<br>
 			<</if>>
@@ -659,7 +672,7 @@
 		<<case 2>> <<set _tending_amount *= 1.2>>
 	<</switch>>
 	<<if !$backgroundTraits.includes("greenthumb") and $tending gte 1000 and $plants_known.length gte 16 and
-	($fertiliser.used gte 40 or ($fertiliser.used gte 25 and $farm_stage gte 6))>>
+	($fertiliser.used gte 40 or ($fertiliser.used gte 25 and $alexFarm.stage gte 6))>>
 		<<run $backgroundTraits.pushUnique("greenthumb")>>
 		<span class="gold">오랜 시간 흙을 만진 덕분에 식물을 돌보는 솜씨가 늘었다.</span>
 		<br>

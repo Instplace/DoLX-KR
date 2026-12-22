@@ -1,3 +1,4 @@
+
 :: FeatsUI [widget]
 <<widget "feats">>
 	<<updateFeats>>
@@ -179,7 +180,7 @@ Degrees of Lewdity를 플레이하며 다양한 임무를 완수함으로써 <sp
 						<</for>>
 					<</if>>
 					<<set _upgradeName to _upgradeNames[_upgradeNameID]>>
-					<<updateFeatsPointsMenu>>
+					<<replace #featsPointsMenu>><<featsPointsMenu>><</replace>>
 					<<updateFeatName>>
 				<</link>> |
 				<<link "다음">>
@@ -196,7 +197,7 @@ Degrees of Lewdity를 플레이하며 다양한 임무를 완수함으로써 <sp
 						<</for>>
 					<</if>>
 					<<set _upgradeName to _upgradeNames[_upgradeNameID]>>
-					<<updateFeatsPointsMenu>>
+					<<replace #featsPointsMenu>><<featsPointsMenu>><</replace>>
 					<<updateFeatName>>
 				<</link>>
 			</span>
@@ -220,54 +221,58 @@ Degrees of Lewdity를 플레이하며 다양한 임무를 완수함으로써 <sp
 			<<else>>
 				<<featsMenu _upgradeName>>
 			<</if>>
-			<<if $featsBoosts.pointsUsed isnot 0>>
-				<hr>
-				구매한 업적 부스트:
-				<ul>
-					<<for $_i to 0; $_i lt _allUpgradeNames.length; $_i++>>
-						<<if $featsBoosts.upgrades[_allUpgradeNames[$_i]] gt 0>>
-							<li>
-							<<switch _allUpgradeNames[$_i]>>
-								<<case "randomClothing">>
-									<<= (({"Either": "남녀 공용", "Male": "남성용", "Female": "여성용"})[$featsBoosts.clothingGender] || $featsBoosts.clothingGender)>> <<print $featsBoosts.name[_allUpgradeNames[$_i]]>>: <span class="gold"><<print $featsBoosts.upgrades[_allUpgradeNames[$_i]]>></span> <<pluralise $featsBoosts.upgrades[_allUpgradeNames[$_i]] "코인" "코인">>
-								<<case "specialClothing">>
-									특수 의류: <span class="gold"><<print $featsBoosts.upgrades[_allUpgradeNames[$_i]]>></span> <<pluralise $featsBoosts.upgrades[_allUpgradeNames[$_i]] "코인" "코인">>
-									<br>
-										<<foldout false "_unlockedSets">>
-											<span class="gold">해금된 세트</span>
-											<span class="descriptunlocked-hint">
-												<<= Object.keys($featsBoosts.specialClothesSets)
-												.filter(k => $featsBoosts.specialClothesSets[k])
-												.map(k => `${setup.specialClothesSets[k].text}: <span class="gold">${setup.specialClothesSets[k].featCost * ($featsBoosts.upgradeDetails.specialClothing.purchased >= 3 ? 2 : 1)}</span> 코인`)
-												.join("<br>")>>
-											</span>
-										<</foldout>>
-								<<case "xchangePremiumPills">>
-									X-체인지 프리미엄 알약: <span class="gold"><<print $featsBoosts.upgradeDetails[_allUpgradeNames[$_i]].purchased>></span> <<pluralise $featsBoosts.upgradeDetails[_allUpgradeNames[$_i]].purchased "팩" "팩">>
-								<<case "seeds">>
-									시작 씨앗: <span class="gold"><<print $featsBoosts.upgrades[_upgradeNames[$_i]]>></span> <<pluralise $featsBoosts.upgrades[_upgradeNames[$_i]] "코인" "코인">>
-									<br>
-										<<foldout false "_unlockedSeed">>
-											<span class="gold">해금된 씨앗</span>
-											<span class="descriptunlocked-hint">
-												<<= Object.keys($featsBoosts.seeds)
-												.filter(k => $featsBoosts.seeds[k])
-												.map(k => `${setup.foodstuff[k].name}: <span class="gold">${setup.foodstuff[k].tending.featCost}</span> 코인`)
-												.join("<br>")>>
-											</span>
-										<</foldout>>
-								<<default>>
-									<<= $featsBoosts.name[_allUpgradeNames[$_i]]>>: <span class="gold"><<print $featsBoosts.upgrades[_allUpgradeNames[$_i]]>></span> <<pluralise $featsBoosts.upgrades[_allUpgradeNames[$_i]] "코인" "코인">>
-							<</switch>>
-							</li>
-						<</if>>
-					<</for>>
-				</ul>
-				<<set _pointsRemaining to $feats.allSaves.points - $featsBoosts.pointsUsed>>
-				당신에게는 업적 부스트에 사용할 수 있는 <span class="green"><<print _pointsRemaining>> <<pluralise _pointsRemaining "브렐 코인" "브렐 코인">></span>【이가】 남아 있습니다.
-			<</if>>
+			<div id="featsPurchasedBoosts"><<featsPurchasedBoosts>></div>
 		</div>
 	</div>
+<</widget>>
+
+<<widget "featsPurchasedBoosts">>
+	<<if $featsBoosts.pointsUsed isnot 0>>
+		<hr>
+		구매한 업적 부스트:
+		<ul>
+			<<for $_i to 0; $_i lt _allUpgradeNames.length; $_i++>>
+				<<if $featsBoosts.upgrades[_allUpgradeNames[$_i]] gt 0>>
+					<li>
+					<<switch _allUpgradeNames[$_i]>>
+						<<case "randomClothing">>
+							<<= (({"Either": "남녀 공용", "Male": "남성용", "Female": "여성용"})[$featsBoosts.clothingGender] || $featsBoosts.clothingGender)>> <<print $featsBoosts.name[_allUpgradeNames[$_i]]>>: <span class="gold"><<print $featsBoosts.upgrades[_allUpgradeNames[$_i]]>></span> <<pluralise $featsBoosts.upgrades[_allUpgradeNames[$_i]] "코인" "코인">>
+						<<case "specialClothing">>
+							특수 의류: <span class="gold"><<print $featsBoosts.upgrades[_allUpgradeNames[$_i]]>></span> <<pluralise $featsBoosts.upgrades[_allUpgradeNames[$_i]] "코인" "코인">>
+							<br>
+								<<foldout false "_unlockedSets">>
+									<span class="gold">해금된 세트</span>
+									<span class="descriptunlocked-hint">
+										<<= Object.keys($featsBoosts.specialClothesSets)
+										.filter(k => $featsBoosts.specialClothesSets[k])
+										.map(k => `${setup.specialClothesSets[k].text}: <span class="gold">${setup.specialClothesSets[k].featCost * ($featsBoosts.upgradeDetails.specialClothing.purchased >= 3 ? 2 : 1)}</span> 코인`)
+										.join("<br>")>>
+									</span>
+								<</foldout>>
+						<<case "xchangePremiumPills">>
+							X-체인지 프리미엄 알약: <span class="gold"><<print $featsBoosts.upgradeDetails[_allUpgradeNames[$_i]].purchased>></span> <<pluralise $featsBoosts.upgradeDetails[_allUpgradeNames[$_i]].purchased "팩" "팩">>
+						<<case "seeds">>
+							시작 씨앗: <span class="gold"><<print $featsBoosts.upgrades[_upgradeNames[$_i]]>></span> <<pluralise $featsBoosts.upgrades[_upgradeNames[$_i]] "코인" "코인">>
+							<br>
+								<<foldout false "_unlockedSeed">>
+									<span class="gold">해금된 씨앗</span>
+									<span class="descriptunlocked-hint">
+										<<= Object.keys($featsBoosts.seeds)
+										.filter(k => $featsBoosts.seeds[k])
+										.map(k => `${setup.foodstuff[k].name}: <span class="gold">${setup.foodstuff[k].tending.featCost}</span> 코인`)
+										.join("<br>")>>
+									</span>
+								<</foldout>>
+						<<default>>
+							<<= $featsBoosts.name[_allUpgradeNames[$_i]]>>: <span class="gold"><<print $featsBoosts.upgrades[_allUpgradeNames[$_i]]>></span> <<pluralise $featsBoosts.upgrades[_allUpgradeNames[$_i]] "코인" "코인">>
+					<</switch>>
+					</li>
+				<</if>>
+			<</for>>
+		</ul>
+		<<set _pointsRemaining to $feats.allSaves.points - $featsBoosts.pointsUsed>>
+		당신에게는 업적 부스트에 사용할 수 있는 <span class="green"><<print _pointsRemaining>> <<pluralise _pointsRemaining "브렐 코인" "브렐 코인">></span>【이가】 남아 있습니다.
+	<</if>>
 <</widget>>
 
 <<widget "updateFeatName">>
@@ -528,7 +533,7 @@ Degrees of Lewdity를 플레이하며 다양한 임무를 완수함으로써 <sp
 					<</if>>
 					<<if _traitDetails.max>>
 						<span class="lewd"><<print $featsBoosts.name[_traitName]>></span>
-						<span class="black small-description">(<span class="gold"><<print _traitDetails.cost>> <<pluralise _traitDetails.cost "VrelCoin">></span>)</span>
+						<span class="black small-description">(<span class="gold"><<print _traitDetails.cost>> <<pluralise _traitDetails.cost "브렐 코인" "브렐 코인">></span>)</span>
 					<<else>>
 						<span class="red">?????</span>
 						<span class="black small-description"><<print $featsBoosts.missing[_traitName]>></span>
@@ -1370,7 +1375,10 @@ Degrees of Lewdity를 플레이하며 다양한 임무를 완수함으로써 <sp
 				<<set $featsBoosts.specialClothesSets[$_valuePop] to false>>
 			<</for>>
 		<</if>>
-		<<run $(() => { $('[data-limit-group]').first().trigger('change.macros') })>>
+		<<run $(() => {
+			$('[data-limit-group]').first().trigger('change.macros');
+			disableUnaffordableFeatBoostUnlocks();
+		})>>
 		<br>
 		<div class="settingsHeader" style="margin-bottom: 0.5em">해금할 세트</div>
 		<<if _specialClothingCostMultiplier is 2>>
@@ -1383,71 +1391,53 @@ Degrees of Lewdity를 플레이하며 다양한 임무를 완수함으로써 <sp
 					<div class="settingsGridSmall specialClothesFeatGrid">
 						<<for $_labelC, $_valueC range $featsBoosts.specialClothesSets>>
 							<label>
-								<div class="settingsToggleItem specialClothesFeatBooster">
-									<<capture $_labelC>>
-										<<set $_clothingObject to clone(setup.specialClothesSets[$_labelC])>>
-										<<set $_listFromSets to []>><<set $_hints to []>>
-										<<set $_clothesToPush to setup.specialClothes.filter(fromSets => fromSets.sets.includes($_labelC))>>
-										<<run $_clothesToPush.forEach(clothing => $_listFromSets.push(clothing.name.toUpperFirst()))>>
-										<<set $_setFeatCost to $_clothingObject.featCost * _specialClothingCostMultiplier>>
-										<<set $_canAfford to ($feats.allSaves.points - $featsBoosts.pointsUsed) - $_setFeatCost gte 0>>
-										<<set $_costDisplay to "<<print setup.specialClothesSets[$_labelC].featCost * _specialClothingCostMultiplier>>"+ ($options.images is 1 ? " <img class='imgButton' src='img/ui/coin-gold.gif'/>" : " 브렐 코인")>>
+								<<capture $_labelC>>
+									<<set $_clothingObject to clone(setup.specialClothesSets[$_labelC])>>
+									<<set $_listFromSets to []>><<set $_hints to []>>
+									<<set $_clothesToPush to setup.specialClothes.filter(fromSets => fromSets.sets.includes($_labelC))>>
+									<<run $_clothesToPush.forEach(clothing => $_listFromSets.push(clothing.name.toUpperFirst()))>>
+									<<set $_costDisplay to "<<print setup.specialClothesSets[$_labelC].featCost * _specialClothingCostMultiplier>>"+ ($options.images is 1 ? " <img class='imgButton' src='img/ui/coin-gold.gif'/>" : " 브렐 코인")>>
 
-										<<if _totalUnlockedSets.includes($_labelC)>>
-											<<if $_canAfford or $featsBoosts.specialClothesSets[$_labelC]>>
-												<<set $_listText to "포함: <span class='green'>" + formatList($_listFromSets, '그리고', true) + "</span>">>
-												<<checkbox "$featsBoosts.specialClothesSets[$_labelC]" false true autocheck "specialClothingFeatSets" _totalUnlockedSetsLimit "<span class='red'>선택 한도에 도달했습니다!</span>">>
+									<<if _totalUnlockedSets.includes($_labelC)>>
+										<<set $_listText to "포함: <span class='green'>" + formatList($_listFromSets, '그리고', true) + "</span>">>
+										<<set $_notEnoughCoinsText to "<span class='red'>브렐 코인이 부족합니다!</span><br> " + $_listText>>
+										<div class="settingsToggleItem" data-upgrade-name="specialClothing" @data-feat-cost="$_clothingObject.featCost * _specialClothingCostMultiplier" @data-tooltip-affordable="$_listText" @data-tooltip-unaffordable="$_notEnoughCoinsText">
+											<<checkbox "$featsBoosts.specialClothesSets[$_labelC]" false true autocheck "specialClothingFeatSets" _totalUnlockedSetsLimit "<span class='red'>선택 한도에 도달했습니다!</span>">>
+											<<if $_clothingObject.icon is "clothes">>
+												<<set $_cIcon to clone(setup.clothes[$_clothingObject.iconSlot][$_clothingObject.iconIndex])>>
+												<<set $_cIcon.colour to $_clothingObject.iconColor>><<set $_cIcon.accessory_colour to $_clothingObject.iconAccColor>>
+												<<clothingicon $_cIcon $_clothingObject.iconSlot>>
 											<<else>>
-												<<set $_listText to "<span class='red'>브렐 코인이 부족합니다!</span><br> 포함: <span class='green'>" + formatList($_listFromSets, '그리고', true) + "</span>">>
-												<input type="checkbox" class="black tooltip-anchor" @tooltip="포함: $_listText" disabled>
+												<<set $_cIcon to $_clothingObject.icon>>
+												<<icon $_cIcon>>
 											<</if>>
-												<<if $_clothingObject.icon is "clothes">>
-													<<set $_cIcon to clone(setup.clothes[$_clothingObject.iconSlot][$_clothingObject.iconIndex])>>
-													<<set $_cIcon.colour to $_clothingObject.iconColor>><<set $_cIcon.accessory_colour to $_clothingObject.iconAccColor>>
-													<<clothingicon $_cIcon $_clothingObject.iconSlot>>
-												<<else>>
-													<<set $_cIcon to $_clothingObject.icon>>
-													<<icon $_cIcon>>
-												<</if>>
-												<span class="gold tooltip-anchor" @tooltip="$_listText"><<print setup.specialClothesSets[$_labelC].text>></span>
-												<div class="gold" style="display:inline-block">($_costDisplay)</div>
-										<<else>>
-												<<if setup.specialClothesSets[$_labelC].subsetOf>>
-													<<run setup.specialClothesSets[$_labelC].subsetOf.forEach(subset => {
-														if (setup.specialClothesSets[subset].hint) $_hints.pushUnique(setup.specialClothesSets[subset].hint);
-													})>>
-												<</if>>
-												<<if setup.specialClothesSets[$_labelC].hint>>
-													<<set $_hints.pushUnique(setup.specialClothesSets[$_labelC].hint)>>
-												<</if>>
-												<<set $_hintText to $_hints.length ? "<br><span class='black'>힌트: " + formatList($_hints, '또는', true).toUpperFirst() + "</span>" : "">>
-												<<set $_listText to "<span class='red'>아직 획득하지 못했습니다!</span><br> 포함: <span class='black'>" + formatList($_listFromSets, '그리고', true) + "</span>" + $_hintText>>
-												<input type="checkbox" class="black tooltip-anchor" @tooltip="포함: $_listText" disabled>
-												<<lockicon>>
-												<span class="gold tooltip-anchor" @tooltip="$_listText"><<print setup.specialClothesSets[$_labelC].text>></span>
-												<div class="black" style="display:inline-block">($_costDisplay)</div>
-										<</if>>
-									<</capture>>
-								</div>
+											<span class="gold feat-boost-unlock-name"><<print setup.specialClothesSets[$_labelC].text>></span>
+											<div class="gold" style="display:inline-block">($_costDisplay)</div>
+										</div>
+									<<else>>
+										<div class="settingsToggleItem">
+											<<if setup.specialClothesSets[$_labelC].subsetOf>>
+												<<run setup.specialClothesSets[$_labelC].subsetOf.forEach(subset => {
+													if (setup.specialClothesSets[subset].hint) $_hints.pushUnique(setup.specialClothesSets[subset].hint);
+												})>>
+											<</if>>
+											<<if setup.specialClothesSets[$_labelC].hint>>
+												<<set $_hints.pushUnique(setup.specialClothesSets[$_labelC].hint)>>
+											<</if>>
+											<<set $_hintText to $_hints.length ? "<br><span class='black'>힌트: " + formatList($_hints, '또는', true).toUpperFirst() + "</span>" : "">>
+											<<set $_listText to "<span class='red'>아직 획득하지 못했습니다!</span><br> 포함: <span class='black'>" + formatList($_listFromSets, '그리고', true) + "</span>" + $_hintText>>
+											<input type="checkbox" class="black tooltip-anchor" @tooltip="포함: $_listText" disabled>
+											<<lockicon>>
+											<span class="black tooltip-anchor" @tooltip="$_listText"><<print setup.specialClothesSets[$_labelC].text>></span>
+											<div class="black" style="display:inline-block">($_costDisplay)</div>
+										</div>
+									<</if>>
+								<</capture>>
 							</label>
 						<</for>>
 					</div>
 			</fieldset>
 		</form>
-			<<run $(document).off("change.specialClothesFeat").on("change.specialClothesFeat",
-				'input[type="checkbox"][data-limit-group="specialClothingFeatSets"]',
-				function () {
-					const id = $(this).attr("id").replace(/^checkbox-featsboostsspecialclothessets-/, "").replace(/-/g, "_");
-					const multiplier = V.featsBoosts.upgradeDetails.specialClothing.purchased >= 3 ? 2 : 1;
-					const cost = setup.specialClothesSets[id].featCost * multiplier;
-					if ($(this).prop("checked")) {
-						new Wikifier(null, `<<updateFeatsPointsMenu "specialClothing" ${cost}>>`);
-					} else {
-						new Wikifier(null, `<<updateFeatsPointsMenu "specialClothing" ${cost} "subtract">>`);
-					}
-				}
-			);
-		>>
 	<</if>>
 <</widget>>
 
@@ -1461,7 +1451,10 @@ Degrees of Lewdity를 플레이하며 다양한 임무를 완수함으로써 <sp
 				<<set $featsBoosts.seeds[$_valuePop] to false>>
 			<</for>>
 		<</if>>
-		<<run $(() => { $('[data-limit-group]').first().trigger('change.macros') })>>
+		<<run $(() => {
+			$('[data-limit-group]').first().trigger('change.macros');
+			disableUnaffordableFeatBoostUnlocks();
+		})>>
 		<br>
 		<div class="settingsHeader" style="margin-bottom: 0.5em">해금할 씨앗</div>
 		<form>
@@ -1471,25 +1464,20 @@ Degrees of Lewdity를 플레이하며 다양한 임무를 완수함으로써 <sp
 					<div class="settingsGridSmall">
 						<<for $_labelC, $_valueC range $featsBoosts.seeds>>
 							<label>
-								<div class="settingsToggleItem" id="specialClothesFeatBooster">
-									<<capture $_labelC>>
-										<<set $_seed to clone(setup.foodstuff[$_labelC])>>
-										<<set $_canAfford to ($feats.allSaves.points - $featsBoosts.pointsUsed) - $_seed.tending.featCost gte 0>>
-										<<set $_costDisplay to "<<print $_seed.tending.featCost>>"+ ($options.images is 1 ? " <img class='imgButton' src='img/ui/coin-gold.gif'/>" : " 브렐 코인")>>
+								<<capture $_labelC>>
+									<<set $_seed to clone(setup.foodstuff[$_labelC])>>
+									<<set $_costDisplay to "<<print $_seed.tending.featCost>>"+ ($options.images is 1 ? " <img class='imgButton' src='img/ui/coin-gold.gif'/>" : " 브렐 코인")>>
 
-										<<if _totalUnlockedSeeds.includes($_labelC)>>
-											<<if $_canAfford or $featsBoosts.seeds[$_labelC]>>
-												<<checkbox "$featsBoosts.seeds[$_labelC]" false true autocheck "seedsFeatSelect" _totalUnlockedSeedsLimit "<span class='red'>선택 한도에 도달했습니다!</span>">>
-												<<icon `"tending/" + $_seed.icon`>>
-												<span class="gold"><<print $_seed.name.toUpperFirst()>></span>
-											<<else>>
-												<<set $_listText to "<span class='red'>브렐 코인이 부족합니다!</span>">>
-												<input type="checkbox" class="black tooltip-anchor" @tooltip="$_listText" disabled>
-												<<icon `"tending/" + $_seed.icon`>>
-												<span class="gold tooltip-anchor" @tooltip="$_listText"><<print $_seed.name.toUpperFirst()>></span>
-											<</if>>
+									<<if _totalUnlockedSeeds.includes($_labelC)>>
+										<<set $_notEnoughCoinsText to "<span class='red'>브렐 코인이 부족합니다!</span>">>
+										<div class="settingsToggleItem" data-upgrade-name="seeds" @data-feat-cost="$_seed.tending.featCost" @data-tooltip-unaffordable="$_notEnoughCoinsText">
+											<<checkbox "$featsBoosts.seeds[$_labelC]" false true autocheck "seedsFeatSelect" _totalUnlockedSeedsLimit "<span class='red'>선택 한도에 도달했습니다!</span>">>
+											<<icon `"tending/" + $_seed.icon`>>
+											<span class="gold feat-boost-unlock-name"><<print $_seed.name.toUpperFirst()>></span>
 											<div class="gold" style="display:inline-block">($_costDisplay)</div>
-										<<else>>
+										</div>
+									<<else>>
+										<div class="settingsToggleItem">
 											<<set $_hints to []>>
 											<<set $_hintText to $_hints.length ? "<br><span class='black'>힌트: " + formatList($_hints, '또는', true).toUpperFirst() + "</span>" : "">>
 											<<set $_listText to "<span class='red'>획득하지 못함</span>" + $_hintText>>
@@ -1497,36 +1485,19 @@ Degrees of Lewdity를 플레이하며 다양한 임무를 완수함으로써 <sp
 											<<lockicon>>
 											<span class="black tooltip-anchor" @tooltip="$_listText"><<print $_seed.name.toUpperFirst()>></span>
 											<div class="black" style="display:inline-block">($_costDisplay)</div>
-										<</if>>
-									<</capture>>
-								</div>
+										</div>
+									<</if>>
+								<</capture>>
 							</label>
 						<</for>>
 					</div>
 			</fieldset>
 		</form>
-			<<run $(document).off("change.specialClothesFeat").on("change.specialClothesFeat", /* ???? */
-				'input[type="checkbox"][data-limit-group="seedsFeatSelect"]',
-				function () {
-					const id = $(this).attr("id").replace(/^checkbox-featsboostsseeds-/, "").replace(/-/g, "_"); /* featsboostsseeds is $featsBoosts.seeds[$_labelC] */
-					if ($(this).prop("checked")) {
-						new Wikifier(null, `<<updateFeatsPointsMenu "seeds" setup.foodstuff["${id}"].tending.featCost>>`);
-					} else {
-						new Wikifier(null, `<<updateFeatsPointsMenu "seeds" setup.foodstuff["${id}"].tending.featCost "subtract">>`);
-					}
-				}
-			);
-		>>
 	<</if>>
 <</widget>>
 
 <<widget "updateFeatsPointsMenu">>
-	<<set _cost to _args[2] is "subtract" ? _args[1] * -1 : _args[1]>>
-	<<if $feats.allSaves.points - $featsBoosts.pointsUsed gte _cost or _cost lt 0>>
-		<<set $featsBoosts.upgrades[_args[0]] += _cost>>
-		<<set $featsBoosts.pointsUsed += _cost>>
-		<<set $featsBoosts.pointsUsed = Math.max(0, $featsBoosts.pointsUsed)>>
-	<</if>>
+	<<run addFeatBoostCost(_args[0], _args[1])>>
 	<<replace #featsPointsMenu>>
 		<<featsPointsMenu>>
 	<</replace>>

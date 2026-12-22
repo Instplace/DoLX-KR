@@ -323,14 +323,14 @@ setup.shopDetails = {
 	curious: {
 		name: "호기심",
 		get desc() {
-			return V.gwylanSeen?.includes("hypnosis_first")
+			return Memories.Gwylan.has("hypnosisFirst")
 				? V.worn.neck.name === "familiar collar" && V.worn.neck.cursed === 1
 					? "밑바닥 없는 <span class='red'>헌신</span>을 길러줍니다."
 					: "허기진 <span class='blue'>호기심</span>을 채워줍니다."
 				: "<span class='blue'>???</span>";
 		},
 		get details() {
-			return V.gwylanSeen?.includes("hypnosis_first")
+			return Memories.Gwylan.has("hypnosisFirst")
 				? V.worn.neck.name === "familiar collar" && V.worn.neck.cursed === 1
 					? "<span class='red'>최면적 헌신</span>이 시간이 지나도 사그라들지 않게 합니다."
 					: "<span class='blue'>최면적 호기심</span>이 시간이 지나도 사그라들지 않게 합니다."

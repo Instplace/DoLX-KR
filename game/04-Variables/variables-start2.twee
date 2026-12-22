@@ -1,3 +1,4 @@
+
 :: Widgets variablesStart2 [widget]
 <<widget "variablesStart2">>
 	/*Variables required at the start of passage 'Start2', please remove if not required"*/
@@ -56,6 +57,9 @@
 	<<set $hairfringecolour to $naturalhaircolour>>
 	<<set $hairFringeColourStyle to "simple">>
 	<<set $hairFringeColourGradient to { style: "split", colours: ["red", "black"]}>>
+
+	<<set $hairAccessoryColour to "white">>
+	<<set $hairAccessoryColourCustom to "filter: hue-rotate(61deg) saturate(0.6016) brightness(3.08) contrast(1.46) sepia(0)">>
 
 	<<if $cheatsEnabled is true and !$debug or $settings.rentCostModifier lt 1 and !$debug or $settings.tendingYieldModifier gt 6.5 and !$debug>>
 		<<set $feats.locked to true>>
@@ -401,20 +405,38 @@
 
 	<<set $enemyArousalLossReduction to 1>>
 
-	<<set $robinTattoo to []>>
-	<<set $robinmissing to 0>>
 	<<set $robin to {
-		timer: {hurt:0, customer:0},
-		hurtReason: "nothing",
-		moneyModifier: 0
+		traumaHealMultiplier: 1,
+		hurt: { daysLeft: 0, reasons: [] },
+		money: { savings: 300, balloonStandBonus: 0, balloonStandDaysUntilTalk: 0 },
+		rent: {},
+		punishment: { current: "none", placesSentTo: [] },
+		room: { visit: {} },
+		orphanage: {},
+		outings: {},
+		school: {},
+		sex: {},
+		reunion: {},
+		ub: { tattoos: [] },
+		christmas: {},
+		halloween: {},
+		crossdressingStory: { step: 0 },
 	}>>
 	<<set $kylar to {
-		raped: 0,
-		riddle: 0,
-		timer: {halls:0,street:0,home:0,love:0},
-		fameStage: 0,
+		lewdPictureStage: 0,
+		parentsTrust: 0,
+		school: { hallwayEventChance: 0 },
+		orphanage: { bedroomVisitProgress: 0, napsUntilNextLoveConfession: 0 },
+		park: {},
+		visit: {},
+		stalking: { chance: 0 },
+		abduction: {},
+		altar: {},
+		halloween: {},
+		christmas: {},
+		sex: { timesRapedPc: 0 },
 	}>>
-	<<set $kylarSeen to []>>
+	<<initNNPCMemories>>
 	<<set $museumAntiqueJournalHints to []>>
 
 	<<specialClothesUpdate>>
@@ -450,8 +472,6 @@
 
 	<<run createInventoryObject()>>
 
-	<<set $robinPunishments to []>>
-	<<set $robinTraumaMultiplier to 1>>
 	<<set $daily to {
 		school: {
 			attended: {}
@@ -470,6 +490,22 @@
 		livestock: {},
 		giftedFood: {},
 		avery: {},
+		nightMonster: {},
+		leighton: {},
+		jordan: {},
+		bailey: {},
+		charlie: {},
+		remy: {},
+		sam: {},
+		museum: {},
+		ivoryWraith: {},
+		mason: {},
+		wren: {},
+		harper: {},
+		blackWolf: {},
+		wolfPack: {},
+		alexFarm: {},
+		earSlime: {},
 		brothel: {}
 	}>>
 
@@ -478,14 +514,33 @@
 
 	<<set $weekly to {
 		theft: {},
+		robin: {},
+		kylar: {},
 		sewers: {},
 		maze: {},
-		fishing: {}
+		fishing: {},
+		leighton: {},
+		jordan: {},
+		bailey: {},
+		sam: {},
+		winter: {},
+		ivoryWraith: {},
+		doren: {},
+		mason: {},
+		blackWolf: {},
+		gwylan: {},
+		alex: {},
+		alexFarm: {},
+		earSlime: {}
 	}>>
-	<<set $monthly to { }>>
+	<<set $monthly to {
+		bailey: {},
+		doren: {}
+	}>>
 	<<set $yearly to { }>>
 
 	<<set $transformationHistory to []>>
+	<<resetEarSlime>>
 
 	<<if $feats.allSaves.points gt 0>>
 		<<applyFeatBoosts>>
@@ -502,7 +557,6 @@
 	<<run toggleConfirmDialogUponTabClose()>>
 	<<run Furniture.update()>>
 
-	<<set $harper_appointments to {dog: 0, exam: 0, hypnosis: 0}>>
 
 	<<set $auriga_scar to 0>>
 	
@@ -560,10 +614,8 @@
 	}>>
 
 	<<set $danceStudio to {
-		intro: false,
 		jobOffered: false,
 		anger: 0,
-		handVirginProtected: false,
 		training: {
 			subscriptionUntil: 0,
 			injury: "none",
@@ -574,6 +626,7 @@
 	}>>
 
 	<<set $nightMonsterNNPCUpdate to 2>>
+	<<set $nightMonster to {}>>
 
 	<<set $livestock to {
 		seen: [],
@@ -588,6 +641,105 @@
 		}
 	}>>
 
+	<<set $morgan to {
+		hunt: {
+			nextLine: 0
+		}
+	}>>
+
+	<<set $leighton to {}>>
+
+	<<set $jordan to {}>>
+
+	<<set $bailey to {
+		timesPickedUpPcFromHospital: 0,
+		fights: {
+			timesPcWon: 0,
+			timesPcMadeBaileyCum: 0,
+			pcWinsSinceLastPaid: 0
+		},
+		rent: {
+			safehouseRefusals: 0,
+			unpaidRentMoney: 0,
+			unpaidRentMoneyLifetime: 0,
+			timesSoldPc: 0,
+			confiscation: null,
+			pawnedConfiscation: false
+		}
+	}>>
+	<<run baileyPrepareVars()>>
+
+	<<set $briar to {
+		punishment: {}
+	}>>
+
+	<<set $remy to {}>>
+
+	<<set $winter to {}>>
+
+	<<set $museum to {
+		publicInterest: 0,
+		demonstrations: {}
+	}>>
+
+	<<initIvoryWraithVariables>>
+
+	<<set $doren to {
+		timesPcAskedToShower: 0
+	}>>
+
+	<<set $mason to {
+		chastity: {
+			key: "notCarried",
+			timesRemovedFromPc: 0,
+			pcDeclinedRemoval: false
+		}
+	}>>
+
+	<<set $landry to {
+		blackBox: {
+			nextLocation: "forest"
+		}
+	}>>
+
+	<<set $wren to {
+		prisonNamesGiven: [],
+		heist: {}
+	}>>
+
+	<<set $harper to {
+		appointments: {
+			hypnosisStage: 0,
+			examStage: 0,
+			dogStage: 0
+		}
+	}>>
+
+	<<set $blackWolf to {
+		challenge: {},
+		hunt: {}
+	}>>
+
+	<<set $wolfPack to {
+		standing: {
+			trust: 0,
+			fear: 0
+		},
+		mood: {},
+		sleep: {},
+		hunt: {}
+	}>>
+
+	<<set $alex to {
+		romance: false,
+		remyTattoosSeenOn: [],
+		birth: {},
+		night: {}
+	}>>
+
+	<<initAlexFarmVariables>>
+
+	<<set $nnpcCleanupBatchDone to 1>>
 
 	<<generateTipsList>>
 	<<modupdate>>

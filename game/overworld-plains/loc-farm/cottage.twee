@@ -1,19 +1,20 @@
+
 :: Farm Cottage
 <<set $location to "alex_cottage">><<set $outside to 0>><<effects>>
 <<farm_work_update>>
 <<autism-npc "Alex">>
-<<if $slimeFarmNakedStored is true>>
+<<if $earSlime.farmNakedStored is true>>
 	당신은 옷을 입는다.
 	<<storeon "farmHidingSpot">>
 	<<exposure>>
-	<<unset $slimeFarmNakedStored>>
+	<<unset $earSlime.farmNakedStored>>
 <</if>>
-<<if $farm_stage gte 7>><<unset $farm_naked>><</if>>
+<<if $alexFarm.stage gte 7>><<unset $alexFarm.pcWorkingNaked>><</if>>
 
-<<if $alexSomnoAngry is 0>>
+<<if $alex.night.somnoOutcome is "wokeAngry" and !$alex.night.glaredAtPc>>
 	당신이 아래층으로 내려오자 알렉스가 당신을 노려본다.
 	<br><br>
-	<<set $alexSomnoAngry to 1>>
+	<<set $alex.night.glaredAtPc to true>>
 	<<run delete $daily.alexHungover>>
 <</if>>
 
@@ -21,51 +22,52 @@
 <br><br>
 
 <!-- Flavour text of Alex coming down, going up, or being upstairs -->
-<<if Time.hour is 21 and $alex_to_bed is undefined and $farm_end isnot 1>>
-	<<npc Alex>><<person1>>
-	<<if $farm_end isnot 1>>
-		<<set $farm_end to 1>>
-		/* If it's 21:00 and you go to the cottage, the farm work needs to be stopped. */
-		알렉스가 오두막으로 들어온다. "오늘 일도 끝났네," <<he>>【이가】
-		<<if $exposed gt 0>>
-			얼굴을 붉히며 말한다. "점점 추워질 테니까, 옷 좀 더 챙겨 입는 게 좋을 거야." <<glust>><<npcincr Alex lust 1>>
-		<<else>>
-			미소를 지으며 말한다.
+<<if $alexFarm.workday.alexTask isnot "pubSulk">>
+	<<if Time.hour is 21 and !$daily.alex.wentUpToBed and !$daily.alexFarm.alexEndedWorkday>>
+		<<npc Alex>><<person1>>
+		<<if !$daily.alexFarm.alexEndedWorkday>>
+			<<set $daily.alexFarm.alexEndedWorkday to true>>
+			/* If it's 21:00 and you go to the cottage, the farm work needs to be stopped. */
+			알렉스가 오두막으로 들어온다. "오늘 일도 끝났네," <<he>>【이가】
+			<<if $exposed gt 0>>
+				얼굴을 붉히며 말한다. "점점 추워질 테니까, 옷 좀 더 챙겨 입는 게 좋을 거야." <<glust>><<npcincr Alex lust 1>>
+			<<else>>
+				미소를 지으며 말한다.
+			<</if>>
+			<<if $daily.alexFarm.minutesTowardsWage gte 1 and $alexFarm.stage lte 6>>
+				"여기, 수고비 조금 더 얹어줄게." <<He>>【이가】 당신에게 <<moneyGain $alexFarm.hourlyWage>>【을를】 건넨다.
+			<</if>>
+			<br><br>
 		<</if>>
-		<<if $farm_count gte 1 and $farm_stage lte 6>>
-			"여기, 수고비 조금 더 얹어줄게." <<he>>【이가】 당신에게 <<moneyGain $farm.wage>>【을를】 건넨다.
+		<<set $daily.alex.wentUpToBed to true>>
+		알렉스가 방으로 올라가자 계단이 삐걱거린다.
+		<<endevent>>
+		<br><br>
+	<<elseif Time.hour gte 21 or Time.hour lte 4>>
+		위층에서 알렉스가 코를 고는 소리가 들린다.
+		<br><br>
+	<<elseif Time.hour is 5 and $daily.alexHungover>>
+		위층에서 알렉스가 코 고는 소리가 들린다. 아무도 아침을 시작하지 않았다.
+		<br><br>
+	<<elseif Time.hour is 5 and !$alex.night.gotUp and $alex.night.somnoOutcome isnot "wokeAngry">>
+		<<unset $alex.night.inPcBed>><<set $alex.night.gotUp to true>><<npc Alex>><<person1>>
+		알렉스가 계단을 삐걱거리며 내려온다. <<covered>> "아침 준비해야겠네." <<he>>【이가】 주방으로 걸어가며 말한다.
+		<<if $exposed gte 1>>
+			<<He>>【은는】 곁을 지나치며 힐끔거리지 않는 척 애를 쓴다.<<glust>><<npcincr Alex lust 1>>
 		<</if>>
+		<<endevent>>
+		<br><br>
+	<<elseif $alexFarm.workday.alexTask is "admin" or ($alexFarm.workday.alexTask is "clearing" and $alexFarm.stage is 12)>>
+		위층에서 알렉스가 통화하는 소리가 들린다.
 		<br><br>
 	<</if>>
-	<<set $alex_to_bed to 1>>
-	알렉스가 방으로 올라가자 계단이 삐걱거린다.
-	<<endevent>>
-	<br><br>
-<<elseif Time.hour gte 21 or Time.hour lte 4>>
-	위층에서 알렉스가 코를 고는 소리가 들린다.
-	<br><br>
-<<elseif Time.hour is 5 and $daily.alexHungover>>
-	위층에서 알렉스가 코 고는 소리가 들린다. 아무도 아침을 시작하지 않았다.
-	<br><br>
-<<elseif Time.hour is 5 and ($alex_bed is "player" or $alex_bed is undefined) and $alexSomnoAngry is undefined>>
-	<<set $alex_bed to "none">><<npc Alex>><<person1>>
-	알렉스가 계단을 삐걱거리며 내려온다. <<covered>> "아침 준비해야겠네." <<he>>【이가】 주방으로 걸어가며 말한다.
-	<<if $exposed gte 1>>
-		<<he>>【은는】 곁을 지나치며 힐끔거리지 않는 척 애를 쓴다.<<glust>><<npcincr Alex lust 1>>
-	<</if>>
-	<<endevent>>
-	<br><br>
-<<elseif $farm_work.alex is "admin" or ($farm_work.alex is "clearing" and $farm_stage is 12)>>
-	위층에서 알렉스가 통화하는 소리가 들린다.
-	<br><br>
 <</if>>
 
 <!-- Main options of available actions -->
 
-<<if $farm.build_finished.includes("nursery")>>
-	<<run $farm.build_finished.delete("nursery")>>
+<<if $alexFarm.upgrades.finishedUnseen.includes("nursery")>>
+	<<run $alexFarm.upgrades.finishedUnseen.delete("nursery")>>
 	<<set C.npc.Alex.pregnancy.nursery to true>>
-	<<unset $cottage_nursery_prep>>
 
 	새로운 육아실이 증축되었다. <span class="gold">이제 당신과 알렉스의 아이들이 농장에서 생활할 수 있습니다.</span>
 	<br><br>
@@ -93,10 +95,10 @@
 
 	<<link [[다음|Farm Alex Birth]]>><</link>>
 
-<<elseif playerIsPregnant() and playerBellyVisible() and !talkedAboutPregnancy("pc","Alex")>>
+<<elseif playerIsPregnant() and playerBellyVisible() and !talkedAboutPregnancy("pc","Alex") and $alexFarm.workday.alexTask isnot "pubSulk">>
 	<<npc "Alex">>
 	<<setTalkedAboutPregnancy "pc" "Alex">>
-	<<if $farm_stage gte 7>>
+	<<if $alex.romance>>
 		알렉스가 경악한 눈으로 당신의 배를 응시하는 것이 보인다. "너... 너 임신한 거야?! 나한테 아무 말도 안 했잖아..."
 
 		<<set _preg to getPlayerPregnancy()>>
@@ -111,7 +113,7 @@
 
 		<<else>>
 			<br><br>
-			알렉스가 당신의 배를 자꾸 쳐다보다가 다시 당신을 본다. <<His>> 손이 당신 쪽으로 올라오다가, 옆구리에서 멈춘다.
+			알렉스는 당신의 배를 계속 바라보다가 다시 당신을 쳐다본다. 손이 당신 쪽으로 올라오다가 몸 옆에서 멈춘다.
 
 			"그보다, 일단 좀 앉아볼래?" 알렉스가 말한다.
 			<br><br>
@@ -128,11 +130,11 @@
 
 	<</if>>
 
-<<elseif npcIsPregnant("Alex") and !talkedAboutPregnancy("Alex","pc") and npcBellySize("Alex") gte 1>>
+<<elseif npcIsPregnant("Alex") and !talkedAboutPregnancy("Alex","pc") and npcBellySize("Alex") gte 1 and $alexFarm.workday.alexTask isnot "pubSulk">>
 	<<alex_cottage_pregnancy_reveal>>
 
-<<elseif ($farm_countdown lte 0 or $farm_countdown is undefined) and ($rentTime lte -2 or ($rentTime lte 0 and Time.hour gte 4 and Time.hour lte 21))>>
-	<<unset $farm_countdown>><<unset $baileyReunionScene>>
+<<elseif ($alexFarm.daysUntilBaileyVisits lte 0 or $alexFarm.daysUntilBaileyVisits is undefined) and ($bailey.rent.daysUntilDue lte -2 or ($bailey.rent.daysUntilDue lte 0 and Time.hour gte 4 and Time.hour lte 21)) and (isRentDue() or isBaileyLookingForPlayer()) and isAveryPayingBailey() isnot 2>>
+	<<unset $alexFarm.daysUntilBaileyVisits>><<unset $bailey.reunionToPlay>>
 	<span class="red">문 두드리는 소리가 들린다.</span>
 	<br><br>
 
@@ -161,11 +163,11 @@
 	<</if>>
 <<elseif $stress gte $stressmax>>
 	<<passoutfarmroad>>
-<<elseif $farm_attack_timer is 0 and Time.hour gte 21>>
+<<elseif $alexFarm.assault.daysUntilNext is 0 and Time.hour gte 21>>
 	<<npc Alex>><<person1>>
 	알렉스가 우당탕거리며 계단을 뛰어내려온다. <span class="red">"<<nnpc_Hes Remy>> 놈들이 왔어,"</span> <<he>>【이가】 말한다. "레미 녀석이야. 우린 할 수 있어. 가서 준비해, 난
-	<<if $farm.tower_guard>>
-		$farm.tower_guard 상태를 확인해 볼게."
+	<<if $alexFarm.towerGuard.name>>
+		$alexFarm.towerGuard.name 상태를 확인해 볼게."
 	<<else>>
 		"찾아낼 수 있는지 볼게."
 	<</if>>
@@ -176,26 +178,25 @@
 
 	<<link [[준비한다|Farm Assault Wardrobe]]>><<endevent>><<set $phase to 3>><</link>>
 	<br>
-<<elseif Time.hour is 5 and !$daily.alexHungover and ($alex_breakfast is undefined or $alex_breakfast is 0)>>
-	<<set $alex_breakfast to 0>>
-	<<if $alexSomnoAngry lte 1>>
-		<<foodicon "pancakes">><<link [[아침 식사 준비를 돕는다|Farm Breakfast Reject]]>><<set $alex_breakfast to 1>><<set $phase to 0>><</link>>
+<<elseif Time.hour is 5 and !$daily.alexHungover and !$daily.alex.pcWentToBreakfast>>
+	<<if $alex.night.somnoOutcome is "wokeAngry">>
+		<<foodicon "pancakes">><<link [[아침 식사 준비를 돕는다|Farm Breakfast Reject]]>><<set $daily.alex.pcWentToBreakfast to true>><<set $phase to 0>><</link>>
 		<br>
-		<<foodicon "eat">><<link [[아침 식사를 한다|Farm Breakfast Reject]]>><<set $alex_breakfast to 1>><<set $phase to 1>><</link>>
+		<<foodicon "eat">><<link [[아침 식사를 한다|Farm Breakfast Reject]]>><<set $daily.alex.pcWentToBreakfast to true>><<set $phase to 1>><</link>>
 	<<else>>
-		<<foodicon "pancakes">><<link [[아침 식사 준비를 돕는다 (0:20)|Farm Breakfast Make]]>><<set $alex_breakfast to 1>><<pass 20>><<npcincr Alex love 1>><<stress -6>><<tiredness -6>><</link>><<glove>><<lstress>><<ltiredness>>
+		<<foodicon "pancakes">><<link [[아침 식사 준비를 돕는다 (0:20)|Farm Breakfast Make]]>><<set $daily.alex.pcWentToBreakfast to true>><<pass 20>><<npcincr Alex love 1>><<stress -6>><<tiredness -6>><</link>><<glove>><<lstress>><<ltiredness>>
 		<br>
-		<<foodicon "eat">><<link [[아침 식사를 한다 (0:20)|Farm Breakfast Eat]]>><<set $alex_breakfast to 1>><<pass 20>><<stress -12>><<tiredness -6>><</link>><<llstress>><<ltiredness>>
+		<<foodicon "eat">><<link [[아침 식사를 한다 (0:20)|Farm Breakfast Eat]]>><<set $daily.alex.pcWentToBreakfast to true>><<pass 20>><<stress -12>><<tiredness -6>><</link>><<llstress>><<ltiredness>>
 	<</if>>
 	<br>
 	<<farm_cottage_options>>
-<<elseif Time.hour is 5 and !$daily.alexHungover and $alexSomnoAngry is undefined>>
+<<elseif Time.hour is 5 and !$daily.alexHungover and $alex.night.somnoOutcome isnot "wokeAngry">>
 	알렉스가 거실에 앉아 TV를 보고 있다.
 	<br><br>
 
 	<<npc Alex>><<person1>>
-	<<if $alex_tea is undefined>>
-		<<set $alex_tea to 1>>
+	<<if !$daily.alex.watchedMorningTv>>
+		<<set $daily.alex.watchedMorningTv to true>>
 		<<if Time.days % 2 is 0>>
 			<<if C.npc.Alex.dom gte 1>>
 				"차 한잔하고 싶은데," <<he>>【이가】 말한다. "물 좀 올려줄래?"
@@ -331,14 +332,14 @@
 <</if>> 창문 밖에 온도계가 있다. 온도는 <span class="teal"><<print Weather.toSelectedString(Weather.temperature, 0)>></span>【을를】 가리킨다.
 <br>
 
-<<if $alex_bed is "player">>
+<<if $alex.night.inPcBed>>
 	<br>
 	알렉스가 당신의 침대에서 코를 골고 있다.
 	<<if Time.hour is 5>>
-		<<set $alex_bed to "none">><<npc Alex>><<person1>>
+		<<unset $alex.night.inPcBed>><<set $alex.night.gotUp to true>><<npc Alex>><<person1>>
 		<<run delete $daily.alexHungover>>
 		<<He>>【이가】 하품을 하고는 이불을 걷어낸다. <<covered>> "아침 먹을 시간이야." <<he>>【이가】 말한다.
-		<<if $daily.alex.bedOrgasm>>
+		<<if $daily.alex.pcHadWetDreamInBed>>
 			<<if $exposed gte 2>>
 				알렉스는 물수건으로 <<his>> 옷을 서둘러 닦고는, 창문 쪽을 바라보며 당신에게 새 수건을 건넨다.
 				<<switch random(1, 3)>>
@@ -374,11 +375,11 @@
 <<if $stress gte $stressmax and !$possessed>>
 	<br>
 	<<passoutfarmroad>>
-<<elseif $farm_attack_timer is 0 and Time.hour gte 21 and !$possessed>>
+<<elseif $alexFarm.assault.daysUntilNext is 0 and Time.hour gte 21 and !$possessed>>
 	<<npc Alex>><<person1>>
 	알렉스가 계단을 쿵쾅거리며 내려온다. <span class="red">"<<nnpc_Hes Remy>> 왔어."</span> <<he>>【이가】 말한다. "레미야. 우리 할 수 있어. 가서 준비해, 난
-	<<if $farm.tower_guard>>
-		$farm.tower_guard【을를】 확인해볼게."
+	<<if $alexFarm.towerGuard.name>>
+		$alexFarm.towerGuard.name【을를】 확인해볼게."
 	<<else>>
 		"놈들을 발견할 수 있는지 볼게."
 	<</if>>
@@ -578,7 +579,7 @@
 :: Farm Mirror
 <<effects>>
 <<set _farmbed to isLoveInterest("Alex") ? "alex" : "farm">>
-<<bedicon _farmbed>><<link [[물러난다|Farm Bedroom]]>><<unset $mirrorMenu>><<postMirror>><</link>>
+<<bedicon _farmbed>><<link [[물러난다|Farm Bedroom]]>><<onMirrorExit>><</link>>
 <br>
 
 <<mirror>>
@@ -590,19 +591,19 @@
 
 <<set $bus to "farm_bedroom">><<effects>>
 이불 속으로 파고든다.
-<<if $alex_bed is "player">>
+<<if $alex.night.inPcBed>>
 	알렉스가 옆에서 코를 곤다.
 <</if>>
-<<if $wraith.state and $wraithPrison and ($moonstate is "evening" or $moonstate is _nightstate)>>
+<<if $ivoryWraith.state and Memories.IvoryWraith.has("foundUnderwaterPrison") and ($moonstate is "evening" or $moonstate is _nightstate)>>
 	불안감을 느끼자, 당신의 시선이 거울로 향한다.
 <</if>>
 <br><br>
 
-<<if numberOfEarSlime() and $alex_bed isnot "player" and random(0,100) lt 3 + Math.floor($earSlime.growth / 100) - $earSlime.eventTimer and !$earSlime.event>>
-	<<set $slimeBedExit to "Farm Bed">>
-	<<set $slimeBedroomExit to "Farm Bedroom">>
+<<if numberOfEarSlime() and !$alex.night.inPcBed and random(0,100) lt 3 + Math.floor($earSlime.growth / 100) - $earSlime.eventTimer and !$earSlime.event>>
+	<<set $earSlime.bedExit to "Farm Bed">>
+	<<set $earSlime.bedroomExit to "Farm Bedroom">>
 	<<setSlimeSleepEvents>>
-	<<if $earSlimeEvent>>
+	<<if $earSlime.pendingEvent>>
 		<<slimeSleepEvents>>
 	<</if>>
 <</if>>
@@ -619,7 +620,7 @@
 		<<npcincr Alex lust 1>>
 	<</if>>
 <</if>>
-<<if $bus is "farm_alex_room" or $alex_bed is "player">>
+<<if $bus is "farm_alex_room" or $alex.night.inPcBed>>
 	<<set $bedGuest to "Alex">>
 	/* You slept beside Alex, so a hangover can't leave Alex shut away behind a locked door. */
 	<<run delete $daily.alexHungover>>
@@ -629,7 +630,7 @@
 	<<wakingEffects $sleepHoursTotal>>
 	<<alexCompanionWake>>
 	<<exitAll>>
-<<elseif $wraith.nightmare is 2 and Time.isBloodMoon()>>
+<<elseif $ivoryWraith.hunt.nightmare is "wokePc" and Time.isBloodMoon()>>
 	<<sleepeffects>>
 	당신은 붉은 달 아래 하얀 옷을 두른 채 서 있는 아름다운 형상의 꿈을 꾼다. 그 형상은 환영하듯 당신을 향해 양팔을 벌리고 있다. 다가갈수록 그 시선이 당신의 마음을 꿰뚫는 듯한 기분이 든다.
 	<br><br>
@@ -637,7 +638,7 @@
 	그것은 안쪽으로 굽어진 나무들에 둘러싸여 호수 위에 떠 있다. 주변의 모든 것이 소용돌이치며 움직이고, 어느새 당신은 거대한 폐허 위에 매달려 있다. 숨을 쉴 수가 없다.
 	<br><br>
 
-	당신은 천천히 눈을 뜨고 침대에서 둔하게 몸을 일으킨다.<<if $bus is "farm_alex_room" or $bus is "farm_bedroom" and $alex_bed is "player">> 당신은 알렉스가 깨지 않도록 조심한다.<</if>> 귓가에서 이명이 울린다.
+	당신은 천천히 눈을 뜨고 침대에서 둔하게 몸을 일으킨다.<<if $bus is "farm_alex_room" or $bus is "farm_bedroom" and $alex.night.inPcBed>> 당신은 알렉스가 깨지 않도록 조심한다.<</if>> 귓가에서 이명이 울린다.
 	<br><br>
 
 	<<wraithPossess "alex_cottage">>
@@ -655,7 +656,11 @@
 		<<nightmareWake>>
 	<<else>>
 		<<if ($specialClothesEffects.bimbo.total gte random(100,1000) || $specialClothesEffects.pimp.total gte random(100,1000)) or $arousal gte ($arousalmax / 10) * 9>>
+			<<set _orgasmsBeforeDream to $orgasmstat>>
 			<<wetDream>>
+			<<if $orgasmstat gt _orgasmsBeforeDream>>
+				<<set $daily.alex.pcHadWetDreamInBed to true>>
+			<</if>>
 		<<elseif !_wakingEffect>>
 			<<set _bed to Furniture.get('bed', $location)>>
 			<<if _bed and _bed.type.includes('comfy')>>
@@ -667,7 +672,7 @@
 			<</if>>
 			<br><br>
 		<</if>>
-		<<if !_sleepinterrupt and (Time.hour gt 21 or Time.hour lt 6) and $bus is "farm_alex_room" or $alex_bed is "player" and !_alexWakeNursery>>
+		<<if !_sleepinterrupt and (Time.hour gt 21 or Time.hour lt 6) and ($bus is "farm_alex_room" or $alex.night.inPcBed) and !_alexWakeNursery>>
 			<br><br>
 			<<switch random(1, 6)>>
 				<<case 1>>
@@ -697,12 +702,12 @@
 		<</if>>
 	<</if>>
 	<<sleepeffects>>
-	<<if $remywake is 1>>
+	<<if _remyWake>>
 		<br><br>
 		<<npc Alex>><<person1>>
 		"일어나!" 누군가 당신의 어깨를 흔든다. 알렉스다. <span class="red">"녀석들이 왔어."</span> <<he>>【이가】 말한다. "레미 놈이야. 우린 할 수 있어. 준비해, 난
-		<<if $farm.tower_guard>>
-			$farm.tower_guard 상태를 확인해 볼게."
+		<<if $alexFarm.towerGuard.name>>
+			$alexFarm.towerGuard.name 상태를 확인해 볼게."
 		<<else>>
 			"놈들이 보이는지 확인해 볼게."
 		<</if>>
@@ -718,7 +723,7 @@
 		<<if _store_check is 1>>
 			<<storeon _bedroom>>
 		<</if>>
-		<<link [[준비한다|Farm Assault Wardrobe]]>><<endevent>><<set $phase to 1>><<unset $remywake>><</link>>
+		<<link [[준비한다|Farm Assault Wardrobe]]>><<endevent>><<set $phase to 1>><</link>>
 		<br>
 	<<elseif _sleepinterrupt>>
 		<br><br>
@@ -742,7 +747,7 @@
 				<<if hasSexStat("promiscuity", 4)>>
 					<span class="lewd">음란한 생각이 당신의 뇌리를 스친다.</span>
 					<br>
-					<<link [[알렉스를 즐겁게 해준다|Farm Alex Somno]]>><</link>><<promiscuous4>>
+					<<link [[알렉스를 즐겁게 해준다|Farm Alex Somno]]>><</link>><<promiscuityLabel 4>>
 					<br>
 				<</if>>
 				<<link [[알렉스를 깨운다|Farm Alex Somno Wake Wholesome]]>><</link>>
@@ -765,7 +770,7 @@
 				다른 손 하나가 당신의 허벅지에 얹혀 있다.
 				<br><br>
 
-				<<if $daily.alex.tvTease>>
+				<<if $daily.alex.pcBroughtUpTvFilm>>
 					"오늘 아침 일 만회하려는 거야?" 목덜미에 숨결을 내뿜으며 알렉스가 말한다. "용서해 줄 수도 있는데."
 				<<else>>
 					"꽤 저돌적이네." 목덜미에 숨결을 내뿜으며 알렉스가 말한다. "<<nnpc_gendery "Alex">> 침대에서 자다니 말이야."
@@ -774,7 +779,7 @@
 
 				<<link [[밀어낸다|Farm Alex Climb]]>><<def 1>><<npcincr Alex dom -1>><</link>><<ldom>>
 				<br>
-				<<link [[순순히 따른다|Farm Alex Allow]]>><<sub 1>><<npcincr Alex dom 1>><</link>><<promiscuous1>><<gdom>>
+				<<link [[순순히 따른다|Farm Alex Allow]]>><<sub 1>><<npcincr Alex dom 1>><</link>><<promiscuityLabel 1>><<gdom>>
 				<br>
 			<</if>>
 		<<else>>
@@ -792,7 +797,7 @@
 				<<link [[화를 낸다 (0:05)|Farm Bedroom Confront]]>><<pass 5>><<npcincr Alex love -1>><<npcincr Alex dom -1>><</link>><<llove>><<ldom>>
 				<br>
 				<<if hasSexStat("promiscuity", 3)>>
-					<<link [[복수한다 (0:20)|Farm Bedroom Revenge]]>><<pass 20>><<npcincr Alex dom -1>><<npcincr Alex lust 5>><</link>><<promiscuous3>><<ldom>><<gglust>>
+					<<link [[복수한다 (0:20)|Farm Bedroom Revenge]]>><<pass 20>><<npcincr Alex dom -1>><<npcincr Alex lust 5>><</link>><<promiscuityLabel 3>><<ldom>><<gglust>>
 					<br>
 				<</if>>
 			<<else>>
@@ -815,7 +820,7 @@
 
 				<<link [[밀어낸다|Farm Alex Push]]>><<def 1>><<npcincr Alex dom -1>><</link>><<ldom>>
 				<br>
-				<<link [[순순히 따른다|Farm Alex Go]]>><<sub 1>><<npcincr Alex dom 1>><</link>><<promiscuous1>><<gdom>>
+				<<link [[순순히 따른다|Farm Alex Go]]>><<sub 1>><<npcincr Alex dom 1>><</link>><<promiscuityLabel 1>><<gdom>>
 				<br>
 			<</if>>
 		<</if>>
@@ -844,7 +849,7 @@
 :: Farm Alex Somno
 <<effects>>
 
-당신은 알렉스의 사타구니에 엉덩이를 부드럽게 비비기 시작한다. <<His>> 몸이 움찔하며 당신의 귓가에 신음한다. 당신은 <<him>>【을를】 깨우지 않도록 조심스럽게 움직인다. <<promiscuity4>><<arousal 1000 "bottom">>
+당신은 알렉스의 사타구니에 엉덩이를 부드럽게 비비기 시작한다. <<His>> 몸이 움찔하며 당신의 귓가에 신음한다. 당신은 <<him>>【을를】 깨우지 않도록 조심스럽게 움직인다. <<promiscuityMessage 4>><<arousal 1000 "bottom">>
 
 알렉스가 당신의 몸을 더 꽉 껴안고 당신의 엉덩이에 더 빠르게 허리를 흔들기 시작한다.
 <br><br>
@@ -974,7 +979,7 @@
 	당신은 곧 잠이 든다.
 	<br><br>
 
-	<<link [[다음|Farm Alex Bed]]>><<set $alexSomno to 0>><<endevent>><</link>>
+	<<link [[다음|Farm Alex Bed]]>><<set $alex.night.somnoOutcome to "stayedAsleep">><<endevent>><</link>>
 <</if>>
 
 :: Farm Alex Somno Orgasm
@@ -1088,9 +1093,9 @@
 	알렉스가 당신을 뚫어지게 쳐다본다. <<He>>【은는】 오늘 밤 당신이 침대로 돌아오는 것을 허락하지 않을 것이다.
 	<br><br>
 
-	<<set $alex_bed_spurned to 1>>
+	<<set $alex.night.refusedPcInBed to true>>
 
-	<<link [[다음|Farm Alex Bedroom]]>><<set $alexSomnoAngry to 0>><<endevent>><</link>>
+	<<link [[다음|Farm Alex Bedroom]]>><<set $alex.night.somnoOutcome to "wokeAngry">><<endevent>><</link>>
 <<else>>
 	알렉스의 얼굴이 붉어진다. <<He>>【은는】 말을 잇지 못하고 더듬거린다.
 	<<if C.npc.Alex.dom gte 30>>
@@ -1193,7 +1198,7 @@
 알렉스가 당신을 다시 품에 안는다. "재밌었어, 파트너?" <<he>>【은는】 당신의 머리에 자기 머리를 부딪치며 말한다. 당신은 베개에 기대어 긴장을 풀며 나른하게 고개를 끄덕인다. 알렉스가 당신의 이마에 키스한다. "잘 자, 파트너."
 <br><br>
 
-<<link [[다음|Farm Alex Bed]]>><<set $alexSomno to 1>><<endevent>><</link>>
+<<link [[다음|Farm Alex Bed]]>><<set $alex.night.somnoOutcome to "wokeAndHadSex">><<endevent>><</link>>
 
 :: Farm Alex Somno Wake Reject
 <<effects>>
@@ -1222,7 +1227,7 @@
 	알렉스는 입을 삐죽거리지만 더 이상 밀어붙이지는 않는다. "알았어. 잘 자, 파트너." 알렉스는 당신의 뺨에 키스하고 돌아눕는다.
 	<br><br>
 
-	<<link [[다음|Farm Alex Bed]]>><<set $alexSomno to 2>><<endevent>><</link>>
+	<<link [[다음|Farm Alex Bed]]>><<set $alex.night.somnoOutcome to "wokeWithoutSex">><<endevent>><</link>>
 <</if>>
 
 :: Farm Alex Somno Wake Wholesome
@@ -1247,7 +1252,7 @@
 	<<He>>【은는】 당신과 <<his>> 사타구니 사이를 힐끗거린다. "야간 승마 어때?" <<he>>【은는】 히죽거리며 묻는다.
 	<br><br>
 
-	<<link [[수락한다|Farm Alex Somno Wake Sex]]>><<set $sexstart to 1>><</link>><<promiscuous1>>
+	<<link [[수락한다|Farm Alex Somno Wake Sex]]>><<set $sexstart to 1>><</link>><<promiscuityLabel 1>>
 	<br>
 	<<link [[거절한다|Farm Alex Somno Wake Reject]]>><</link>>
 <<else>>
@@ -1267,7 +1272,7 @@
 
 	당신은 알렉스를 팔로 감싼다. <<He>>【은는】 당신을 더 끌어당겨, 목덜미를 따라 입을 맞추다가 자국이 남을 만큼 세게 깨문다. <<arousal 600>><<garousal>>
 	<br><br>
-	<<promiscuity1>>
+	<<promiscuityMessage 1>>
 	<<set $enemytrust += 100>>
 <</if>>
 
@@ -1292,19 +1297,19 @@
 	알렉스는 당신의 목에 머리를 기대고 한 팔로 당신의 허리를 감싼다. "잘 자." <<he>>【이가】 말하고는, 숨소리가 느려지며 잠잠해진다. <<lllust>><<npcincr Alex lust -10>>
 	<br><br>
 	<<tearful>> 당신은 <<his>> 코 고는 소리를 듣는다.
-	<<set $alexSomno to 1>>
+	<<set $alex.night.somnoOutcome to "wokeAndHadSex">>
 <<elseif $enemyhealth lte 0>>
 	알렉스가 작게 낑 소리를 낸다. "그냥 싫다고 말하면 됐잖아." <<he>>【이가】 말한다. <<He>>【은는】 맞은 곳을 문지르고는 당신에게 등을 돌리고 눕는다. <<llove>><<npcincr Alex love -1>>
 	<br><br>
 	<<tearful>> 당신은 돌아눕는다.
-	<<set $alexSomno to 2>>
+	<<set $alex.night.somnoOutcome to "wokeWithoutSex">>
 <<else>>
 	<<encounterEndViolence>>
 	알렉스가 입을 삐죽 내민다. "이러면 다시 잠들기 힘들겠는데," <<he>>【은는】 멋쩍게 웃는다.
 	<br><br>
 	<<He>>【은는】 다시 누워 당신에게서 등을 돌린다.
 	<<tearful>> 당신은 돌아눕는다.
-	<<set $alexSomno to 2>>
+	<<set $alex.night.somnoOutcome to "wokeWithoutSex">>
 <</if>>
 <br><br>
 <<clotheson>>
@@ -1317,7 +1322,7 @@
 
 당신은 알렉스를 밀쳐 하마터면 침대 밖으로 떨어뜨릴 뻔한다. <<He>>【은는】 매트리스를 붙잡아 버티고는 당신에게 등을 돌리고 이불을 끌어당긴다. "잘 자." <<he>>【이가】 말한다. 당신은 침대의 당신 쪽으로 돌아간다.
 <br><br>
-<<link [[다음|Farm Alex Bed]]>><<set $alexSomno to 2>><<endevent>><</link>>
+<<link [[다음|Farm Alex Bed]]>><<set $alex.night.somnoOutcome to "wokeWithoutSex">><<endevent>><</link>>
 
 :: Farm Alex Somno Let Sleep
 <<effects>>
@@ -1338,7 +1343,7 @@
 
 	<<link [[몸부림쳐 벗어난다|Farm Alex Climb 2]]>><<def 1>><<npcincr Alex dom -1>><</link>><<ldom>>
 	<br>
-	<<link [[굴복한다|Farm Alex Allow]]>><<sub 1>><<npcincr Alex dom 3>><</link>><<promiscuous1>><<ggdom>>
+	<<link [[굴복한다|Farm Alex Allow]]>><<sub 1>><<npcincr Alex dom 3>><</link>><<promiscuityLabel 1>><<ggdom>>
 	<br>
 <<else>>
 	<<He>>【은는】 당신이 침대에서 내려오는 것을 막지 않는다. "마음대로 해." <<he>>【은는】 말한다. <<He>>【은는】 돌아눕는다.
@@ -1354,7 +1359,7 @@
 당신은 알렉스의 손을 쳐내고, 침대에서 빠져나온다. "마음대로 해." <<he>>【은는】 말한다. <<He>>【은는】 돌아눕는다.
 <br><br>
 
-<<set $alex_bed_spurned to 1>>
+<<set $alex.night.refusedPcInBed to true>>
 
 <<link [[다음|Farm Alex Bedroom]]>><<endevent>><<storeon "farm alex bed" "check">><<if _store_check is 1>><<storeon "farm alex bed">><<set $wardrobe_location to "alexFarm">><<wardrobeSelection>><</if>><</link>>
 <br>
@@ -1371,7 +1376,7 @@
 <<else>>
 	순식간에 흠뻑 적신다.
 <</if>>
-<<promiscuity1>>
+<<promiscuityMessage 1>>
 
 <<He>>【은는】 더욱 대담해져, 당신의 목에 키스를 퍼붓는다.
 <br><br>
@@ -1390,7 +1395,7 @@
 
 	<<link [[다시 밀어낸다|Farm Alex Push 2]]>><<def 1>><<npcincr Alex dom -1>><</link>><<ldom>>
 	<br>
-	<<link [[굴복한다|Farm Alex Go]]>><<sub 1>><<npcincr Alex dom 3>><</link>><<promiscuous1>><<ggdom>>
+	<<link [[굴복한다|Farm Alex Go]]>><<sub 1>><<npcincr Alex dom 3>><</link>><<promiscuityLabel 1>><<ggdom>>
 	<br>
 <<else>>
 	<<He>>【은는】 침대에서 내려온다. "마음이 바뀔 거야." <<he>>【은는】 말한다. 너무 어두워서 <<his>> 표정을 볼 수 없다. <<He>>【은는】 <<his>> 방으로 돌아간다.
@@ -1428,7 +1433,7 @@
 <<else>>
 	당신은 다리를 벌리고 알렉스를 팔로 감싼다.
 <</if>>
-<<promiscuity1>>
+<<promiscuityMessage 1>>
 
 용기를 얻은 <<he>>【은는】 더욱 대담해져, 당신의 목에 키스를 퍼붓는다.
 <br><br>
@@ -1465,9 +1470,9 @@
 	<<ejaculation>>
 	알렉스가 <<his>> 등을 대고 돌아누워 이불을 허리 위로 끌어올린다.<<lllust>><<npcincr Alex lust -5>><<npcincr Alex love 1>><<glove>>
 	<<if $bus is "farm_alex_room">>
-		<<unset $alex_bed>>
+		<<unset $alex.night.inPcBed $alex.night.gotUp>>
 	<<else>>
-		<<set $alex_bed to "player">>
+		<<set $alex.night.inPcBed to true>><<unset $alex.night.gotUp>>
 	<</if>>
 	<br><br>
 
@@ -1565,13 +1570,13 @@
 당신은 알렉스가 다시 잠들 때까지 충분히 기다렸다가, <<his>> 방으로 살금살금 들어간다. <<he>>【은는】 등을 대고 누워 있고, <<his>> 숨소리에 따라 이불이 오르락내리락한다.
 <br><br>
 
-	당신은 이불을 걷어낸다. <<He>>【은는】 검은색 티셔츠와 <<print (_alex.pronoun is "f" ? "보이쇼츠를" : "사각팬티를")>> 입고 있다.
-	<br><br>
+당신은 이불을 걷어낸다. <<He>>【은는】 검은색 티셔츠와 <<print (_alex.pronoun is "f" ? "보이쇼츠를" : "사각팬티를")>> 입고 있다.
+<br><br>
 
-	소리를 내지 않도록 조심하며, 당신은 <<print (_alex.pronoun is "f" ? "보이쇼츠를" : "사각팬티를")>> <<his>> 허벅지까지 벗겨내, <span class="lewd"><<his>> _genitals【을를】 드러낸다.</span>
+소리를 내지 않도록 조심하며, 당신은 <<print (_alex.pronoun is "f" ? "보이쇼츠를" : "사각팬티를")>> <<his>> 허벅지까지 벗겨내, <span class="lewd"><<his>> _genitals【을를】 드러낸다.</span>
 
 당신은 계속해서 천을 <<his>> 무릎 너머까지 끌어내린다. <<He>>【은는】 당신이 <<his>> 발목에 닿았을 때 뒤척여서, 당신은 속옷을 끝까지 낚아채 <<his>> 몸에서 벗겨낸다.
-<<promiscuity3>>
+<<promiscuityMessage 3>>
 
 알렉스의 손이 <<his>> 다리 사이로 뻗어나가며 <<he>>【은는】 당신이 한 짓을 깨닫는다. "씨-씨발." <<he>>【은는】 뺨을 붉히며 말한다. "보지 마." <<He>>【은는】 <<his>> 속옷을 잡으려 하지만, 당신은 침대에서 물러난다.
 <br><br>
@@ -1777,11 +1782,11 @@
 	<<alex_cottage_pregnancy_reveal>>
 
 <<else>>
-	<<if $farm_attack_timer is 0 and Time.hour gte 21 and !$possessed>>
+	<<if $alexFarm.assault.daysUntilNext is 0 and Time.hour gte 21 and !$possessed>>
 		<<npc Alex>><<person1>>
 		고함 소리가 들린다. 알렉스가 벌떡 일어난다. <span class="red">"녀석들이 왔어."</span> <<he>>【이가】 말한다. "레미 놈이야. 우린 해낼 수 있어. 가서 준비해, 난
-		<<if $farm.tower_guard>>
-			$farm.tower_guard 상태를 확인해 볼게."
+		<<if $alexFarm.towerGuard.name>>
+			$alexFarm.towerGuard.name 상태를 확인해 볼게."
 		<<else>>
 			"놈들이 보이는지 확인해 볼게."
 		<</if>>
@@ -1793,29 +1798,29 @@
 		<<link [[준비한다|Farm Assault Wardrobe]]>><<endevent>><<set $phase to 3>><</link>>
 		<<exit>>
 		<br>
-	<<elseif Time.hour is 21 and $alex_to_bed is undefined and !$possessed>>
-		<<set $alex_to_bed to 1>>
+	<<elseif Time.hour is 21 and !$daily.alex.wentUpToBed and !$possessed>>
+		<<set $daily.alex.wentUpToBed to true>>
 		하루 일과에 지친 알렉스는 하품을 하며 침대로 기어들어 간다.
 		<br><br>
 
-	<<elseif Time.dayState is "night" and $alex_bed is undefined>>
+	<<elseif Time.dayState is "night" and !$alex.night.inPcBed and !$alex.night.gotUp>>
 		<<npc Alex>><<person1>>
 		알렉스는 <<his>> 침대에서 코를 골고 있다.
 		<<if Time.hour is 5>>
 			<br><br>
-			<<set $alex_bed to "none">>
+			<<set $alex.night.gotUp to true>>
 			/* You woke Alex for breakfast, so tonight's hangover roll no longer applies. */
 			<<run delete $daily.alexHungover>>
 			<<He>>【은는】 이불을 바닥으로 걷어찬다. <<covered>> "아침밥." <<he>>【이가】 하품하며 말한다.
-			<<if $daily.alex.bedOrgasm>>
+			<<if $daily.alex.pcHadWetDreamInBed>>
 				잠시 후, <<he>>【은는】 얼굴을 붉히며 당신을 돌아본다. "밤새 무슨 소리를 들었던 것 같은데. 방-방금 한 말은 잊어버려."
 			<<else>>
-				<<switch $alexSomno>>
-					<<case 0>> /* Alex didn't wake up */
+				<<switch $alex.night.somnoOutcome>>
+					<<case "stayedAsleep">>
 						알렉스가 미소를 짓는다. "오늘 아침은 유난히 개운하네. 좋은 날이 될 것 같아."
-					<<case 1>> /* Alex did wake up and PC finished them off/they had sex */
+					<<case "wokeAndHadSex">>
 						알렉스가 얼굴을 붉힌다. "어젯밤은 좋았어, 파트너. 오늘 아침은 유난히 개운하네."
-					<<case 2>> /* Alex did wake up but no sex */
+					<<case "wokeWithoutSex">>
 						알렉스가 당신을 힐끗 보고 얼굴을 붉히더니, 재빨리 <<his>> 하던 일로 주의를 돌린다.
 				<</switch>>
 			<</if>>
@@ -1828,7 +1833,7 @@
 		<<endevent>>
 		<br><br>
 
-	<<elseif $alex_bed isnot "player" and $farm_work.alex is "admin" or ($farm_work.alex is "clearing" and $farm_stage is 12) and !$possessed>>
+	<<elseif !$alex.night.inPcBed and ($alexFarm.workday.alexTask is "admin" or ($alexFarm.workday.alexTask is "clearing" and $alexFarm.stage is 12)) and !$possessed>>
 		<<npc Alex>><<person1>>
 		알렉스는 펼쳐진 노트북과 어지럽게 널린 서류 앞 책상에 앉아 통화 중이다.
 		<<if $exposed gte 1>>
@@ -1852,24 +1857,24 @@
 
 		<<farmicon "alexdesk">><<link [[도와주겠다고 제안한다 (1:00)|Farm Alex Admin]]>><<pass 60>><<npc Alex>><<person1>><<npcincr Alex love 1>><<stress 6>><</link>><<skill_difficulty `currentSkillValue("maths")` "수학" 1 1000>><<glove>><<gstress>>
 		<br>
-		<<if $alex_countdown is undefined and C.npc.Alex.love gte 80>>
+		<<if $alex.romance and C.npc.Alex.love gte 80>>
 			<<farmicon "alexdesk">><<link [[알렉스를 껴안는다 (0:30)|Farm Phone Cuddle]]>><<pass 30>><<npc Alex>><<person1>><<npcincr Alex love 1>><</link>><<glove>>
 			<br>
 		<</if>>
-		<<if hasSexStat("promiscuity", 4) and !$daily.alex.adminOral>>
-			<<farmicon "alexdesk">><<link [[책상 아래로 기어 들어간다|Farm Alex Admin Crawl]]>><<npc Alex>><<person1>><<set $daily.alex.adminOral to true>><</link>><<promiscuous4>>
+		<<if hasSexStat("promiscuity", 4) and !$daily.alex.pcCrawledUnderDesk>>
+			<<farmicon "alexdesk">><<link [[책상 아래로 기어 들어간다|Farm Alex Admin Crawl]]>><<npc Alex>><<person1>><<set $daily.alex.pcCrawledUnderDesk to true>><</link>><<promiscuityLabel 4>>
 			<br>
 		<</if>>
 		<<if checkSextoysGift("Alex") and isLoveInterest("Alex") and checkIfNPCHasCategorySextoy("Alex","strap-on").length <= 5>>
 			<<sextoysicon "strap-on">><<link [[알렉스에게 페니스 밴드를 선물한다|Alex Gift Strap-on]]>><<npc Alex>><<person1>><</link>>
 			<br>
 		<</if>>
-		<<if canGiftFood("Alex") and $farm_stage gte 7>>
+		<<if canGiftFood("Alex") and $alexFarm.stage gte 7>>
 			<<skinicon "give">><<link [[알렉스에게 음식을 선물한다|Alex Gifts List]]>><</link>>
 			<br>
 		<</if>>
 	<</if>>
-	<<if $farm_stage gte 7>>
+	<<if $alexFarm.stage gte 7>>
 		여기 책상이 있다. 농장 프로젝트 작업을 할 수 있다.
 		<br>
 		<<farmicon "alexdesk">><<link [[책상에 앉는다|Farm Upgrades]]>><</link>>
@@ -1882,7 +1887,7 @@
 			<<ind>><span class="red"><<slimeWord>>【은는】 당신이 잠자리에 들기 전에 <<= window.KR.getEarSlimeOrderKr($earSlime.event)>>기를 원한다.</span>
 		<</if>>
 		<br>
-	<<elseif $alex_bed_spurned isnot 1>>
+	<<elseif !$alex.night.refusedPcInBed>>
 		<<farmicon "alexbed">><<link [[옷을 벗고 알렉스의 침대에 눕는다|Farm Alex Bed]]>><<undressSleep "farm alex bed">><</link>>
 		<br>
 <<listsleepoutfits "Farm Alex Bed">>
@@ -1916,20 +1921,20 @@
 <<set $bus to "farm_alex_room">><<effects>>
 <<wearoutfit>>
 
-<<if Time.dayState is "night" and $alex_bed is undefined>>
+<<if Time.dayState is "night" and !$alex.night.inPcBed and !$alex.night.gotUp>>
 	당신은 알렉스 옆에 바싹 파고든다.
 <<else>>
 	당신은 이불 속으로 파고든다.
-	<<if numberOfEarSlime() and $alex_bed isnot "player" and random(0,100) lt 3 + Math.floor($earSlime.growth / 100) - $earSlime.eventTimer and !$earSlime.event>>
-		<<set $slimeBedExit to "Farm Alex Bed">>
-		<<set $slimeBedroomExit to "Farm Alex Bedroom">>
+	<<if numberOfEarSlime() and !$alex.night.inPcBed and random(0,100) lt 3 + Math.floor($earSlime.growth / 100) - $earSlime.eventTimer and !$earSlime.event>>
+		<<set $earSlime.bedExit to "Farm Alex Bed">>
+		<<set $earSlime.bedroomExit to "Farm Alex Bedroom">>
 		<<setSlimeSleepEvents>>
-		<<if $earSlimeEvent>>
+		<<if $earSlime.pendingEvent>>
 			<<slimeSleepEvents>>
 		<</if>>
 	<</if>>
 <</if>>
-<<if $wraith.state and $wraithPrison and ($moonstate is "evening" or $moonstate is _nightstate)>>
+<<if $ivoryWraith.state and Memories.IvoryWraith.has("foundUnderwaterPrison") and ($moonstate is "evening" or $moonstate is _nightstate)>>
 	불안감을 느끼자, 당신의 시선이 거울로 향한다.
 <</if>>
 <br><br>
@@ -2060,9 +2065,9 @@
 				"연습을 많이 했거든."
 			<</if>>
 		<<case 2>>
-			<<if $farm.build_finished.includes("coop 2")>>
+			<<if $alexFarm.upgrades.finishedUnseen.includes("coop 2")>>
 				"네 덕분에 달걀이 남아돌아."
-			<<elseif $farm.build_finished.includes("coop 1")>>
+			<<elseif $alexFarm.upgrades.finishedUnseen.includes("coop 1")>>
 				"달걀이 넘쳐나. 닭들이 토끼처럼 번식하더라고. 말이 나와서 말인데...
 				<<if C.npc.Alex.lust gte 20>>
 					우리 둘만의 시간을 빨리 가졌으면 좋겠어." <<He>>【이가】 윙크한다.
@@ -2074,7 +2079,7 @@
 			<</if>>
 		<<case 3>>
 			"기분이 좋네.
-			<<if $farm_attack_timer is 0>>
+			<<if $alexFarm.assault.daysUntilNext is 0>>
 				오늘 밤 무슨 일이 일어나든, 난 준비됐어."
 			<<elseif isLoveInterest("Alex")>>
 				내겐 내
@@ -2088,7 +2093,7 @@
 				이 기분이 계속되길 빌어야지."
 			<</if>>
 		<<case 4>>
-			<<if $farm.milking.dayMilking is true>>
+			<<if $alexFarm.milking.alexAllowsDayMilking is true>>
 				<<if _alex.dom gte 30>>
 					"네가 솔선해서 스스로 우유를 짜줘서 기뻐. 맛이 아주 좋아."
 				<<elseif _alex.dom lte -30>>
@@ -2096,7 +2101,7 @@
 				<<else>>
 					"이 요리에 네 우유를 썼어. 괜찮았으면 좋겠네. 내 뱃속에 물어보면, 아주 성공적이었어."
 				<</if>>
-			<<elseif $farm_work.cattle.gender is "m">>
+			<<elseif $alexFarm.workday.cattle.gender is "m">>
 				"우리 수컷들은 훌륭한 우유를 만들지."
 			<<else>>
 				"우리 암컷들은 훌륭한 우유를 만들지."
@@ -2124,7 +2129,7 @@
 			<<farm_tell_alex>>
 		<<case 2>>
 			<<silently>><<farm_upgrades_status>><</silently>>
-			<<if $farm_attack_timer is 0>>
+			<<if $alexFarm.assault.daysUntilNext is 0>>
 				"오늘 밤에 레미가 찾아올 거야." <<he>>【이가】 음식을 제대로 삼킨 후 말한다.
 				<<if _alex.dom gte 30>>
 					"내가 상대할 수 있어." <<He>>【이가】 주먹을 쥔다. "그 개자식들은 내 땅에 발을 들인 걸 후회하게 될 거야."
@@ -2137,7 +2142,7 @@
 				"농장은 이보다 더 좋을 수 없어." <<He>>【이가】 음식을 삼키고는 씨익 웃는다. "지금으로선, 계속 이 상태를 유지하는 것 말고는 할 일이 별로 없어.
 				솔직히 이렇게까지 올 줄은 몰랐어. 다 네 덕분이야."
 			<<else>>
-				<<if $farm.aggro gte 60>>
+				<<if $alexFarm.remyEncroachment gte 60>>
 					"일이 계속 쌓이기만 하네, 큰일이야. 깡패들이 계속 우리 목을 조여오는 것도 도움이 안 되고."
 				<<else>>
 					"일이 계속 쌓이기만 하네, 큰일이야."
@@ -2243,7 +2248,7 @@
 			<</if>>
 	<</switch>>
 <<else>>
-당신은 아침을 먹는다. 당신은 별로 말이 없고, 알렉스는 음식에 집중하는 것에 만족하는 것 같다.
+	당신은 아침을 먹는다. 당신은 별로 말이 없고, 알렉스는 음식에 집중하는 것에 만족하는 것 같다.
 <</if>>
 <br><br>
 
@@ -2270,7 +2275,7 @@
 	<<link [[무시한다|Farm Cottage]]>><<npcincr Alex dom 1>><<endevent>><</link>><<gdom>>
 	<br>
 	<<if hasSexStat("promiscuity", 2)>>
-		<<link [[부추긴다|Farm Breakfast Tea Goad]]>><<sub 1>><<npcincr Alex dom 3>><</link>><<promiscuous2>><<ggdom>>
+		<<link [[부추긴다|Farm Breakfast Tea Goad]]>><<sub 1>><<npcincr Alex dom 3>><</link>><<promiscuityLabel 2>><<ggdom>>
 		<br>
 	<</if>>
 <<else>>
@@ -2318,7 +2323,7 @@
 <<else>>
 	"느낌도 거의 안 왔어요." 당신이 말한다. "다시 해봐요."
 <</if>>
-<<promiscuity2>>
+<<promiscuityMessage 2>>
 
 알렉스는 차를 테이블에 내려놓고 당신의 허리를 잡는다. "이걸론 부족해?" <<he>>【이가】 당신을 <<his>> 무릎 위로 굽히게 하며 묻는다. "이건 어때?"
 <br><br>
@@ -2348,7 +2353,7 @@
 	<<link [[무시한다|Farm Cottage]]>><<npcincr Alex dom 1>><<endevent>><</link>><<gdom>>
 	<br>
 	<<if hasSexStat("promiscuity", 2)>>
-		<<link [[부추긴다|Farm Breakfast Tea 2 Goad]]>><<sub 1>><<npcincr Alex dom 3>><</link>><<promiscuous2>><<ggdom>>
+		<<link [[부추긴다|Farm Breakfast Tea 2 Goad]]>><<sub 1>><<npcincr Alex dom 3>><</link>><<promiscuityLabel 2>><<ggdom>>
 		<br>
 	<</if>>
 <<else>>
@@ -2373,7 +2378,7 @@
 <<else>>
 	"느낌도 거의 안 왔어요." 당신이 말한다. "다시 해봐요."
 <</if>>
-<<promiscuity2>>
+<<promiscuityMessage 2>>
 
 알렉스는 차를 테이블에 내려놓고 당신의 허리를 잡는다. "이걸론 부족해?" <<he>>【이가】 당신을 <<his>> 무릎 위로 굽히게 하며 묻는다. "이건 어때?"
 <br><br>
@@ -2381,7 +2386,7 @@
 <<He>>【이가】 손으로 당신의 <<bottom>>【을를】 때리지만, 그리 세지는 않다.
 <br><br>
 
-<<link [[더 세게|Farm Breakfast Spank]]>><<sub 1>><<npcincr Alex lust 5>><<set $daily.alex.spank to true>><</link>><<gpain>><<glust>><<ltrauma>>
+<<link [[더 세게|Farm Breakfast Spank]]>><<sub 1>><<npcincr Alex lust 5>><<set $daily.alex.pcAskedToSpankHarder to true>><</link>><<gpain>><<glust>><<ltrauma>>
 <br>
 <<link [[그만해요|Farm Breakfast Spank End]]>><</link>>
 <br>
@@ -2481,7 +2486,7 @@
 		<br><br>
 
 		<<if hasSexStat("promiscuity", 4)>>
-			<<link [[핥는다|Farm Breakfast Oral]]>><<set $sexstart to 1>><<set $daily.alex.breakfastSex to true>><</link>><<promiscuous4>>
+			<<link [[핥는다|Farm Breakfast Oral]]>><<set $sexstart to 1>><<set $daily.alex.pcHadBreakfastOral to true>><</link>><<promiscuityLabel 4>>
 			<br>
 		<</if>>
 		<<link [[뿌리친다|Farm Breakfast Oral Refuse]]>><<npcincr Alex dom -1>><</link>>
@@ -2514,7 +2519,7 @@
 	<<neutral 1>>
 	<<maninit>>
 	<<npcoral>>
-	<<set $enemytrust += 100>><<promiscuity4>>
+	<<set $enemytrust += 100>><<promiscuityMessage 4>>
 <</if>>
 
 <<effects>>
@@ -2661,10 +2666,10 @@
 	"더 해줄 거라도 있어?" <<he>>【이가】 당신 옆 작은 테이블에 머그잔을 놓으려고 몸을 숙이며 말한다.
 	<br><br>
 
-	<<link [[키스한다|Farm Breakfast Kiss]]>><<npcincr Alex love 1>><<npcincr Alex lust 5>><</link>><<promiscuous1>><<kissvirginitywarning>><<glove>><<glust>>
+	<<link [[키스한다|Farm Breakfast Kiss]]>><<npcincr Alex love 1>><<npcincr Alex lust 5>><</link>><<promiscuityLabel 1>><<kissvirginitywarning>><<glove>><<glust>>
 	<br>
 	<<if hasSexStat("promiscuity", 4) and !playerChastity("hidden") and (!playerChastity("cage") or $player.vaginaExist)>>
-		<<link [[알렉스의 머리를 사타구니 쪽으로 밀어붙인다|Farm Breakfast Receive Oral]]>><<set $sexstart to 1>><<set $daily.alex.breakfastSex to true>><</link>><<promiscuous4>>
+		<<link [[알렉스의 머리를 사타구니 쪽으로 밀어붙인다|Farm Breakfast Receive Oral]]>><<set $sexstart to 1>><<set $daily.alex.pcHadBreakfastOral to true>><</link>><<promiscuityLabel 4>>
 		<br>
 	<</if>>
 	<<link [[그냥 차를 마신다|Farm Breakfast Just]]>><</link>>
@@ -2680,10 +2685,10 @@
 		<<link [[다음|Farm Cottage]]>><<endevent>><</link>>
 		<br>
 	<<else>>
-	<<farm_cottage_tv_options>>
-	<<link [[일어선다|Farm Cottage]]>><<endevent>><</link>>
-	<br>
-<</if>>
+		<<farm_cottage_tv_options>>
+		<<link [[일어선다|Farm Cottage]]>><<endevent>><</link>>
+		<br>
+	<</if>>
 <</if>>
 
 
@@ -2691,7 +2696,7 @@
 <<effects>>
 
 당신은 알렉스의 머리 뒤를 잡고 <<him>>【을를】 끌어당겨 키스한다.<<set $consensual to 1>>
-<<if $farm_stage gte 7 and $alex_countdown is undefined>>
+<<if $alex.romance>>
 	<<takeKissVirginity "Alex" "loveInterest">>
 <<else>>
 	<<takeKissVirginity "Alex" "romantic">>
@@ -2699,7 +2704,7 @@
 <<if _pcKissVirginityTaken>>
 	<br><br>
 <</if>>
-<<promiscuity1>>
+<<promiscuityMessage 1>>
 
 <<He>>【이가】 당신에게 올라타 의자에 누르고는, <<his>> 입술로 턱을 지나 목을 간지럽힌다. <<He>>【은는】 장난스레 살짝 깨물고는 옆의 소파로 굴러 내려간다.
 <br><br>
@@ -2737,7 +2742,7 @@
 	<<else>>
 		<<set $NPCList[0].mouth to "vaginaentrance">><<set $vaginause to "othermouth">><<set $vaginastate to "othermouthentrance">><<set $vaginatarget to 0>>
 	<</if>>
-	<<set $enemytrust += 100>><<promiscuity4>>
+	<<set $enemytrust += 100>><<promiscuityMessage 4>>
 	<<set $NPCList[0].location.head to "genitals">>
 <</if>>
 
@@ -2835,7 +2840,7 @@
 :: Farm Breakfast TV
 <<effects>>
 
-<<if $daily.alex.spank and $pain gte 20>>
+<<if $daily.alex.pcAskedToSpankHarder and $pain gte 20>>
 	알렉스가 당신 얼굴의 눈물을 알아채고 더 가까이 다가온다. <<He>>【은는】 한 손으로 당신의 뺨을 닦아 주고 다른 손으로는 당신의 등을 문질러 준다.
 	<<He>>【은는】 더듬더듬 사과를 늘어놓고, 말을 찾느라 몇 번이나 멈춘다. <<he>>【이가】 말을 마칠 즈음에는 고통이 조금 가라앉아 있다.<<pain -10>><<lpain>>
 	<br><br>
@@ -2892,7 +2897,7 @@
 
 	<<link [[다음|Farm Cottage]]>><<endevent>><</link>>
 	<br>
-<<elseif $alex_countdown is undefined>>
+<<elseif $alex.romance>>
 	<<link [[계속 본다 (0:20)|Farm Breakfast TV]]>><<pass 20>><<stress -6>><</link>><<lstress>>
 	<br>
 	<<link [[알렉스를 껴안는다 (0:40)|Farm Breakfast Cuddle]]>><<npcincr Alex love 1>><<pass 40>><</link>><<glove>>
@@ -2913,7 +2918,7 @@
 <<alexRemyTattoosCheck "cuddle">>
 
 당신은 알렉스 옆에서 편안히 자리를 잡는다.
-<<if $daily.alex.spank and $pain gte 20>>
+<<if $daily.alex.pcAskedToSpankHarder and $pain gte 20>>
 	당신이 알렉스 옆에 자리 잡자, <<he>>【이가】 당신의 젖은 눈을 알아채고 손을 뻗는다. <<He>>【은는】 엄지로 눈 밑을 닦아 주고는 계속 당신의 어깨에 팔을 두르고 있다.
 	<<He>>【은는】 이번에는 눈을 피하지 않고 사과하며, 당신이 <<him>>에게 기댈 때까지 당신의 위팔을 문질러 준다. 고통이 조금 가라앉는다.<<pain -10>><<lpain>>
 	<br><br>
@@ -2947,9 +2952,9 @@
 	<<case 3>>
 		<<He>>【이가】 채널을 돌린다. 마침 야한 장면이 나오는 영화다. <<He>>【은는】 당신을 힐끗 쳐다보더니, 재빨리 채널을 바꾼다.<<npcincr Alex lust 1>><<glust>>
 		<<if Time.hour isnot 6>>
-		<br><br>
+			<br><br>
 			<<if hasSexStat("promiscuity", 2)>>
-				<<link [[놀린다|Farm TV Tease]]>><<npcincr Alex lust 5>><<arousal 200>><</link>><<promiscuous1>><<glust>><<garousal>>
+				<<link [[놀린다|Farm TV Tease]]>><<npcincr Alex lust 5>><<arousal 200>><</link>><<promiscuityLabel 1>><<glust>><<garousal>>
 				<br>
 			<</if>>
 			<<link [[알렉스가 뭘 봤는지 묻는다|Farm TV Ask]]>><<npcincr Alex lust 3>><<arousal 100>><</link>><<glust>><<garousal>>
@@ -3090,7 +3095,7 @@
 		당신의 손이 <<his>> 다리를 타고 내려가, <<his>> 탄탄한 허벅지를 움켜쥔다.<<npcincr Alex lust 1>><<glust>>
 		<br><br>
 
-		<<if $daily.alex.breakfastSex>>
+		<<if $daily.alex.pcHadBreakfastOral>>
 			"두-두 번째 라운드를 위해 달아오른 거야?" <<he>>【이가】 얼굴을 붉히며 말한다. "너 정말 대단하다. 먼저 몸 좀 풀 시간을 줘."
 		<<elseif _alex.dom gte 30>>
 			"그렇게 날 유혹하는 건 조심하는 게 좋을 거야." <<he>>【이가】 속삭이며 당신의 귀에 입김을 분다. "결과가 마음에 들걸."
@@ -3111,10 +3116,10 @@
 <<else>>
 	<<if (playerPregnancyPossibleWith("Alex") or NPCPregnancyPossibleWithPlayer("Alex")) and C.npc.Alex.pregnancy.noBirthControl is true and C.npc.Alex.pregnancy.pills isnot "fertility">>
 		<<link [[아기를 갖자고 요청한다|Farm Cottage Baby Request]]>><</link>>
-		<<if C.npc.Alex.vagina isnot "none">>
-			<i><span class="blue">이렇게 하면 알렉스가 <<nnpc_his "Alex">> 다음 임신 때까지 더 임신하기 쉬워집니다.</span></i>
+		<<if NPCPregnancyPossibleWithPlayer("Alex")>>
+			<<note "이렇게 하면 알렉스가 <<nnpc_his 'Alex'>> 다음 임신 때까지 더 임신하기 쉬워집니다." "blue">>
 		<<else>>
-			<i><span class="blue">이렇게 하면 알렉스가 당신의 다음 임신 때까지 더 정력이 강해집니다.</span></i>
+			<<note "이렇게 하면 알렉스가 당신의 다음 임신 때까지 더 정력이 강해집니다." "blue">>
 		<</if>>
 		<br><br>
 	<</if>>
@@ -3131,7 +3136,7 @@
 :: Farm TV Tease
 <<effects>><<speechresolve>>
 <<set _alex to C.npc.Alex>>
-<<set $daily.alex.tvTease to true>>
+<<set $daily.alex.pcBroughtUpTvFilm to true>>
 
 <<if ((_speechAttitudeResolved is "meek") or (_speechAttitudeResolved is "shy") or (_speechAttitudeResolved is "docile"))>>
 	"혹-혹시 대신 우리를 상상하고 있었어?" 당신은 요염하게 미소 지으며 <<his>> 목을 어루만지고 묻는다.
@@ -3155,7 +3160,7 @@
 <<else>>
 	<<his>> 무릎에 닿는 당신의 <<bottom>> 압박은 <<him>>【이가】 견디기엔 너무 벅차다.
 <</if>>
-<<promiscuity1>>
+<<promiscuityMessage 1>>
 
 <<His>> 가식이 무너지고, <<he>>【이가】 당신의 뒤통수와 허벅지를 붙잡는다. <<He>>【은는】 입술을 벌린 채 다가온다.
 당신은 마지막 순간에 몸을 홱 튼다. <<He>>【은는】 어리둥절한 표정을 짓고는
@@ -3178,7 +3183,7 @@
 :: Farm TV Ask
 <<effects>><<speechresolve>>
 
-<<set $daily.alex.tvTease to true>>
+<<set $daily.alex.pcBroughtUpTvFilm to true>>
 <<if ((_speechAttitudeResolved is "meek") or (_speechAttitudeResolved is "shy") or (_speechAttitudeResolved is "docile"))>>
 	"저기..." 당신은 <<him>>【을를】 잠시 꽉 껴안고 애원한다. "보고 싶었단 말이야. 제-제발 다시 돌려주면 안 돼?"
 <<elseif ((_speechAttitudeResolved is "polite") or (_speechAttitudeResolved is "flamboyant") or (_speechAttitudeResolved is "special"))>>
@@ -3411,24 +3416,24 @@
 
 		<<he>>【이가】 신음하며 여러 자세로 스트레칭하는 동안, 당신은 <<his>> 몸매와 드러난 피부를 뚫어지게 쳐다본다. <<He>>【은는】 당황하며 당신을 꾸짖는다.<<npcincr Alex lust 1>><<glust>><<arousal 50>><<garousal>>
 	<<case 9>>
-	<<if _alex.dom lte -30 or $stress gte ($stressmax / 5) * 3>>
-		"이것 좀 들어줄래?" 알렉스가 당신에게 전화기를 건네며 말한다. <<He>>【은는】 당신의 어깨를 힘차게 마사지하기 시작해서, 등 아래로 내려간다.
-		<br><br>
+		<<if _alex.dom lte -30 or $stress gte ($stressmax / 5) * 3>>
+			"이것 좀 들어줄래?" 알렉스가 당신에게 전화기를 건네며 말한다. <<He>>【은는】 당신의 어깨를 힘차게 마사지하기 시작해서, 등 아래로 내려간다.
+			<br><br>
 
-		<<if $panicparalysis gte 1 and $controlled is 0>>
-			당신은 완전히 얼어붙어 전화기를 떨어뜨린다. <<He>>【은는】 그것을 다시 집어 들고 말한다, "괜찮아."
-		<<elseif $panicattacks gte 1 and $controlled is 0>>
-			당신은 처음에 움찔하지만, 긴장을 풀고 심호흡을 하려고 노력한다.
-		<</if>>
-		<<He>>【은는】 <<his>> 손놀림은 능숙하지만 약간 거칠어서, 뭉친 곳을 풀어주기에 딱 맞는 압력을 가한다. 당신은 신음을 참는다.
-		<<if _alex.lust gte 20 and _alex.dom gte 10>>
-			<<He>>【은는】 손을 당신의 <<bottom>>까지 내려서, 추가 서비스처럼 그것을 더듬는다.<<arousal 200 "bottom">><<garousal>>
-		<</if>>
-		<br><br>
+			<<if $panicparalysis gte 1 and $controlled is 0>>
+				당신은 완전히 얼어붙어 전화기를 떨어뜨린다. <<He>>【은는】 그것을 다시 집어 들고 말한다, "괜찮아."
+			<<elseif $panicattacks gte 1 and $controlled is 0>>
+				당신은 처음에 움찔하지만, 긴장을 풀고 심호흡을 하려고 노력한다.
+			<</if>>
+			<<He>>【은는】 <<his>> 손놀림은 능숙하지만 약간 거칠어서, 뭉친 곳을 풀어주기에 딱 맞는 압력을 가한다. 당신은 신음을 참는다.
+			<<if _alex.lust gte 20 and _alex.dom gte 10>>
+				<<He>>【은는】 손을 당신의 <<bottom>>까지 내려서, 추가 서비스처럼 그것을 더듬는다.<<arousal 200 "bottom">><<garousal>>
+			<</if>>
+			<br><br>
 
-		당신은 <<him>>에게 고마워한다. <span class="green">만족스러웠다.</span> "천만에." <<He>>【이가】 미소 짓는다. "긴장해 보였어."<<stress -12>><<llstress>>
-	<<else>>
-		알렉스는 지치고 피곤해 보인다. <<him>>【을를】 달래주려는 희망으로, 당신은 <<handtext>> <<his>> 어깨와 등 근육을 주무르기 시작한다.
+			당신은 <<him>>에게 고마워한다. <span class="green">만족스러웠다.</span> "천만에." <<He>>【이가】 미소 짓는다. "긴장해 보였어."<<stress -12>><<llstress>>
+		<<else>>
+			알렉스는 지치고 피곤해 보인다. <<him>>【을를】 달래주려는 희망으로, 당신은 <<handtext>> <<his>> 어깨와 등 근육을 주무르기 시작한다.
 			<<if currentSkillValue("handskill") gte 800>>
 				"다-다시 전화드릴게요." <<he>>【이가】 전화를 끊으며 말한다. <<He>>【은는】 당신이 계속 <<his>> 등의 뭉친 곳을 풀어 주는 동안 당신의 어깨에 머리를 떨군다.
 			<<elseif currentSkillValue("handskill") gte 400>>
@@ -3449,11 +3454,11 @@
 			<<else>>
 				"스스로 잘 해낼 수 있다는 건 알지만, 이게 필요했을 것 같아요,"
 			<</if>>
-				당신이 말한다.
+			당신이 말한다.
 			<br><br>
 
-		<<He>>【은는】 고개를 끄덕이며, 함께 휴식을 취하기 위해 당신을 더 가까이 끌어당긴다. "내가 충분히 고맙다고 말하지 못했네." <<He>>【이가】 씨익 웃는다.
-	<</if>>
+			<<He>>【은는】 고개를 끄덕이며, 함께 휴식을 취하기 위해 당신을 더 가까이 끌어당긴다. "내가 충분히 고맙다고 말하지 못했네." <<He>>【이가】 씨익 웃는다.
+		<</if>>
 	<<case 10>>
 		당신은 알렉스의 무릎에 앉는다. <<He>>【은는】 <<his>> 팔로 당신을 감싼다.
 		<<if _alex.dom gte 30>>
@@ -3512,7 +3517,7 @@
 		당신은 <<his>> 바지 지퍼를 내려 <<his>> 복서 팬티를 드러낸다.
 	<</if>>
 	당신은 천 너머로 <<his>> _genitals 위를 손가락으로 쓸어내리며 <<him>>의 눈을 바라본다. <<He>>【은는】 대화에 집중하려 하지만, 당신의 손길에 <<his>> 목소리가 떨린다.
-	<<promiscuity4>>
+	<<promiscuityMessage 4>>
 
 	당신은 <<his>> 속옷을 옆으로 당긴다.
 	<br><br>
@@ -3610,8 +3615,8 @@
 :: Farm Cottage Bailey
 <<effects>>
 <<babyRent>>
-<<set _rentTotal to ($rentMoney + ($babyRent or 0) + (setup.hbsc and setup.hbsc.loanRentSurcharge ? setup.hbsc.loanRentSurcharge() : 0))>>
-<<bratTaxCalc>><<if ($baileyDeposit or 0) gte (_rentTotal + $baileyBratTax) or setup.hbsc.canAutoPay("bailey", _rentTotal)>>
+<<set _rentTotal to ($bailey.rent.amount + ($bailey.rent.extraForChildren or 0) + (setup.hbsc and setup.hbsc.loanRentSurcharge ? setup.hbsc.loanRentSurcharge() : 0))>>
+<<bratTaxCalc>><<if ($baileyDeposit or 0) gte (_rentTotal + $bailey.mod.brat.tax) or setup.hbsc.canAutoPay("bailey", _rentTotal)>>
 	당신은 문을 연다. <span class="red">베일리다.</span>
 	<br><br>
 	<<rentpay "bank">>
@@ -3666,7 +3671,7 @@
 	<<cottage_bailey_options>>
 <</if>>
 <</if>>
-<<set $rentTime to 7>>
+<<set $bailey.rent.daysUntilDue to 7>>
 
 :: Farm Cottage Bailey Confront
 <<effects>>
@@ -3690,7 +3695,7 @@
 "좋아." 베일리가 말한다. "내 친구들이 기뻐하겠군." <<nnpc_He Bailey>>【은는】 몸을 돌려 걸어간다.
 <br><br>
 
-<<if $bailey_encroach gte 1>>
+<<if $bailey.rent.timesPcRefusedBaileyAtFarm gte 1>>
 	<span class="pink"><i>베일리는 레미를 더 많이 지원해 침범 속도를 한층 더 빠르게 할 것입니다. <<nnpc_He Bailey>> 또한 레미의 공격 중에 지원군을 보낼 것입니다.</i></span><<npcincr Bailey dom -1>><<ldom "Bailey">>
 <<else>>
 	<span class="pink"><i>베일리는 레미의 농장 공격을 지원하여 침범 속도를 더 빠르게 할 것입니다. <<nnpc_He Bailey>> 또한 레미의 공격 중에 지원군을 보낼 것입니다.</i></span>
@@ -3703,9 +3708,10 @@
 :: Farm Cottage Bailey Pay
 <<effects>>
 
+<<set _hadRefusedBaileyAtFarm to $bailey.rent.timesPcRefusedBaileyAtFarm isnot undefined>>
 <<rentpay>>
 
-<<if $bailey_encroach isnot undefined>>
+<<if $bailey.rent.timesPcRefusedBaileyAtFarm isnot undefined>>
 	<<if C.npc.Bailey.dom gte 70>>
 		베일리가 돈을 받아 세지도 않고 주머니에 넣는다. <<nnpc_He Bailey>>【은는】 당신을 힐끗 보고는 돌아서서 떠난다. "또 올 거야."
 	<<elseif C.npc.Bailey.dom gte 30>>
@@ -3716,10 +3722,9 @@
 	<<npcincr Bailey dom 1>><<gdom "Bailey">><br><br>
 <</if>>
 알렉스는 베일리를 쏘아보더니, 문을 쾅 닫는다.
-<<if $bailey_encroach is undefined>>
+<<if !_hadRefusedBaileyAtFarm>>
 	"엿 같네." 알렉스가 말한다. "하지만 이미 우리 손이 벅차다는 건 알아."
 <<else>>
-	<<unset $bailey_encroach>>
 	"저 깡패한테 굴복하는 건 싫어." <<he>>【이가】 말한다. "하지만 숨 돌릴 틈이 생기는 건 좋겠지."
 <</if>>
 <br><br>
@@ -3754,7 +3759,7 @@
 "좋아." 베일리가 말한다. "내 친구들이 기뻐하겠군." <<nnpc_He Bailey>>【은는】 몸을 돌려 걸어간다.<<npcincr Bailey dom -1>><<ldom "Bailey">>
 <br><br>
 
-<<if $bailey_encroach gte 1>>
+<<if $bailey.rent.timesPcRefusedBaileyAtFarm gte 1>>
 	<span class="pink"><i>베일리는 레미에게 더 많은 지원을 하여 침범 속도를 더욱 빠르게 할 것입니다. <<nnpc_He Bailey>> 또한 레미의 공격 중에 지원군을 보낼 것입니다.</i></span>
 <<else>>
 	<span class="pink"><i>베일리는 레미의 농장 공격을 지원하여 침범 속도를 더 빠르게 할 것입니다. <<nnpc_He Bailey>> 또한 레미의 공격 중에 지원군을 보낼 것입니다.</i></span>
@@ -3766,17 +3771,17 @@
 
 :: Farm Cottage Bailey Refuse 2
 <<effects>>
-<<set $baileypaychain to 0>>
-<<set $baileyRefusedToPay += 1>>
-<<set $baileyRefusedToPayTotal += $rentMoney + ($babyRent || 0)>>
-<<set $baileyRefusedToPayTotalStat += $rentMoney + ($babyRent || 0)>>
+<<set $bailey.rent.paymentsInARow to 0>>
+<<set $bailey.rent.safehouseRefusals += 1>>
+<<set $bailey.rent.unpaidRentMoney += $bailey.rent.amount + ($bailey.rent.extraForChildren || 0)>>
+<<set $bailey.rent.unpaidRentMoneyLifetime += $bailey.rent.amount + ($bailey.rent.extraForChildren || 0)>>
 
 알렉스가 문을 쾅 닫는다.
-<<if $bailey_encroach is undefined>>
-	<<set $bailey_encroach to 1>>
+<<if $bailey.rent.timesPcRefusedBaileyAtFarm is undefined>>
+	<<set $bailey.rent.timesPcRefusedBaileyAtFarm to 1>>
 	"우린 함께야." <<he>>【이가】 말한다. "난 저 깡패가 두렵지 않아."
 <<else>>
-	<<set $bailey_encroach += 1>>
+	<<set $bailey.rent.timesPcRefusedBaileyAtFarm += 1>>
 	"<<nnpc_him Bailey>> 마음대로 하라고 해." <<he>>【이가】 말한다.
 <</if>>
 <br><br>
@@ -3788,7 +3793,7 @@
 <<effects>><<npc "Alex">><<setKnowsAboutPregnancy "Alex" "pc">><<setTalkedAboutPregnancy "Alex" "pc">>
 <<set C.npc.Alex.pregnancy.selfKnowledge to true>>
 
-<<if $farm_stage gte 7>>
+<<if $alex.romance>>
 	당신은 소파에 알렉스 옆에 앉는다. "그래서, 뭔데?" 당신이 묻는다.
 
 	<<if npcBellyVisible("Alex")>>
@@ -3864,7 +3869,7 @@
 :: Farm Alex Pregnancy Reveal 2
 <<effects>>
 
-<<if $farm_stage gte 7>>
+<<if $alex.romance>>
 	<<He>>【이가】 당신을 놓아주고는 잠시 <<his>> 배를 쳐다본다. "술은 당분간 끊어야겠네.
 
 	<<if pregnancyCountBetweenParents("Alex", "pc") lte 0 or pregnancyCountBetweenParents("pc", "Alex") lte 0>>
@@ -3971,7 +3976,7 @@
 		<br><br>
 		<<if $phase isnot 3>><<set $phase to 4>><</if>>
 	<<elseif C.npc.Alex.pregnancy.test is true>>
-		당신은 알렉스에게 친자 확인 검사 결과를 건넨다. <<He>>【은는】 그 자리에서 얼어붙는다<<if $farm_stage gte 7>>, 하지만 당신은 <<his>> 얼굴에 미소가 번지는 것을 볼 수 있다<</if>>.
+		당신은 알렉스에게 친자 확인 검사 결과를 건넨다. <<He>>【은는】 그 자리에서 얼어붙는다<<if $alex.romance>>, 하지만 당신은 <<his>> 얼굴에 미소가 번지는 것을 볼 수 있다<</if>>.
 		<br><br>
 
 	<<else>>
@@ -3985,7 +3990,7 @@
 
 <</if>>
 
-<<if C.npc.Alex.pregnancy.test isnot true and $farm_stage gte 7 and $alex_countdown is undefined>>
+<<if C.npc.Alex.pregnancy.test isnot true and $alex.romance>>
 	<<setKnowsAboutPregnancy "pc" "Alex">><<setTalkedAboutPregnancy "pc" "Alex">><<set C.npc.Alex.pregnancy.pcKnowledge to true>>
 
 	<<if playerBellySize() gte 7>>
@@ -4104,7 +4109,7 @@
 	<</if>>
 
 	<<if C.npc.Alex.pregnancy.test is true>>
-		<<if $farm_stage gte 7>>
+		<<if $alex.romance>>
 			"와." <<he>>【이가】 침묵을 깨고 말한다. "이건 정말 예상 못 했는데."
 			<br>
 
@@ -4143,7 +4148,7 @@
 	<<else>>
 		<<set C.npc.Alex.pregnancy.sample to true>>
 
-		<<he>>【은는】 <<if $farm_work.alex is "relax">>일어서려다 말고 <</if>>그 자리에 굳어버린다. "지-진정해 봐, 파트너. 이거 얼마나 확실한 거야?" <<he>>【이가】 묻는다.
+		<<he>>【은는】 <<if $alexFarm.workday.alexTask is "relax">>일어서려다 말고 <</if>>그 자리에 굳어버린다. "지-진정해 봐, 파트너. 이거 얼마나 확실한 거야?" <<he>>【이가】 묻는다.
 		<br><br>
 
 		당신이 입을 열려 하자 <<he>>【이가】 가로막는다. "저기... 이거..." <<he>>【은는】 자신의 머리카락 한 올을 뽑아 건넨다. "친자 검사부터 받아줘, 얘기는 그다음에 하자. 아직 널 완전히 믿어도 될지 모르겠어."
@@ -4152,8 +4157,8 @@
 		<span class="blue">알렉스에게 아이의 아버지라는 확신을 주려면 친자 검사가 필요합니다. 마을 병원에서 검사를 받을 수 있을 것입니다.</span>
 		<br><br>
 
-		<<if $farm_work.alex is "relax">>
-			<<link [[다음|Farm Work]]>><<endevent>><<unset $farm_relax_drink>><<set $farm_work.alex to "still">><</link>>
+		<<if $alexFarm.workday.alexTask is "relax">>
+			<<link [[다음|Farm Work]]>><<endevent>><<unset $alex.restDrinkAnswer>><<set $alexFarm.workday.alexTask to "still">><</link>>
 
 		<<else>>
 			<<link [[다음|Farm Work]]>><<endevent>><</link>>
@@ -4164,7 +4169,7 @@
 
 <</if>>
 
-<<if ($farm_stage gte 7 and $alex_countdown is undefined) or C.npc.Alex.pregnancy.test is true>>
+<<if $alex.romance or C.npc.Alex.pregnancy.test is true>>
 	<<link [[다음|Farm PC Pregnancy Reveal 2]]>><<run delete C.npc.Alex.pregnancy.test>><</link>>
 
 <</if>>
@@ -4237,7 +4242,7 @@
 :: Farm PC Pregnancy Reveal 2
 <<effects>><<speechresolve>>
 
-<<if $farm_stage gte 7>>
+<<if $alex.romance>>
 	<<if C.npc.Alex.dom gte 30>>
 		<<He>>【은는】 다시 몸을 기울여 당신을 <<his>> 몸에 바싹 밀착시킨다. "이건 네가 내 거라는 뜻이기도 해." <<He>>【은는】 어둡게 얼굴을 찌푸리며 덧붙인다. "그리고 레미가 내 것을 가져가게 두지 않을 거야."
 		<br><br>
@@ -4270,7 +4275,7 @@
 
 	<</if>>
 
-	<<if $farm_work isnot undefined and $farm_work.alex isnot undefined and $farm_work.alex.includes("admin","clearing")>>
+	<<if $alexFarm.workday isnot undefined and ($alexFarm.workday.alexTask is "admin" or ($alexFarm.workday.alexTask is "clearing" and $alexFarm.stage is 12))>>
 		<<link [[다음|Farm Alex Bedroom]]>><<endevent>><</link>>
 
 	<<else>>
@@ -4422,7 +4427,7 @@
 
 <</if>>
 
-<<if $farm_stage gte 7>>
+<<if $alex.romance>>
 	알렉스가 경악하며 당신을 쳐다본다. "당신... 당신 생각이라고?!"
 	<br><br>
 
@@ -4438,7 +4443,7 @@
 
 <<else>>
 
-	<<He>>【은는】 <<if $farm_work.alex is "relax">>일어서려다 <</if>>그 자리에 얼어붙는다. "자, 잠깐만, 파트너. 그거 얼마나 확신하는 거야?" <<he>>【이가】 묻는다.
+	<<He>>【은는】 <<if $alexFarm.workday.alexTask is "relax">>일어서려다 <</if>>그 자리에 얼어붙는다. "자, 잠깐만, 파트너. 그거 얼마나 확신하는 거야?" <<he>>【이가】 묻는다.
 	<br><br>
 
 	당신이 입을 열어 말하려 하지만, <<he>>【이가】 말을 가로챈다. "사실... 여기..." <<He>>【은는】 <<his>> 머리카락 한 가닥을 뽑는다. "친자 검사부터 해줘, 그러고 나서 얘기하자. 아직 당신을 믿을 수 있을지 모르겠어."
@@ -4447,8 +4452,8 @@
 	<span class="blue">알렉스에게 <<he>>【이가】 아버지라는 것을 납득시키려면 친자 검사가 필요합니다. 마을 병원에서 받을 수 있을지도 모릅니다.</span>
 	<br><br>
 
-	<<if $farm_work.alex is "relax">>
-		<<link [[다음|Farm Work]]>><<endevent>><<unset $farm_relax_drink>><<set $farm_work.alex to "still">><</link>>
+	<<if $alexFarm.workday.alexTask is "relax">>
+		<<link [[다음|Farm Work]]>><<endevent>><<unset $alex.restDrinkAnswer>><<set $alexFarm.workday.alexTask to "still">><</link>>
 
 	<<else>>
 		<<link [[다음|Farm Work]]>><<endevent>><</link>>
@@ -4458,7 +4463,7 @@
 <</if>>
 
 :: Farm Alex Birth
-<<effects>><<speechresolve>><<set $alexBabiesCount to getLabouringLitter("Alex").length>>
+<<effects>><<speechresolve>><<set $alex.birth.numberOfBabies to getLabouringLitter("Alex").length>>
 <<wearProp "telephone">>
 당신은 전화를 걸어 교환원에게 상황을 설명한다. 당신이 말하는 동안, 알렉스는 진통을 참으며 숨을 쉬고 얼굴을 찡그린다.
 <br><br>
@@ -4500,16 +4505,16 @@
 <br><br>
 
 <<if pregnancyCountBetweenParents("pc","Alex") isnot 1 or pregnancyCountBetweenParents("Alex","pc") isnot 1>>
-	<<if !$harperSeen.includes("hospital")>>
-		<<if $harperSeen.includes("livestock")>>
+	<<if !Memories.Harper.has("metAsDoctor")>>
+		<<if Memories.Harper.has("metAtRemysFarm")>>
 			농장에서 온 의사다. 당신에게 실험을 했던 그 사람. "안녕하세요, 하퍼 의사입니다." <<he>>【이가】 말한다. <<his>> 얼굴에는 알아보는 기색이 없다.
-		<<elseif $harperSeen.includes("party")>>
+		<<elseif Memories.Harper.has("metAtAverysParty")>>
 			에이버리의 파티에서 만났던 의사다. 분홍색 가루를 가지고 있던 그 사람. "안녕하세요, 하퍼 의사입니다." <<he>>【이가】 말한다. <<He>>【은는】 순진한 미소를 짓는다.
 		<<else>>
 			"안녕하세요, 하퍼 의사입니다. 이렇게 만나 뵙는 건 처음인 것 같군요." <<he>>【이가】 <<his>> 금발 앞머리를 <<his>> 눈가에서 쓸어 넘기며 말한다. <<He>>【은는】 의사치고는 어려 보이고, 많아야 스물다섯 살을 넘지 않아 보인다.
 		<</if>>
 
-		<<set $harperSeen.pushUnique("hospital")>>
+		<<run Memories.Harper.add("metAsDoctor")>>
 	<<else>>
 		<span class="pink">하퍼 의사</span>다. "이거 참 우연한 만남이군요." <<he>>【이가】 말한다.
 	<</if>>
@@ -4597,7 +4602,7 @@
 	당신은 문 옆에 앉아, 거친 숨소리와 하퍼의 목소리만을 들으며 기다린다. 시간이 흐르고, 기다림은 견딜 수 없게 된다. 마침내 소리가 멈추고, 오두막에 정적이 흐른다.
 	<br><br>
 
-	최악의 상황을 예상하며 다시 방에 들어가니, 하퍼가 <<pluralise $alexBabiesCount "깨끗한 수건에 싸인 당신의 갓난아기를 안고 있다." "깨끗한 수건에 싸인 당신의 갓난아기들을 안고 있다.">>
+	최악의 상황을 예상하며 다시 방에 들어가니, 하퍼가 <<pluralise $alex.birth.numberOfBabies "깨끗한 수건에 싸인 당신의 갓난아기를 안고 있다." "깨끗한 수건에 싸인 당신의 갓난아기들을 안고 있다.">>
 	<br><br>
 
 	알렉스는 <<he>>【이가】 숨을 고르려 애쓰는 모습이 지쳐 보인다.
@@ -4612,9 +4617,9 @@
 
 <<if $phase is 1>>몇 분간의 격렬한 시간 끝에, 당신은<<else>>당신은<</if>> 울음소리를 듣는다.
 
-<<if $alexBabiesCount is 2>>
+<<if $alex.birth.numberOfBabies is 2>>
 	울음소리, 그리고 또 다른 울음소리가 이어진다.
-<<elseif $alexBabiesCount is 3>>
+<<elseif $alex.birth.numberOfBabies is 3>>
 	울음소리, 그리고 또 다른 울음소리, 놀랍게도 한 번 더 울음소리가 이어진다.
 
 <<else>>
@@ -4623,7 +4628,7 @@
 <</if>>
 <br><br>
 
-하퍼가 일어나 <<pluralise $alexBabiesCount "아기" "아이">>를 알렉스에게 건넨다.
+하퍼가 일어나 <<pluralise $alex.birth.numberOfBabies "아기" "아이">>를 알렉스에게 건넨다.
 
 <<if pregnancyCountBetweenParents("pc", "Alex") lte 1 or pregnancyCountBetweenParents("Alex", "pc") lte 1>>
 	"축하합니다." 하퍼가 말한다. <span class="lewd">"두 분 다 이제 부모가 되셨군요."</span>
@@ -4632,13 +4637,13 @@
 <</if>>
 <br><br>
 
-<<pluralise $alexBabiesCount "아기는" "아기들은">> <<his>> 품에 안겨 눈을 감은 채, 짧고 조용한 숨을 쉬고 있다.
+<<pluralise $alex.birth.numberOfBabies "아기는" "아기들은">> <<his>> 품에 안겨 눈을 감은 채, 짧고 조용한 숨을 쉬고 있다.
 <br>
 
-알렉스는 <<pluralise $alexBabiesCount "아기를" "아기들을">> 조심스럽게 가슴 쪽으로 옮겨 안고, 하퍼를 올려다보기 전에 <<pluralise $alexBabiesCount "아기의" "아기들의">> 얼굴을 살핀다.
+알렉스는 <<pluralise $alex.birth.numberOfBabies "아기를" "아기들을">> 조심스럽게 가슴 쪽으로 옮겨 안고, 하퍼를 올려다보기 전에 <<pluralise $alex.birth.numberOfBabies "아기의" "아기들의">> 얼굴을 살핀다.
 <br><br>
 
-"모든 검사를 마쳤습니다." 하퍼가 말한다. "건강 문제는 전혀 없습니다. 두 분, <<pluralise $alexBabiesCount "이름" "이름들">> 생각해 두셨나요?"
+"모든 검사를 마쳤습니다." 하퍼가 말한다. "건강 문제는 전혀 없습니다. 두 분, <<pluralise $alex.birth.numberOfBabies "이름" "이름들">> 생각해 두셨나요?"
 <br><br>
 
 "지금은 너무 지쳐서 이름 같은 거 생각도 안 나고, 원래 이런 건 잘 못해. 네가 <<if getLabouringLitter("Alex").length gte 2>>골라줘<<else>>골라줘<</if>>." 알렉스가 말한다.
@@ -4657,7 +4662,7 @@
 <</if>>
 <br>
 
-알렉스가 <<pluralise $alexBabiesCount "아기를" "아기들을">> 내려다보다가 당신을 올려다본다. "아니, 하나도 안 떠올라." <<he>>【이가】 웃는다.
+알렉스가 <<pluralise $alex.birth.numberOfBabies "아기를" "아기들을">> 내려다보다가 당신을 올려다본다. "아니, 하나도 안 떠올라." <<he>>【이가】 웃는다.
 <br><br>
 
 <<birthUi "Alex" "alex_cottage" "alex_cottage" "Farm Alex Birth 6" 10>>
@@ -4667,7 +4672,7 @@
 <<npc "Alex" 1>><<npc "Harper" 2>><<person1>>
 <<childSelect `getChildrenOf($recentBirthId).last().childId`>>
 
-당신의 <<pluralise $alexBabiesCount "아이" "아이">>에게 이름을 지어준 후, 당신은 다시 알렉스에게 시선을 돌린다. <<He>>【은는】 당신이 선택한 <<pluralise $alexBabiesCount "이름" "이름">>에 만족스럽게 고개를 끄덕인다.
+당신의 <<pluralise $alex.birth.numberOfBabies "아이" "아이">>에게 이름을 지어준 후, 당신은 다시 알렉스에게 시선을 돌린다. <<He>>【은는】 당신이 선택한 <<pluralise $alex.birth.numberOfBabies "이름" "이름">>에 만족스럽게 고개를 끄덕인다.
 <br>
 
 <<He>>【은는】 한숨을 쉰다. "제대로 녹초가 됐네. 눈도 거의 못 뜨겠어."
@@ -4683,13 +4688,13 @@
 <br><br>
 
 <<if C.npc.Alex.pregnancy.nursery is true>>
-	"이 작은 <<pluralise $alexBabiesCount "녀석" "녀석들">> 새 방으로 데려가 줄래? 난 이제 좀 자보려고." 알렉스는 <<person1>><<his>> <<if $alexBabiesCount gte 2>>아기들<<else>>아기<</if>>【을를】 마지막으로 꼭 안아준 뒤, <<if $alexBabiesCount gte 2>>그 아이들<<else>><<childhim>><</if>>【을를】 당신에게 건네며 부탁한다.
+	"이 작은 <<pluralise $alex.birth.numberOfBabies "녀석" "녀석들">> 새 방으로 데려가 줄래? 난 이제 좀 자보려고." 알렉스는 <<person1>><<his>> <<if $alex.birth.numberOfBabies gte 2>>아기들<<else>>아기<</if>>【을를】 마지막으로 꼭 안아준 뒤, <<if $alex.birth.numberOfBabies gte 2>>그 아이들<<else>><<childhim>><</if>>【을를】 당신에게 건네며 부탁한다.
 	<br><br>
 
 <<else>>
-	"젠장..." 알렉스가 말한다. "아기방이 아직 준비가 안 됐네..." <<person1>><<He>>【은는】 <<his>> 품에 안긴 <<pluralise $alexBabiesCount "아기" "아기들">>【을를】 내려다본다.
+	"젠장..." 알렉스가 말한다. "아기방이 아직 준비가 안 됐네..." <<person1>><<He>>【은는】 <<his>> 품에 안긴 <<pluralise $alex.birth.numberOfBabies "아기" "아기들">>【을를】 내려다본다.
 	<br>
-	<<He>>【은는】 <<pluralise $alexBabiesCount "아기를" "아기들을">> <<his>> 가슴 쪽으로 더 바짝 끌어안는다.
+	<<He>>【은는】 <<pluralise $alex.birth.numberOfBabies "아기를" "아기들을">> <<his>> 가슴 쪽으로 더 바짝 끌어안는다.
 	<br><br>
 
 <</if>>
@@ -4703,10 +4708,10 @@
 	당신은 고개를 끄덕이고 오두막의 아기방으로 향한다.
 	<br>
 
-	그곳에서 당신은 <<if $alexBabiesCount gte 2>>갓난아기들을 요람에 눕히고, 아이들은 금세 잠에 빠진다<<else>>갓난아기를 요람에 눕히고, 아이는 금세 잠에 빠진다<</if>>.
+	그곳에서 당신은 <<if $alex.birth.numberOfBabies gte 2>>갓난아기들을 요람에 눕히고, 아이들은 금세 잠에 빠진다<<else>>갓난아기를 요람에 눕히고, 아이는 금세 잠에 빠진다<</if>>.
 	<br>
 
-	당신은 아기방에 잠시 머물며, 당신의 <<pluralise $alexBabiesCount "아이가" "아이들이">> 편안하고 따뜻한지 확인한다.
+	당신은 아기방에 잠시 머물며, 당신의 <<pluralise $alex.birth.numberOfBabies "아이가" "아이들이">> 편안하고 따뜻한지 확인한다.
 	<br><br>
 
 <</if>>
@@ -4734,37 +4739,37 @@
 	<<link [[다음|Farm Alex Birth 8]]>><</link>>
 
 <<else>>
-	<<link [[다음|Farm Cottage]]>><<unset $alex_baby_count>><</link>>
+	<<link [[다음|Farm Cottage]]>><<unset $alex.birth.numberOfBabies>><</link>>
 
 <</if>>
 
 :: Farm Alex Birth 8
-<<effects>><<speechresolve>><<set _alex to statusCheck("Alex")>>
+<<effects>><<speechresolve>>
 
 <<if pregnancyCountBetweenParents("Alex","pc") is 1 or pregnancyCountBetweenParents("pc","Alex") is 1>>
 	계단에서 발소리가 들린다.
 	<br><br>
 
-	"고아원에 자리를 마련해 뒀어. 이제 내 일 좀 쉽게 해주고 그 <<pluralise $alexBabiesCount "꼬맹이" "꼬맹이">>【이】나 넘겨." <<nnpc_he "Bailey">>【이가】 말을 잇는다.
+	"고아원에 자리를 마련해 뒀어. 이제 내 일 좀 쉽게 해주고 그 <<pluralise $alex.birth.numberOfBabies "꼬맹이" "꼬맹이">>【이】나 넘겨." <<nnpc_he "Bailey">>【이가】 말을 잇는다.
 	<br>
 
 	<<if (_speechAttitudeResolved is "meek" or _speechAttitudeResolved is "shy")>>
-	당신은 <<pluralise $alexBabiesCount "아기를" "아기들을">> 더 가까이 끌어안는다. "아-안 돼." 당신이 말한다.
+	당신은 <<pluralise $alex.birth.numberOfBabies "아기를" "아기들을">> 더 가까이 끌어안는다. "아-안 돼." 당신이 말한다.
 <<elseif _speechAttitudeResolved is "docile">>
-	당신은 <<pluralise $alexBabiesCount "아기를" "아기들을">> 품에 꼭 안은 채 있다. "안 돼. 제발 우리를 내버려 둬."
+	당신은 <<pluralise $alex.birth.numberOfBabies "아기를" "아기들을">> 품에 꼭 안은 채 있다. "안 돼. 제발 우리를 내버려 둬."
 <<elseif (_speechAttitudeResolved is "polite" or _speechAttitudeResolved is "flamboyant")>>
 	"안 돼." 당신이 말하며 베일리와 알렉스 사이로 들어선다. "넌 나가도 돼."
 <<elseif (_speechAttitudeResolved is "bratty" or _speechAttitudeResolved is "cruel")>>
-	"꺼져." 당신은 <<pluralise $alexBabiesCount "아기를" "아기들을">> 베일리의 손이 닿지 않는 곳에 둔 채 말한다.
+	"꺼져." 당신은 <<pluralise $alex.birth.numberOfBabies "아기를" "아기들을">> 베일리의 손이 닿지 않는 곳에 둔 채 말한다.
 <<else>>
-	"안 돼." 당신은 베일리와 <<pluralise $alexBabiesCount "아기" "아기들">> 사이를 몸으로 막으며 말한다.
+	"안 돼." 당신은 베일리와 <<pluralise $alex.birth.numberOfBabies "아기" "아기들">> 사이를 몸으로 막으며 말한다.
 <</if>>
 	<br>
 
 	<<nnpc_He "Bailey">>【이가】 얼굴을 찌푸린다. "들어, 이 꼬맹아—"
 	<br><br>
 
-	"어이!" 알렉스가 끼어든다. <<nnpc_He "Alex">>【은는】 <<if C.npc.Alex.pregnancy.nursery isnot true>><<his>> 품에 <<pluralise $alexBabiesCount "아이" "아이">>【을를】 안은 채 <</if>>난간을 붙잡고 마지막 몇 계단을 내려온다. "우리 <<pluralise $alexBabiesCount "아이" "아이">>【을를】 왜 너한테 그냥 넘겨야 하는데?"
+	"어이!" 알렉스가 끼어든다. <<nnpc_He "Alex">>【은는】 <<if C.npc.Alex.pregnancy.nursery isnot true>><<his>> 품에 <<pluralise $alex.birth.numberOfBabies "아이" "아이">>【을를】 안은 채 <</if>>난간을 붙잡고 마지막 몇 계단을 내려온다. "우리 <<pluralise $alex.birth.numberOfBabies "아이" "아이">>【을를】 왜 너한테 그냥 넘겨야 하는데?"
 	<br><br>
 
 	베일리가 알렉스에게 시선을 돌린다. "이봐, '소<<nnpc_gendery "Alex">>', 네가 어떤 멍청이랑 뒹굴었든 상관없는데, 하필 내 피보호자랑 엮였더군."
@@ -4777,10 +4782,10 @@
 	<br><br>
 
 <<else>>
-	알렉스가 <<his>> <<pluralise $alexBabiesCount "아이" "아이">>【을를】 안고 계단을 내려오는 것이 보인다.
+	알렉스가 <<his>> <<pluralise $alex.birth.numberOfBabies "아이" "아이">>【을를】 안고 계단을 내려오는 것이 보인다.
 	<br><br>
 
-	<<He>>【은는】 말없이 <<pluralise $alexBabiesCount "그것" "그것">>【을를】 베일리에게 건넨다.
+	<<He>>【은는】 말없이 <<pluralise $alex.birth.numberOfBabies "그것" "그것">>【을를】 베일리에게 건넨다.
 	<br><br>
 
 	"좋아." 베일리가 말한다. "그렇게 쓸모없는 애송이 짓만 그만두면 이런 일은 더는 없을 거야." <<nnpc_He "Bailey">>【은는】 돌아서서 떠난다.
@@ -4806,10 +4811,10 @@
 	갑자기 어깨에 손이 느껴진다. "이제, 착하게 나 좀 위층으로 돌아가게 도와줄래? 내려오는 건 쉬웠는데 말이야." 알렉스가 웃는다.
 	<br><br>
 
-	<<link [[다음|Farm Cottage]]>><<endevent>><<unset $alex_baby_count>><</link>>
+	<<link [[다음|Farm Cottage]]>><<endevent>><<unset $alex.birth.numberOfBabies>><</link>>
 
 <<else>>
-	"어떻게든 해결할 거야. 내 <<pluralise $alexBabiesCount "아이는 고아가 아니야" "아이들은 고아가 아니야">>." 알렉스가 좌절하며 말한다.
+	"어떻게든 해결할 거야. 내 <<pluralise $alex.birth.numberOfBabies "아이는 고아가 아니야" "아이들은 고아가 아니야">>." 알렉스가 좌절하며 말한다.
 	<br><br>
 
 	길고 귀가 먹먹할 듯한 침묵이 방을 채운다. 베일리는 당신과 알렉스를 계속 쳐다본다.
@@ -4821,10 +4826,10 @@
 	"무슨 뜻이야?" 알렉스가 묻는다.
 	<br><br>
 
-	"너희의 작은 문제를 해결할 때까지 네 <<pluralise $alexBabiesCount "꼬맹이" "꼬맹이">>【을를】 내 고아원에 머물게 해주지. 하지만 비용이 들 거야. 걔들이 거기 머무는 매주, 한 명당 <<printmoney 10000>>씩."
+	"너희의 작은 문제를 해결할 때까지 네 <<pluralise $alex.birth.numberOfBabies "꼬맹이" "꼬맹이">>【을를】 내 고아원에 머물게 해주지. 하지만 비용이 들 거야. 걔들이 거기 머무는 매주, 한 명당 <<printmoney 10000>>씩."
 	<br><br>
 
-	"모든 게 해결되면, 내가 그 작은 <<pluralise $alexBabiesCount "꼬맹이" "꼬맹이">>【을를】 다시 여기로 데려올 거고, 당연히 비용이 들 거야. 가격은 협상 불가야." 베일리가 말을 마친다.
+	"모든 게 해결되면, 내가 그 작은 <<pluralise $alex.birth.numberOfBabies "꼬맹이" "꼬맹이">>【을를】 다시 여기로 데려올 거고, 당연히 비용이 들 거야. 가격은 협상 불가야." 베일리가 말을 마친다.
 	<br><br>
 
 	<<link [[다음|Farm Alex Birth 10]]>><</link>>
@@ -4839,19 +4844,19 @@
 	if (pregnancy.donor === "Alex" || pregnancy.carrier === "Alex") child.development.location = "home";
 })>>
 
-알렉스가 당신에게 돌아선다. "이런 말 하긴 싫지만, 이... 제안은 좋은 일일지도 몰라, 적어도 <<pluralise $alexBabiesCount "아이" "아이">>한테는. 가격도 맘에 안 들고, <<pluralise $alexBabiesCount "그 아이" "그 아이">>【을를】 잃는 것도 싫지만, 방을 준비할 시간을 더 벌 수 있을 거야. 그냥 임시잖아, 맞지?" 당신은 고개를 끄덕인다.
+알렉스가 당신에게 돌아선다. "이런 말 하긴 싫지만, 이... 제안은 좋은 일일지도 몰라, 적어도 <<pluralise $alex.birth.numberOfBabies "아이" "아이">>한테는. 가격도 맘에 안 들고, <<pluralise $alex.birth.numberOfBabies "그 아이" "그 아이">>【을를】 잃는 것도 싫지만, 방을 준비할 시간을 더 벌 수 있을 거야. 그냥 임시잖아, 맞지?" 당신은 고개를 끄덕인다.
 <br><br>
 
 "알았어." 알렉스가 말하며, 다시 베일리에게 <<his>> 시선을 돌린다.
 <br><br>
 
-<<He>>【은는】 <<his>> <<pluralise $alexBabiesCount "아이" "아이">>에게 마지막으로 길게 안아준 후, <<pluralise $alexBabiesCount "아이를" "아이를">> 베일리에게 건네준다.
+<<He>>【은는】 <<his>> <<pluralise $alex.birth.numberOfBabies "아이" "아이">>에게 마지막으로 길게 안아준 후, <<pluralise $alex.birth.numberOfBabies "아이를" "아이를">> 베일리에게 건네준다.
 <br><br>
 
 "합의에 이르러서 기쁘군요. 그럼, 실례하겠습니다..." 베일리가 <<nnpc_he "Bailey">>【이가】 떠나면서 말한다.
 <br><br>
 
-알렉스는 베일리가 <<his>> <<pluralise $alexBabiesCount "아이" "아이">>【을를】 안고 떠나는 동안 문 곁에 서 있다. <<His>> 두 손이 옆구리에서 주먹을 쥐지만, <<he>>【은는】 따라가지 않는다.
+알렉스는 베일리가 <<his>> <<pluralise $alex.birth.numberOfBabies "아이" "아이">>【을를】 안고 떠나는 동안 문 곁에 서 있다. <<His>> 두 손이 옆구리에서 주먹을 쥐지만, <<he>>【은는】 따라가지 않는다.
 <br>
 
 눈물 한 방울이 <<his>> 뺨을 타고 흐른다. <<He>>【은는】 재빨리 닦아 내지만, 또 한 방울이 뒤따른다.
@@ -4863,10 +4868,10 @@
 
 :: Farm Alex Birth 11
 <<effects>>
-<<unset $alex_baby_count>>
+<<unset $alex.birth.numberOfBabies>>
 
 <<if $phase is 1>>
-	당신은 안으로 들어가 두 팔로 알렉스를 감싸 안고, <<pluralise $alexBabiesCount "아기를" "아기들을">> 되찾아 오겠다고 <<him>>에게 말한다.
+	당신은 안으로 들어가 두 팔로 알렉스를 감싸 안고, <<pluralise $alex.birth.numberOfBabies "아기를" "아기들을">> 되찾아 오겠다고 <<him>>에게 말한다.
 	<br>
 
 	<<He>>【은는】 당신의 셔츠 뒷자락을 움켜쥐고 <<his>> 얼굴을 당신의 어깨에 묻는다. 울음이 터지자 <<his>> 숨이 끊긴다.
@@ -4891,7 +4896,7 @@
 <<he>>【이가】 말하며 <<his>> 소매로 얼굴을 한 번 더 문지른다.
 <br><br>
 
-<<if $farm_stage gte 7>>
+<<if $alexFarm.stage gte 7>>
 	<<link [[다음|Farm Cottage]]>><<endevent>><</link>>
 
 <<else>>
@@ -4902,9 +4907,9 @@
 :: Farm PC Birth
 <<effects>>
 
-<<if !$ambulance>>
+<<if !$alex.birth.calledAmbulanceForPc>>
 	<<wearProp "tea">>
-	<<set $pcBabyCount to getLabouringLitter("pc").length>>
+	<<set $alex.birth.numberOfPcBabies to getLabouringLitter("pc").length>>
 
 	<<He>>【이가】 <<his>> 전화기를 들고 전화를 걸어, 상황과 농장 위치를 설명한다.
 	<br><br>
@@ -4950,16 +4955,16 @@
 <br>
 
 <<if pregnancyCountBetweenParents("pc","Alex") isnot 1 or pregnancyCountBetweenParents("Alex","pc") isnot 1>>
-	<<if !$harperSeen.includes("hospital")>>
-		<<if $harperSeen.includes("livestock")>>
+	<<if !Memories.Harper.has("metAsDoctor")>>
+		<<if Memories.Harper.has("metAtRemysFarm")>>
 			농장에서 온 의사다. 당신에게 실험을 했던 그 사람. "안녕하세요, 하퍼 의사입니다." <<he>>【이가】 말한다. <<his>> 얼굴에는 알아보는 기색이 없다.
-		<<elseif $harperSeen.includes("party")>>
+		<<elseif Memories.Harper.has("metAtAverysParty")>>
 			에이버리의 파티에서 만났던 의사다. 분홍색 가루를 가지고 있던 그 사람. "안녕하세요, 하퍼 의사입니다." <<he>>【이가】 말한다. <<He>>【은는】 순진한 미소를 짓는다.
 		<<else>>
 			"안녕하세요, 하퍼 의사입니다. 이렇게 만나 뵙는 건 처음인 것 같군요." <<he>>【이가】 <<his>> 금발 앞머리를 <<his>> 눈가에서 쓸어 넘기며 말한다. <<He>>【은는】 의사치고는 어려 보이고, 많아야 스물다섯 살을 넘지 않아 보인다.
 		<</if>>
 
-		<<set $harperSeen.pushUnique("hospital")>>
+		<<run Memories.Harper.add("metAsDoctor")>>
 	<<else>>
 		<span class="pink">하퍼 의사</span>다. "이거 참 우연한 만남이군요." <<he>>【이가】 말한다.
 	<</if>>
@@ -4982,7 +4987,7 @@
 :: Farm PC Birth 3
 <<effects>>
 
-당신은 하퍼의 부축을 받으며 계단을 올라, <<if $farm_stage gte 7>>당신의<<else>>알렉스의<</if>> 방으로 향한다. <<He>>【은는】 당신이 침대에 눕도록 도와준다.
+당신은 하퍼의 부축을 받으며 계단을 올라, <<if $alexFarm.stage gte 7>>당신의<<else>>알렉스의<</if>> 방으로 향한다. <<He>>【은는】 당신이 침대에 눕도록 도와준다.
 <br><br>
 
 "계속 호흡에 집중하세요. 필요한 것들을 준비하겠습니다." <<he>>【이가】 말한다. <<he>>【은는】 <<his>> 가방에서 의료 도구를 꺼내 멸균 종이 위에 올려 침실 책상에 놓는다.
@@ -5060,23 +5065,23 @@
 <</if>>
 <br><br>
 
-하퍼가 일어나 당신의 <<pluralise $pcBabyCount "아기" "아이">>를 당신과 알렉스에게 데려온다.
+하퍼가 일어나 당신의 <<pluralise $alex.birth.numberOfPcBabies "아기" "아이">>를 당신과 알렉스에게 데려온다.
 
 "축하합니다." 하퍼가 말한다.
 <<if pregnancyCountBetweenParents("pc", "Alex") isnot 1 or pregnancyCountBetweenParents("Alex", "pc") isnot 1>>
 	<span class="lewd">"두 분 다 이제 부모가 되셨군요."</span>
 <<else>>
-	<span class="lewd">"이제 당신의 <<pluralise $pcBabyCount "아이" "아이">>를 보시겠어요?"</span>
+	<span class="lewd">"이제 당신의 <<pluralise $alex.birth.numberOfPcBabies "아이" "아이">>를 보시겠어요?"</span>
 <</if>>
 <br><br>
 
-<<pluralise $pcBabyCount "아기는" "아기들은">> 당신의 품에 안겨 눈을 감고, <<pluralise $pcBabyCount "가슴" "가슴">>이 부드러운 숨결에 따라 오르내린다. 당신은 자신의 <<pluralise $pcBabyCount "아기" "아이">>를 가슴에 꼭 껴안는다.
+<<pluralise $alex.birth.numberOfPcBabies "아기는" "아기들은">> 당신의 품에 안겨 눈을 감고, <<pluralise $alex.birth.numberOfPcBabies "가슴" "가슴">>이 부드러운 숨결에 따라 오르내린다. 당신은 자신의 <<pluralise $alex.birth.numberOfPcBabies "아기" "아이">>를 가슴에 꼭 껴안는다.
 <br>
 
-"모든 검사를 마쳤습니다." 하퍼가 말한다. "건강 문제는 전혀 없습니다. 두 분, <<pluralise $pcBabyCount "이름" "이름들">> 생각해 두셨나요?"
+"모든 검사를 마쳤습니다." 하퍼가 말한다. "건강 문제는 전혀 없습니다. 두 분, <<pluralise $alex.birth.numberOfPcBabies "이름" "이름들">> 생각해 두셨나요?"
 <br><br>
 
-"글쎄." 알렉스가 말한다. "고생은 네가 다 했으니까, <<if $pcBabyCount is 1>><<if getLabouringLitter("pc")[0].gender is "m">>그 아이<<else>>그 아이<</if>><<else>>아이들<</if>> 이름은 네가 지어줘야지."
+"글쎄." 알렉스가 말한다. "고생은 네가 다 했으니까, <<if $alex.birth.numberOfPcBabies is 1>><<if getLabouringLitter("pc")[0].gender is "m">>그 아이<<else>>그 아이<</if>><<else>>아이들<</if>> 이름은 네가 지어줘야지."
 <br><br>
 
 <<birthUi "pc" "alex_cottage" "alex_cottage" "Farm PC Birth 6" 10>>
@@ -5085,7 +5090,7 @@
 <<endevent>><<effects>>
 <<npc "Alex" 1>><<npc "Harper" 2>><<person1>>
 
-당신의 <<pluralise $pcBabyCount "아이" "아이">>에게 이름을 지어준 후, 당신은 다시 알렉스에게 주의를 돌린다. <<He>>【은는】 당신이 고른 <<if $morethan1baby>>이름들<<else>>이름<</if>>에 만족스럽게 고개를 끄덕인다.
+당신의 <<pluralise $alex.birth.numberOfPcBabies "아이" "아이">>에게 이름을 지어준 후, 당신은 다시 알렉스에게 주의를 돌린다. <<He>>【은는】 당신이 고른 <<pluralise $alex.birth.numberOfPcBabies "이름" "이름">>에 만족스럽게 고개를 끄덕인다.
 <br><br>
 
 하퍼는 <<person2>><<his>> 장비를 챙겨 문으로 걸어간다. "당분간은 쉬세요. 한동안 걷는 것도 피하면 괜찮을 겁니다."
@@ -5098,17 +5103,17 @@
 <br><br>
 
 <<if C.npc.Alex.pregnancy.nursery is true>>
-	"이 작은 <<pluralise $pcBabyCount "녀석" "녀석">>【은는】 새 방으로 데려갈게, 알았지? 너는 이제 좀 자도록 해." 알렉스가 말한다.
+	"이 작은 <<pluralise $alex.birth.numberOfPcBabies "녀석" "녀석">>【은는】 새 방으로 데려갈게, 알았지? 너는 이제 좀 자도록 해." 알렉스가 말한다.
 	<br>
 
-	<<person1>><<He>>【은는】 당신을 마지막으로 꼭 안아준 뒤, 당신의 <<pluralise $pcBabyCount "아기" "아이">>【을를】 품에 안는다.
+	<<person1>><<He>>【은는】 당신을 마지막으로 꼭 안아준 뒤, 당신의 <<pluralise $alex.birth.numberOfPcBabies "아기" "아이">>【을를】 품에 안는다.
 	<br><br>
 
-	피곤한데도 당신은 당신의 <<pluralise $pcBabyCount "아이" "아이">> 생각을 멈출 수 없다. 괜찮을지, 따뜻할지... 그런 생각은 잠들 때까지 계속된다.
+	피곤한데도 당신은 당신의 <<pluralise $alex.birth.numberOfPcBabies "아이" "아이">> 생각을 멈출 수 없다. 괜찮을지, 따뜻할지... 그런 생각은 잠들 때까지 계속된다.
 	<br><br>
 
 <<else>>
-	"젠장..." 알렉스가 말한다. "아기방이 아직 준비가 안 됐네..." <<person1>><<He>>【은는】 <<pluralise $pcBabyCount "아기" "아기들">>【을를】 내려다보다가, 계단 쪽으로 시선을 돌린다.
+	"젠장..." 알렉스가 말한다. "아기방이 아직 준비가 안 됐네..." <<person1>><<He>>【은는】 <<pluralise $alex.birth.numberOfPcBabies "아기" "아기들">>【을를】 내려다보다가, 계단 쪽으로 시선을 돌린다.
 	<br><br>
 
 	<<He>>【은는】 손으로 얼굴을 한 번 쓸어내린 뒤 다시 당신을 바라본다.
@@ -5120,7 +5125,7 @@
 	<<link [[다음|Farm PC Birth 7]]>><<endevent>><</link>>
 
 <<else>>
-	<<link [[다음|Farm Cottage]]>><<endevent>><<unset $pcBabyCount>><</link>>
+	<<link [[다음|Farm Cottage]]>><<endevent>><<unset $alex.birth.numberOfPcBabies>><</link>>
 
 <</if>>
 
@@ -5156,7 +5161,7 @@
 	"이런 곳에서 아이를 키울 수 있을 거라고 정말 생각하는 건 아니겠지?" 다른 사람이 말한다.
 	<br><br>
 
-	"고아원에 자리를 마련해 뒀어. 이제 내 일을 쉽게 만들어주고 그 <<pluralise $pcBabyCount "꼬맹이" "꼬맹이">>【을를】 나한테 넘겨." <<nnpc_he "Bailey">>【이가】 계속 말한다.
+	"고아원에 자리를 마련해 뒀어. 이제 내 일을 쉽게 만들어주고 그 <<pluralise $alex.birth.numberOfPcBabies "꼬맹이" "꼬맹이">>【을를】 나한테 넘겨." <<nnpc_he "Bailey">>【이가】 계속 말한다.
 	<br><br>
 
 <<else>>
@@ -5174,13 +5179,13 @@
 <<link [[다음|Farm PC Birth 8]]>><</link>>
 
 :: Farm PC Birth 8
-<<effects>><<set _alex to statusCheck("Alex")>>
+<<effects>>
 
 <<if pregnancyCountBetweenParents("Alex","pc") is 1 or pregnancyCountBetweenParents("pc","Alex") is 1>>
 	계단 맨 아래에 다다르자, 방문객의 모습을 제대로 볼 수 있다. <span class="bailey-red"><<baileyTitleNarration>>【이】다.</span> <<nnpc_He "Bailey">>【은는】 당신을 노려본다.
 	<br>
 
-	"왜 우리가 우리 <<pluralise $pcBabyCount "아이" "아이">>【을를】 당신에게 그냥 줘야 한다고 생각하는 거죠?" 알렉스가 항의한다.
+	"왜 우리가 우리 <<pluralise $alex.birth.numberOfPcBabies "아이" "아이">>【을를】 당신에게 그냥 줘야 한다고 생각하는 거죠?" 알렉스가 항의한다.
 	<br><br>
 
 	베일리가 알렉스에게 시선을 돌린다. "이봐, '소<<nnpc_gendery "Alex">>', 네가 아무 창녀랑 잤어도 난 신경 안 썼을 거야. 하지만 넌 하필 내 피보호자랑 엮였어."
@@ -5199,7 +5204,7 @@
 
 	"내가 왜 왔는지 둘 다 알 테니, 시간 낭비하게 하지 마." <<he>>【이가】 말을 마친다.
 
-	다른 선택지가 없었기에, 당신은 말없이 당신의 <<pluralise $alexBabiesCount "아이" "아이">>【을를】 베일리에게 넘겨준다.
+	다른 선택지가 없었기에, 당신은 말없이 당신의 <<pluralise $alex.birth.numberOfPcBabies "아이" "아이">>【을를】 베일리에게 넘겨준다.
 
 	"좋아." 베일리가 말한다. "그렇게 쓸모없는 애송이 짓만 그만두면 이런 일은 더는 없을 거야." <<nnpc_He "Bailey">>【은는】 돌아서서 떠난다.
 
@@ -5223,10 +5228,10 @@
 	갑자기 어깨에 손길이 느껴진다. "끝나서 다행이야." 알렉스가 말한다. "어떻게 혼자 여기까지 내려왔는지 모르겠지만, 이리 와. 위층으로 올라가는 거 도와줄게."
 	<br><br>
 
-	<<link [[다음|Farm Bedroom]]>><<unset $pcBabyCount>><<endevent>><</link>>
+	<<link [[다음|Farm Bedroom]]>><<unset $alex.birth.numberOfPcBabies>><<endevent>><</link>>
 
 <<else>>
-	"어떻게든 해결할 거야. 내 <<pluralise $pcBabyCount "아이는 고아가 아니야" "아이들은 고아가 아니야">>." 알렉스가 좌절하며 말한다.
+	"어떻게든 해결할 거야. 내 <<pluralise $alex.birth.numberOfPcBabies "아이는 고아가 아니야" "아이들은 고아가 아니야">>." 알렉스가 좌절하며 말한다.
 	<br><br>
 
 	길고 귀가 먹먹한 침묵이 방을 채운다. 베일리는 계속해서 당신과 알렉스를 쳐다본다.
@@ -5238,10 +5243,10 @@
 	"무슨 뜻이야?" 알렉스가 묻는다.
 	<br><br>
 
-	"너희의 작은 문제를 해결할 때까지 내 고아원에서 이 <<pluralise $pcBabyCount "꼬맹이" "꼬맹이">>【을를】 맡아주지. 하지만 비용이 들 거야. 아이들이 거기 머무는 매주, 각각 <<printmoney 10000>>씩."
+	"너희의 작은 문제를 해결할 때까지 내 고아원에서 이 <<pluralise $alex.birth.numberOfPcBabies "꼬맹이" "꼬맹이">>【을를】 맡아주지. 하지만 비용이 들 거야. 아이들이 거기 머무는 매주, 각각 <<printmoney 10000>>씩."
 	<br><br>
 
-	"모든 게 해결되면, 이 작은 <<pluralise $pcBabyCount "꼬맹이" "꼬맹이">>【을를】 다시 여기로 데려다주지. 물론, 그것도 비용이 들 거고. 가격 협상은 없어." 베일리가 말을 마친다.
+	"모든 게 해결되면, 이 작은 <<pluralise $alex.birth.numberOfPcBabies "꼬맹이" "꼬맹이">>【을를】 다시 여기로 데려다주지. 물론, 그것도 비용이 들 거고. 가격 협상은 없어." 베일리가 말을 마친다.
 	<br><br>
 
 	<<link [[다음|Farm PC Birth 10]]>><</link>>
@@ -5257,19 +5262,19 @@
 	if (pregnancy.donor === "Alex" || pregnancy.carrier === "Alex") child.development.location = "home";
 })>>
 
-알렉스가 당신에게 몸을 돌린다. "이런 말 하긴 싫지만, 이... 제안이 <<pluralise $pcBabyCount "아이" "아이">>에게는 좋은 일일지도 몰라. 가격도 맘에 안 들고, <<pluralise $pcBabyCount "그 아이" "그 아이">>【을를】 잃는 것도 싫지만, 방을 준비할 시간을 더 벌 수 있을 거야. 임시일 뿐이잖아, 그렇지?" 당신은 마지못해 고개를 끄덕인다.
+알렉스가 당신에게 몸을 돌린다. "이런 말 하긴 싫지만, 이... 제안이 <<pluralise $alex.birth.numberOfPcBabies "아이" "아이">>에게는 좋은 일일지도 몰라. 가격도 맘에 안 들고, <<pluralise $alex.birth.numberOfPcBabies "그 아이" "그 아이">>【을를】 잃는 것도 싫지만, 방을 준비할 시간을 더 벌 수 있을 거야. 임시일 뿐이잖아, 그렇지?" 당신은 마지못해 고개를 끄덕인다.
 <br><br>
 
 "알았어." 알렉스가 말하며, 다시 베일리에게 <<his>> 시선을 돌린다.
 <br><br>
 
-당신은 당신의 <<pluralise $pcBabyCount "아이" "아이">>에게 마지막으로 길게 안아준 후, <<pluralise $pcBabyCount "아이를" "아이를">> 베일리에게 건네준다.
+당신은 당신의 <<pluralise $alex.birth.numberOfPcBabies "아이" "아이">>에게 마지막으로 길게 안아준 후, <<pluralise $alex.birth.numberOfPcBabies "아이를" "아이를">> 베일리에게 건네준다.
 <br><br>
 
 "합의에 이르러서 기쁘군요. 그럼, 실례하겠습니다..." 베일리가 <<nnpc_he "Bailey">>【이가】 떠나면서 말한다.
 <br><br>
 
-당신은 베일리가 당신의 <<pluralise $pcBabyCount "아이" "아이">>【을를】 데려가는 동안 문 곁에 서 있다. 손을 놓은 뒤에도 당신의 두 팔은 잠깐 들린 채로 있다가, 이내 옆구리로 떨어진다.
+당신은 베일리가 당신의 <<pluralise $alex.birth.numberOfPcBabies "아이" "아이">>【을를】 데려가는 동안 문 곁에 서 있다. 손을 놓은 뒤에도 당신의 두 팔은 잠깐 들린 채로 있다가, 이내 옆구리로 떨어진다.
 <br>
 
 눈물이 얼굴을 타고 흐른다. 당신은 소매로 닦아 내지만, 눈물은 계속 이어진다.
@@ -5282,7 +5287,7 @@
 
 :: Farm PC Birth 11
 <<effects>>
-<<unset $pcBabyCount>>
+<<unset $alex.birth.numberOfPcBabies>>
 
 <<He>>【은는】 잠시 후 당신을 놓아주고 <<his>> 소매로 당신의 눈물을 닦아준다.
 <br>
@@ -5298,7 +5303,7 @@
 <<he>>【이가】 말하며 <<his>> 소매로 얼굴을 한 번 더 문지른다.
 <br><br>
 
-<<if $farm_stage gte 7>>
+<<if $alexFarm.stage gte 7>>
 	<<link [[다음|Farm Cottage]]>><<endevent>><</link>>
 
 <<else>>
@@ -5378,7 +5383,7 @@
 <<He>>【은는】 일어서서 빈 머그잔을 집어 든다. "이 책임을 나 혼자 다 질 수는 없어... 이제 일하러 가봐야겠어." <<he>>【이가】 머그잔을 부엌에 두고 다시 농장으로 향하며 말한다.
 <br><br>
 
-<<if $farm_stage gte 7>>
+<<if $alexFarm.stage gte 7>>
 	<span class="gold">알렉스는 <<his>> 아이들을 농장에서 키우고 싶어 하지만, 먼저 당신이 <<him>>【을를】 도와줘야 합니다.</span>
 	<br><br>
 

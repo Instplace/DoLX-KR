@@ -1,6 +1,7 @@
 /* eslint-disable no-new */
 /* eslint-disable jsdoc/require-description-complete-sentence */
 /* globals wornSetupClothes, playerHasXChangeBody, Transformations, playerGenitalFluidLeakBlocked, playerBeltSealsFluid, wearingTidebloomRing, effectiveDrunk, ccmUtils */
+/* global isBaileyLookingForPlayer */
 function setfemininitymultiplierfromgender(gender) {
 	if (gender === "f") {
 		T.femininity_multiplier = 1;
@@ -456,14 +457,18 @@ function apparentbreastsizecheck() {
 	if (V.worn.upper.integrity > 0 && V.worn.upper.exposed < 2 && clothingData("upper", V.worn.upper, "bustresize") != null) {
 		T.tempbreast += clothingData("upper", V.worn.upper, "bustresize");
 	}
-	if (V.worn.under_upper.integrity > 0 && V.worn.under_upper.exposed <= V.worn.under_upper.exposed_base && clothingData("under_upper", V.worn.under_upper, "bustresize") != null) {
+	if (
+		V.worn.under_upper.integrity > 0 &&
+		V.worn.under_upper.exposed <= V.worn.under_upper.exposed_base &&
+		clothingData("under_upper", V.worn.under_upper, "bustresize") != null
+	) {
 		T.tempbreast += clothingData("under_upper", V.worn.under_upper, "bustresize");
 	}
 	if (V.worn.over_upper.integrity > 0 && V.worn.over_upper.exposed < 2 && clothingData("over_upper", V.worn.over_upper, "bustresize") != null) {
 		T.tempbreast += clothingData("over_upper", V.worn.over_upper, "bustresize");
 	}
 	// using the default values of $breastsizemin and $breastsizemax, to avoid issues with the values changing during the game
-	V.player.perceived_breastsize = Math.clamp(T.tempbreast, 0, setup.breastsizes.length - 1);
+	V.player.perceived_breastsize = Math.clamp(T.tempbreast, 0, setup.breastSizes.length - 1);
 }
 window.apparentbreastsizecheck = apparentbreastsizecheck;
 
@@ -597,6 +602,27 @@ function formatList(arr, conjunction = "【와과】", useOxfordComma = false, s
 }
 window.formatList = formatList;
 DefineMacroS("formatList", formatList);
+
+/* 로빈이 속상해하는 이유($robin.hurt.reasons)에는 영문 키가 그대로 저장되므로(원문과 동일한 내부 식별자),
+   화면에 표시할 때는 이 함수로 한글 문구로 바꿔 "A와 B" 꼴로 출력한다. */
+(function () {
+	const reasonKr = {
+		"you kissing Gwylan": "당신이 그윌란과 키스한 것",
+		"you kissing Kylar": "당신이 카일라와 키스한 것",
+		"you having Eden in your love locket": "당신이 하트 로켓에 에덴을 넣어둔 것",
+		"you saying that you two aren't a couple": "당신이 둘은 사귀는 사이가 아니라고 말한 것",
+		"you leaving Robin at the docks": "당신이 부두에 로빈을 두고 떠난 것",
+		"the balloon stand situation": "풍선 가판대 일",
+		"the thing that happened in the infirmary": "양호실에서 있었던 일",
+		"what you did while studying": "공부하는 동안 당신이 한 일",
+	};
+	if (!window.robinHurtReasonsKr) {
+		window.robinHurtReasonsKr = function robinHurtReasonsKr() {
+			const reasons = (V.robin?.hurt?.reasons ?? []).map(reason => reasonKr[reason] ?? reason);
+			return reasons.length ? formatList(reasons) : "무언가";
+		};
+	}
+})();
 
 /* 엘크 단지(Elk Compound) 카메라 설치 위치 - $pubfame.compound.cameras 배열엔 영문 키가 그대로
    저장되므로(원문과 동일한 내부 식별자), 화면에 표시할 때는 이 함수로 한글 명칭으로 바꿔서 출력한다. */
@@ -760,7 +786,7 @@ function calculateallure() {
 	let allure = attractiveness;
 
 	// Allure changes from Bailey's thugs hunting the PC
-	if (["town"].includes(V.location) && V.rentThug && isBaileyLookingForPlayer()) allure += V.rentThug.anger * 500;
+	if (["town"].includes(V.location) && V.bailey.thugs && isBaileyLookingForPlayer()) allure += V.bailey.thugs.anger * 500;
 
 	// Allure changes from the time of day and the PC's exposure. Max increase of 2.1x.
 	/* night mod to base attractiveness. minus one, because it's already included into attractiveness above */
@@ -790,11 +816,10 @@ function calculateallure() {
 		mitigatorMod *= 1 - V.fame.business / 4000;
 		mitigatorMod *= 1 - V.fame.social / 4000;
 		mitigatorMod *= 1 - V.fame.model / 4000;
-		mitigatorMod *= 1 - V.fame.pimp / 4000;
 
 		reputationMod *= mitigatorMod;
 		// for (const badfame of ["sex", "prostitution", "rape", "bestiality", "exhibitionism", "pregnancy", "impreg"]) allure += V.fame[badfame] / 10;
-		// for (const goodfame of ["good", "scrap", "business", "social", "model", "pimp"]) allure -= V.fame[goodfame] / 2;
+		// for (const goodfame of ["good", "scrap", "business", "social", "model"]) allure -= V.fame[goodfame] / 2;
 	}
 
 	// Allure changes from the bloodmoon

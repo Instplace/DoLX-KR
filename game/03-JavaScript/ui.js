@@ -1,5 +1,3 @@
-/* eslint-disable eqeqeq */
-/* eslint-disable jsdoc/require-description-complete-sentence */
 /* globals hasSexStat, sexStatNameMapper, heatRutSexStatModifier, drunkSexStatModifier */
 
 function overlayShowHide(elementId) {
@@ -105,10 +103,7 @@ function extendStats() {
 window.extendStats = extendStats;
 
 function customColour(color, saturation, brightness, contrast, sepia) {
-	return (
-		// eslint-disable-next-line prettier/prettier
-		"filter: hue-rotate(" + color + "deg) saturate(" + saturation + ") brightness(" + brightness + ") contrast(" + contrast + ") sepia(" + sepia + ")"
-	);
+	return "filter: hue-rotate(" + color + "deg) saturate(" + saturation + ") brightness(" + brightness + ") contrast(" + contrast + ") sepia(" + sepia + ")";
 }
 window.customColour = customColour;
 
@@ -128,7 +123,8 @@ function zoom(value) {
 			.data({ "original-width": originalWidth, "original-height": originalHeight })
 			.attr({ width: originalWidth * zoomScale, height: originalHeight * zoomScale });
 	});
-
+	// .val() always returns a string, so type coercion by loose equality is needed
+	// eslint-disable-next-line eqeqeq
 	if (slider.length && slider.val() != value) slider.val(value).trigger("change");
 
 	/* The doll popup sizes itself against the zoomed layout, so refit it. No-ops unless it is open. */
@@ -780,6 +776,7 @@ function updatehistorycontrols() {
 	// if undefined, initiate new variable based on engine config
 	if (V.options.maxStates === undefined) V.options.maxStates = Config.history.maxStates;
 	else Config.history.maxStates = V.options.maxStates; // update engine config
+	Config.history.maxSessionStates = Config.history.maxStates;
 
 	// enable fast rng re-roll on "keypad *" for debug and testing
 	if (V.debug || V.cheatsEnabled === true || V.testing) Links.disableRNGReload = false;
@@ -1252,3 +1249,54 @@ function toggleRelationCollapse(element) {
 	}
 }
 window.toggleRelationCollapse = toggleRelationCollapse;
+
+// Number keys skip links hidden in a closed <details> (like the farm dropdowns). The passage is renumbered when one opens or closes.
+Links.skipElements += ", details:not([open]) .link-internal:not(summary)";
+
+/**
+ * Shows "Collapse all" on the link while a dropdown is open, and "Expand all" once they are all closed.
+ *
+ * @param {HTMLElement} passage The passage holding the link and its dropdowns.
+ */
+function updateToggleAllDropdownsLabel(passage) {
+	const isAnyOpen = $(passage).find("details[data-dropdown-id]").is("[open]");
+	$(passage).find(".collapse-all-dropdowns-label").toggle(isAnyOpen);
+	$(passage).find(".expand-all-dropdowns-label").toggle(!isAnyOpen);
+}
+
+/**
+ * Closes every remembered dropdown in the passage, or opens them all when none are open.
+ */
+function toggleAllDropdowns() {
+	const dropdowns = $(".passage").find("details[data-dropdown-id]");
+	dropdowns.prop("open", !dropdowns.is("[open]"));
+}
+window.toggleAllDropdowns = toggleAllDropdowns;
+
+/**
+ * Saves whether a dropdown is open, so it is shown the same way in the next passage.
+ *
+ * @param {HTMLDetailsElement} dropdown
+ */
+function saveDropdownState(dropdown) {
+	if (dropdown.open) V.collapsedDropdowns = V.collapsedDropdowns.filter(id => id !== dropdown.dataset.dropdownId);
+	else V.collapsedDropdowns.pushUnique(dropdown.dataset.dropdownId);
+}
+
+/**
+ * @param {Event} event
+ */
+function onDetailsToggle(event) {
+	if (event.target.dataset.dropdownId) saveDropdownState(event.target);
+	updateToggleAllDropdownsLabel(document.querySelector(".passage"));
+	Links.generateLinkNumbers($(".passage"));
+}
+
+document.addEventListener("toggle", onDetailsToggle, { capture: true });
+
+$(document).on(":passagerender", function (ev) {
+	ev.content.querySelectorAll("details[data-dropdown-id]").forEach(dropdown => {
+		if (V.collapsedDropdowns.includes(dropdown.dataset.dropdownId)) dropdown.open = false;
+	});
+	updateToggleAllDropdownsLabel(ev.content);
+});

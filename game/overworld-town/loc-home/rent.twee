@@ -1,14 +1,15 @@
+
 :: Widgets Rent [widget]
 <<widget "rentdue">>
 	<<npc Bailey>><<person1>>
-	<<set $_robinWasInRoom to _args[0]>><<set $baileyRefusedToPay to 0>>
+	<<set $_robinWasInRoom to _args[0]>><<set $bailey.rent.safehouseRefusals to 0>>
 
 	"돈 낼 시간이야." <<he>>【이가】 말한다.
-	<<if $baileydefeatedchain gte 3 or ($robinpaid is 1 and $robinStand?.selfSufficient isnot 1 and $bus is "home" and $robinfirstrentfight isnot 1 and ($rentTime lte -14 or $rentThug?.anger gte 4))>>
+	<<if $bailey.fights.pcWinsSinceLastPaid gte 3 or ($robin.rent.pcPaysForRobin and $robinStand?.selfSufficient isnot 1 and $bus is "home" and !Memories.Robin.has("baileyUsedRobinAsLeverage") and ($bailey.rent.daysUntilDue lte -14 or $bailey.thugs?.anger gte 4))>>
 		<<generateRole 1 0 "thug">><<generateRole 2 0 "thug">>
 		험상궂게 생긴 <<person2>><<person>> 하나와 <<person3>><<person>> 하나가 <<person1>><<him>> 옆에 서 있다.
 		<<person2>><<person>>【은는】 손가락 마디를 우두둑 꺾고, <<person3>><<person>>【은는】 음침하게 씩 웃는다.
-	<<elseif $baileydefeatedchain gte 1>>
+	<<elseif $bailey.fights.pcWinsSinceLastPaid gte 1>>
 		<<generateRole 1 0 "thug">>
 		험상궂게 생긴 <<person2>><<person>> 하나가 <<person1>><<him>> 옆에 서 있다.
 		<<person2>><<He>>【은는】 손가락 마디를 우두둑 꺾는다.
@@ -26,8 +27,8 @@
 	<</if>>
 
 	<<person1>>
-	<<if $baileyOfficeSeduced is 1>>
-		<<unset $baileyOfficeSeduced>>
+	<<if $bailey.mod.office.seduced is 1>>
+		<<unset $bailey.mod.office.seduced>>
 		<<set $_rentSeduce to true>>
 	<</if>>
 
@@ -45,7 +46,7 @@
 		"좋아. 하지만 한 번이라도 모자라면, 둘 다에게서 받아 낼 거다. 곱게 하진 않을 거고."
 		<br><br>
 		<<run robinStandBecomeSelfSufficient()>>
-		<<nnpc_He "Bailey">>【은는】 다시 당신 쪽으로 돌아선다. "좋아하는 얼굴 하지 마. 네 몫 렌트는 여전히 내야 해. <span class="gold"><<printmoney $rentMoney>></span>."
+		<<nnpc_He "Bailey">>【은는】 다시 당신 쪽으로 돌아선다. "좋아하는 얼굴 하지 마. 네 몫 렌트는 여전히 내야 해. <span class="gold"><<printmoney $bailey.rent.amount>></span>."
 		<br><br>
 		로빈이 당신과 눈을 맞추고는, 베일리가 보고 있는 것도 아랑곳없이 당신을 껴안는다. "나중에 얘기하자." <<nnpc_he "Robin">>【이가】 속삭인다.
 		"가게에 대해서. 거기서 번 걸 같이 나누는 것에 대해서. 넌 그 이상을 받을 자격이 있어." <span class="green">이제 로빈의 몫 렌트는 내지 않아도 된다.</span>
@@ -61,13 +62,13 @@
 	<<rentInflationNotice>>
 	<<loanRentNotice>>
 	<<bratTaxCalc>>
-	<<if $baileyBrat.points gt 0>>
-		"그리고 이번 주엔 네가 속을 썩였지." <<he>>【이가】 덧붙인다. "그 값이 <<printmoney $baileyBratTax "pink">> 추가다. 따지지 마."
+	<<if $bailey.mod.brat.points gt 0>>
+		"그리고 이번 주엔 네가 속을 썩였지." <<he>>【이가】 덧붙인다. "그 값이 <<printmoney $bailey.mod.brat.tax "pink">> 추가다. 따지지 마."
 		<br><br>
 		당신은 베일리가 <<bratReasonList>> 때문에 화가 났다고 생각한다.
 		<br><br>
 	<</if>>
-	<<if playerHasAutismSpectrum() and $rentTime lt 0 and autismSpectrumPhase() isnot "settled">>
+	<<if playerHasAutismSpectrum() and $bailey.rent.daysUntilDue lt 0 and autismSpectrumPhase() isnot "settled">>
 		<<autism-bailey "Autism Rent Due Options">>
 	<<else>>
 		<<include "Autism Rent Due Options">>
@@ -75,13 +76,13 @@
 <</widget>>
 
 <<widget "thugrentdue">>
-	<<set $phase2 to "thug">><<set $baileyRefusedToPay to 0>>
+	<<set $phase2 to "thug">><<set $bailey.rent.safehouseRefusals to 0>>
 	<<npc Bailey>><<loadNPC 1 "rent_thug">><<person1>>
 	"드디어 돌아오는 길을 찾았군. 도움이 좀 필요했던 모양이지만," <<he>>【이가】 비웃는다.
-	<<if $baileydefeatedchain gte 3 or $rentTime lte -7 or $rentThug.anger gte 4>>
+	<<if $bailey.fights.pcWinsSinceLastPaid gte 3 or $bailey.rent.daysUntilDue lte -7 or $bailey.thugs.anger gte 4>>
 		<<generate3>><<generate4>>
 		<<He>>【은는】 양옆에 <<person3>><<person>> 하나와 <<person4>><<person>> 하나를 거느리고 있다.
-	<<elseif $baileydefeatedchain gte 1 or $rentTime lte -3 or $rentThug.anger gte 2>>
+	<<elseif $bailey.fights.pcWinsSinceLastPaid gte 1 or $bailey.rent.daysUntilDue lte -3 or $bailey.thugs.anger gte 2>>
 		<<generate3>>
 		<<him>>【와과】 함께 <<person3>><<person>> 하나가 있다.
 	<</if>>
@@ -102,27 +103,27 @@
 		<<homeBabyIntro>>
 	<</if>>
 	<<babyRent>>
-	<<if $money gte $rentMoney + ($babyRent or 0)>>
-		<<link [[지불한다|Rent Pay]]>><</link>>
+	<<if $money gte $bailey.rent.amount + ($bailey.rent.extraForChildren or 0)>>
+		<<link [[지불한다|Rent Pay]]>><<set $bailey.rent.daysUntilDue to 7>><</link>>
 		<br>
 		<<link [[거절한다|Rent Refuse]]>><<def 1>><</link>>
 		<br>
-		<<if $baileyseduced isnot 1 and !isPregnancyEnding()>>
+		<<if !Memories.Bailey.has("pcOfferedSexForRent") and !isPregnancyEnding()>>
 			<<if hasSexStat("promiscuity", 2)>>
-				<<link [[유혹한다|Rent Seduce]]>><<set $phase to ($_rentSeduce ? 1 : 0)>><<trauma 3>><</link>><<promiscuous2>><<gtrauma>>
+				<<link [[유혹한다|Rent Seduce]]>><<set $phase to ($_rentSeduce ? 1 : 0)>><<trauma 3>><</link>><<promiscuityLabel 2>><<gtrauma>>
 				<br>
 			<<elseif $uncomfortable.prostituting is false>>
 				<<set _desperateaction to 1>>
-				<<link [[유혹한다|Rent Seduce]]>><<set $phase to ($_rentSeduce ? 1 : 0)>><<trauma 12>><<set $desperateaction to _desperateaction>><</link>><<promiscuous2>><<ggtrauma>>
+				<<link [[유혹한다|Rent Seduce]]>><<set $phase to ($_rentSeduce ? 1 : 0)>><<trauma 12>><<set $desperateaction to _desperateaction>><</link>><<promiscuityLabel 2>><<ggtrauma>>
 				<br>
 			<</if>>
 		<</if>>
 		<<if isPregnancyEnding()>>
-			<<link [[<<him>>에게 양수가 터졌다고 말한다|Rent Pregnant]]>><<set $rentPregInterruption to "told">><</link>>
+			<<link [[<<him>>에게 양수가 터졌다고 말한다|Rent Pregnant]]>><<set $bailey.rent.labourInterruption to "told">><</link>>
 			<br>
 		<</if>>
 	<<else>>
-		<<if isPregnancyEnding()>><<set $rentPregInterruption to "broke">><</if>>
+		<<if isPregnancyEnding()>><<set $bailey.rent.labourInterruption to "broke">><</if>>
 		<<if $speech_attitude is "bratty">>
 			당신은 <<him>>【을를】 도전적으로 노려본다. "글쎄요, 아직도 드릴 돈이 없어요. 알아서 해요." 당신이 코웃음 친다.
 		<<elseif $speech_attitude is "meek">>
@@ -139,17 +140,17 @@
 			<<rentnopay>>
 		<</if>>
 	<</if>>
-	<<if !isPregnancyEnding()>><<set $rentTime to 7>><</if>>
+	<<if !isPregnancyEnding()>><<set $bailey.rent.daysUntilDue to 7>><</if>>
 <</widget>>
 
 <<widget "rentduerobin">>
-	<<set $_robinInRoom to _args[0]>><<set $baileyRefusedToPay to 0>>
+	<<set $_robinInRoom to _args[0]>><<set $bailey.rent.safehouseRefusals to 0>>
 	<<npc Bailey>><<person1>>
-	/*<<set $baileyRefusedToPayTotal += $rentMoney + ($babyRent || 0)>>
-	<<set $baileyRefusedToPayTotalStat += $rentMoney + ($babyRent || 0)>>*/
+	/*<<set $bailey.rent.unpaidRentMoney += $bailey.rent.amount + ($bailey.rent.extraForChildren || 0)>>
+	<<set $bailey.rent.unpaidRentMoneyLifetime += $bailey.rent.amount + ($bailey.rent.extraForChildren || 0)>>*/
 
 	"돈 낼 시간이야." <<he>>【이가】 말한다.
-	<<if $baileydefeatedchain gte 3>>
+	<<if $bailey.fights.pcWinsSinceLastPaid gte 3>>
 		<<generateRole 1 0 "thug">><<generateRole 2 0 "thug">><<generateRole 3 0 "thug">>
 		험상궂게 생긴 <<person2>><<person>> 하나와 <<person3>><<person>> 하나가 <<person1>><<him>> 옆에 서 있다.
 		<<if $_robinInRoom>>
@@ -158,7 +159,7 @@
 			그들 뒤로 세 번째 <<person4>><<person>>【이가】 서 있고, 로빈을 데려온다. 로빈의 손에는 구속구가 채워져 있다.
 		<</if>>
 		<<person2>><<person>>【은는】 손가락 마디를 우두둑 꺾고, <<person3>><<person>>【은는】 음침하게 씩 웃는다.
-	<<elseif $baileydefeatedchain gte 1>>
+	<<elseif $bailey.fights.pcWinsSinceLastPaid gte 1>>
 		<<generateRole 1 0 "thug">><<generateRole 2 0 "thug">>
 		험상궂게 생긴 <<person2>><<person>> 하나와 <<person3>><<person>> 하나가 <<person1>><<him>> 옆에 서 있다.
 		<<if $_robinInRoom>>
@@ -180,8 +181,8 @@
 	<br><br>
 
 	<<person1>>
-	<<if $baileyOfficeSeduced is 1>>
-		<<unset $baileyOfficeSeduced>>
+	<<if $bailey.mod.office.seduced is 1>>
+		<<unset $bailey.mod.office.seduced>>
 	<</if>>
 	<<if $babyIntros?.Bailey?.length gt 0>>
 		<<set _homeBabyRent to true>>
@@ -192,13 +193,13 @@
 	<<rentInflationNotice>>
 	<<loanRentNotice>>
 	<<bratTaxCalc>>
-	<<if $baileyBrat.points gt 0>>
-		"그리고 이번 주엔 네가 속을 썩였지." <<he>>【이가】 덧붙인다. "그 값이 <<printmoney $baileyBratTax "pink">> 추가다. 따지지 마."
+	<<if $bailey.mod.brat.points gt 0>>
+		"그리고 이번 주엔 네가 속을 썩였지." <<he>>【이가】 덧붙인다. "그 값이 <<printmoney $bailey.mod.brat.tax "pink">> 추가다. 따지지 마."
 		<br><br>
 		당신은 베일리가 <<bratReasonList>> 때문에 화가 났다고 생각한다.
 		<br><br>
 	<</if>>
-	<<if playerHasAutismSpectrum() and $rentTime lt 0 and autismSpectrumPhase() isnot "settled">>
+	<<if playerHasAutismSpectrum() and $bailey.rent.daysUntilDue lt 0 and autismSpectrumPhase() isnot "settled">>
 		<<autism-bailey "Autism Rent Robin Options">>
 	<<else>>
 		<<include "Autism Rent Robin Options">>
@@ -206,14 +207,14 @@
 <</widget>>
 
 <<widget "thugrentduerobin">>
-	<<set $_robinInRoom to _args[0]>><<set $baileyRefusedToPay to 0>>
-	/*<<set $baileyRefusedToPayTotal += $rentMoney + ($babyRent || 0)>>
-	<<set $baileyRefusedToPayTotalStat += $rentMoney + ($babyRent || 0)>>*/
+	<<set $_robinInRoom to _args[0]>><<set $bailey.rent.safehouseRefusals to 0>>
+	/*<<set $bailey.rent.unpaidRentMoney += $bailey.rent.amount + ($bailey.rent.extraForChildren || 0)>>
+	<<set $bailey.rent.unpaidRentMoneyLifetime += $bailey.rent.amount + ($bailey.rent.extraForChildren || 0)>>*/
 
 	<<set $phase2 to "thug">>
 	<<npc Bailey>><<loadNPC 1 "rent_thug">><<person1>>
 	"드디어 돌아오는 길을 찾았군. 도움이 좀 필요했던 모양이지만," <<he>>【이가】 비웃는다.
-	<<if $baileydefeatedchain gte 3 or $rentThug.anger gte 4>>
+	<<if $bailey.fights.pcWinsSinceLastPaid gte 3 or $bailey.thugs.anger gte 4>>
 		<<generateRole 2 0 "thug">><<generateRole 3 0 "thug">><<generateRole 4 0 "thug">>
 		험상궂게 생긴 <<person3>><<person>> 하나와 <<person4>><<person>> 하나가 <<person1>><<him>> 옆에 서 있다.
 		<<if $_robinInRoom>>
@@ -222,7 +223,7 @@
 			그들 뒤로 세 번째 <<person5>><<person>>【이가】 서 있고, 로빈을 데려온다. 로빈의 손에는 구속구가 채워져 있다.
 		<</if>>
 		<<person3>><<person>>【은는】 손가락 마디를 우두둑 꺾고, <<person4>><<person>>【은는】 음침하게 씩 웃는다.
-	<<elseif $baileydefeatedchain gte 1 or $rentThug.anger gte 2>>
+	<<elseif $bailey.fights.pcWinsSinceLastPaid gte 1 or $bailey.thugs.anger gte 2>>
 		<<generateRole 2 0 "thug">><<generateRole 3 0 "thug">>
 		험상궂게 생긴 <<person3>><<person>> 하나와 <<person4>><<person>> 하나가 <<person1>><<him>> 옆에 서 있다.
 		<<if $_robinInRoom>>
@@ -255,25 +256,25 @@
 	"자, 빚 갚을 돈 긁어모을 시간은 충분히 줬을 텐데." 베일리가 말한다. "그러니 내놔."
 	<br><br>
 
-	<<if $baileyOfficeSeduced is 1>>
-		<<unset $baileyOfficeSeduced>>
+	<<if $bailey.mod.office.seduced is 1>>
+		<<unset $bailey.mod.office.seduced>>
 	<</if>>
 	<<if $babyIntros and $babyIntros.Bailey and $babyIntros.Bailey.length gt 0>>
 		<<set _homeBabyRent to true>>
 		<<homeBabyIntro>>
 	<</if>>
 	<<babyRent>>
-	<<if $money gte $rentMoney + ($babyRent or 0)>>
-		<<link [[낸다|Rent Pay Robin]]>><</link>>
+	<<if $money gte $bailey.rent.amount + ($bailey.rent.extraForChildren or 0)>>
+		<<link [[낸다|Rent Pay Robin]]>><<set $bailey.rent.daysUntilDue to 7>><</link>>
 		<br>
 		<<link [[거절한다|Rent Refuse Robin]]>><<def 1>><</link>>
 		<br>
 		<<if isPregnancyEnding()>>
-			<<link [[<<him>>에게 양수가 터졌다고 말한다|Rent Pregnant]]>><<set $rentPregInterruption to "told">><</link>>
+			<<link [[<<him>>에게 양수가 터졌다고 말한다|Rent Pregnant]]>><<set $bailey.rent.labourInterruption to "told">><</link>>
 			<br>
 		<</if>>
 	<<else>>
-		<<set $baileypaychain to 0>>
+		<<set $bailey.rent.paymentsInARow to 0>>
 		<<if $speech_attitude is "bratty">>
 			당신은 <<him>>【을를】 도전적으로 노려본다. "글쎄요, 아직도 드릴 돈이 없어요. 나한테는 하고 싶은 대로 해도 되지만, 로빈은 이 일에서 빼요."
 		<<elseif $speech_attitude is "meek">>
@@ -291,7 +292,7 @@
 		<br><br>
 
 		<<if isPregnancyEnding()>>
-			<<set $phase to 1>><<set $rentPregInterruption to "broke">><<include "Rent Pregnant">>
+			<<set $phase to 1>><<set $bailey.rent.labourInterruption to "broke">><<include "Rent Pregnant">>
 		<<else>>
 			<<link [[굴복한다|Rent Intro]]>><<endevent>><<set $phase to 1>><</link>>
 			<br>
@@ -299,16 +300,18 @@
 			<br>
 		<</if>>
 	<</if>>
-	<<if !isPregnancyEnding()>><<set $rentTime to 7>><</if>>
+	<<if !isPregnancyEnding()>><<set $bailey.rent.daysUntilDue to 7>><</if>>
 <</widget>>
 
 <<widget "rentnopay">>
-	<<set $baileypaychain to 0>>
-	<<set $_seduceAllowed to _args[0]>>
-	<<set $baileyRefusedToPayTotal += $rentMoney + ($babyRent || 0)>>
-	<<set $baileyRefusedToPayTotalStat += $rentMoney + ($babyRent || 0)>>
-	<<if $robinpaid is 1 and $robinStand?.selfSufficient isnot 1 and $bus is "home" and $robinfirstrentfight isnot 1 and ($baileydefeatedchain gte 3 or $rentTime lte -14)>>
-		<<set $robinfirstrentfight to 1>>
+	<<if !isPregnancyEnding()>>
+		<<set $bailey.rent.paymentsInARow to 0>>
+		<<set $_seduceAllowed to _args[0]>>
+		<<set $bailey.rent.unpaidRentMoney += $bailey.rent.amount + ($bailey.rent.extraForChildren || 0)>>
+		<<set $bailey.rent.unpaidRentMoneyLifetime += $bailey.rent.amount + ($bailey.rent.extraForChildren || 0)>>
+	<</if>>
+	<<if $robin.rent.pcPaysForRobin and $robinStand?.selfSufficient isnot 1 and $bus is "home" and !Memories.Robin.has("baileyUsedRobinAsLeverage") and !isPregnancyEnding() and ($bailey.fights.pcWinsSinceLastPaid gte 3 or $bailey.rent.daysUntilDue lte -14 or $bailey.thugs?.anger gte 4)>>
+		<<run Memories.Robin.add("baileyUsedRobinAsLeverage")>>
 		베일리는 몇 초 동안 침묵하다가 어깨를 으쓱한다. "괜찮아." <<person1>><<he>>【이가】 말한다.
 		"교훈을 얻었어. 너한테서 직접 가치를 뽑아내려는 건 부질없는 짓이라는 걸 말이야."
 		<br><br>
@@ -324,7 +327,7 @@
 		<</if>>
 		<br><br>
 
-		<<link [[다음|Rent First Robin Fight]]>><<set $fightstart to 1>><<set $combatPhase to "talk">><<set $robinRentEvent to 1>><<set $timer to 5>><</link>>
+		<<link [[다음|Rent First Robin Fight]]>><<set $fightstart to 1>><<set $combatPhase to "talk">><<set $robin.rent.inFightWithBaileyOverRobin to true>><<set $timer to 5>><</link>>
 	<<else>>
 		<<person1>>
 		<<if $phase2 is "thug">>
@@ -348,13 +351,13 @@
 				<<link [[싸운다|Rent Fight]]>><<set $fightstart to 1>><</link>>
 				<br>
 			<</if>>
-			<<if $baileyseduced isnot 1 and $_seduceAllowed>>
+			<<if !Memories.Bailey.has("pcOfferedSexForRent") and $_seduceAllowed>>
 				<<if hasSexStat("promiscuity", 2)>>
-					<<link [[유혹한다|Rent Seduce]]>><<trauma 3>><</link>><<promiscuous2>><<gtrauma>>
+					<<link [[유혹한다|Rent Seduce]]>><<trauma 3>><</link>><<promiscuityLabel 2>><<gtrauma>>
 					<br>
 				<<elseif $uncomfortable.prostituting is false>>
 					<<set _desperateaction to 1>>
-					<<link [[유혹한다|Rent Seduce]]>><<trauma 12>><<set $desperateaction to _desperateaction>><</link>><<promiscuous2>><<ggtrauma>>
+					<<link [[유혹한다|Rent Seduce]]>><<trauma 12>><<set $desperateaction to _desperateaction>><</link>><<promiscuityLabel 2>><<ggtrauma>>
 					<br>
 				<</if>>
 			<</if>>
@@ -363,7 +366,7 @@
 <</widget>>
 
 <<widget "babyRentDisplay">>
-<<babyRent true>><<if $babyRent>><<print _args[0]>><<printmoney $babyRent _args[2]>><<print _args[1]>><</if>>
+<<babyRent true>><<if $bailey.rent.extraForChildren>><<print _args[0]>><<printmoney $bailey.rent.extraForChildren _args[2]>><<print _args[1]>><</if>>
 <</widget>>
 
 <<widget "babyRent">><<silently>>
@@ -383,17 +386,17 @@
 		<<set $pregnancyStats.orphanageMilkBottles -= $_milkRentReduction * 7>>
 	<</if>>
 
-	<<set $babyRent to $_childrenRentCount * 10000>>
+	<<set $bailey.rent.extraForChildren to $_childrenRentCount * 10000>>
 <</silently>><</widget>>
 
 <<widget "rentmod">>
-	<<set $rentMoney to Math.floor($rentMoney * $settings.rentCostModifier)>>
-	<<if $robinpaid is 1 and $robinStand?.selfSufficient isnot 1>>
-		<<set $rentMoney *= 2>>
+	<<set $bailey.rent.amount to Math.floor($bailey.rent.amount * $settings.rentCostModifier)>>
+	<<if $robin.rent.pcPaysForRobin and $robinStand?.selfSufficient isnot 1>>
+		<<set $bailey.rent.amount *= 2>>
 	<</if>>
 	/* Wealth-driven rent pressure is applied here, but advanced only after rent is paid. */
 	<<if setup.inflation>>
-		<<set $rentMoney to setup.inflation.applyToRent($rentMoney)>>
+		<<set $bailey.rent.amount to setup.inflation.applyToRent($bailey.rent.amount)>>
 	<</if>>
 <</widget>>
 
@@ -402,9 +405,8 @@
 	<<set _payVia to (_args[0] is "bank" ? "bank" : "cash")>>
 	/* Overdue HBSC loan: Bailey collects a weekly surcharge on top of rent. */
 	<<set _loanSurcharge to (setup.hbsc and setup.hbsc.loanRentSurcharge ? setup.hbsc.loanRentSurcharge() : 0)>>
-	/* Recompute here rather than trusting $baileyBratTax: not every path into rentpay runs a demand passage first, and the tax must match what was announced before $rentMoney rolls over below. */
 	<<bratTaxCalc>>
-	<<set _rentDue to ($rentMoney + ($babyRent or 0) + $baileyBratTax + _loanSurcharge)>>
+	<<set _rentDue to ($bailey.rent.amount + ($bailey.rent.extraForChildren or 0) + $bailey.mod.brat.tax + _loanSurcharge)>>
 	<<set _depositPay to Math.min(Math.max($baileyDeposit or 0, 0), _rentDue)>>
 	<<if _depositPay gt 0>>
 		<<set $baileyDeposit -= _depositPay>>
@@ -427,7 +429,7 @@
 	<</if>>
 	<<if _loanSurcharge gt 0>><<run setup.hbsc.collectLoanFromRent(_loanSurcharge)>><</if>>
 	<<if setup.inflation and setup.inflation.advanceRentPressure>><<run setup.inflation.advanceRentPressure()>><</if>>
-	<<set $rentMoney to [10000,30000,50000,70000,100000,150000,200000][Math.clamp($rentStage,1,6)]>> <!-- note: clamping to 1 is intentional -->
+	<<set $bailey.rent.amount to [10000,30000,50000,70000,100000,150000,200000][Math.clamp($bailey.rent.timesRaised,1,6)]>> <!-- note: clamping to 1 is intentional -->
 	<<rentmod>>
 
 	<<if _payVia is "deposit">>
@@ -437,10 +439,10 @@
 	<<else>>
 		베일리는 당신의 손에서 돈을 낚아채 세기 시작한다. "좋아." <<nnpc_he "Bailey">>【이가】 만족한 듯 말한다. "약속대로 해왔군.
 	<</if>>
-	<<if $rentStage is 1>>
-		다음 주에는 <<printmoney $rentMoney "pink">><<babyRentDisplay " 추가로, " " 아이들을 돌보지 않는다면" "pink">>【을를】 가져와. 점점 쉬워질 거라고 생각한 건 아니겠지?"
+	<<if $bailey.rent.timesRaised is 1>>
+		다음 주에는 <<printmoney $bailey.rent.amount "pink">><<babyRentDisplay " 추가로, " " 아이들을 돌보지 않는다면" "pink">>【을를】 가져와. 점점 쉬워질 거라고 생각한 건 아니겠지?"
 	<<else>>
-		다음 주에는 <<printmoney $rentMoney "pink">><<babyRentDisplay " 추가로, " " 아이들을 돌보지 않는다면" "pink">>【을를】 가져와."
+		다음 주에는 <<printmoney $bailey.rent.amount "pink">><<babyRentDisplay " 추가로, " " 아이들을 돌보지 않는다면" "pink">>【을를】 가져와."
 	<</if>>
 	<<if _args[0] is "thug">>
 		<br><br>
@@ -450,44 +452,44 @@
 		<br><br>
 		"그리고 묻기 전에 말해 두는데," <<nnpc_he "Bailey">>【이가】 덧붙인다. "그 돈에서 <<printmoney _loanSurcharge "red">> 정도가 은행으로 간다. 네가 은행에 빚진 돈 때문에 그쪽에서 나한테 찾아왔어. 마음에 안 들면 그쪽이랑 따져."
 	<</if>>
-	<<if $baileyBratTax gt 0>>
+	<<if $bailey.mod.brat.tax gt 0>>
 		<br><br>
-		<<nnpc_He "Bailey">>【은는】 추가분인 <<printmoney $baileyBratTax "pink">>만 따로 세어 옅은 미소와 함께 주머니에 넣는다. "네가 날 귀찮게 한 값이야. 얌전히 굴면 다시는 이런 일 없을 거다."
+		<<nnpc_He "Bailey">>【은는】 추가분인 <<printmoney $bailey.mod.brat.tax "pink">>만 따로 세어 옅은 미소와 함께 주머니에 넣는다. "네가 날 귀찮게 한 값이야. 얌전히 굴면 다시는 이런 일 없을 거다."
 	<</if>>
-	<<if $fame.good gte 1000 and !$baileySeen.includes("rentGood3")>>
+	<<if $fame.good gte 1000 and !$bailey.mod.seen.includes("rentGood3")>>
 		<br><br>
-		"온 동네가 네 얘기를 하더군." <<nnpc_He "Bailey">>【은는】 렌트를 주머니에 넣는다. "우쭐해지지는 마."<<npcincr Bailey love 1>><<glove "Bailey">><<if $syndromeBaileyBuild gte 1>><<npcincr Bailey lust 2>><<gglust "Bailey">><</if>><<baileySeenAdd "rentGood3">>
-	<<elseif $fame.good gte 600 and !$baileySeen.includes("rentGood2")>>
+		"온 동네가 네 얘기를 하더군." <<nnpc_He "Bailey">>【은는】 렌트를 주머니에 넣는다. "우쭐해지지는 마."<<npcincr Bailey love 1>><<glove "Bailey">><<if $bailey.syndrome.build gte 1>><<npcincr Bailey lust 2>><<gglust "Bailey">><</if>><<baileySeenAdd "rentGood3">>
+	<<elseif $fame.good gte 600 and !$bailey.mod.seen.includes("rentGood2")>>
 		<br><br>
-		"친구를 좀 사귀고 있더군." <<nnpc_He "Bailey">>【은는】 렌트를 주머니에 넣는다. "좋아. 계속해."<<npcincr Bailey love 1>><<glove "Bailey">><<if $syndromeBaileyBuild gte 1>><<npcincr Bailey lust 1>><<glust "Bailey">><</if>><<baileySeenAdd "rentGood2">>
-	<<elseif $fame.good gte 400 and !$baileySeen.includes("rentGood1")>>
+		"친구를 좀 사귀고 있더군." <<nnpc_He "Bailey">>【은는】 렌트를 주머니에 넣는다. "좋아. 계속해."<<npcincr Bailey love 1>><<glove "Bailey">><<if $bailey.syndrome.build gte 1>><<npcincr Bailey lust 1>><<glust "Bailey">><</if>><<baileySeenAdd "rentGood2">>
+	<<elseif $fame.good gte 400 and !$bailey.mod.seen.includes("rentGood1")>>
 		<br><br>
 		"사람들이 네 칭찬을 하더군." <<nnpc_He "Bailey">>【은는】 렌트를 주머니에 넣는다. "그게 나한테도 영향을 미친다는 걸 알아 둬."<<npcincr Bailey love 1>><<glove "Bailey">><<baileySeenAdd "rentGood1">>
-	<<elseif $fame.prostitution gte 1000 and !$baileySeen.includes("rentProst3")>>
+	<<elseif $fame.prostitution gte 1000 and !$bailey.mod.seen.includes("rentProst3")>>
 		<br><br>
-		"이제 마을 사람들이 네 몸값을 아는군." <<nnpc_He "Bailey">>【은는】 렌트를 주머니에 넣는다. <<nnpc_He "Bailey">>【은는】 거의 미소를 지을 뻔한다. "좋아."<<npcincr Bailey love 1>><<glove "Bailey">><<if $syndromeBaileyBuild gte 1>><<npcincr Bailey lust 2>><<gglust "Bailey">><</if>><<baileySeenAdd "rentProst3">>
-	<<elseif $fame.prostitution gte 600 and !$baileySeen.includes("rentProst2")>>
+		"이제 마을 사람들이 네 몸값을 아는군." <<nnpc_He "Bailey">>【은는】 렌트를 주머니에 넣는다. <<nnpc_He "Bailey">>【은는】 거의 미소를 지을 뻔한다. "좋아."<<npcincr Bailey love 1>><<glove "Bailey">><<if $bailey.syndrome.build gte 1>><<npcincr Bailey lust 2>><<gglust "Bailey">><</if>><<baileySeenAdd "rentProst3">>
+	<<elseif $fame.prostitution gte 600 and !$bailey.mod.seen.includes("rentProst2")>>
 		<br><br>
-		"온 동네 놈들이랑 붙어먹으면서 밥값을 하고 있더군." <<nnpc_He "Bailey">>【은는】 렌트를 주머니에 넣는다. "계속해."<<npcincr Bailey love 1>><<glove "Bailey">><<if $syndromeBaileyBuild gte 1>><<npcincr Bailey lust 1>><<glust "Bailey">><</if>><<baileySeenAdd "rentProst2">>
-	<<elseif $fame.prostitution gte 400 and !$baileySeen.includes("rentProst1")>>
+		"온 동네 놈들이랑 붙어먹으면서 밥값을 하고 있더군." <<nnpc_He "Bailey">>【은는】 렌트를 주머니에 넣는다. "계속해."<<npcincr Bailey love 1>><<glove "Bailey">><<if $bailey.syndrome.build gte 1>><<npcincr Bailey lust 1>><<glust "Bailey">><</if>><<baileySeenAdd "rentProst2">>
+	<<elseif $fame.prostitution gte 400 and !$bailey.mod.seen.includes("rentProst1")>>
 		<br><br>
 		"소문이 돌더군. 아무한테나 다리를 벌린다고." <<nnpc_He "Bailey">>【은는】 렌트를 주머니에 넣는다. "적어도 네 값어치가 뭔지는 아는 셈이군."<<npcincr Bailey love 1>><<glove "Bailey">><<baileySeenAdd "rentProst1">>
-	<<elseif $fame.exhibitionism gte 1000 and !$baileySeen.includes("rentExhib3")>>
+	<<elseif $fame.exhibitionism gte 1000 and !$bailey.mod.seen.includes("rentExhib3")>>
 		<br><br>
-		"네 사진들." <<nnpc_He "Bailey">>【은는】 렌트를 주머니에 넣는다. "봤다. 값어치 있는 물건이더군, 안 그래?"<<npcincr Bailey love 1>><<glove "Bailey">><<if $syndromeBaileyBuild gte 1>><<npcincr Bailey lust 2>><<gglust "Bailey">><</if>><<baileySeenAdd "rentExhib3">>
-	<<elseif $fame.exhibitionism gte 600 and !$baileySeen.includes("rentExhib2")>>
+		"네 사진들." <<nnpc_He "Bailey">>【은는】 렌트를 주머니에 넣는다. "봤다. 값어치 있는 물건이더군, 안 그래?"<<npcincr Bailey love 1>><<glove "Bailey">><<if $bailey.syndrome.build gte 1>><<npcincr Bailey lust 2>><<gglust "Bailey">><</if>><<baileySeenAdd "rentExhib3">>
+	<<elseif $fame.exhibitionism gte 600 and !$bailey.mod.seen.includes("rentExhib2")>>
 		<br><br>
-		"온 동네 절반이 네 알몸을 봤더군." <<nnpc_He "Bailey">>【은는】 렌트를 주머니에 넣는다. "광고하는 중인가?"<<npcincr Bailey love 1>><<glove "Bailey">><<if $syndromeBaileyBuild gte 1>><<npcincr Bailey lust 1>><<glust "Bailey">><</if>><<baileySeenAdd "rentExhib2">>
-	<<elseif $fame.exhibitionism gte 400 and !$baileySeen.includes("rentExhib1")>>
+		"온 동네 절반이 네 알몸을 봤더군." <<nnpc_He "Bailey">>【은는】 렌트를 주머니에 넣는다. "광고하는 중인가?"<<npcincr Bailey love 1>><<glove "Bailey">><<if $bailey.syndrome.build gte 1>><<npcincr Bailey lust 1>><<glust "Bailey">><</if>><<baileySeenAdd "rentExhib2">>
+	<<elseif $fame.exhibitionism gte 400 and !$bailey.mod.seen.includes("rentExhib1")>>
 		<br><br>
 		"여기저기 돌아다니고 있더군." <<nnpc_He "Bailey">>【은는】 당신의 렌트를 주머니에 넣는다. "부지런한 건 좋아. 하지만 고아원 문 앞에서는 하지 마."<<npcincr Bailey love 1>><<glove "Bailey">><<baileySeenAdd "rentExhib1">>
 	<</if>>
-	<<if $syndromeBaileyBuild gte 1 and $exposed lt 1 and $allure gte (6000 * $settings.allureModifier) and !$baileySeen.includes("rentAllure2")>>
+	<<if $bailey.syndrome.build gte 1 and $exposed lt 1 and $allure gte (6000 * $settings.allureModifier) and !$bailey.mod.seen.includes("rentAllure2")>>
 		<br><br>
-		<<nnpc_His "Bailey">> 눈이 천천히 당신 위를 훑는다. <<nnpc_He "Bailey">>【은는】 눈을 돌리지 않는다.<<if $syndromeBaileyBuild gte 1>><<npcincr Bailey lust 2>><<gglust "Bailey">><</if>><<baileySeenAdd "rentAllure2">>
-	<<elseif $syndromeBaileyBuild gte 1 and $exposed lt 1 and $allure gte (3000 * $settings.allureModifier) and !$baileySeen.includes("rentAllure1")>>
+		<<nnpc_His "Bailey">> 눈이 천천히 당신 위를 훑는다. <<nnpc_He "Bailey">>【은는】 눈을 돌리지 않는다.<<if $bailey.syndrome.build gte 1>><<npcincr Bailey lust 2>><<gglust "Bailey">><</if>><<baileySeenAdd "rentAllure2">>
+	<<elseif $bailey.syndrome.build gte 1 and $exposed lt 1 and $allure gte (3000 * $settings.allureModifier) and !$bailey.mod.seen.includes("rentAllure1")>>
 		<br><br>
-		<<nnpc_His "Bailey">> 눈길이 평소보다 조금 더 오래 당신에게 머물다가, <<nnpc_he "Bailey">>【이가】 시선을 돌린다.<<if $syndromeBaileyBuild gte 1>><<npcincr Bailey lust 1>><<glust "Bailey">><</if>><<baileySeenAdd "rentAllure1">>
+		<<nnpc_His "Bailey">> 눈길이 평소보다 조금 더 오래 당신에게 머물다가, <<nnpc_he "Bailey">>【이가】 시선을 돌린다.<<if $bailey.syndrome.build gte 1>><<npcincr Bailey lust 1>><<glust "Bailey">><</if>><<baileySeenAdd "rentAllure1">>
 	<</if>>
 	<<if $exposed gte 2>>
 		<br><br>
@@ -498,23 +500,23 @@
 		<<else>>
 			<<nnpc_He "Bailey">>【은는】 당신을 흘끗 본다. "옷 좀 걸쳐."
 		<</if>>
-		<<if $syndromeBaileyBuild gte 1>><<npcincr Bailey lust 2>><<gglust "Bailey">><</if>>
+		<<if $bailey.syndrome.build gte 1>><<npcincr Bailey lust 2>><<gglust "Bailey">><</if>>
 	<<elseif $exposed gte 1>>
 		<br><br>
 		<<nnpc_His "Bailey">> 눈이 당신의 몸 위를 훑어 내려갔다가 다시 올라온다. "옷 입어."
-		<<if $syndromeBaileyBuild gte 1>><<npcincr Bailey lust 1>><<glust "Bailey">><</if>>
+		<<if $bailey.syndrome.build gte 1>><<npcincr Bailey lust 1>><<glust "Bailey">><</if>>
 	<</if>>
 	<br><br>
 
-	<<set $baileydefeatedchain to 0>>
-	<<set $baileyRefusedToPay to 0>><<set $baileyBrat to { points: 0, reasons: [] }>><<set $baileyBratTax to 0>>
-	<<set $baileypaychain to ($baileypaychain || 0) + 1>>
-	<<unset $bailey_encroach>>
-	<<set $rentStage += 1>>
-	<<if $robinpaid>>
+	<<set $bailey.fights.pcWinsSinceLastPaid to 0>>
+	<<set $bailey.rent.safehouseRefusals to 0>><<set $bailey.mod.brat to { points: 0, reasons: [], tax: 0 }>><<set $bailey.mod.brat.tax to 0>>
+	<<set $bailey.rent.paymentsInARow to ($bailey.rent.paymentsInARow || 0) + 1>>
+	<<unset $bailey.rent.timesPcRefusedBaileyAtFarm>>
+	<<set $bailey.rent.timesRaised += 1>>
+	<<if $robin.rent.pcPaysForRobin>>
 		<<npcincr Robin trauma -7>>
 	<</if>>
-	<<if $bailey_confiscation>>
+	<<if $bailey.rent.confiscation>>
 		<<run baileyConfiscationRestore()>>
 		<span class="blue">베일리가 압수했던 당신의 물건을 돌려주었다.</span>
 		<br><br>
@@ -524,9 +526,9 @@
 <<widget "rentRobinPunishment">>
 	한동안 걸어가다 발밑이 풀밭으로 바뀐 것을 느낀다. 가벼운 산들바람이 스쳐 지나간다. 또 다른 발소리가 다가온다.
 
-	<<if !$robinPunishments.includes("docks") and $debug>>/* locked behind debug until further improvements */
+	<<if !$robin.punishment.placesSentTo.includes("docks") and $debug>>/* locked behind debug until further improvements */
 		<<generate2>><<generate3>>
-		"오, <<nnpc_hes "Robin">> 꽤 귀여운데. 여행 길동무로 딱이겠어." 낯선 <<person2>><<personssimple>> 목소리가 말한다.
+		"오, <<nnpc_hes "Robin">> 꽤 귀여운데. 여행 길동무로 딱이겠어." 낯선 <<person2>><<personsSimple>> 목소리가 말한다.
 		<<if C.npc.Robin.pronoun is $player.gender_appearance>>
 			누구를 말하는 건지 확신할 수 없다.
 		<</if>>
@@ -534,7 +536,7 @@
 		"돈 내놔." 베일리가 요구한다.
 		<br><br>
 
-		"곧 출항인데 이런 일이나 시키다니 기가 차는군." 두 번째 <<person3>><<personssimple>> 목소리가 말한다.
+		"곧 출항인데 이런 일이나 시키다니 기가 차는군." 두 번째 <<person3>><<personsSimple>> 목소리가 말한다.
 		<<robinPunishment "docks">>
 	<<else>>
 		"돈 내놔." 베일리가 요구한다.
@@ -549,8 +551,8 @@
 	<br><br>
 
 	종이가 바스락거리는 소리가 들린다.
-	<<if _robin.dom gte 60>>
-		"이거 놔!" 로빈이 소리친다. <<if $robinromance is 1>>"<<pShe "Robin">>에게는 내가 <<pverb "needs" "need" "Robin">>필요하단 말이야, 그만둬!"<<else>>"<<pShe "Robin">>【은는】 내 친구야! 이러면 안 돼!"<</if>>
+	<<if C.npc.Robin.dom gte 60>>
+		"이거 놔!" 로빈이 소리친다. <<if $robin.romance>>"<<pShe "Robin">>에게는 내가 <<pverb "needs" "need" "Robin">>필요하단 말이야, 그만둬!"<<else>>"<<pShe "Robin">>【은는】 내 친구야! 이러면 안 돼!"<</if>>
 		<br><br>
 
 		로빈이 저항하는 소리가 멀리 사라진다.
@@ -566,7 +568,7 @@
 <<widget "rentEdenTrade">>
 	<<npc Eden>><<person1>>
 	당신은 거기에 오래 매달려 있지 않는다.
-	두건이 머리에서 홱 벗겨지고, <<if $syndromeeden gte 1>>익숙한<</if>> <<personssimple>> 목소리가 곁에서 들린다.
+	두건이 머리에서 홱 벗겨지고, <<if $syndromeeden gte 1>>익숙한<</if>> <<personsSimple>> 목소리가 곁에서 들린다.
 
 	<<if $edenCagedEscape or edenFreedomStatus() gte 2>>
 		"다시 찾아낼 거라고 했지." 에덴이 <<he>>【이가】 당신을 땅으로 끌어내리며 으르렁거린다. <<He>>【은는】 당신을 풀어주지 않는다. "이번에는 교훈이 제대로 먹혀야 할 거다."
@@ -613,7 +615,7 @@
 
 <<widget "rentGwylanTrade">>
 	<<npc Gwylan>><<person1>>
-	당신은 거기에 오래 매달려 있지 않는다. 두건이 조심스럽게 내려가고, 그리움이 묻은 부드러운 <<personssimple>> 목소리가 곁에서 들린다. "아, <<pcpetname "Gwylan">>."
+	당신은 거기에 오래 매달려 있지 않는다. 두건이 조심스럽게 내려가고, 그리움이 묻은 부드러운 <<personsSimple>> 목소리가 곁에서 들린다. "아, <<pcpetname "Gwylan">>."
 	<br><br>
 
 	<<if $gwylan.taken>>
@@ -661,7 +663,7 @@
 				T.playerFatheredChildren.push(child.childId);
 			}
 			child.development.interactionsTotal = 0;
-			child.development.interactions = 7 - Math.clamp(V.rentTime, 0, 7);
+			child.development.interactions = 7 - Math.clamp(V.bailey.rent.daysUntilDue, 0, 7);
 		}
 	})>>
 	<<person1>>
@@ -706,8 +708,8 @@
 			<<if _value.mother is "Robin">>
 				"그 꼬맹이가 <<print _childrenText>>【을를】 불쑥 꺼내놓고는, 자기 게 맞다고 우기더군. 너희 둘이 붙어먹는 시간을 생각하면 로빈의 말이 맞는 것 같지만 말이야."
 			<<elseif _value.mother is "Alex">>
-				<<if pregnancyCountBetweenParents("Alex","pc") is 1 or pregnancyCountBetweenParents("pc","Alex")>>
-					<<if C.npc.Alex.pregnancy.selfKnowledge or C.npc.Alex.pregnancy.pcKnowledge>>
+				<<if pregnancyCountBetweenParents("pc", "Alex") is 1>>
+					<<if hasTalkedAbout(_value.birthId, "pc")>>
 						"네가 마을 밖에 있는 <<if C.npc.Alex.pronoun is "f">>쌍년<<else>>걸레<</if>>【을를】 임신시켰다는 소식을 들었어. 내가 <<nnpc_him "Alex">>에게 친히 찾아가 보니, 그 농장은 꼬맹이가 있을 곳이 못 되더군. 네 씨앗이 마땅히 있어야 할 이곳으로 데려오는 수고를 덜어줬지."
 					<<else>>
 						"그 농부 <<nnpc_gendery "Alex">>에게 좀 찾아가 봤어. 너도 그랬어야 했는데. 아무튼, <<nnpc_he "Alex">>【이가】 <<print _childrenText>>【을를】 싸질렀고, 난 이미 그게 네 거라는 걸 알고 있지."
@@ -739,7 +741,7 @@
 		넌 책임감 없는 걸레야." <<he>>【이가】 말한다. "기억해 둬. 내가 네 새끼들을 돌보게 되면, 한 명당 매주 <span class="red">£100</span>의 비용이 추가될 거라는 걸."
 		<<npcincr Bailey love -1>><<llove "Bailey">>
 	<</if>>
-	<<if $baileydefeatedchain gte 3>>
+	<<if $bailey.fights.pcWinsSinceLastPaid gte 3>>
 		당신은 <<he>>【이가】 비웃는 것을 보았지만, 아주 찰나일 뿐이었다. "나도 남한테 네 꼬맹이들을 돌보게 하고 싶진 않지만, 네가 계속 이렇게 까다롭게 군다면 다시는 애들을 못 볼 줄 알아라."
 		<<npcincr Bailey love -1>><<llove "Bailey">>
 	<<elseif _homeBabyRent>>
@@ -780,7 +782,7 @@
 
 <<rentpay $phase2>>
 <<if $bus isnot "hospital">><<perfumeryMoment "Bailey" "rent" 30>><</if>>
-<<set $baileyOfficeSeducedThisCycle to false>>
+<<set $bailey.mod.office.seducedThisCycle to false>>
 
 <<if $phase2 is "thug">>
 	당신은 중앙 홀에 홀로 남겨진다.
@@ -839,7 +841,7 @@
 			<<link [[다음|Hospital front]]>><<pass 10>><<endevent>><</link>>
 		<</if>>
 	<<else>>
-		<<if $inRobinsRoom>>
+		<<if $robin.rent.collectedInRobinsRoom>>
 			<<He>>【이가】 <<his>> 침대에 앉는다. "무서웠어."
 			<br><br>
 
@@ -854,7 +856,7 @@
 			<<link [[다음|Bedroom]]>><<endevent>><</link>>
 		<</if>>
 	<</if>>
-	<<unset $inRobinsRoom>>
+	<<unset $robin.rent.collectedInRobinsRoom>>
 <</if>>
 <br>
 
@@ -882,9 +884,9 @@
 <<rentnopay>>
 
 :: Rent Refuse Robin
-<<effects>><<set $baileypaychain to 0>><<speechresolve>>
-<<set $baileyRefusedToPayTotal += $rentMoney + ($babyRent || 0)>>
-<<set $baileyRefusedToPayTotalStat += $rentMoney + ($babyRent || 0)>>
+<<effects>><<set $bailey.rent.paymentsInARow to 0>><<speechresolve>>
+<<set $bailey.rent.unpaidRentMoney += $bailey.rent.amount + ($bailey.rent.extraForChildren || 0)>>
+<<set $bailey.rent.unpaidRentMoneyLifetime += $bailey.rent.amount + ($bailey.rent.extraForChildren || 0)>>
 <<person1>>
 <<switch _speechAttitudeResolved>>
 	<<case "bratty">>
@@ -917,7 +919,7 @@
 <br><br>
 
 <<if isPregnancyEnding()>>
-	<<set $phase to 1>><<set $rentPregInterruption to "refused">><<include "Rent Pregnant">>
+	<<set $phase to 1>><<set $bailey.rent.labourInterruption to "refused">><<include "Rent Pregnant">>
 <<else>>
 	<<link [[굴복한다|Rent Intro]]>><<set $phase to 1>><<endevent "phaseless">><</link>>
 	<br>
@@ -932,10 +934,10 @@
 
 :: Rent Seduce
 <<effects>><<speechresolve>>
-<<set $baileyseduced to 1>>
+<<run Memories.Bailey.add("pcOfferedSexForRent")>>
 <<set _loanSurcharge to (setup.hbsc and setup.hbsc.loanRentSurcharge ? setup.hbsc.loanRentSurcharge() : 0)>>
 <<bratTaxCalc>>
-<<set _rentTotal to ($rentMoney + ($babyRent or 0) + $baileyBratTax + _loanSurcharge)>>
+<<set _rentTotal to ($bailey.rent.amount + ($bailey.rent.extraForChildren or 0) + $bailey.mod.brat.tax + _loanSurcharge)>>
 
 <<switch _speechAttitudeResolved>>
 	<<case "meek" "shy">>
@@ -953,12 +955,12 @@
 	<<default>>
 		"다른 방법으로 갚으면 안 될까요?" 당신은 입술을 핥으며 묻는다. "그만한 가치가 있게 해드릴게요."
 <</switch>>
-<<promiscuity2>>
+<<promiscuityMessage 2>>
 
 <<if $phase is 1>>
 	베일리가 비웃는다. <<His>> 차가운 손이 당신의 어깨를 넘어 머리 뒤로 감싸더니, <<he>>【이가】 당신의 머리카락을 쓰다듬기 시작한다.
 	<br>
-	<<person1>>그러다 갑자기, <<he>>【이가】 당신의 머리채를 한 움큼 쥐고 가까이 잡아당겨, 당신의 얼굴이 <<his>> 얼굴 바로 앞에 놓인다.<<npcincr Bailey dom 1>><<gdom "Bailey">><<if $syndromeBaileyBuild gte 1>><<npcincr Bailey lust 1>><<glust "Bailey">><</if>>
+	<<person1>>그러다 갑자기, <<he>>【이가】 당신의 머리채를 한 움큼 쥐고 가까이 잡아당겨, 당신의 얼굴이 <<his>> 얼굴 바로 앞에 놓인다.<<npcincr Bailey dom 1>><<gdom "Bailey">><<if $bailey.syndrome.build gte 1>><<npcincr Bailey lust 1>><<glust "Bailey">><</if>>
 	<br>
 	"좋은 시도야." <<he>>【이가】 쉭쉭거린다. "하지만 그게 네 엉덩이를 구해주진 못할 거야. 이번에는 아니지."
 	<<if activeInsanityTrait()>>
@@ -992,9 +994,9 @@
 		기대하는 듯 <<his>> 손바닥을 내밀며. "네 빚. 지금 당장."
 		<br><br>
 
-		<<link [[지불한다|Rent Pay]]>><</link>>
+		<<link [[지불한다|Rent Pay]]>><<set $bailey.rent.daysUntilDue to 7>><</link>>
 		<br>
-		<<if $syndromeBailey isnot true or !(setup.inflation and setup.inflation.baileyAggressive())>>
+		<<if $bailey.syndrome.active isnot true or !(setup.inflation and setup.inflation.baileyAggressive())>>
 			<<link [[거절한다|Rent Refuse]]>><<def 1>><</link>>
 			<br>
 		<</if>>
@@ -1014,10 +1016,10 @@
 	<</if>>
 <<else>>
 	"갚을 수 있어." <<person1>><<he>>【이가】 비웃는다. "돈으로. <<printmoney _rentTotal "pink">>. <span class="red">그게 네 몸값이야.</span>"
-	<<if $syndromeBaileyBuild gte 1>><<npcincr Bailey lust 1>><<glust "Bailey">><</if>>
+	<<if $bailey.syndrome.build gte 1>><<npcincr Bailey lust 1>><<glust "Bailey">><</if>>
 	<br><br>
 
-	<<if $baileydefeatedchain gte 1 and $phase2 isnot "thug">>
+	<<if $bailey.fights.pcWinsSinceLastPaid gte 1 and $phase2 isnot "thug">>
 		<<person2>>"그걸로 빚을 갚는 걸로 하지." <<nnpc_him Bailey>> 옆에 있던 <<person>>【이가】 말한다.
 		<br><br>
 
@@ -1031,9 +1033,9 @@
 		<<He>>【이가】 <<his>> 손을 내민다.
 		<br><br>
 
-		<<link [[지불한다|Rent Pay]]>><</link>>
+		<<link [[지불한다|Rent Pay]]>><<set $bailey.rent.daysUntilDue to 7>><</link>>
 		<br>
-		<<if $syndromeBailey isnot true or !(setup.inflation and setup.inflation.baileyAggressive())>>
+		<<if $bailey.syndrome.active isnot true or !(setup.inflation and setup.inflation.baileyAggressive())>>
 			<<link [[거절한다|Rent Refuse]]>><<def 1>><</link>>
 			<br>
 		<</if>>
@@ -1057,7 +1059,7 @@
 :: Rent Pregnant
 <<if $phase is 1>><<silently>><<effects>><</silently>><<else>><<effects>><</if>>
 <<endevent "phaseless">><<npc Bailey>><<generateyv2>><<person1>>
-<<set $rentPregCount to ($rentPregCount or 0) + 1>>
+<<set $bailey.rent.timesPcWentIntoLabour to ($bailey.rent.timesPcWentIntoLabour or 0) + 1>>
 <<earnFeat "Pregnant Pause">>
 <<switch $speech_attitude>>
 	<<case "meek">>"잠, 잠깐..." 당신은 <<bellyDescription>>【을를】 움켜쥔 채 식은땀을 흘리며 말마다 헐떡인다. "잠깐만요! 제발... <<if playerAwareTheyArePregnant()>>내 아기가!<<else>>너무 아파요!<</if>> 제발..."
@@ -1067,7 +1069,7 @@
 <br><br>
 
 베일리가 차가운 표정으로 앞으로 나선다.
-<<if $rentPregCount gte 3>>
+<<if $bailey.rent.timesPcWentIntoLabour gte 3>>
 	"장난하냐?" <<he>>【이가】 비웃는다. "이러는 데 너무 익숙해졌어."
 	<br><br>
 	<<He>>【은는】 확실히 하려고 당신을 위아래로 훑어본다. 전에 그랬듯, 당신이 진실을 말하고 있다는 사실이 마침내 베일리에게 와닿는다.
@@ -1080,14 +1082,14 @@
 	<</if>>
 	<br><br>
 	<<He>>【은는】 계속 밧줄을 들고 당신에게 다가오다가,
-	<<if $rentPregCount gte 2>>
+	<<if $bailey.rent.timesPcWentIntoLabour gte 2>>
 		이내 당신을 훑어보더니 고개를 젓는다.
 	<<else>>
 		당신과 시선이 마주치자 잠시 멈칫한다. 눈을 가늘게 뜨고 당신을 한 번 더 훑어보다가, 별안간 눈이 휘둥그레진다.
 	<</if>>
 <</if>>
 <br><br>
-<<switch $rentPregCount>>
+<<switch $bailey.rent.timesPcWentIntoLabour>>
 	<<case 1>>"젠장."
 	<<case 2>>"젠장, 또야?"
 	<<case 3 4>>"아, 제기랄."
@@ -1096,7 +1098,7 @@
 	<<default>>하지만 <<he>>【은는】 아무 말도 하지 않는다. 당신의 이 타락한 일과에 이미 체념한 듯하다.
 <</switch>>
 <br><br>
-정신을 차려 보니 어깨를 붙들린 채 중앙 홀을 가로질러 끌려가고 있다. 좌우로 고아들이 보이고, 모두 소란을 보려고 고개를 돌린다. "비켜." 하는 소리가 들리더니, 너무 가까이 서 있던 <<person2>><<personsimple>>【이가】 바닥으로 밀쳐진다.
+정신을 차려 보니 어깨를 붙들린 채 중앙 홀을 가로질러 끌려가고 있다. 좌우로 고아들이 보이고, 모두 소란을 보려고 고개를 돌린다. "비켜." 하는 소리가 들리더니, 너무 가까이 서 있던 <<person2>><<personSimple>>【이가】 바닥으로 밀쳐진다.
 <br><br>
 당신은 밖으로 끌려 나가 베일리의 차로 향한다. <<person1>><<He>>【은는】 문을 홱 열어 당신을 앞좌석에 밀어 넣고 안전벨트를 휙 둘러 채운다. 무거운 눈꺼풀로 창밖을 바라보는 사이, <<he>>【은는】 운전석 쪽으로 돌아간다.
 <br><br>
@@ -1110,28 +1112,28 @@
 <<npc Bailey>><<person1>>
 
 베일리가 마침내 아기방에서 시선을 거두어 당신에게로 돌린다.
-<<if !$rentPregInterruption>>
+<<if !$bailey.rent.labourInterruption>>
 	"자, 이제 돈 낼 시간이야."
 <<else>>
 	"이 작은 '사건'이 정리됐으니,
-	<<if $rentPregInterruption is "told">>
+	<<if $bailey.rent.labourInterruption is "told">>
 		돈 낼 시간이야."
-	<<elseif $rentPregInterruption is "refused">>
+	<<elseif $bailey.rent.labourInterruption is "refused">>
 		마지막으로 한 번 더 기회를 주지. 돈 내."
-	<<elseif $rentPregInterruption is "broke">>
+	<<elseif $bailey.rent.labourInterruption is "broke">>
 		하던 걸 마저 해야겠군."
 	<</if>>
 <</if>>
-<<if $baileydefeatedchain gte 3 or ($robinpaid is 1 and $bus is "home" and $robinfirstrentfight isnot 1 and ($rentTime lte -14 or $rentThug?.anger gte 4))>>
+<<if $bailey.fights.pcWinsSinceLastPaid gte 3 or ($robin.rent.pcPaysForRobin and $bus is "home" and !Memories.Robin.has("baileyUsedRobinAsLeverage") and ($bailey.rent.daysUntilDue lte -14 or $bailey.thugs?.anger gte 4))>>
 	<<generateRole 1 0 "thug">><<generateRole 2 0 "thug">>
 	깡패 둘이 <<him>> 양옆에 서 있다.
-<<elseif $baileydefeatedchain gte 1>>
+<<elseif $bailey.fights.pcWinsSinceLastPaid gte 1>>
 	<<generateRole 1 0 "thug">>
 	깡패 하나가 말없이 당신 둘에게 다가온다.
 <</if>>
 <br><br>
-<<if $rentPregInterruption is "broke">>
-	<<if $robinfirstrentfight is 1>>
+<<if $bailey.rent.labourInterruption is "broke">>
+	<<if Memories.Robin.has("baileyUsedRobinAsLeverage")>>
 		<<He>>【은는】 미소를 지으며 후드와 밧줄 한 뭉치를 꺼낸다. "가만히 있어."
 		<br><br>
 
@@ -1140,8 +1142,8 @@
 		<<link [[싸운다|Rent Robin Fight]]>><<set $fightstart to 1>><</link>>
 		<br>
 	<<else>>
-		<<if $robinpaid is 1 and $bus is "home" and $robinfirstrentfight isnot 1 and ($baileydefeatedchain gte 3 or $rentTime lte -14 or $rentThug?.anger gte 4)>>
-			<<set $robinfirstrentfight to 1>>
+		<<if $robin.rent.pcPaysForRobin and $bus is "home" and !Memories.Robin.has("baileyUsedRobinAsLeverage") and ($bailey.fights.pcWinsSinceLastPaid gte 3 or $bailey.rent.daysUntilDue lte -14 or $bailey.thugs?.anger gte 4)>>
+			<<run Memories.Robin.add("baileyUsedRobinAsLeverage")>>
 			"교훈을 얻었어. 너한테서 직접 가치를 뽑아내려는 건 부질없는 짓이라는 걸 말이야."
 			<br><br>
 
@@ -1150,7 +1152,7 @@
 			<<person3>><<person>>【이가】 다른 팔까지 붙잡고, 그들은 당신을 그 자리에 붙들어 둔다.
 			<br><br>
 
-			<<link [[다음|Rent First Robin Fight]]>><<set $fightstart to 1>><<set $combatPhase to "talk">><<set $robinRentEvent to 1>><<set $timer to 5>><</link>>
+			<<link [[다음|Rent First Robin Fight]]>><<set $fightstart to 1>><<set $combatPhase to "talk">><<set $robin.rent.inFightWithBaileyOverRobin to true>><<set $timer to 5>><</link>>
 		<<else>>
 			<<He>>【은는】 미소를 지으며 후드와 밧줄 한 뭉치를 꺼낸다. "가만히 있어."
 			<br><br>
@@ -1169,38 +1171,48 @@
 	당신은 그 일을 거의 잊고 있었다. 잠시 말없는 정적이 흐른 뒤, <<he>>【은는】 눈을 굴리더니 목소리를 낮춘다.
 	<<endevent>><<rentdue>>
 <</if>>
-<<unset $litter_size>><<unset $rentPregInterruption>>
+<<unset $litter_size>><<unset $bailey.rent.labourInterruption>>
 
 :: Rent Intro
 <<set _baileySellKickIncluded to false>>
-<<set _robin to statusCheck("Robin")>>
 <<set _robinIsPresent to ($phase is 1)>>
 <<set _andRobin to (_robinIsPresent ? "and Robin" : "")>>
 <<npc Bailey 1>>
 
-<<if $baileyKickReturning>>
-	<<unset $baileyKickReturning>>
+<<if $bailey.mod.kickReturning>>
+	<<unset $bailey.mod.kickReturning>>
 <<else>>
 <<effects>>
-<<set $baileydefeatedchain to 0>><<set $soldCount += 1>>
-<<set $baileyRefusedToPay to 0>>
-	<<set $baileyBrat to { points: 0, reasons: [] }>><<set $baileyBratTax to 0>>
-<<set $baileyRefusedToPayTotal to $baileyRefusedToPayTotal lt $rentMoney + ($babyRent || 0) ? 0 : $baileyRefusedToPayTotal - ($rentMoney + ($babyRent || 0))>>
+<<set $bailey.fights.pcWinsSinceLastPaid to 0>><<set $bailey.rent.timesSoldPc += 1>>
+<<set $bailey.rent.safehouseRefusals to 0>>
+	<<set $bailey.mod.brat to { points: 0, reasons: [], tax: 0 }>><<set $bailey.mod.brat.tax to 0>>
+<<set $bailey.rent.unpaidRentMoney to $bailey.rent.unpaidRentMoney lt $bailey.rent.amount + ($bailey.rent.extraForChildren || 0) ? 0 : $bailey.rent.unpaidRentMoney - ($bailey.rent.amount + ($bailey.rent.extraForChildren || 0))>>
 <<set _robin to statusCheck("Robin")>>
-<<unset $bailey_encroach>>
+<<unset $bailey.rent.timesPcRefusedBaileyAtFarm>>
 
 머리에 두건이 씌워지고 두 팔이 등 뒤로 묶인 채, 당신<<print _andRobin>>【은는】 계단을 내려가 터널을 따라 끌려간다.
-몇 번 발을 헛디디자, 베일리가 당신을 다시 일으켜 세우고는 화를 내며 뺨을 때린다.
+<<if $bailey.rent.timesSoldPc gt 4>>
+	베일리가 <<if _robinIsPresent>>두 사람을<<else>>당신을<</if>> 앞으로 떠민다. 몇 번 넘어질 뻔하지만 용케 중심을 잡는다.
+	<<if _robinIsPresent>>
+		로빈도 간신히 버티는 듯한 소리가 들린다.
+	<</if>>
+<<else>>
+	몇 번 발을 헛디디자, 베일리가 당신을 다시 일으켜 세우고는 화를 내며 뺨을 때린다.
+	<<if _robinIsPresent>>
+		<br><br>
+		"제발, <<phim "Robin">>【을를】 때리지 마세요!" 로빈이 애원한다. 베일리는 <<nnpc_him "Robin">>【을를】 무시한다.
+	<</if>>
+<</if>>
 <br><br>
-
-<<if _robinIsPresent>>
-	"제발, <<phim "Robin">>【을를】 때리지 마세요!" 로빈이 애원한다. 베일리는 <<nnpc_him "Robin">>【을를】 무시한다.
+<<if C.npc.Bailey.love gt 5>>
+	"뒤처지지 마." 베일리가 말한다. "괜찮을 거야."
 	<br><br>
 <</if>>
+
 <<pass 20>>
 
 	<<if C.npc.Bailey.dom lt 30>>
-		<<set $baileyKickReturning to true>>
+		<<set $bailey.mod.kickReturning to true>>
 		<<include "Bailey Sell Kick">><<exitAll>>
 	<</if>>
 <</if>>
@@ -1209,10 +1221,10 @@
 <<if $tutorial is 0>>
 	<<endevent>>
 	<<generate1>><<person1>>
-	얼마간 이동하자 다른 발소리가 들려온다. "이 녀석이 그 겁쟁이야?" <<personssimple>> 목소리가 말한다.
+	얼마간 이동하자 다른 발소리가 들려온다. "이 녀석이 그 겁쟁이야?" <<personsSimple>> 목소리가 말한다.
 	<br><br>
 	<<if _robinIsPresent>>
-		"그래, 우리 <<print (_robin.pronoun is $player.gender_appearance ? (_robin.pronoun is "m" ? "애들" : "애들") : "애들")>>에게 바깥세상 구경을 시켜주는 중이었지."
+		"그래, 우리 <<print (C.npc.Robin.pronoun is $player.gender_appearance ? (C.npc.Robin.pronoun is "m" ? "애들" : "애들") : "애들")>>에게 바깥세상 구경을 시켜주는 중이었지."
 	<<else>>
 		"그래, 우리 <<girl>>에게 바깥세상 구경을 시켜주는 중이었지."
 	<</if>>
@@ -1228,11 +1240,11 @@
 	<</if>>
 	<<link [[다음|Tutorial]]>><<set $molestationstart to 1>><<set $tutorialExit to "Tutorial Bailey">><</link>>
 
-<<elseif $rentSale is 3>>
-	<<set $rentSale to 0>><<generate2>><<person2>>
+<<elseif $bailey.rent.nextBuyer is "undergroundBrothel">>
+	<<set $bailey.rent.nextBuyer to "danubeMansion">><<generate2>><<person2>>
 	얼마간 이동하자 다른 발소리가 들려온다.
 	<<if _robinIsPresent>>
-		"넘겨." <<personssimple>> 목소리가 말한다.
+		"넘겨." <<personsSimple>> 목소리가 말한다.
 		<br><br>
 
 		"돈부터." 베일리가 대답한다. "돌려받을 수 있나?"
@@ -1241,7 +1253,7 @@
 		"우리가 끝내고 나면 돌려받고 싶지 않을걸."
 		<br><br>
 	<<else>>
-		"<<phim stranger>>【을를】 넘겨." <<personssimple>> 목소리가 말한다.
+		"<<phim stranger>>【을를】 넘겨." <<personsSimple>> 목소리가 말한다.
 		<br><br>
 
 		"돈부터." 베일리가 대답한다. "<<phim "Bailey">>【을를】 돌려받을 수 있나?"
@@ -1257,24 +1269,24 @@
 		<<if _robinIsPresent>>
 			<<badEndTracking "Underground Dungeon" { reason: "soldBaileyRobin" }>>
 			<<robinPunishment "underground">>
-			<<link [[다음|Underground Intro]]>><<set $baileySold to true>><<endevent "phaseless">><<if $player.sex is "f">><<xchange-blue 30 "spike">><<else>><<xchange-pink 30 "spike">><</if>><<set $phase to 1>><</link>>
+			<<link [[다음|Underground Intro]]>><<set $bailey.rent.pcCurrentlySold to true>><<endevent "phaseless">><<if $player.sex is "f">><<xchange-blue 30 "spike">><<else>><<xchange-pink 30 "spike">><</if>><<set $phase to 1>><</link>>
 		<<else>>
 			<<badEndTracking "Underground Dungeon" { reason: "soldBailey" }>>
-			<<link [[다음|Underground Intro]]>><<set $baileySold to true>><<if $player.sex is "f">><<xchange-blue 30 "spike">><<else>><<xchange-pink 30 "spike">><</if>><</link>>
+			<<link [[다음|Underground Intro]]>><<set $bailey.rent.pcCurrentlySold to true>><<if $player.sex is "f">><<xchange-blue 30 "spike">><<else>><<xchange-pink 30 "spike">><</if>><</link>>
 		<</if>>
 	<<else>>
 		<<if _robinIsPresent>>
 			<<badEndTracking "Underground Dungeon" { reason: "soldBaileyRobin" }>>
 			<<robinPunishment "underground">>
-		<<link [[다음|Underground Intro]]>><<set $baileySold to true>><<endevent "phaseless">><<set $phase to 1>><</link>>
+		<<link [[다음|Underground Intro]]>><<set $bailey.rent.pcCurrentlySold to true>><<endevent "phaseless">><<set $phase to 1>><</link>>
 		<<else>>
 			<<badEndTracking "Underground Dungeon" { reason: "soldBailey" }>>
-		<<link [[다음|Underground Intro]]>><<set $baileySold to true>><</link>>
+		<<link [[다음|Underground Intro]]>><<set $bailey.rent.pcCurrentlySold to true>><</link>>
 		<</if>>
 	<</if>>
 	<br>
-<<elseif $rentSale is 2>>
-	<<set $rentSale += 1>>
+<<elseif $bailey.rent.nextBuyer is "remy">>
+	<<set $bailey.rent.nextBuyer to "undergroundBrothel">>
 	<<if _robinIsPresent>>
 		얼마간 이동하자 발밑에서 단단한 콘크리트가 느껴진다. 또 다른 발소리가 다가온다.
 		경찰의 벨트가 바스락거리는 소리가 들리는 것 같다.
@@ -1324,14 +1336,14 @@
 		당신이 앉자<<if playerMayBeSpiked()>> 누군가 억지로 알약 같은 것을 먹이고, 곧<<else>> 곧<</if>> 문이 쾅 닫히는 소리가 들리고, 잠시 후 발밑의 바닥이 움직이며 몸이 휘청인다. 당신은 차량 안에 있다.
 		<br><br>
 	<<if playerMayBeSpiked()>>
-		<<link [[다음|Street Van Bailey]]>><<set $baileySold to true>><<if $player.sex is "f">><<xchange-blue 30 "spike">><<else>><<xchange-pink 30 "spike">><</if>><</link>>
+		<<link [[다음|Street Van Bailey]]>><<set $bailey.rent.pcCurrentlySold to true>><<if $player.sex is "f">><<xchange-blue 30 "spike">><<else>><<xchange-pink 30 "spike">><</if>><</link>>
 	<<else>>
-			<<link [[다음|Street Van Bailey]]>><<set $baileySold to true>><</link>>
+			<<link [[다음|Street Van Bailey]]>><<set $bailey.rent.pcCurrentlySold to true>><</link>>
 		<</if>>
 	<br>
 	<</if>>
-<<elseif $rentSale is 1>>
-	<<set $rentSale += 1>>
+<<elseif $bailey.rent.nextBuyer is "eden">>
+	<<set $bailey.rent.nextBuyer to "remy">>
 	<<if _robinIsPresent>>
 		<<rentRobinPunishment>>
 		<<endevent>>
@@ -1362,12 +1374,12 @@
 		<<rentEdenTrade>>
 	<</if>>
 <<else>>
-	<<set $rentSale to 1>>
+	<<set $bailey.rent.nextBuyer to "eden">>
 	<<generate2>><<person2>>
-	얼마간 이동하자 다른 발소리가 들려온다. "이게 그 상품이야?" <<personssimple>> 목소리가 말한다.
+	얼마간 이동하자 다른 발소리가 들려온다. "이게 그 상품이야?" <<personsSimple>> 목소리가 말한다.
 	<br><br>
 	<<if _robinIsPresent>>
-		"아니, 우리 <<print (_robin.pronoun is $player.gender_appearance ? (_robin.pronoun is "m" ? "애들" : "애들") : "애들")>> 산책시키는 중이야."
+		"아니, 우리 <<print (C.npc.Robin.pronoun is $player.gender_appearance ? (C.npc.Robin.pronoun is "m" ? "애들" : "애들") : "애들")>> 산책시키는 중이야."
 		베일리가 말한다. <<person1>><<his>> 분노가 비꼬는 말투 아래에 간신히 감춰져 있다.
 		"돈이나 내놔. 그리고 멀쩡하게 돌려보내, 돈을 충분히 낸 것도 아니잖아..."
 	<<else>>
@@ -1378,10 +1390,10 @@
 	<br><br>
 
 	<<if _robinIsPresent>>
-		<<if _robin.dom lte 50>>
+		<<if C.npc.Robin.dom lte 50>>
 			"제발, 저희를 풀어주세요! 저희는 아무 짓도 안 했어요—"
 		<<else>>
-			"잠깐만요! <<phim "Robin">>【을를】 놔줘요! 제 <<if $robinromance is 1>><<girlfriend "Robin">><<else>>친구<</if>>【을를】 다치게 하지 마세요—"
+			"잠깐만요! <<phim "Robin">>【을를】 놔줘요! 제 <<if $robin.romance>><<girlfriend "Robin">><<else>>친구<</if>>【을를】 다치게 하지 마세요—"
 		<</if>>
 		로빈의 목소리가 갑자기 웅얼거리듯 변하더니, 놀랍게도 곧이어 <<nnpc_him "Robin">>【이가】 바닥에 쓰러지는 소리가 들린다.
 		<br><br>
@@ -1404,10 +1416,10 @@
 	<<neutral 1>>
 	<<maninit>>
 	<<set $enemyanger += 200>>
-	<<if $baileyAmbushAdvantage is Time.days>>
+	<<if $bailey.mod.ambushAdvantage is Time.days>>
 		<<set $enemyhealth -= 150>>
 	<</if>>
-	<<unset $baileyAmbushAdvantage>>
+	<<unset $bailey.mod.ambushAdvantage>>
 	<<npcidlegenitals>>
 	<<if $phase2 is "thug">>
 		"현명한 선택은 아니군." 당신 뒤에서 <<person2>><<person>>【이가】 말하는 소리가 들린다. <<He>>【이가】 당신에게
@@ -1445,7 +1457,6 @@
 <</if>>
 
 :: Rent Robin Fight
-<<set _robin to statusCheck("Robin")>>
 <<if $fightstart is 1>>
 	<<set $enemyno -= 1>>
 	<<set $enemynomax -= 1>>
@@ -1467,15 +1478,15 @@
 		<</if>>
 		<br><br>
 	<</if>>
-	"너희 중 하나는 저놈 좀 붙잡고 있어." 베일리가 말한다. <<personselect $enemynomax>><<person>>【이가】 고개를 끄덕이고 로빈을 붙잡는 동안,
+	"너희 중 하나는 저놈 좀 붙잡고 있어." 베일리가 말한다. <<personSelect $enemynomax>><<person>>【이가】 고개를 끄덕이고 로빈을 붙잡는 동안,
 	베일리는 <<person1>><<his>> 시선을 당신에게 돌린다.
 	<<set $phase to 1>>
 
-	<<if _robin.dom gte 80>>
+	<<if C.npc.Robin.dom gte 80>>
 		<<set $timer to 4>>
-	<<elseif _robin.dom gte 60>>
+	<<elseif C.npc.Robin.dom gte 60>>
 		<<set $timer to 3>>
-	<<elseif _robin.dom gte 40>>
+	<<elseif C.npc.Robin.dom gte 40>>
 		<<set $timer to 2>>
 	<<else>>
 		<<set $timer to 1>>
@@ -1492,7 +1503,7 @@
 	<br><br>
 <</if>>
 
-<<personselect $enemynomax>>
+<<personSelect $enemynomax>>
 <<if $timer gt 1>>
 	<span class="green">
 	<<if $rng gte 81>>
@@ -1538,10 +1549,10 @@
 
 :: Rent Robin Fight Finish
 <<effects>>
-<<set _robin to statusCheck("Robin")>>
+<<set $bailey.mod.brat to { points: 0, reasons: [], tax: 0 }>><<set $bailey.mod.brat.tax to 0>>
 
 <<if $enemypleasure gte $enemypleasuremax>>
-	<<ejaculation "short">><<set $baileydefeatedlewd += 1>><<set $baileydefeatedchain += 1>><<earnFeat "Bailey's Trouble Maker">>
+	<<ejaculation "short">><<set $bailey.fights.timesPcMadeBaileyCum += 1>><<set $bailey.fights.pcWinsSinceLastPaid += 1>><<earnFeat "Bailey's Trouble Maker">>
 
 	<<person1>>지켜보던 고아 중 하나가 킥킥거린다. 베일리가 범인을 찾으려 돌아보지만, <<him>> 등 뒤에서 다른 아이가 웃는다.
 	곧 방 전체가 웃음소리로 가득 찬다. <<He>>【은는】 당신을 돌아본다. "이 빚은 반드시 갚아주지." <<he>>【이가】 내뱉고는 방을 뛰쳐나간다.
@@ -1550,11 +1561,11 @@
 	<<if $phase2 is "thug">>
 		깡패들이 <<him>> 뒤를 따라 슬그머니 빠져나간다.
 		<br><br>
-	<<elseif $baileydefeatedchain gte 2>>
+	<<elseif $bailey.fights.pcWinsSinceLastPaid gte 2>>
 		<<person2>><<person>>【은는】 <<person1>><<him>> 뒤를 따라 슬그머니 빠져나간다.
 		<br><br>
 	<</if>>
-	당신은 로빈에게 다가가 <<nnpc_his "Robin">> 구속을 풀어준다. <<nnpc_He "Robin">>【은는】 당신을 와락 끌어안는다. "고마워, 나의 영웅!" 당신의 <<if _robin.lust gte 60 and $robinromance is 1>>입술<<else>>빰<</if>>에 가볍게 입을 맞추고는, <<nnpc_he "Robin">>【은는】 자리를 뜬다.
+	당신은 로빈에게 다가가 <<nnpc_his "Robin">> 구속을 풀어준다. <<nnpc_He "Robin">>【은는】 당신을 와락 끌어안는다. "고마워, 나의 영웅!" 당신의 <<if C.npc.Robin.lust gte 60 and $robin.romance>>입술<<else>>빰<</if>>에 가볍게 입을 맞추고는, <<nnpc_he "Robin">>【은는】 자리를 뜬다.
 	<br><br>
 
 	고아들은 폭군을 물리친 당신에게 환호한다. <<He>>【은는】 다시 돌아오겠지만, 지금은 일단 무사하다.
@@ -1566,7 +1577,7 @@
 
 	<<link [[다음|Bedroom]]>><</link>>
 <<elseif $enemyhealth lte 0>>
-	<<set $baileydefeated += 1>><<set $baileydefeatedchain += 1>>
+	<<set $bailey.fights.timesPcWon += 1>><<set $bailey.fights.pcWinsSinceLastPaid += 1>>
 
 	<<person1>><<He>>【은는】 당신의 공격성에 놀라 멍든 곳을 어루만지며 잠시 뒤로 물러선다.
 	<<He>>【은는】 복도 주변에 모인 군중을 알아챈다. "이 빚은 갚아주지. 내 말 명심해." <<He>>【은는】 밖으로 뛰쳐나간다.
@@ -1575,14 +1586,14 @@
 	<<if $phase2 is "thug">>
 		깡패들이 <<him>> 뒤를 따라 슬그머니 빠져나간다.
 		<br><br>
-	<<elseif $baileydefeatedchain gte 2>>
+	<<elseif $bailey.fights.pcWinsSinceLastPaid gte 2>>
 		<<person2>><<person>>【은는】 <<person1>><<him>> 뒤를 따라 슬그머니 빠져나간다.
 		<br><br>
 	<</if>>
 	당신은 로빈에게 걸어가 <<nnpc_his "Robin">> 결박을 풀어준다. <<nnpc_He "Robin">>【은는】 당신을 끌어안으며 말한다. "고마워, 나의 영웅!"
 	<br><br>
 
-	<<if _robin.lust gte 60 and $robinromance is 1>>
+	<<if C.npc.Robin.lust gte 60 and $robin.romance>>
 		당신의 입술에 쪽 소리 나게 입을 맞추고, 로빈은 걸어간다.
 	<<else>>
 		당신의 뺨에 쪽 소리 나게 입을 맞추고, 로빈은 걸어간다.
@@ -1599,9 +1610,9 @@
 	<<link [[다음|Bedroom]]>><</link>>
 
 <<else>>
-	<<set $baileydefeatedchain to 0>>
-	<<set $baileyRefusedToPay to 0>><<set $baileyBrat to { points: 0, reasons: [] }>><<set $baileyBratTax to 0>>
-	<<unset $bailey_encroach>>
+	<<set $bailey.fights.pcWinsSinceLastPaid to 0>>
+	<<set $bailey.rent.safehouseRefusals to 0>><<set $bailey.mod.brat to { points: 0, reasons: [], tax: 0 }>><<set $bailey.mod.brat.tax to 0>>
+	<<unset $bailey.rent.timesPcRefusedBaileyAtFarm>>
 	<<if $finish is 1>><<encounterEndViolence>><</if>>
 	로빈이 몸부림치지만, 베일리가 <<nnpc_him "Robin">>의 머리를 세게 내리친다. <<nnpc_He "Robin">>【은는】 당신 곁에 쓰러진다.
 	<<lreb>><<reb -1>><<npcincr Bailey dom 1>><<gdom "Bailey">>
@@ -1618,9 +1629,10 @@
 
 :: Rent Fight Finish
 <<effects>>
+<<set $bailey.mod.brat to { points: 0, reasons: [], tax: 0 }>><<set $bailey.mod.brat.tax to 0>>
 
 <<if $enemypleasure gte $enemypleasuremax>>
-	<<ejaculation "short">><<set $baileydefeatedlewd += 1>><<set $baileydefeatedchain += 1>><<earnFeat "Bailey's Trouble Maker">>
+	<<ejaculation "short">><<set $bailey.fights.timesPcMadeBaileyCum += 1>><<set $bailey.fights.pcWinsSinceLastPaid += 1>><<earnFeat "Bailey's Trouble Maker">>
 
 	<<person1>>지켜보던 고아 중 하나가 킥킥거린다. 베일리가 범인을 찾으려 돌아보지만, <<him>> 등 뒤에서 다른 아이가 웃는다.
 	곧 방 전체가 웃음소리로 가득 찬다. <<He>>【은는】 당신을 돌아본다. "이 빚은 갚아주지." <<he>>【이가】 말하고는 방을 뛰쳐나간다.
@@ -1629,7 +1641,7 @@
 	<<if $phase2 is "thug">>
 		깡패들이 <<him>> 뒤를 따라 슬그머니 빠져나간다.
 		<br><br>
-	<<elseif $baileydefeatedchain gte 2>>
+	<<elseif $bailey.fights.pcWinsSinceLastPaid gte 2>>
 		<<person2>><<person>>【은는】 <<person1>><<him>> 뒤를 따라 슬그머니 빠져나간다.
 		<br><br>
 	<</if>>
@@ -1643,7 +1655,7 @@
 
 	<<link [[다음|Bedroom]]>><</link>>
 <<elseif $enemyhealth lte 0>>
-	<<set $baileydefeated += 1>><<set $baileydefeatedchain += 1>>
+	<<set $bailey.fights.timesPcWon += 1>><<set $bailey.fights.pcWinsSinceLastPaid += 1>>
 
 	<<person1>><<He>>【은는】 당신의 공격성에 놀라 멍든 곳을 어루만지며 잠시 뒤로 물러선다.
 	<<He>>【은는】 복도 주변에 모인 군중을 알아챈다. "이 빚은 갚아주지. 내 말 명심해." <<He>>【은는】 밖으로 뛰쳐나간다.
@@ -1652,7 +1664,7 @@
 	<<if $phase2 is "thug">>
 		깡패들이 <<him>> 뒤를 따라 슬그머니 빠져나간다.
 		<br><br>
-	<<elseif $baileydefeatedchain gte 2>>
+	<<elseif $bailey.fights.pcWinsSinceLastPaid gte 2>>
 		<<person2>><<person>>【은는】 <<person1>><<him>> 뒤를 따라 슬그머니 빠져나간다.
 		<br><br>
 	<</if>>
@@ -1667,9 +1679,9 @@
 	<<link [[다음|Bedroom]]>><</link>>
 
 <<else>>
-	<<set $baileydefeatedchain to 0>>
-	<<set $baileyRefusedToPay to 0>><<set $baileyBrat to { points: 0, reasons: [] }>><<set $baileyBratTax to 0>>
-	<<unset $bailey_encroach>>
+	<<set $bailey.fights.pcWinsSinceLastPaid to 0>>
+	<<set $bailey.rent.safehouseRefusals to 0>><<set $bailey.mod.brat to { points: 0, reasons: [], tax: 0 }>><<set $bailey.mod.brat.tax to 0>>
+	<<unset $bailey.rent.timesPcRefusedBaileyAtFarm>>
 	<<if $finish is 1>><<encounterEndViolence>><</if>>
 	베일리가 코웃음 치며 당신을 내려다본다.
 	<<lreb>><<reb -1>><<npcincr Bailey dom 1>><<gdom "Bailey">>
@@ -1713,13 +1725,13 @@
 			베일리가 무언가 말하는 소리가 들리고, <span class="purple">그 뒤로 <<nnpc_gendery "Robin">>의 비명 소리가 들린다</span>.
 		<<default>>
 			베일리가 <span class="red">로빈의 <<nnpc_his "Robin">> 머리채를 잡고 복도에서 돌아온다</span>.
-			<<set $combatPhase to "Robin">><<set $timer to 2>><<set $baileySpoke to 0>>
+			<<set $combatPhase to "Robin">><<set $timer to 2>><<set $bailey.rent.robinFightLinesSaid to 0>>
 	<</switch>>
 	<br>
 	<span class="red"><<person2>><<person>>【와과】 <<person3>><<person>>【이가】 당신을 단단히 붙잡는다.</span>
 <<elseif $combatPhase is "Robin">>
 	<<if $timer gte 1>>
-		<<switch $baileySpoke>>
+		<<switch $bailey.rent.robinFightLinesSaid>>
 			<<case 2>>
 				<<if $speechPlead is 1 or $speechApologiseRejected is 1 or $speechScreamForHelp is 1 or $speechDemand is 1 or $speechApologiseUnforgiving is 1>>
 					"숨 돌릴 생각 마." 베일리가 말한다. "정말로 <<nnpc_him "Robin">>【을를】 구하고 싶다면, 아직 돈을 낼 기회는 있어."
@@ -1729,20 +1741,20 @@
 			<<case 1>>
 				<<if $speechPlead is 1 or $speechApologiseRejected is 1 or $speechApologiseUnforgiving is 1>>
 					베일리가 <<his>> 눈을 굴린다. "제때 돈을 냈더라면, 지금처럼 울고불고하지 않아도 됐을 텐데."
-					<<set $baileySpoke++>>
+					<<set $bailey.rent.robinFightLinesSaid++>>
 				<<elseif $speechScreamForHelp is 1 or $speechDemand is 1>>
 					"소리 지르면 내가 설득될 것 같아?" 베일리가 비웃는다.
-					<<set $baileySpoke++>>
+					<<set $bailey.rent.robinFightLinesSaid++>>
 				<<else>>
 					"갚을 생각도 없었으면서 애초에 왜 이 약골의 빚을 떠맡았는지 모르겠군." 베일리가 비웃는다.
 				<</if>>
 			<<default>>
 				<<if $speechPlead is 1 or $speechApologiseRejected is 1 or $speechApologiseUnforgiving is 1>>
 					베일리가 당신을 비웃는다. "오, 이제 와서 미안하다고? 벌을 받게 생기니까?"
-					<<set $baileySpoke++>>
+					<<set $bailey.rent.robinFightLinesSaid++>>
 				<<elseif $speechScreamForHelp is 1 or $speechDemand is 1>>
 					"닥쳐." 베일리가 당신에게 쏘아붙인다. "네가 대가를 치르지 않았으니, <<nnpc_he "Robin">>【이가】 치르게 될 거다."
-					<<set $baileySpoke++>>
+					<<set $bailey.rent.robinFightLinesSaid++>>
 				<<else>>
 					"알겠어?" 베일리가 로빈을 보며 말한다. "<<pShe "Bailey">>【이가】 대가를 치르지 않았으니, 네가 치르게 될 거다."
 				<</if>>
@@ -1773,7 +1785,7 @@
 		로빈이 필사적으로 <<nnpc_his "Robin">> 고개를 젓는다.
 		<<set $combatPhase to "still">><<set $timer to 2>>
 	<<elseif $timer is 1>>
-		베일리가 <<his>> 시계를 확인하는 척한다. "난 바쁜 <<personsimple>>【이】야. 만약 네가 <i>돈을 내지</i> 않는다면, 난 떠나겠어."
+		베일리가 <<his>> 시계를 확인하는 척한다. "난 바쁜 <<personSimple>>【이】야. 만약 네가 <i>돈을 내지</i> 않는다면, 난 떠나겠어."
 		<br>
 		<span class="red"><<person2>><<person>>【와과】 <<person3>><<person>>【이가】 당신을 단단히 붙잡는다.</span>
 	<<else>>
@@ -1813,8 +1825,7 @@
 
 :: Rent First Robin Fight Finish
 <<effects>><<speechresolve>>
-<<unset $robinRentEvent>>
-<<set _robin to statusCheck("Robin")>>
+<<unset $robin.rent.inFightWithBaileyOverRobin>>
 <<npc Robin 1>><<person1>>
 
 <<if $phase is "pay">>
@@ -1823,7 +1834,7 @@
 	<<rentpay>>
 
 	베일리가 떠난 후에도 로빈은 계속 당신에게 매달려 있다.
-	<<if _robin.trauma gte 40>>
+	<<if C.npc.Robin.trauma gte 40>>
 		"나-나는..." <<He>>【이가】 목이 메어 당신을 더 세게 껴안는다.
 	<<else>>
 		"널 잃는 줄 알았어." 한참 뒤에야 <<he>>【이가】 말한다.
@@ -1832,19 +1843,19 @@
 
 	<<switch _speechAttitudeResolved>>
 		<<case "meek" "shy" "docile">>
-			당신은 <<his>> 손을 부드럽게 잡고, <<if $robinromance is 1>><<his>> 이마에 위로의 입맞춤을 한다<<else>>다른 쪽 팔로 <<his>> 어깨를 감싼다<</if>>.
+			당신은 <<his>> 손을 부드럽게 잡고, <<if $robin.romance>><<his>> 이마에 위로의 입맞춤을 한다<<else>>다른 쪽 팔로 <<his>> 어깨를 감싼다<</if>>.
 		<<case "polite" "flamboyant">>
-			당신은 로빈의 손을 두 손 사이에 포개 쓰다듬고, <<if $robinromance is 1>><<his>> 이마에 다정하게 입을 맞춘다<<else>><<his>> 숨소리가 진정될 때까지 <<him>>【을를】 단단히 붙잡아 준다<</if>>.
+			당신은 로빈의 손을 두 손 사이에 포개 쓰다듬고, <<if $robin.romance>><<his>> 이마에 다정하게 입을 맞춘다<<else>><<his>> 숨소리가 진정될 때까지 <<him>>【을를】 단단히 붙잡아 준다<</if>>.
 		<<case "confident" "bratty" "cruel">>
-			당신은 먼저 로빈을 꼭 끌어당기고는, <<if $robinromance is 1>><<his>> 얼굴을 살짝 들어 올려 이마에 안심시키는 입맞춤을 한다<<else>><<his>> 어깨에 팔을 두르고 <<him>>【을를】 그대로 붙들어 둔다<</if>>.
+			당신은 먼저 로빈을 꼭 끌어당기고는, <<if $robin.romance>><<his>> 얼굴을 살짝 들어 올려 이마에 안심시키는 입맞춤을 한다<<else>><<his>> 어깨에 팔을 두르고 <<him>>【을를】 그대로 붙들어 둔다<</if>>.
 		<<default>>
-			당신은 <<his>> 손을 부드럽게 잡고, <<if $robinromance is 1>><<him>>의 이마에 달래듯 입을 맞춘다<<else>>다른 쪽 팔로 <<his>> 어깨를 감싸 안으며 다독인다<</if>>.
+			당신은 <<his>> 손을 부드럽게 잡고, <<if $robin.romance>><<him>>의 이마에 달래듯 입을 맞춘다<<else>>다른 쪽 팔로 <<his>> 어깨를 감싸 안으며 다독인다<</if>>.
 	<</switch>>
-	<<takeHandholdingVirginity "Robin">>
+	<<holdHands "Robin">>
 	<br><br>
 
 	로빈은 눈물이 잦아들며 간신히 진정한다.
-	<<if _robin.dom gte 30>>
+	<<if C.npc.Robin.dom gte 30>>
 		"더 강해져야 해..." <<he>>【이가】 고개를 저으며 숨죽여 속삭인다.
 	<</if>>
 	"고마워. 전부 다." <<he>>【이가】 말한다. <<He>>【은는】 마침내 당신을 놓아주고 제 방으로 돌아간다.
@@ -1919,7 +1930,7 @@
 		<<case 3>><<He>>【은는】 당신을 거칠게 차에서 끌어내고, <<person2>><<person>>【와과】 <<person3>><<person>>【은는】 당신을 바짝 지켜본다. 그들은 <<person1>><<person>>【이가】 당신을 현관까지 데려가는 것을 지켜본 뒤 차에 다시 올라탄다.
 	<</switch>>
 	<br><br>
-	중앙 홀에서 베일리가 당신을 기다리고 있는 것이 보인다.<<if $robinfirstrentfight is 1>> 옆에는 묶여 있는 로빈도 있다.<</if>>
+	중앙 홀에서 베일리가 당신을 기다리고 있는 것이 보인다.<<if Memories.Robin.has("baileyUsedRobinAsLeverage")>> 옆에는 묶여 있는 로빈도 있다.<</if>>
 <<elseif $phase is "willing">>
 	잠시 후, 차가 고아원 앞에 멈춘다. "다 왔어. 어서 가. <<nnpc_him "Bailey">>【을를】 이미 충분히 기다리게 했으니까," <<person1>><<person>>【이가】 말한다.
 	<<if $exposed gte 1>>
@@ -1932,7 +1943,7 @@
 		<<case 3>>당신은 차에서 내려 <<person2>><<person>>【와과】 <<person3>><<person>>【이가】 지켜보는 가운데 고아원 안으로 인도된다. 현관에 닿자 그들은 다시 차에 올라탄다.
 	<</switch>>
 	<br><br>
-	중앙 홀에서 베일리가 이미 당신을 기다리고 있는 것이 보인다.<<if $robinfirstrentfight is 1>> 옆에는 묶여 있는 로빈도 있다.<</if>>
+	중앙 홀에서 베일리가 이미 당신을 기다리고 있는 것이 보인다.<<if Memories.Robin.has("baileyUsedRobinAsLeverage")>> 옆에는 묶여 있는 로빈도 있다.<</if>>
 <<elseif $phase is "unwilling van">>
 	잠시 후, 밴이 멈춘다. "도착한 모양이군." <<person1>><<person>>【이가】 전화기를 집어넣으며 말한다. "일어나. 그리고 도망칠 생각은 하지 마. 이미 너무 늦었으니까."
 	<<if $exposed gte 1>>
@@ -1940,11 +1951,11 @@
 		<<towelup>>
 	<</if>>
 	<br><br>
-	그들 모두 당신을 고아원 문까지 데려가지만, 안으로 들어가는 것은 당신과 <<person>>뿐이다. 중앙 홀에서 베일리가 이미 당신을 기다리고 있는 것이 보인다.<<if $robinfirstrentfight is 1>> 옆에는 묶여 있는 로빈도 있다.<</if>>
+	그들 모두 당신을 고아원 문까지 데려가지만, 안으로 들어가는 것은 당신과 <<person>>뿐이다. 중앙 홀에서 베일리가 이미 당신을 기다리고 있는 것이 보인다.<<if Memories.Robin.has("baileyUsedRobinAsLeverage")>> 옆에는 묶여 있는 로빈도 있다.<</if>>
 <</if>>
 <<saveNPC 0 "rent_thug">><<endevent>>
 
-<<if $robinfirstrentfight is 1>>
+<<if Memories.Robin.has("baileyUsedRobinAsLeverage")>>
 	<<thugrentduerobin>>
 <<else>>
 	<<thugrentdue>>
@@ -1975,11 +1986,11 @@
 
 <<widget "baileyRentConfiscation">>
 	<<babyRent true>>
-	<<set _weekRent to $rentMoney + ($babyRent || 0)>>
+	<<set _weekRent to $bailey.rent.amount + ($bailey.rent.extraForChildren || 0)>>
 	<<set _bundle to baileyConfiscationBundle(_weekRent)>>
 	<<if _bundle.items.length is 0>>
-		뒤에서 누군가의 손이 당신의 어깨에 얹힌다. <span class="red">베일리다.</span>
-		<<if $robinfirstrentfight and ($baileypaychain lt 2 or $rentTime lte -1) and _robinAtOrphanage>>
+		뒤에서 누군가의 손이 당신의 어깨에 얹힌다. <span class="bailey-red"><<baileyTitleNarration>>【이】다.</span>
+		<<if Memories.Robin.has("baileyUsedRobinAsLeverage") and ($bailey.rent.paymentsInARow lt 2 or $bailey.rent.daysUntilDue lte -1) and _robinAtOrphanage>>
 			<<rentduerobin 0>>
 		<<else>>
 			<<rentdue 0>>
@@ -1988,7 +1999,7 @@
 		<<npc Bailey>><<person1>>
 		<<run baileyConfiscationApply(_bundle)>>
 
-		고아원에 들어서자 당신의 방 밖 복도에 기대어 서 있는 누군가가 보인다. <span class="red">베일리다.</span>
+		고아원에 들어서자 당신의 방 밖 복도에 기대어 서 있는 누군가가 보인다. <span class="bailey-red"><<baileyTitleNarration>>【이】다.</span>
 		<br><br>
 
 		<<him>> 맞은편에서 패거리 몇 명이 당신의 방에서 <<baileyConfiscationList>>【을를】 들고 나오는 것이 보인다. <span class="red">놈들이 당신의 물건을 가져가고 있다!</span> 베일리는 아무렇지도 않다는 듯 그 모습을 지켜본다.
@@ -2003,7 +2014,7 @@
 		"내 사무실로 와서 제대로 갚을 시간 일주일 준다. 안 그러면 이 잡동사니들은 전부 전당포에 넘길 테니까." <<He>>【은는】 당신에게서 몸을 돌리며, 귀찮다는 듯 어깨너머로 손을 내젓는다. "내가 다시 널 찾아다니게 만들지 마라."
 		<br><br>
 
-		<<set $rentTime to 7>><<set $baileyRefusedToPay to 0>>
+		<<set $bailey.rent.daysUntilDue to 7>><<set $bailey.rent.safehouseRefusals to 0>>
 		<<link [[싸우지 않는다|Orphanage]]>><<endevent>><</link>>
 		<br>
 		<<link [[싸운다|Bailey Confiscation Fight]]>><<set $fightstart to 1>><<generateRole 1 0 "thug">><<generateRole 2 0 "thug">><<generateRole 3 0 "thug">><</link>><<dangerousText>>
@@ -2012,9 +2023,9 @@
 <</widget>>
 
 <<widget "baileyRentReclaimOption">>
-	<<if $bailey_confiscation>>
+	<<if $bailey.rent.confiscation>>
 		<<babyRent true>><<bratTaxCalc>>
-		<<set _owed to Math.max(0, $rentMoney + ($babyRent or 0) + $baileyBratTax + (setup.hbsc and setup.hbsc.loanRentSurcharge ? setup.hbsc.loanRentSurcharge() : 0) - ($baileyDeposit or 0))>>
+		<<set _owed to Math.max(0, $bailey.rent.amount + ($bailey.rent.extraForChildren or 0) + $bailey.mod.brat.tax + (setup.hbsc and setup.hbsc.loanRentSurcharge ? setup.hbsc.loanRentSurcharge() : 0) - ($baileyDeposit or 0))>>
 		<<if (setup.inflation ? setup.inflation.rentPayable() : $money) gte _owed>>
 			<<highicon>><<link [[압수당한 물건을 되찾는다|Bailey Rent Reclaim]]>><</link>> (<<printmoney _owed>>)
 			<br>
@@ -2026,8 +2037,8 @@
 <</widget>>
 
 <<widget "baileyConfiscationNotice">>
-	<<if $bailey_confiscation_lost is 1>>
-		<<set $bailey_confiscation_lost to 0>>
+	<<if $bailey.rent.pawnedConfiscation>>
+		<<set $bailey.rent.pawnedConfiscation to false>>
 		<span class="red">제때 돈을 갚지 못해 물건을 돌려받지 못했다.</span> <<nnpc_He "Bailey">>【은는】 아마 그것들을 전당포에 넘겼을 것이다.
 		<br><br>
 	<</if>>
@@ -2036,7 +2047,7 @@
 :: Bailey Rent Reclaim
 <<effects>>
 <<npc Bailey>><<person1>>
-<<set $rentTime to 7>>
+<<set $bailey.rent.daysUntilDue to 7>>
 <<babyRent>>
 
 <<rentpay>>
@@ -2081,7 +2092,7 @@
 <<effects>>
 
 <<if $enemypleasure gte $enemypleasuremax>>
-	<<ejaculation "short">><<set $baileydefeatedlewd += 1>><<set $baileydefeatedchain += 1>><<earnFeat "Bailey's Trouble Maker">>
+	<<ejaculation "short">><<set $bailey.fights.timesPcMadeBaileyCum += 1>><<set $bailey.fights.pcWinsSinceLastPaid += 1>><<earnFeat "Bailey's Trouble Maker">>
 
 	<<person1>>지켜보던 고아 중 하나가 킥킥거린다. 베일리가 범인을 찾으려 돌아보지만, <<him>> 등 뒤에서 다른 아이가 웃는다.
 	곧 방 전체가 웃음소리로 가득 찬다. <<He>>【은는】 당신을 돌아본다. "이 빚은 반드시 갚아주지." <<he>>【이가】 내뱉고는 방을 뛰쳐나간다.
@@ -2100,7 +2111,7 @@
 
 	<<link [[다음|Bedroom]]>><</link>>
 <<elseif $enemyhealth lte 0>>
-	<<set $baileydefeated += 1>><<set $baileydefeatedchain += 1>>
+	<<set $bailey.fights.timesPcWon += 1>><<set $bailey.fights.pcWinsSinceLastPaid += 1>>
 
 	<<person1>><<He>>【은는】 당신의 공격성에 놀라 멍든 곳을 어루만지며 잠시 뒤로 물러선다.
 	<<He>>【은는】 복도 주변에 모인 무리를 알아챈다. "이 빚은 반드시 갚아주지. 내 말 똑똑히 기억해 둬." <<He>>【은는】 밖으로 뛰쳐나간다.
@@ -2119,8 +2130,8 @@
 
 	<<link [[다음|Bedroom]]>><</link>>
 <<else>>
-	<<set $baileydefeatedchain to 0>>
-	<<unset $bailey_encroach>>
+	<<set $bailey.fights.pcWinsSinceLastPaid to 0>>
+	<<unset $bailey.rent.timesPcRefusedBaileyAtFarm>>
 
 	당신은 너무 다친 나머지 움직이지도 못한 채 바닥에 쓰러진다.
 	<<lreb>><<reb -1>>
@@ -2143,18 +2154,18 @@
 	<br><br>
 <</if>>
 /* The demand's caller may already have cleared this room flag. */
-<<set _autismRentRoomBefore to $inRobinsRoom>>
-<<set $inRobinsRoom to $autismSpectrum.rentReturn.inRobinsRoom>>
+<<set _autismRentRoomBefore to $robin.rent.collectedInRobinsRoom>>
+<<set $robin.rent.collectedInRobinsRoom to $autismSpectrum.rentReturn.inRobinsRoom>>
 <<include $autismSpectrum.rentReturn.passage>>
 <<if _autismRentRoomBefore is undefined>>
-	<<unset $inRobinsRoom>>
+	<<unset $robin.rent.collectedInRobinsRoom>>
 <<else>>
-	<<set $inRobinsRoom to _autismRentRoomBefore>>
+	<<set $robin.rent.collectedInRobinsRoom to _autismRentRoomBefore>>
 <</if>>
 <<unset $autismSpectrum.rentReturn>>
 
 :: Autism Rent Due Options
-<<set _rentTotal to ($rentMoney + ($babyRent or 0) + $baileyBratTax + (setup.hbsc and setup.hbsc.loanRentSurcharge ? setup.hbsc.loanRentSurcharge() : 0))>>
+<<set _rentTotal to ($bailey.rent.amount + ($bailey.rent.extraForChildren or 0) + $bailey.mod.brat.tax + (setup.hbsc and setup.hbsc.loanRentSurcharge ? setup.hbsc.loanRentSurcharge() : 0))>>
 <<if ($baileyDeposit or 0) gte _rentTotal or setup.hbsc.canAutoPay("bailey", _rentTotal)>>
 	<<rentpay "bank">>
 	<<link [[다음|Rent Pay Auto]]>><<set $phase to $_robinWasInRoom>><</link>>
@@ -2165,30 +2176,30 @@
 	<<if ((setup.inflation ? setup.inflation.rentPayable() : $money) + ($baileyDeposit or 0)) gte _rentTotal>>
 		<<if setup.inflation and setup.inflation.baileyAggressive()>>
 			<<baileyGripDemand>>
-			<<link [[돈을 낸다|Rent Pay]]>><<set $phase to $_robinWasInRoom>><</link>>
+			<<link [[돈을 낸다|Rent Pay]]>><<set $phase to $_robinWasInRoom>><<set $bailey.rent.daysUntilDue to 7>><</link>>
 			<br>
-			<<if $syndromeBailey isnot true>>
+			<<if $bailey.syndrome.active isnot true>>
 				<<link [[거절한다|Rent Refuse]]>><<def 1>><</link>>
 				<br>
 			<</if>>
 		<<else>>
-			<<link [[돈을 낸다|Rent Pay]]>><<set $phase to $_robinWasInRoom>><</link>>
+			<<link [[돈을 낸다|Rent Pay]]>><<set $phase to $_robinWasInRoom>><<set $bailey.rent.daysUntilDue to 7>><</link>>
 			<br>
 			<<link [[거절한다|Rent Refuse]]>><<def 1>><</link>>
 			<br>
 		<</if>>
-		<<if !(setup.inflation and setup.inflation.baileyAggressive()) and $baileyseduced isnot 1>>
+		<<if !(setup.inflation and setup.inflation.baileyAggressive()) and !Memories.Bailey.has("pcOfferedSexForRent")>>
 			<<if hasSexStat("promiscuity", 2)>>
-				<<link [[유혹한다|Rent Seduce]]>><<set $phase to ($_rentSeduce ? 1 : 0)>><<trauma 3>><</link>><<promiscuous2>><<gtrauma>>
+				<<link [[유혹한다|Rent Seduce]]>><<set $phase to ($_rentSeduce ? 1 : 0)>><<trauma 3>><</link>><<promiscuityLabel 2>><<gtrauma>>
 				<br>
 			<<elseif $uncomfortable.prostituting is false>>
 				<<set _desperateaction to 1>>
-				<<link [[유혹한다|Rent Seduce]]>><<set $phase to ($_rentSeduce ? 1 : 0)>><<trauma 12>><<set $desperateaction to _desperateaction>><</link>><<promiscuous2>><<ggtrauma>>
+				<<link [[유혹한다|Rent Seduce]]>><<set $phase to ($_rentSeduce ? 1 : 0)>><<trauma 12>><<set $desperateaction to _desperateaction>><</link>><<promiscuityLabel 2>><<ggtrauma>>
 				<br>
 			<</if>>
 		<</if>>
 		/* Keep Stockholm progression available under aggressive rent demands; bank debt still requires money. */
-		<<if ($syndromeBaileyBuild gte 1 or $baileydefeated gte 5) and ($syndromeBailey isnot true or !(setup.inflation and setup.inflation.baileyAggressive())) and !setup.hbsc.hasLoan() and !(setup.inflation and setup.inflation.isEnabled() and ["extreme", "parody"].includes(setup.inflation.tierForWealth()?.id))>>
+		<<if ($bailey.syndrome.build gte 1 or $bailey.fights.timesPcWon gte 5) and ($bailey.syndrome.active isnot true or !(setup.inflation and setup.inflation.baileyAggressive())) and !setup.hbsc.hasLoan() and !(setup.inflation and setup.inflation.isEnabled() and ["extreme", "parody"].includes(setup.inflation.tierForWealth()?.id))>>
 			<span class="bailey-red bailey-stockholm"><<link "스스로를 내놓는다" "Bailey Offer Yourself">><</link>></span>
 			<br>
 		<</if>>
@@ -2216,13 +2227,13 @@
 		<<rentnopay true>>
 	<</if>>
 <</if>>
-<<if !isPregnancyEnding()>><<set $rentTime to 7>><</if>>
+<<if !isPregnancyEnding()>><<set $bailey.rent.daysUntilDue to 7>><</if>>
 
 :: Autism Rent Robin Options
-<<set _rentTotal to ($rentMoney + ($babyRent or 0) + $baileyBratTax + (setup.hbsc and setup.hbsc.loanRentSurcharge ? setup.hbsc.loanRentSurcharge() : 0))>>
+<<set _rentTotal to ($bailey.rent.amount + ($bailey.rent.extraForChildren or 0) + $bailey.mod.brat.tax + (setup.hbsc and setup.hbsc.loanRentSurcharge ? setup.hbsc.loanRentSurcharge() : 0))>>
 <<if ($baileyDeposit or 0) gte _rentTotal or setup.hbsc.canAutoPay("bailey", _rentTotal)>>
 	<<rentpay "bank">>
-	<<link [[다음|Rent Pay Auto]]>><<if $inRobinsRoom>><<set $inRobinsRoom to true>><</if>><</link>>
+	<<link [[다음|Rent Pay Auto]]>><<if $robin.rent.collectedInRobinsRoom>><<set $robin.rent.collectedInRobinsRoom to true>><</if>><</link>>
 <<else>>
 	<<if setup.hbsc.cancelIfShort("bailey", _rentTotal)>>
 		<span class="red">당신의 HBSC 자동이체로는 렌트를 감당할 수 없어 취소되었습니다.</span><br>
@@ -2230,37 +2241,37 @@
 	<<if ((setup.inflation ? setup.inflation.rentPayable() : $money) + ($baileyDeposit or 0)) gte _rentTotal>>
 		<<if setup.inflation and setup.inflation.baileyAggressive()>>
 			<<baileyGripDemand>>
-			<<if $syndromeBailey isnot true>>
+			<<if $bailey.syndrome.active isnot true>>
 				<<link [[거절한다|Rent Refuse Robin]]>><<def 1>><</link>>
 				<br>
-				<<if ($syndromeBaileyBuild gte 1 or $baileydefeated gte 5) and !setup.hbsc.hasLoan() and !(setup.inflation and setup.inflation.isEnabled() and ["extreme", "parody"].includes(setup.inflation.tierForWealth()?.id))>>
+				<<if ($bailey.syndrome.build gte 1 or $bailey.fights.timesPcWon gte 5) and !setup.hbsc.hasLoan() and !(setup.inflation and setup.inflation.isEnabled() and ["extreme", "parody"].includes(setup.inflation.tierForWealth()?.id))>>
 					<span class="bailey-red bailey-stockholm"><<link "스스로를 내놓는다" "Bailey Offer Yourself">><</link>></span>
 					<br>
 				<</if>>
 			<</if>>
-			<<if $inRobinsRoom>>
-				<<link [[돈을 낸다|Rent Pay Robin]]>><<set $inRobinsRoom to true>><</link>>
+			<<if $robin.rent.collectedInRobinsRoom>>
+				<<link [[돈을 낸다|Rent Pay Robin]]>><<set $robin.rent.collectedInRobinsRoom to true>><<set $bailey.rent.daysUntilDue to 7>><</link>>
 			<<else>>
-				<<link [[돈을 낸다|Rent Pay Robin]]>><</link>>
+				<<link [[돈을 낸다|Rent Pay Robin]]>><<set $bailey.rent.daysUntilDue to 7>><</link>>
 			<</if>>
 			<br>
 		<<else>>
-			<<if $inRobinsRoom>>
-				<<link [[돈을 낸다|Rent Pay Robin]]>><<set $inRobinsRoom to true>><</link>>
+			<<if $robin.rent.collectedInRobinsRoom>>
+				<<link [[돈을 낸다|Rent Pay Robin]]>><<set $robin.rent.collectedInRobinsRoom to true>><<set $bailey.rent.daysUntilDue to 7>><</link>>
 			<<else>>
-				<<link [[돈을 낸다|Rent Pay Robin]]>><</link>>
+				<<link [[돈을 낸다|Rent Pay Robin]]>><<set $bailey.rent.daysUntilDue to 7>><</link>>
 			<</if>>
 			<br>
 			<<link [[거절한다|Rent Refuse Robin]]>><<def 1>><</link>>
 			<br>
 			/* Already inside the non-relentless branch; only the bank's claim needs excluding here. */
-			<<if ($syndromeBaileyBuild gte 1 or $baileydefeated gte 5) and !setup.hbsc.hasLoan() and !(setup.inflation and setup.inflation.isEnabled() and ["extreme", "parody"].includes(setup.inflation.tierForWealth()?.id))>>
+			<<if ($bailey.syndrome.build gte 1 or $bailey.fights.timesPcWon gte 5) and !setup.hbsc.hasLoan() and !(setup.inflation and setup.inflation.isEnabled() and ["extreme", "parody"].includes(setup.inflation.tierForWealth()?.id))>>
 				<span class="bailey-red bailey-stockholm"><<link "스스로를 내놓는다" "Bailey Offer Yourself">><</link>></span>
 				<br>
 			<</if>>
 		<</if>>
 	<<else>>
-		<<set $baileypaychain to 0>>
+		<<set $bailey.rent.paymentsInARow to 0>>
 		<<speechresolve>>
 		<<switch _speechAttitudeResolved>>
 			<<case "bratty">>
@@ -2295,7 +2306,7 @@
 		<<He>>【은는】 후드와 밧줄 한 뭉치를 꺼낸다. "가만히 있어."
 		<br><br>
 		<<if isPregnancyEnding()>>
-			<<set $phase to 1>><<set $rentPregInterruption to "broke">><<include "Rent Pregnant">>
+			<<set $phase to 1>><<set $bailey.rent.labourInterruption to "broke">><<include "Rent Pregnant">>
 		<<else>>
 			<<link [[굴복한다|Rent Intro]]>><<endevent>><<set $phase to 1>><</link>>
 			<br>
@@ -2309,4 +2320,4 @@
 		<</if>>
 	<</if>>
 <</if>>
-<<if !isPregnancyEnding()>><<set $rentTime to 7>><</if>>
+<<if !isPregnancyEnding()>><<set $bailey.rent.daysUntilDue to 7>><</if>>

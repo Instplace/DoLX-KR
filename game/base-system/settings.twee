@@ -1,3 +1,4 @@
+
 :: Widgets Settings [widget]
 
 <<widget "initsettings">>
@@ -13,6 +14,7 @@
 	<<set $player.breastsize to 0>>
 	<<set $player.penissize to 5>>
 	<<set $facestyle to "default">>
+	<<set $player.bottomsize to 0>>
 	<<set $bodysize to 2>>
 	<<set $mouthsensitivity to 1>>
 	<<set $breastsensitivity to 1>>
@@ -84,7 +86,7 @@
 	<<set $cheatsEnabled to false>>
 	<<set $settings.watersportsEnabled to false>>
 	<<set $settings.facesitEnabled to true>>
-	<<set $ruffledisable to "f">>
+	<<set $isHairRuffleProof to false>>
 	<<set $settings.forcedCrossdressingEnabled to true>>
 	<<set $settings.arousalMoanEnabled to true>>
 	<<set $saveName to "">>
@@ -678,7 +680,9 @@
 	<</if>>
 	<<updatePersistentNPCs>>
 	<<hirsuteHideCheck>>
-	<<generateTipsList>>
+	<<if $passage isnot "Start">>
+		<<generateTipsList>>
+	<</if>>
 	<<if $player.skin.faceFreckles is "random">>
 		<<set $player.skin.faceFreckles to (random(1, 5) is 1)>>
 	<</if>>
@@ -1558,7 +1562,7 @@
 				<mouse class="tooltip"><span class="lewd">트랜스젠더</span> <<checkbox "$background.transgender" false true autocheck>> - 당신은 태어날 때의 성별과 다른 성별로 자신을 정체화합니다.<span class="green">당신은 자신이 태어난 성별과 다른 성별임을 언제나 알고 있었고, 아무리 다르게 옷을 입어도 그것은 바뀌지 않습니다(정체성은 세상이 정해 주는 것이 아니라 당신이 정하는 것입니다).</span></mouse>
 			</label>
 			<br>
-			<label><mouse class="tooltip"><span class="lewd">호색한</span> <<checkbox "$background.lustful" false true autocheck>> - 흥분도가 시간이 지남에 따라 증가하며 관리가 필요합니다.<span>
+			<label><mouse class="tooltip"><span class="lewd">호색한</span> <<checkbox "$background.lustful" false true autocheck>> - 흥분도가 시간이 지남에 따라 증가하며 관리가 필요합니다. <i>초보자에게는 권장하지 않습니다.</i><span>
 				보정치:
 				<ul>
 					<li class="green">유혹 상승량 +15%.</li>
@@ -1859,7 +1863,6 @@
 				<div id="featsPointsMenu">
 					<<featsPointsMenu>>
 				</div>
-				<<featsPointsMenuReset>>
 	</div>
 <</widget>>
 
@@ -2229,13 +2232,13 @@
 			</div>
 			<div class="settingsToggleItem numberslider-inline">
 				<span class="gold">여성의 평균 가슴 크기
-				<mouse class="tooltip linkBlue">(?)<span>숫자가 클수록 세계의 가슴 크기가 커집니다. 12일 경우 모두가 거대한 가슴을 갖게 됩니다. -12일 경우 모두가 납작한 가슴을 갖게 됩니다. 기본값은 0이며, 넓은 범위의 크기가 나타납니다.</span></mouse>
+				<mouse class="tooltip linkBlue">(?)<span>숫자가 클수록 세계의 가슴 크기가 커집니다.<br>12일 경우 모두가 거대한 가슴을 갖게 됩니다.<br>-12일 경우 모두가 납작한 가슴을 갖게 됩니다.<br>기본값은 0이며, 넓은 범위의 크기가 나타납니다.</span></mouse>
 				</span>
 				<<numberslider "$settings.breastModifier" $settings.breastModifier -12 12 1>>
 			</div>
 			<div class="settingsToggleItem numberslider-inline">
 				<span class="gold">NPC 평균 자지 크기
-				<mouse class="tooltip linkBlue">(?)<span>숫자가 클수록 세계의 자지 크기가 커집니다. 8일 경우 모두가 거대한 자지를 갖게 됩니다. -8일 경우 모두가 아주 작은 자지를 갖게 됩니다. 기본값은 0이며, 넓은 범위의 크기가 나타납니다.</span></mouse>
+				<mouse class="tooltip linkBlue">(?)<span>숫자가 클수록 세계의 자지 크기가 커집니다.<br>8일 경우 모두가 거대한 자지를 갖게 됩니다.<br>-8일 경우 모두가 아주 작은 자지를 갖게 됩니다.<br>기본값은 0이며, 넓은 범위의 크기가 나타납니다.</span></mouse>
 				</span>
 				<<numberslider "$settings.penisModifier" $settings.penisModifier -8 8 1>>
 			</div>
@@ -3469,7 +3472,7 @@
 			<<for $_i to 0; $_i lt _sortedNPCList.length; $_i++>>
 				<<set _npcList[_sortedNPCList[$_i]] to $NPCNameList.indexOf(_sortedNPCList[$_i])>>
 			<</for>>
-			<<if $passage is "Start" or !$wraithIntro>>
+			<<if $passage is "Start" or !Memories.IvoryWraith.has("firstEncounter")>>
 				<<run delete _npcList["Ivory Wraith"]>>
 				<<run (() => { const i = _sortedNPCList.indexOf("Ivory Wraith"); if (i >= 0) _sortedNPCList.splice(i, 1); })()>>
 			<</if>>
@@ -3568,8 +3571,8 @@
 			<</if>>
 		<</if>>
 		<<if $_characteristic is "breastsize">>
-			<<set $NPCName[$_i].breastdesc to $_targetValue > 0 ? setup.breastsizes[$_targetValue] + " breast" : "nipple">>
-			<<set $NPCName[$_i].breastsdesc to $_targetValue > 0 ? setup.breastsizes[$_targetValue] + " breasts" : "nipples">>
+			<<set $NPCName[$_i].breastdesc to $_targetValue > 0 ? setup.breastSizes[$_targetValue] + " breast" : "nipple">>
+			<<set $NPCName[$_i].breastsdesc to $_targetValue > 0 ? setup.breastSizes[$_targetValue] + " breasts" : "nipples">>
 		<</if>>
 	<</for>>
 	<<if $passage isnot "Start" and $per_npc and Object.keys($per_npc).length gt 0>>
@@ -3585,8 +3588,8 @@
 				<</if>>
 			<</if>>
 			<<if $_characteristic is "breastsize">>
-				<<set $per_npc[$_npcKey].breastdesc to $_targetValue > 0 ? setup.breastsizes[$_targetValue] + " breast" : "nipple">>
-				<<set $per_npc[$_npcKey].breastsdesc to $_targetValue > 0 ? setup.breastsizes[$_targetValue] + " breasts" : "nipples">>
+				<<set $per_npc[$_npcKey].breastdesc to $_targetValue > 0 ? setup.breastSizes[$_targetValue] + " breast" : "nipple">>
+				<<set $per_npc[$_npcKey].breastsdesc to $_targetValue > 0 ? setup.breastSizes[$_targetValue] + " breasts" : "nipples">>
 			<</if>>
 		<</for>>
 	<</if>>
@@ -3699,7 +3702,7 @@
 
 			<label>
 				<<checkbox "$disableAutoSelect" false true autocheck>>
-				자동 선택을 비활성화합니다.
+				텍스트 상자를 클릭할 때 전체 텍스트가 자동으로 선택되는 것을 비활성화합니다.
 			</label>
 			<br>
 			<span style="font-size: 80%">버전 0.5.13 이전에 만든 설정 내보내기 파일은 더 이상 지원되지 않습니다.</span>
@@ -3791,11 +3794,11 @@
 		<br>
 		<<numberslider "$NPCName[_npcId].breastsize" $NPCName[_npcId].breastsize 0 12 1 {
 			onInputChange: v => {
-				V.NPCName[_npcId].breastdesc = (v > 0) ? setup.breastsizes[v] + " breast" : "nipple";
-				V.NPCName[_npcId].breastsdesc = (v > 0) ? setup.breastsizes[v] + " breasts" : "nipples";
+				V.NPCName[_npcId].breastdesc = (v > 0) ? setup.breastSizes[v] + " breast" : "nipple";
+				V.NPCName[_npcId].breastsdesc = (v > 0) ? setup.breastSizes[v] + " breasts" : "nipples";
 			},
 			value: v => {
-				return (v > 0) ? window.KR.getBreastSizeKr(setup.breastsizes[v]) + " 가슴" : "유두";
+				return (v > 0) ? window.KR.getBreastSizeKr(setup.breastSizes[v]) + " 가슴" : "유두";
 			}
 		}>>
 		</div>
@@ -4011,11 +4014,11 @@
 				<br>
 				<<numberslider "$per_npc[_pNPCId].breastsize" $per_npc[_pNPCId].breastsize 0 12 1 {
 					onInputChange: v => {
-						V.per_npc[_pNPCId].breastdesc = (v > 0) ? setup.breastsizes[v] + " breast" : "nipple";
-						V.per_npc[_pNPCId].breastsdesc = (v > 0) ? setup.breastsizes[v] + " breasts" : "nipples";
+						V.per_npc[_pNPCId].breastdesc = (v > 0) ? setup.breastSizes[v] + " breast" : "nipple";
+						V.per_npc[_pNPCId].breastsdesc = (v > 0) ? setup.breastSizes[v] + " breasts" : "nipples";
 					},
 					value: v => {
-						return (v > 0) ? window.KR.getBreastSizeKr(setup.breastsizes[v]) + " 가슴" : "유두";
+						return (v > 0) ? window.KR.getBreastSizeKr(setup.breastSizes[v]) + " 가슴" : "유두";
 					}
 				}>>
 			</div>
@@ -5242,7 +5245,6 @@
 						<<set $DoLPTFTempTolerance to 1>>
 
 						<<set $substanceRebalance to 1>>
-						<<set $dancingRebalance to 1>>
 						<<set $foodSpoilage to 1>>
 
 						<<replace #subsectionDiv>><<rebalanceSettings>><</replace>>
@@ -5265,7 +5267,6 @@
 						<<set $DoLPTFTempTolerance to 0>>
 
 						<<set $substanceRebalance to 0>>
-						<<set $dancingRebalance to 0>>
 						<<set $foodSpoilage to 0>>
 
 						<<replace #subsectionDiv>><<rebalanceSettings>><</replace>>
@@ -5336,10 +5337,6 @@
 				<br>
 				<label>
 					<<checkbox "$substanceRebalance" 0 1 autocheck>> 기본 게임 약물 재조정 활성화  <mouse class = "tooltip linkBlue">(?)<span>기본 게임에서는 술, 환각제, 최음제의 효과가 꽤 아쉽습니다. 이 설정은 그 효과를 재조정하고 확장합니다.</span></mouse>
-				</label>
-				<br>
-				<label>
-					<<checkbox "$dancingRebalance" 0 1 autocheck>> 춤 재조정 활성화  <mouse class = "tooltip linkBlue">(?)<span>기본 게임에서는 춤으로 안전하게 수익을 유지하며 꾸려 가기가 꽤 어렵고 골치 아픕니다. 이 재조정은 스킬이 충분히 높다면 춤을 주 수입원으로 삼아도 될 만큼 현실성 있게 만들려는 것입니다.</span></mouse>
 				</label>
 				<br>
 				<label>
@@ -6264,17 +6261,14 @@
 
 :: Attitudes
 <<attitudes>>
-<<set $attitudesControl.showGoldLink to "false">>
 <div class="settingsGrid">
 	<<button [[확인|$attitudesExitPassage]]>>
 		<<set $speech_attitude to $speech_attitude_special>>
 
 		<<unset $attitudesExitPassage>>
 		<<run DefaultActions.save(T.defaultActions)>>
-		<<if $LIChanged>>
-			<<unset $LIChanged>>
-			<<set $stress += 2000>><<set $trauma += 600>>
-		<</if>>
+		<<attitudesControlCheck>>
+		<<set $attitudesControl.showGoldLink to false>>
 	<</button>>
 </div>
 <br>

@@ -1,3 +1,4 @@
+
 :: Domus Street
 <<location "domus">><<effects>><<getTarget true>>
 /* Scene-scoped flag from the Domus Window break-in. Exit links unset it, but exits that skip those links (passout, combat end) would leave it stale and taint the next break-in, so always clear it back on the street. */
@@ -53,7 +54,7 @@
 <<streeteffects>>
 <br><br>
 <<if $exposed gte 1>>
-	<<exhibitionism "street">>
+	<<exhibitionismLocation "street">>
 <</if>>
 <<if $pleasure gte $pleasuremax>>
 	<<if playerVibratorOn() and playerHasBulletVibe() and random(1, 100) lte 35>>
@@ -75,8 +76,7 @@
 		<<location-danger>>
 		<<set $danger to random(1, 10000)>><<set $dangerevent to 0>>
 		<<set _crime to Math.clamp(crimeSumCurrent() / 10, 0, 12000)>>
-		<<run statusCheck("Gwylan")>>
-		<<if $halloween is 1 and Time.monthDay is 31 and Time.hour gte 19 and C.npc.Whitney.state isnot "dungeon" and C.npc.Whitney.init is 1 and $halloween_whitney_proposed isnot 1 and $halloween_kylar_whitney isnot 1 and !$possessed and $xchange.pill.clone isnot "Whitney">>
+		<<if $halloween is 1 and Time.monthDay is 31 and Time.hour gte 19 and C.npc.Whitney.state isnot "dungeon" and C.npc.Whitney.init is 1 and $halloween_whitney_proposed isnot 1 and !$kylar.halloween.wentUpstairsWithPc and !$possessed and $xchange.pill.clone isnot "Whitney">>
 			<<set $halloween_whitney_proposed to 1>>
 			<<halloweenwhitney>>
 		<<elseif $averyDismissalScene and $averyDismissalSceneWait isnot 1 and Time.weekDay is 7 and Time.hour is 20>>
@@ -91,11 +91,11 @@
 				<span class = "blue">이제 <<him>>【을를】 알아볼 수 있습니다. <<Hes>> 에이버리의 새 데이트 상대입니다.</span>
 				<br><br>
 				때마침 익숙한 차가 근처에 멈춰서는 것이 보인다.
-				그 <<personsimple>>【은는】 신이 나서 차로 다가간다<<if $pronoun is "f">>, 그러다 거의 넘어질 뻔한다<</if>>.
+				그 <<personSimple>>【은는】 신이 나서 차로 다가간다<<if $pronoun is "f">>, 그러다 거의 넘어질 뻔한다<</if>>.
 				<<he>>【이가】 차에 올라타면서 에이버리의 입술에 가볍게 입 맞추는 것이 보인다. 문이 닫히고, 새로운 커플은 차를 타고 떠난다.
 			<<else>>
 				<<person>>【와과】 부딪친다. "오! 죄송해요!" <<He>>【은는】 당신을 훑어보며 황급히 사과한다. <<He>>【은는】 당신을 알아본 듯 미소를 짓는다.
-				"아! 마주쳐서 다행이네요. 에이버리에 대해 경고해 준 것에 대해 고맙다는 말을 못 했어요." <span class = "blue">이제 <<him>>【을를】 알아볼 수 있습니다. <<Hes>> 에이버리가 당신 대신 만나려 했던 그 <<personsimple>>【이】입니다.</span>
+				"아! 마주쳐서 다행이네요. 에이버리에 대해 경고해 준 것에 대해 고맙다는 말을 못 했어요." <span class = "blue">이제 <<him>>【을를】 알아볼 수 있습니다. <<Hes>> 에이버리가 당신 대신 만나려 했던 그 <<personSimple>>【이】입니다.</span>
 				<br><br>
 				"재밌네요, 그날 당신이 경고해주지 않았다면, 지금쯤 <<nnpc_him "Avery">>【와과】 데이트하고 있었을 거예요. 정말 큰일 날 뻔한 걸 막아줬어요."
 				<<He>>【은는】 갑자기 당신을 껴안는다.
@@ -120,26 +120,26 @@
 			<br><br>
 			<<endevent>>
 			<<destinationeventend>>
-		<<elseif C.npc.Gwylan.state is "active" and !isGwylanAbsent() and !$gwylan_cafe_walk_refused and !$daily.gwylan.cafe and !$daily.gwylan.cafeOfferDeclined and !$daily.gwylan.cafeSkip and !$daily.gwylan.SchoolDropOff and !_gwylanStatus.includes("reunion") and !_gwylanStatus.includes("badEndReady") and !(between($chef_state, 7, 8) and $chef_rework lte 30) and Time.schoolDay and Time.hour is 7 and Time.minute lt 20 and $exposed lte 0 and ($gwylanSeen.includes("cafe_walk") or $gwylan.sea + ($gwylanTalked.count("fox_mask") * 20) + ($gwylanTalked.count("dark_pendant") * 20) gte 40)>>
+		<<elseif C.npc.Gwylan.state is "active" and !isGwylanAbsent() and !$gwylan.cafeWalkRefused and !$daily.gwylan.cafe and !$daily.gwylan.cafeOfferDeclined and !$daily.gwylan.cafeSkip and !$daily.gwylan.streetMeetup and !["reunion", "badEndReady"].includesAny(_gwylanStatus) and !(between($chef_state, 7, 8) and $chef_rework lte 30) and Time.schoolDay and Time.hour is 7 and Time.minute lt 20 and $exposed lte 0 and (Memories.Gwylan.has("cafeWalk") or $gwylan.seaWatchedCount + ($gwylan.clothesTalkedAbout.count("fox_mask") * 20) + ($gwylan.clothesTalkedAbout.count("dark_pendant") * 20) gte 40)>>
 			<<npc Gwylan>><<person1>>
-			<<set $daily.gwylan.SchoolDropOff to true>>
+			<<set $daily.gwylan.streetMeetup to true>>
 			<<if ["Orphanage", "Bedroom", "Bathroom"].includes($passagePrev)>>
 				고아원 밖으로 나서자,
 			<<else>>
 				고아원을 지나치자,
 			<</if>>
-			<<if !$gwylanSeen.includes("cafe_walk")>>
+			<<if !Memories.Gwylan.has("cafeWalk")>>
 				길 건너편에서 익숙한 목소리가 당신을 부르는 것이 들린다. 그윌란이다.
 				<br><br>
 
 				<<He>>【은는】 길을 건너온다. "좋은 아침, <<pcpetname "Gwylan">>. 아침 먹으러 가던 길이었는데, 혹시 같이 갈래? 괜찮으면 나중에 학교까지 데려다줄 수도 있고."
 
-				<<if !$gwylanSeen.includes("cafe")>>
-					<<set $gwylanSeen.pushUnique("cafe")>>
+				<<if !Memories.Gwylan.has("cafeIntro")>>
+					<<run Memories.Gwylan.add("cafeIntro")>>
 					<br><br>
 					당신이 약간 혼란스러워하는 표정을 짓자 그윌란이 알아챈다. "아, 이런! 내가 말한 적 없나. 난 매일 아침 카페에 가서 밥 먹어. 일종의 습관이야. 하지만 습관은 시간이 지나면 꽤 지루해지기 마련이고, 난 너랑 있는 게 정말 즐거워."
 				<</if>>
-				<<if $worn.neck.name is "familiar collar" and $worn.neck.cursed is 1 or $gwylanSeen.includes("petplay") and $worn.neck.type.includes("leash")>>
+				<<if $worn.neck.name is "familiar collar" and $worn.neck.cursed is 1 or Memories.Gwylan.has("petplay") and $worn.neck.type.includes("leash")>>
 					<<set _magicLeash to true>>
 					당신은 목줄이 당겨지는 것을 느낀다. <<if $worn.neck.name is "familiar collar">>그윌란의 손에 빛나는 목줄이 나타난다.<<else>>아래를 내려다보니 그윌란이 당신의 목줄을 잡고 있다.<</if>> "그래서 어때, <<pcpetname "Gwylan" "my">>. 산책하고 싶지, 그렇지?" <<he>>【이가】 부드럽게 말한다.
 				<<else>>
@@ -149,7 +149,7 @@
 				그윌란이 당신을 기다리고 있는 것을 발견한다. <<He>>【이가】 손을 흔들어 당신을 부른다. "<<print either("좋은 아침", "화창한 아침이네", "만나서 반가워", "안녕", "거기 있었구나")>>, <<pcpetname "Gwylan">>. 잘 잤어?"
 				<br><br>
 
-				<<if $worn.neck.name is "familiar collar" and $worn.neck.cursed is 1 or $gwylanSeen.includes("petplay") and $worn.neck.type.includes("leash")>>
+				<<if $worn.neck.name is "familiar collar" and $worn.neck.cursed is 1 or Memories.Gwylan.has("petplay") and $worn.neck.type.includes("leash")>>
 					<<set _magicLeash to true>>
 					당신은 목줄이 당겨지는 것을 느낀다. <<if $worn.neck.name is "familiar collar">>그윌란의 손에 빛나는 목줄이 나타난다.<<else>>아래를 내려다보니 그윌란이 당신의 목줄을 잡고 있다.<</if>> "내가 가장 좋아하는 <<pcpetname "Gwylan" "simple">>【은는】 아침 산책하고 싶어? 난 카페 가는 길인데, 네가 같이 와주면 정말 기쁠 거야." <<He>>【이가】 미소 지으며 당신의 귀 뒤를 긁어준다.
 				<<else>>
@@ -162,7 +162,7 @@
 			<br>
 			<<refuseicon>><<link [[제안을 거절한다|Gwylan Walk Cafe Solo]]>><<set $phase to 1>><<set $daily.gwylan.cafeOfferDeclined to true>><</link>>
 			<br>
-		<<elseif C.npc.Avery.state is "active" and !$avery_injury and !$daily.averySchoolDropOff and Time.schoolDay and Time.hour is 7 and $exposed lte 0 and ["upper", "lower", "handheld"].some(part => $worn[part].type.includes("school")) and !$avery_mansion and (!$robinaverybeat or C.npc.Avery.rage lte 40) and ((C.npc.Avery.love gte random(20, 100) and ($rng gte 51 or Weather.precipitation isnot "none")) or (C.npc.Avery.love gte 20 and Time.weekDay is 2) or (C.npc.Avery.rage is 0 and $dateCount.Avery is 0 and !$averyRejected.dropOff))>>
+		<<elseif C.npc.Avery.state is "active" and !$avery_injury and !$daily.averySchoolDropOff and Time.schoolDay and Time.hour is 7 and $exposed lte 0 and ["upper", "lower", "handheld"].some(part => $worn[part].type.includes("school")) and !$avery_mansion and (!Memories.Robin.has("hitAveryWithBag") or C.npc.Avery.rage lte 40) and ((C.npc.Avery.love gte random(20, 100) and ($rng gte 51 or Weather.precipitation isnot "none")) or (C.npc.Avery.love gte 20 and Time.weekDay is 2) or (C.npc.Avery.rage is 0 and $dateCount.Avery is 0 and !$averyRejected.dropOff))>>
 			<<npc "Avery">><<person1>>
 			<<set $daily.averySchoolDropOff to true>>
 			<<if !$weekly.averyRejected.dropOff>>
@@ -197,7 +197,7 @@
 			<<else>>
 				<<if $dateCount.Avery is 0 and C.npc.Avery.rage is 0 and !$averyRejected.dropOff>>
 					<<set $phase2 to 1>>
-					비싼 차 한 대가 당신 옆에 멈춰 선다. 창문이 내려가자 <<= $pronoun is "m" ? "정장을" : "단정한 드레스를">> 입은 <<personsimple>>【이가】 보인다. 에이버리다. 그 <<personsimple>>【은는】
+					비싼 차 한 대가 당신 옆에 멈춰 선다. 창문이 내려가자 <<= $pronoun is "m" ? "정장을" : "단정한 드레스를">> 입은 <<personSimple>>【이가】 보인다. 에이버리다. 그 <<personSimple>>【은는】
 					<<if $averySeen.some(event => ["meetPark", "meetStreet"].includes(event))>>
 						<<if $averySeen.includes("meetPark")>>
 							공원에서 만났던 사람으로,
@@ -220,7 +220,7 @@
 					익숙한 차가 당신 옆에 멈춰 선다. 창문이 내려가자
 					<<if $averywalkintro is 1>>
 						출근 준비를 마친 에이버리가 보인다.
-						<<if $robinaverybeat is 1>>
+						<<if Memories.Robin.has("hitAveryWithBag")>>
 							"좋은 아침입니다." <<he>>【이가】
 							<<if C.npc.Avery.rage gte 30>>
 								제대로 감추지 못한 악의가 담긴 <<his>> 목소리로 인사한다. "오늘은 당신의 작은 경비견을 두고 왔나 보군요. 혹시 먹여주는 손이라도 물었습니까?" <<he>>【이가】 경멸적인 콧방귀를 뀌며 쏘아붙인다. "있잖아요, 당신이 어울리는 부류가 어떤 놈들인지 잘 살펴보는 게 좋을 겁니다, <<pcpetname "Avery">>. <<nnpc_him "Robin">> 같은 버릇없는 꼬맹이 때문에 건드려선 안 될 적을 만들면 곤란하잖아요."
@@ -240,7 +240,7 @@
 						<</if>>
 					<<else>>
 						<<set $phase2 to ($averyschoolpickupintro is 1 ? 2 : 3)>>
-						<<= $pronoun is "m" ? "정장을" : "단정한 드레스를">> 입은 <<personsimple>>. 에이버리다. "좋은 아침입니다, <<pcpetname "Avery">>." <<he>>【이가】 당신을 위아래로 훑어보며 말한다. "마침 출근하는 길에 당신을 봤습니다. 혼자 걷는 건 안전하지 않아요, 알죠."
+						<<= $pronoun is "m" ? "정장을" : "단정한 드레스를">> 입은 <<personSimple>>. 에이버리다. "좋은 아침입니다, <<pcpetname "Avery">>." <<he>>【이가】 당신을 위아래로 훑어보며 말한다. "마침 출근하는 길에 당신을 봤습니다. 혼자 걷는 건 안전하지 않아요, 알죠."
 						<br><br>
 						차 문이 열리는 소리가 들린다. "타요. 태워다 줄게요."
 					<</if>>
@@ -305,7 +305,11 @@
 
 			주요 장소
 			<br>
-			<<homeicon>><<link [[집으로 간다 (0:01)|Orphanage]]>><<pass 1>><</link>>
+			<<if $nextPassageCheck is "Orphanage">>
+				<span class="nextLink"><<homeicon>><<link [[집으로.|Orphanage]]>><<pass 1>><</link>></span>
+			<<else>>
+				<<homeicon>><<link [[집으로 간다 (0:01)|Orphanage]]>><<pass 1>><</link>>
+			<</if>>
 			<br>
 			<<if Time.dayState is "night">>
 				<<dooricon "domus">><<link [[집 중 한 곳으로 접근한다 (0:02)|Domus House Lock]]>><<pass 2>><</link>>
@@ -327,7 +331,7 @@
 				<br>
 			<</if>>
 			<<if $exposed gte 2 and Time.dayState isnot "night" and hasSexStat("exhibitionism", 5)>>
-				<<dooricon "domus">><<link [[옷을 구걸한다 (0:02)|Domus House Nude]]>><<pass 2>><</link>><<exhibitionist5>>
+				<<dooricon "domus">><<link [[옷을 구걸한다 (0:02)|Domus House Nude]]>><<pass 2>><</link>><<exhibitionismLabel 5>>
 				<br>
 			<</if>>
 			<<if $halloween and ($pumpkin_carving + ($pumpkin_carving_knowledge?.length * 5)) gte 15 and !$halloween_domus_pumpkin and $exposed lte 0>>
@@ -378,4 +382,67 @@
 <br><br>
 
 <<link [[다음|Domus Street]]>><<set $eventskip to 1>><</link>>
+<br>
+
+:: Domus Anklet Modelling
+<<effects>>
+
+<<if $phase is 0>> /* Refuse */
+	<<persons>> 제안을 거절하고 자리를 떠난다.
+	<br><br>
+
+	<<link [[다음|Domus Street]]>><<endevent>><<unset $phase>><<set $eventskip to 1>><</link>>
+<<elseif $phase is 1>> /* Agree */
+	<<set _feetName to $worn.feet.name>>
+	<<generalUndress "domus" "legs">><<generalUndress "domus" "feet">><<legswear "gold anklets">>
+
+	<<He>>【은는】 당신을 근처 벤치로 데려간다. 당신은 _feetName【을를】 벗고 금발찌를 찬다.
+	<br><br>
+
+	<<He>>【은는】 여러 각도에서 당신의 발 사진을 찍으며, 이따금 자세를 바꾸라고 이끈다.
+	<br><br>
+
+	<<He>>【은는】 만족스러운 얼굴로 휴대폰을 집어넣지만, 당신의 오른발을 감싼 손은 놓지 않는다. <<He>>【은는】 그 발을 입가로 가져간다!
+	<br><br>
+
+	<<if hasSexStat("promiscuity", 2)>>
+		<<link [[<<him>>【이가】 계속하게 둔다|Domus Anklet Modelling Suck]]>><<arousal 500>><<set $phase to 1>><</link>><<promiscuityLabel 2>><<garousal>>
+	<<else>>
+		<<insufficientStat "promiscuity" "<<him>>【이가】 계속하게 두기엔">>
+	<</if>>
+	<br>
+	<<link [[발을 뺀다|Domus Anklet Modelling Suck]]>><<set $phase to 0>><</link>>
+	<br>
+<</if>>
+
+:: Domus Anklet Modelling Suck
+<<effects>>
+
+<<if $phase is 0>>  /* Pull away */
+	<<if $speech_attitude is "meek">>
+		"제, 제발 하지 마요!" 당신은 <<persons>> 손아귀에서 발을 비틀어 빼며 말한다.
+	<<elseif $speech_attitude is "bratty">>
+		"저리 가, 변태야!" 당신은 발을 홱 잡아 빼며 외친다. <<person>>【은는】 놀라 눈을 깜빡이더니 곧바로 손을 놓는다.
+	<<else>>
+		"그건 불편해요." 당신은 단호하게 말하며 <<persons>> 손아귀에서 발을 빼낸다.
+	<</if>>
+	<br><br>
+
+	"알겠어요, 미안해요." <<he>>【이가】 돈을 건네며 말한다. 당신은 <<printmoney 1000>><<money 1000 "town">>【을를】 번다.
+<<elseif $phase is 1>>  /* Continue */
+	<<He>>【은는】 당신의 발가락을 입에 물고 빨며, 발뒤꿈치를 가볍게 주무른다.
+	<<if $NPCList[0].penis isnot "none">>
+		청바지 속에서 불룩한 것이 부풀어 오르는 게 눈에 띄지 않을 수 없다.
+	<<else>>
+		<<his>> 얼굴이 흥분으로 달아오르는 것이 보인다.
+	<</if>>
+	<br><br>
+
+	<<He>>【은는】 당신의 발 옆면을 따라 입을 맞추고 핥는다. 당신은 몸을 떤다.
+
+	"하게 해 줘서 고마워요." <<he>>【이가】 약속한 대가에 약간의 웃돈을 얹어 건넨다. 당신은 <<printmoney 3000>><<money 3000 "town">>【을를】 번다.
+<</if>>
+<br><br>
+
+<<link [[다음|Domus Street]]>><<legsruined true>><<storeon "domus">><<endevent>><<unset $phase>><<set $eventskip to 1>><</link>>
 <br>

@@ -1,3 +1,4 @@
+
 :: Characteristics [widget]
 
 <<widget "characteristics">>
@@ -28,6 +29,7 @@
 	<<set _melusineActive to _present.melusine>>
 	<<set _kashaActive to _present.kasha>>
 	<<set _catsithActive to _present.catsith>>
+	<<set _skogkattActive to _present.skogkatt>>
 	/* --- Manual description override (mirror > Transformation > Description) --- */
 	<<set _descActive to ($tfDesc.primary isnot "default" and $tfDescValid.includes($tfDesc.primary))>>
 	<<set _tfDescLabel to id => ({
@@ -43,6 +45,7 @@
 		melusine: "멜루신",
 		kasha: "카샤",
 		catsith: "캣시",
+		skogkatt: "스코그캣",
 		wolf: "늑대",
 		cat: "고양이",
 		cow: ($player.gender_appearance is "m" ? "황소" : "젖소"),
@@ -55,7 +58,7 @@
 
 	<br>
 	당신은
-	<<if $wraithSkin>>
+	<<if $ivoryWraith.schism.pcDrowned>>
 		정령
 	<<elseif _descActive>>
 		/* Player manually chose how they're described. This overrides automatic prefixes too.
@@ -83,7 +86,7 @@
 		
 	<!-- Animal TFs -->
 	<<elseif _hasWolf or _hasCat or _hasCow or _hasHarpy or _hasFox or _hasBunny or _hasBear or _hasWaterDragon>>
-		<<set _specialCombo to (_hasWolf and (_hasDemon or _hasFallen or _hasAngel)) or (!_hasWolf and _hasCat and (_kashaActive or _catsithActive)) or (!_hasWolf and !_hasCat and _hasBunny and (_hasDemon or _hasAngel))>>
+		<<set _specialCombo to (_hasWolf and (_hasDemon or _hasFallen or _hasAngel)) or (!_hasWolf and _hasCat and (_kashaActive or _catsithActive or _skogkattActive)) or (!_hasWolf and !_hasCat and _hasBunny and (_hasDemon or _hasAngel))>>
 		<<if _specialCombo>>
 
 		<<elseif _hasAngel>>
@@ -107,6 +110,8 @@
 			캣시
 		<<elseif _hasCat and _kashaActive>>
 			카샤
+		<<elseif _hasCat and _skogkattActive>>
+			스코그캣
 		<<elseif _hasCat>>
 			고양이
 		<<elseif _hasBunny and _hasDemon>>
@@ -210,6 +215,14 @@
 	<!-- -->
 
 	피부는 <<skintonetext>>에 <<skincolourtext>>【이】며, 
+
+	<!-- Prevents showing different text when the characteristics menu is opened and closed repeatedly -->
+	<<unset _breastSensitivityDescribed>>
+	<<unset _bottomSensitivityDescribed>>
+	<<unset _penisSizeDescribed>><<unset _penisStateDescribed>>
+	<<unset _pussyStateDescribed>>
+	<<unset _genitalSensitivityDescribed>>
+
 	<<if $player.breastsize gte 1>>
 		<<if $player.breastsize is $player.perceived_breastsize>>
 			<<breasts>>【을를】 지녔습니다.
@@ -218,13 +231,13 @@
 			<<if $player.perceived_breastsize is 0>>
 				가려져서 평평해 보입니다.
 			<<elseif $player.perceived_breastsize lt $player.breastsize>>
-				가려져서 <<breastsizedesc $player.perceived_breastsize>> 사이즈로 보입니다.
+				가려져서 <<breastsizeDesc $player.perceived_breastsize>> 사이즈로 보입니다.
 			<<else>> /*if $player.perceived_breastsize gt $player.breastsize*/
-				옷에 받쳐져서 <<breastsizedesc $player.perceived_breastsize>> 사이즈로 보입니다.
+				옷에 받쳐져서 <<breastsizeDesc $player.perceived_breastsize>> 사이즈로 보입니다.
 			<</if>>
 		<</if>>
 	<<elseif $player.breastsize is 0 and $player.perceived_breastsize gte 1>>
-		당신의 가슴은 평평하지만, 옷에 패드가 들어있어 <<breastsizedesc $player.perceived_breastsize>> 사이즈로 보입니다.
+		당신의 가슴은 평평하지만, 옷에 패드가 들어있어 <<breastsizeDesc $player.perceived_breastsize>> 사이즈로 보입니다.
 	<</if>>
 	<<bottom true>>【을를】 지녔으며,
 	<<if $player.penisExist and $player.vaginaExist>>
@@ -1444,7 +1457,11 @@
 				<<set _pickaxeConfig =		{ name : "곡괭이",	displayType : "grade",	currentValue : $prof.pickaxe,	modifier: 100, modTypes: { good: [], bad: [] },		states : _basicSkillGrades}>>
 				<<set _hiddenConfig =		{ name : "<i>????</i>",	displayType : "grade",	currentValue : 0,				modifier: 100, modTypes: { good: [], bad: [] },		states : _basicSkillGrades}>>
 			<</silently>>
-			<<characteristic-box _sprayConfig>>
+			<<if $prof.spray isnot undefined>>
+				<<characteristic-box _sprayConfig>>
+			<<else>>
+				<<characteristic-box _hiddenConfig>>
+			<</if>>
 			<<if $prof.net isnot undefined>>
 				<<characteristic-box _netConfig>>
 			<<else>>
@@ -1503,7 +1520,7 @@
 		<</if>>
 	<</if>>
 	/* Defensive: same pattern as $_penisSize above; guard against $player.breastsize being out of range or undefined. */
-	<<set $_breastSize to (setup.breastsizes && setup.breastsizes[$player.breastsize] ? window.KR.getBreastSizeKr(setup.breastsizes[$player.breastsize]).toUpperFirst() : "")>>
+	<<set $_breastSize to (setup.breastSizes && setup.breastSizes[$player.breastsize] ? window.KR.getBreastSizeKr(setup.breastSizes[$player.breastsize]).toUpperFirst() : "")>>
 	<<if insecurityExists("breasts_small")>>
 		<span class="red">불안감: <<print $player.breastsize ? "$_breastSize 가슴" : "평평한 가슴">></span>
 		<div class="meter">

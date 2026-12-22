@@ -1,10 +1,11 @@
+
 :: History Classroom
 <<set $outside to 0>><<set $location to "school">><<schooleffects>><<effects>>
-<<set _robin to statusCheck("Robin")>>
+<<run getRobinLocation()>>
 <<if _robin_location is "school">>
-	<<set $robinhistory to "active">>
+	<<set $robin.school.historyClassStatus to "acrossRoom">>
 <<else>>
-	<<set $robinhistory to "missing">>
+	<<set $robin.school.historyClassStatus to "absent">>
 <</if>>
 <<if $schoolstate is "fourth">>
 	<<lockerClothesAutoEquip>>
@@ -48,8 +49,8 @@
 				교실 뒤편에 코트를 건다.
 			<</if>>
 			<<if _robin_location is "school">>
-				<<if $withRobin>>
-					<<unset $withRobin>>
+				<<if $daily.robin.walkingToHistoryClass>>
+					<<set $daily.robin.walkingToHistoryClass to false>>
 					로빈이 <<nnpc_him Robin>> 옆의 빈자리를 가리키며 서둘러 앉는다.
 				<<else>>
 					로빈이 당신에게 손짓하며 <<nnpc_him Robin>> 옆의 빈자리를 가리킨다.
@@ -74,7 +75,7 @@
 						<<else>>
 							"알았어." <<person2>><<person>>【이가】 대답한다. <<He>>【은는】 <<his>> 가방을 들고 일어선다. 당신은 로빈 옆에 앉는다.
 							<br><br>
-							<<link [[다음|History Lesson]]>><<endevent>><<set $robinhistory to "seat">><</link>>
+							<<link [[다음|History Lesson]]>><<endevent>><<set $robin.school.historyClassStatus to "nextToPc">><</link>>
 							<br>
 						<</if>>
 					<<else>>
@@ -88,7 +89,7 @@
 						<br>
 					<</if>>
 				<<else>>
-					<<link [[다음|History Lesson]]>><<endevent>><<set $robinhistory to "seat">><</link>>
+					<<link [[다음|History Lesson]]>><<endevent>><<set $robin.school.historyClassStatus to "nextToPc">><</link>>
 					<br>
 				<</if>>
 			<<else>>
@@ -98,7 +99,7 @@
 				<br>
 			<</if>>
 		<<else>>
-			<<print $withRobin ? "당신과 로빈" : "당신">> 역사 교실에 들어간다.
+			<<print $daily.robin.walkingToHistoryClass ? "당신과 로빈" : "당신">> 역사 교실에 들어간다.
 			<<npc Winter>><<person1>>
 			윈터가 말하다 말고 당신을 쳐다본다.
 			<<if $daily.school.historyExcused>>
@@ -110,8 +111,8 @@
 				<<detention 1>>
 			<</if>>
 			<br><br>
-			<<if $withRobin>>
-				<<unset $withRobin>>
+			<<if $daily.robin.walkingToHistoryClass>>
+				<<set $daily.robin.walkingToHistoryClass to false>>
 				로빈은 당황한 표정으로 재빨리 자리에 앉는다.
 			<</if>>
 
@@ -128,9 +129,9 @@
 		<</if>>
 
 	<<elseif pcAreArmsBound("any") or $feetuse is "bound">>
-		윈터가 당신의 결박을 본다. "그게 뭐든 간에 내 수업에 들어오기 전에 해결해야 한다. <<print $withRobin ? "자네, 친구 좀 도와줘라" : "교장 선생님께 가봐라">>."
-		<<if $withRobin>>
-			로빈이 서둘러 당신의 결박을 풀어준다.<<unbind>><<unset $withRobin>>
+		윈터가 당신의 결박을 본다. "그게 뭐든 간에 내 수업에 들어오기 전에 해결해야 한다. <<print $daily.robin.walkingToHistoryClass ? "자네, 친구 좀 도와줘라" : "교장 선생님께 가봐라">>."
+		<<if $daily.robin.walkingToHistoryClass>>
+			로빈이 서둘러 당신의 결박을 풀어준다.<<unbind>><<set $daily.robin.walkingToHistoryClass to false>>
 			<br><br>
 			<<link [[다음|History Lesson]]>><<endevent>><</link>>
 		<<else>>
@@ -141,7 +142,7 @@
 	<<else>>
 		<<npc Winter>><<person1>>
 		윈터가 당신의 옷을 본다. "내가 눈치채지 못할 거라고 생각하진 않았겠지. 교장 선생님께 가봐라."
-		<<if $withRobin>><<unset $withRobin>>당신이 떠나자 로빈이 슬픈 표정으로 쳐다본다.<</if>>
+		<<if $daily.robin.walkingToHistoryClass>><<set $daily.robin.walkingToHistoryClass to false>>당신이 떠나자 로빈이 슬픈 표정으로 쳐다본다.<</if>>
 		<br><br>
 
 		<<link [[다음|Hallways]]>><<endevent>><</link>>
@@ -150,15 +151,15 @@
 <<elseif $schoolstate is "lunch">>
 	<<lockerClothesAutoEquip>>
 	<<classRoomEarSlime "history">>
-	<<print $withRobin ? "당신과 로빈" : "당신">> 역사 교실에 들어간다.
-	<<if $withRobin is "hurt">>
+	<<print $daily.robin.walkingToHistoryClass ? "당신과 로빈" : "당신">> 역사 교실에 들어간다.
+	<<if $daily.robin.hurtByPcKissingKylar>>
 		<<npc Robin>><<person1>>
 		당신은 <<his>> 책상에 앉아 <<his>> 손에 머리를 파묻고 있는 로빈을 발견한다. <<He>>【은는】 당신을 보려고 <<his>> 고개를 든다. 울었던 것 같다. "말하고 싶지 않아." <<he>>【이가】 속삭인다. "네가 누구랑 키스하든 상관없어. 난 그냥... 난 우리가..." <<He>>【은는】 <<his>> 고개를 젓는다. "신경 쓰지 마. 난 그냥 공부할 거야. 너도 그래야 해."
 		<br><br>
 		<<He>>【은는】 <<his>> 역사 교과서를 펴고 더 이상 대화하려 하지 않는다. 당신은 <<him>>에게 말을 거는 것을 포기한다.
 		<br><br>
-		<<unset $withRobin>><<endevent>>
-	<<elseif $withRobin is "yes">>
+		<<set $daily.robin.hurtByPcKissingKylar to false>><<endevent>>
+	<<elseif $daily.robin.walkingToHistoryClass>>
 		<<npc Robin>><<person1>>
 		<<if !wearingSchoolOutfit()>>
 			로빈이 당신의 옷을 힐끗 본다. "윈터 선생님이 그런 차림으로 수업에 들여보내 주실 것 같지 않은데... 수영장 사물함에 여벌 교복 있어? 없다면, <<nnpc_title "Leighton">> 선생님이 하나 가지고 계실지도 몰라!" 로빈은 <<his>> 책상에 앉아 <<his>> 책가방에서 <<his>> 교과서를 꺼낸다.
@@ -167,19 +168,19 @@
 		<<else>>
 			"오늘 수업에선 뭘 배울까?" 로빈이 생각에 잠긴다. <<He>>【은는】 <<his>> 책상에 앉아 <<his>> 책가방에서 <<his>> 교과서를 꺼낸다. "지금부터 예습해야겠어."
 		<</if>>
-		<<unset $withRobin>><<set $robinhistory to "seat">><<endevent>>
+		<<set $daily.robin.walkingToHistoryClass to false>><<set $robin.school.historyClassStatus to "nextToPc">><<endevent>>
 	<<elseif _robin_location is "school" and $daily.school.lunchEaten is 1>>
 		로빈은 이미 와 있다.
-		<<if $robin.timer.hurt gte 1 or $robinbreakupCooldown gte 1>>
+		<<if $robin.hurt.daysLeft gte 1 or $robinbreakupCooldown gte 1>>
 			<<nnpc_He Robin>>【은는】 당신을 쳐다보지 않으려 한다.
 		<<elseif C.npc.Robin.trauma gte 20>>
 			<<nnpc_He Robin>>【은는】 창밖을 쳐다본다.
-		<<elseif $robinromance is 1>>
+		<<elseif $robin.romance>>
 			<<nnpc_He Robin>>【은는】 미소 지으며 이리 오라고 손짓한다.
 		<<else>>
 			<<nnpc_He Robin>>【은는】 미소 지으며 손을 흔든다.
 		<</if>>
-		<<set $robinhistory to "seat">>
+		<<set $robin.school.historyClassStatus to "nextToPc">>
 	<<else>>
 		아직 아무도 도착하지 않았다.
 	<</if>>
@@ -268,8 +269,8 @@
 
 	<<endevent>>
 	<<exam_cheat history>>
-	<<if !$daily.earSlimeCheatExam and numberOfEarSlime() and earSlimeMakingMundaneRequests() and random(0,200) gte 150 - $earSlime.corruption>>
-		<<set $daily.earSlimeCheatExam to true>>
+	<<if !$daily.earSlime.cheatExam and numberOfEarSlime() and earSlimeMakingMundaneRequests() and random(0,200) gte 150 - $earSlime.corruption>>
+		<<set $daily.earSlime.cheatExam to true>>
 		<span @class="$earSlime.startedThreats ? 'lewd' : 'lblue'">머릿속의 <<slimeWord>>【이가】 시험에서 부정행위를 하라고 명령하는 것이 느껴진다.</span> 따르면 보상을 약속하고<<if $earSlime.startedThreats>> 따르지 않으면 대가가 있을 것이라고 위협한다<</if>>.
 		<br><br>
 		<<link [[복종한다|History Exam]]>><<set $phase to 3>><<corruption 1>><<pain -4>><<stress -6>><<trauma -12>><<sub 2>><</link>><<gcorruption>><<lpain>><<lltrauma>><<lstress>>
@@ -315,20 +316,20 @@
 	<<if Time.minute gt 36>>
 		<!-- not enough time left in the lesson to risk touching yourself -->
 	<<elseif ($awareness gte 0 or $arousal gte 9000) and hasSexStat("exhibitionism", 5)>>
-		<<if $robinhistory is "seat">>
+		<<if $robin.school.historyClassStatus is "nextToPc">>
 			<<if C.npc.Robin.dom gte 60>>
 				<<skinicon "masturbate">><<link [[자위한다|History Lesson Masturbate Robin]]>><</link>>
 				<br>
 			<<else>>
-				<<skinicon "masturbate">><<link [[자위한다|History Lesson Masturbate]]>><<set $masturbationstart to 1>><</link>><<exhibitionist5>>
+				<<skinicon "masturbate">><<link [[자위한다|History Lesson Masturbate]]>><<set $masturbationstart to 1>><</link>><<exhibitionismLabel 5>>
 				<br>
 			<</if>>
 		<<else>>
-			<<skinicon "masturbate">><<link [[자위한다|History Lesson Masturbate]]>><<set $masturbationstart to 1>><</link>><<exhibitionist5>>
+			<<skinicon "masturbate">><<link [[자위한다|History Lesson Masturbate]]>><<set $masturbationstart to 1>><</link>><<exhibitionismLabel 5>>
 			<br>
 		<</if>>
 	<<elseif ($awareness gte 0 or $arousal gte 9000) and hasSexStat("exhibitionism", 4)>>
-		<<skinicon "masturbate">><<link [[자위한다|History Lesson Masturbate]]>><<set $masturbationstart to 1>><</link>><<exhibitionist4>>
+		<<skinicon "masturbate">><<link [[자위한다|History Lesson Masturbate]]>><<set $masturbationstart to 1>><</link>><<exhibitionismLabel 4>>
 		<br>
 	<</if>>
 <</if>>
@@ -357,7 +358,7 @@
 <<set $outside to 0>><<set $location to "school">><<schooleffects>><<advancelesson>><<effects>>
 
 당신은 선생님의 말을 듣고 자료를 공부하는 데 집중한다.
-<<if $robinhistory is "seat">>
+<<if $robin.school.historyClassStatus is "nextToPc">>
 	로빈은 기꺼이 도와준다.
 <</if>>
 힘들긴 하지만, 진전이 있는 것 같다.
@@ -379,14 +380,14 @@
 
 <<towelup>>
 
-<<if $robinhistory is "seat" and $daily.robin.historyChat isnot 1>>
-	<<set $daily.robin.historyChat to 1>>
+<<if $robin.school.historyClassStatus is "nextToPc" and !$daily.robin.pcChattedInHistory>>
+	<<set $daily.robin.pcChattedInHistory to true>>
 	<<npc Robin>><<person1>>
 	<<if C.npc.Robin.trauma gte 20>>
 		대화를 걸어보려 하지만, <<he>>【은는】 수업에 집중하려 애쓰느라 바쁘다.
-	<<elseif $robin.stayup is 2>>
+	<<elseif $robin.stayedUp is "lastNight">>
 		로빈에게 대화를 걸어보려 하지만, <<he>>【은는】 잠들지 않으려고 최선을 다하고 있다.
-	<<elseif $robinromance is 1>>
+	<<elseif $robin.romance>>
 		로빈에게 대화를 걸어본다. <<He>>【은는】 수업에 집중하면서도 책상 밑으로 당신의 손을 툭 친다. 당신이 <<hers>> 손가락을 감싸자, <<he>>【이가】 꽉 쥔다.
 	<<elseif C.npc.Robin.love gte 50>>
 		로빈에게 대화를 걸어본다. <<He>>【은는】 고개를 끄덕이고 가끔 당신을 보며 미소 짓지만, <<he>>【은는】 수업에 더 집중하고 있다.
@@ -459,15 +460,15 @@
 
 :: History Classroom Study
 <<set $outside to 0>><<set $location to "school">><<schooleffects>><<effects>>
-<<run statusCheck("Robin")>>
+<<run getRobinLocation()>>
 <<if $phase is 1>>
 	<<wearProp "open history">>
 <</if>>
 <<set _robin_active to C.npc.Robin.init>>
 <<npc Robin>><<person1>>
-<<if $robinhistory is "seat">>
+<<if $robin.school.historyClassStatus is "nextToPc">>
 	<<if !_robin_active>>
-		<<set $robindebt to 0>><<set $robindebtlimit to 5>>
+		<<set $robin.rent.missedPayments to 0>><<set $robin.rent.missedPaymentLimit to 5>>
 		책상 중 하나에서 낯익은 얼굴이 보인다. 로빈이다. <<Hes>> 고아원에 함께 사는 아이다.
 		<<Hes>> 비슷한 나이임에도 불구하고 항상 당신을 동경해 왔다.
 		<<He>>【은는】 당신을 올려다보며 미소 짓는다. "안녕!" <<he>>【이가】 말한다.
@@ -482,17 +483,17 @@
 	당신은 자리에 앉아 <<if $phase is 1>>역사 교과서를 읽는다<<else>>수업이 시작되기를 기다린다<</if>>.
 	<<if _robin_location is "school" and $daily.school.lunchEaten isnot 1>>
 		<<if !_robin_active>>
-			<<set $robindebt to 0>><<set $robindebtlimit to 5>>
+			<<set $robin.rent.missedPayments to 0>><<set $robin.rent.missedPaymentLimit to 5>>
 			뒤에서 외치는 목소리가 들린다. "안녕!" 로빈이다. <<Hes>> 고아원에 함께 사는 아이다.
 			<<Hes>> 비슷한 나이임에도 불구하고 항상 당신을 동경해 왔다. <<He>>【은는】 당신을 향해 달려온다.
 			"오늘 아침엔 못 봤네. 기억해, 원할 땐 언제든 <span class="gold">집에 있는 내 방으로 놀러 와도 돼</span>.
 			너한테 보여주려고 기다리고 있었어. 정말 기대돼!"
 			<br><br>
 			<<He>>【은는】 재빨리 당신 옆자리에 앉는다.
-			<<set $robinhistory to "seat">>
+			<<set $robin.school.historyClassStatus to "nextToPc">>
 		<<else>>
 			다음으로 로빈이 도착해 당신 옆자리에 앉는다.
-			<<set $robinhistory to "seat">>
+			<<set $robin.school.historyClassStatus to "nextToPc">>
 		<</if>>
 	<</if>>
 <</if>>
@@ -558,16 +559,16 @@
 
 	<<link [[다른 자리를 찾는다|History Robin New]]>><</link>>
 	<br>
-	<<link [[애원한다|History Robin Beg]]>><<sub 2>><</link>><<submissivetext>>
+	<<link [[애원한다|History Robin Beg]]>><<wolfSubmissive 1500>><<sub 2>><</link>><<submissiveText 1500>>
 	<br>
 	<<if displayDefiantOption(500)>>
-		<<link [[몸으로 해결한다|History Robin Fight]]>><<wolfDefiant 500>><<def 1>><</link>><<defianttext 500>>
+		<<link [[몸으로 해결한다|History Robin Fight]]>><<wolfDefiant 500>><<def 1>><</link>><<defiantText 500>>
 		<br>
 	<</if>>
 <<else>>
 	<<person2>><<person>>【이가】 고개를 끄덕인다. "그래." <<He>>【은는】 <<his>> 가방을 들고 다른 자리를 찾는다.
 	<br><br>
-	<<link [[다음|History Lesson]]>><<set $robinhistory to "seat">><<endevent>><</link>>
+	<<link [[다음|History Lesson]]>><<set $robin.school.historyClassStatus to "nextToPc">><<endevent>><</link>>
 	<br>
 <</if>>
 
@@ -592,7 +593,7 @@
 당신이 앉자 로빈이 걱정스러운 표정을 짓는다.
 <br><br>
 
-<<link [[다음|History Lesson]]>><<set $robinhistory to "seat">><<endevent>><</link>>
+<<link [[다음|History Lesson]]>><<set $robin.school.historyClassStatus to "nextToPc">><<endevent>><</link>>
 <br>
 
 :: History Robin Fight
@@ -607,5 +608,5 @@
 <<person1>>당신이 <<him>> 옆에 앉자 로빈이 걱정스러운 표정으로 당신을 본다.
 <br><br>
 
-<<link [[다음|History Lesson]]>><<set $robinhistory to "seat">><<endevent>><</link>>
+<<link [[다음|History Lesson]]>><<set $robin.school.historyClassStatus to "nextToPc">><<endevent>><</link>>
 <br>

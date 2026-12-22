@@ -1,6 +1,7 @@
+
 :: Robin Chocolate Widgets [widget]
 <<widget "robinChocolateOfferHelp">>
-	<<if ["helped", "sabotaged"].includes($balloonStand.robin.status) and $balloonStand.robin.talked is false and $robin.timer.customer is 0>>
+	<<if ["helped", "sabotaged"].includes($balloonStand.robin.status) and $balloonStand.robin.talked is false and $robin.money.balloonStandDaysUntilTalk is 0>>
 		<<balloonRobinTalk>>
 		<br><br>
 		<<link [[로빈에게 진실을 말한다|Balloon Robin Check-In]]>><<endevent>><<set $phase to ("confess_"+$balloonStand.robin.status)>><</link>>
@@ -14,7 +15,7 @@
 		<</if>>
 		<<robinicon "cocoa">><<link [[도와준다 (0:30)|Robin Chocolate Help]]>><<endevent>><<npcincr Robin love 1>><<npcincr Robin trauma -1>><<pass 30>><<clotheson>><<run robinStandRecordHelp()>><</link>><<glove>><<lrtrauma>>
 		<br>
-		<<if $robin.timer.hurt is 0 and !$robinbreakupCooldown and $passage isnot "Robin Stand Business">>
+		<<if $robin.hurt.daysLeft is 0 and !$robinbreakupCooldown and $passage isnot "Robin Stand Business">>
 			<<highicon>><<link [[가판대에 대해 의논한다 (0:05)|Robin Stand Business]]>><<endevent>><<set $robinStandVenue to "park">><<pass 5>><<clotheson>><</link>>
 			<br>
 		<</if>>
@@ -27,8 +28,8 @@
 <<set $outside to 0>><<set $location to "park">><<effects>>
 <<npc Robin>><<person1>>
 
-<<if $robinchocolateintro isnot 1>>
-	<<set $robinchocolateintro to 1>><<set $daily.robin.freeDrink to 1>>
+<<if !Memories.Robin.has("firstHotChocolateStandVisit")>>
+	<<run Memories.Robin.add("firstHotChocolateStandVisit")>><<set $daily.robin.gavePcFreeDrink to true>>
 
 	로빈은 당신을 보자 손을 흔든다. <<He>>【은는】 다른 손으로 김이 나는 냄비를 젓고, 작은 가판대는 따뜻한 우유와 코코아 냄새에 감싸여 있다.
 	<br><br>
@@ -36,9 +37,9 @@
 	<br><br>
 	머그잔이 당신의 손가락을 따뜻하게 데우고, 당신은 한 모금 마신다. 아주 달다.<<lstress>><<stress -6>>
 <<else>>
-	당신은 로빈이 추위에 꽁꽁 싸맨 채 <<his>> 핫초코 가판대 뒤에 <<if $robin.stayup isnot 2>>서 있는<<else>>꾸벅꾸벅 졸고 있는<</if>> 모습을 본다. 난로 위에는 핫초코 냄비가 놓여 있고, 다가가자 코코아 냄새가 난다.
+	당신은 로빈이 추위에 꽁꽁 싸맨 채 <<his>> 핫초코 가판대 뒤에 <<if $robin.stayedUp isnot "lastNight">>서 있는<<else>>꾸벅꾸벅 졸고 있는<</if>> 모습을 본다. 난로 위에는 핫초코 냄비가 놓여 있고, 다가가자 코코아 냄새가 난다.
 	<br><br>
-	<<print $robin.timer.hurt gte 1 or $robinbreakupCooldown ? "<<He>>【은는】 당신을 보자 시선을 피한다." : C.npc.Robin.trauma gte 40 ? "<<He>>【은는】 누가 곁을 지나갈 때마다 움찔한다. 당신을 보면 쭈뼛쭈뼛 손을 흔든다." : $robin.stayup is 2 ? "<<He>>【은는】 당신이 다가가자 깜짝 놀라 깬다." : "<<He>>【은는】 당신을 보면 손을 흔든다.">>
+	<<print $robin.hurt.daysLeft gte 1 or $robinbreakupCooldown ? "<<He>>【은는】 당신을 보자 시선을 피한다." : C.npc.Robin.trauma gte 40 ? "<<He>>【은는】 누가 곁을 지나갈 때마다 움찔한다. 당신을 보면 쭈뼛쭈뼛 손을 흔든다." : $robin.stayedUp is "lastNight" ? "<<He>>【은는】 당신이 다가가자 깜짝 놀라 깬다." : "<<He>>【은는】 당신을 보면 손을 흔든다.">>
 <</if>>
 <br><br>
 <<robinStandNotice>>
@@ -51,18 +52,18 @@
 <<wearProp "hot cocoa">>
 <<if Weather.bodyTemperature lte 39.0>><<set Weather.bodyTemperature to Weather.bodyTemperature + 1.0>><</if>>
 
-"<<print $robin.timer.hurt gte 1 or $robinbreakupCooldown ? "그러든지." : "물론이지!">> 핫초코 하나, 바로 나갑니다!" 로빈이 우유를 데우러 돌아서며 말한다.
+"<<print $robin.hurt.daysLeft gte 1 or $robinbreakupCooldown ? "그러든지." : "물론이지!">> 핫초코 하나, 바로 나갑니다!" 로빈이 우유를 데우러 돌아서며 말한다.
 <br><br>
 
 당신은 <<printmoney _robinDrinkCost>>【을를】 카운터 너머로 밀어 놓는다. 음료가 다 되자 로빈이 머그잔을 건넨다. 식을 때까지 손에 쥔 자세를 고쳐 잡아야 할 만큼 뜨겁다.
 <br><br>
 
-<<if $robin.timer.hurt gte 1 or $robinbreakupCooldown>>
-	<<set $robinmoney += 2>>
+<<if $robin.hurt.daysLeft gte 1 or $robinbreakupCooldown>>
+	<<set $robin.money.savings += 2>>
 	<<balloonRobinAngryPurchase>>
 
-<<elseif $robinpaid is 1 and $daily.robin.freeDrink isnot 1>>
-	<<set $daily.robin.freeDrink to 1>>
+<<elseif $robin.rent.pcPaysForRobin and !$daily.robin.gavePcFreeDrink>>
+	<<set $daily.robin.gavePcFreeDrink to true>>
 	<<if $robinStand?.selfSufficient is 1>>
 		"동업자는 공짜야." <<he>>【이가】 씩 웃으며 돈을 카운터 너머로 다시 밀어준다. "우리 가게 규칙이야. 방금 내가 만들었어."
 	<<else>>
@@ -70,12 +71,12 @@
 	<</if>>
 	<<money _robinDrinkCost "robinDrinkRefund">>
 
-<<elseif $robinpaid is 1>>
-	<<set $robinmoney += 2>>
+<<elseif $robin.rent.pcPaysForRobin>>
+	<<set $robin.money.savings += 2>>
 	"이번에는... 받아야 할 것 같아." <<he>>【이가】 돈을 내려다보며 얼굴을 찌푸리며 말한다. "가루랑 우유 값을 내야 하거든. 그러고 싶어도 계속 공짜로 줄 수는 없어."
 
 <<else>>
-	<<set $robinmoney += 2>>
+	<<set $robin.money.savings += 2>>
 	"구매해줘서 고마워!" <<he>>【이가】 미소 지으며 말하고, 카운터 아래 어딘가에 돈을 넣는다.
 
 <</if>>
@@ -105,14 +106,13 @@
 
 :: Robin Chocolate Help
 <<npc Robin>><<person1>>
-<<set _robin to statusCheck("Robin")>>
 <<effects>>
 <<if pcAreArmsBound("any")>>
 	<<He>>【은는】 당신의 팔을 쳐다본다. "아. 그 상태로는 도울 수 없겠네. 이리 와." <<He>>【은는】 당신의 등 뒤로 걸어가, 능숙한 손길로 결박을 풀어준다.<<unbind>>
 	<br><br>
 <</if>>
 <<if Time.hour gte 17>>
-	<<if _robin.trauma gte 40>>
+	<<if C.npc.Robin.trauma gte 40>>
 		"집에 가고 싶어." 로빈이 몸을 떨며 말한다. "지금은 너무 벅차."
 	<<else>>
 		"내 물건들 집까지 옮기는 것 좀 도와줄래." 로빈이 말한다. "점점 쌀쌀해지네."
@@ -130,13 +130,13 @@
 	<<endevent>>
 	<<link [[다음|Orphanage]]>><</link>>
 	<br>
-<<elseif $robin.timer.hurt gte 1 or $robinbreakupCooldown>>
+<<elseif $robin.hurt.daysLeft gte 1 or $robinbreakupCooldown>>
 	<<balloonRobinAngryHelp>>
 	<<robinChocolateOfferHelp>>
 <<else>>
 	<<He>>【은는】 미소 짓는다.
 	<<if $rng gte 81 and (effectiveTransformationLevel("cow") gte 6) and $livestock.intro isnot undefined>>
-		<<if _robin.trauma gte 40>>
+		<<if C.npc.Robin.trauma gte 40>>
 			"지금은 괜찮은 것 같은데, 나랑 같이 있어 주면 안 될까?" 로빈이 두 손을 비비며 당신에게 묻는다.
 		<<else>>
 			"필요한 건 다 있어. 그래도 네가 남아 있으면 좋겠네. 곁에 있어 주면 좋으니까."
@@ -148,7 +148,7 @@
 
 		<<generate2>><<person2>>
 		<<person>>【이가】 가판대로 다가온다.
-		<<if _robin.trauma gte 40>>
+		<<if C.npc.Robin.trauma gte 40>>
 			"안-안녕하세요." 로빈이 시선을 아래로 깐 채 말한다. "초-초콜릿은 £2예요. 괜찮으시다면요."
 		<<else>>
 			"어서 오세요." 로빈이 말한다. "따뜻한 핫초코 한 잔에 £2예요."
@@ -157,7 +157,7 @@
 		"그럼, 꼬마야." <<person>>【은는】 당신을 향해 돌아보며 말한다. <<His>> 눈이 당신의 몸을 훑고 나서 <<he>>【은는】 미소를 짓는다. "너 기억나. 농장에서 봤었지. 나랑 같이 가는 게 어때? 집에 데려다줄게." <<He>>【이가】 손을 내민다.
 		<br><br>
 		당신은 손이 반쯤 올라온 채 얼어붙었다가 가슴께로 도로 끌어당긴다. 몇 초가 지난 뒤에야 당신은 낯선 사람을 향해 한 걸음 내딛고, 떨리는 손가락으로 <<his>> 손을 잡으려 한다.
-		<<if _robin.dom gte 60>>
+		<<if C.npc.Robin.dom gte 60>>
 			<br><br>
 			<<link [[다음|Robin Chocolate Cow]]>><</link>>
 			<br>
@@ -175,7 +175,7 @@
 	<<elseif $rng gte 61>>
 		"무료 시음 행사를 하고 싶어. 공원 주변에 이 쟁반을 들고 다니면서, 추워 보이는 사람들에게 권해줄 수 있을까? 너무 무겁지 않았으면 좋겠는데."
 		<<wearProp "tray">>
-		<<if _robin.trauma gte 40>>
+		<<if C.npc.Robin.trauma gte 40>>
 			<<He>>【은는】 당신에게 쟁반을 건네기 전에 머뭇거린다. "빨리 돌아와 줘." <<he>>【이가】 기어들어 가는 목소리로 덧붙인다.
 		<</if>>
 		<br><br>
@@ -199,7 +199,7 @@
 		<</if>>
 		<br><br>
 		당신은 쟁반을 들고 공원 산책로를 따라 걷는다. 지나가면 사람들이 멈춰 서고, 당신은 머그잔을 하나씩 나눠 주며 로빈의 가판대 쪽을 가리킨다.
-		<<set $robinmoney += Math.round(5 * (1 + (($beauty / 5000) + (fameTotal() / 2000))))>>
+		<<set $robin.money.savings += Math.round(5 * (1 + (($beauty / 5000) + (Fame.total() / 2000))))>>
 		<<generate2>><<person2>>
 
 		<<if dangerEvent()>>
@@ -228,13 +228,13 @@
 			<<switch $rng>>
 				<<case 1>> 버스 정류장을 지나치자마자 쟁반이 반쯤 비워졌다.
 				<<case 2>> 코가 빨개진 <<father>>【은는】 머그잔 두 개를 받고 특히 고마워한다. <<He>>【은는】 나무 위의 <<his>> 아이들을 불러 내려 하나씩 쥐여 준다.
-				<<case 3>> 노숙자인 <<personsimple>>【이가】 한 잔을 가져가더니 머그잔으로 <<his>> 손을 녹인다.
+				<<case 3>> 노숙자인 <<personSimple>>【이가】 한 잔을 가져가더니 머그잔으로 <<his>> 손을 녹인다.
 				<<case 4>> 조깅하던 <<person>>【이가】 지나가며 핫초코를 낚아채더니, 속도를 늦추지도 않고 마셔버린다.
 				<<case 5>> 추위에 대비하지 못한 사람들이 아주 많았다.
 			<</switch>>
 			<br><br>
-			<<if isInPark("doren") and !$weekly.dorenchocolatebuy and random(0,50) gte 25>>
-				<<set $weekly.dorenchocolatebuy to true>><<set _dorenjustbought to true>>
+			<<if isInPark("doren") and !$weekly.doren.boughtFromHotChocolateStand and random(0,50) gte 25>>
+				<<set $weekly.doren.boughtFromHotChocolateStand to true>><<set _dorenjustbought to true>>
 				<<npc "Doren" 3>><<person3>>
 				"안녕, <<lassie>>!" 도렌이 컵을 집어 들며 가판대를 바라본다. "로빈을 돕고 있구나?"
 				<br><br>
@@ -244,11 +244,11 @@
 				<br><br>
 				"나중에 봐, <<lassie>>." 도렌이 일행에 합류하기 전에 말한다.
 				<br><br>
-				<<set $robinmoney += 30>>
+				<<set $robin.money.savings += 30>>
 			<</if>>
 			<<person1>>
 			당신이 <<him>>에게 돌아가자 로빈이 미소 짓는다.
-			<<if _robin.trauma gte 40>>
+			<<if C.npc.Robin.trauma gte 40>>
 				<<He>>【은는】 당신이 쟁반을 내려놓자마자 당신을 끌어안는다. "고마워."
 			<<else>>
 				"장사가 훨씬 잘됐어." <<he>>【이가】 말한다. "고마워."
@@ -262,7 +262,7 @@
 			<<robinChocolateOfferHelp>>
 		<</if>>
 	<<elseif $rng gte 41 and Weather.isSnow>>
-		<<if _robin.trauma gte 40>>
+		<<if C.npc.Robin.trauma gte 40>>
 			"지금은 괜찮은 것 같은데, 나랑 같이 있어 주면 안 될까?" 로빈이 두 손을 비비며 당신에게 묻는다.
 		<<else>>
 			"필요한 건 다 있어. 그래도 네가 남아 있으면 좋겠네. 곁에 있어 주면 좋으니까."
@@ -272,10 +272,10 @@
 		<<npcincr Robin love 1>><<glove>><<ltrauma>><<lstress>><<trauma -3>><<stress -6>>
 		<br><br>
 
-		<<if dangerEvent() and !$daily.robin.parkSnow>>
-			<<set $daily.robin.parkSnow to 1>>
+		<<if dangerEvent() and !$daily.robin.snowballsThrownAtStand>>
+			<<set $daily.robin.snowballsThrownAtStand to true>>
 			눈덩이 하나가 허공을 가르며 날아와, 느슨한 가장자리에서 가루눈을 흩뿌린다.
-			<<if _robin.trauma gte 40>>
+			<<if C.npc.Robin.trauma gte 40>>
 				로빈은 눈덩이를 보았지만 얼어붙은 채 움찔거리기만 하다가 결국 얼굴에 눈을 정통으로 맞는다. 당신은 재빨리 몸을 숙이며 <<him>>【을를】 잡아당겨 앉힌다.
 				<br><br>
 				로빈은 <<his>> 얼굴에서 눈을 닦아내며 몸을 떤다. "그냥 기-기다리자." <<he>>【이가】 말한다. "결국엔 알아서 갈 거야."
@@ -291,32 +291,31 @@
 			<br>
 			<<link [[전부 상대한다|Robin Chocolate Take]]>><</link>>
 			<br>
-			<<if $robinromance is 1 or $robinsexfriend is 1>>
-				<<link [[스킨십한다|Robin Chocolate Kiss]]>><<npcincr Robin love 1>><<npcincr Robin lust 1>><</link>><<promiscuous1>><<glove>><<glust>>
+			<<if $robin.romance or $robinsexfriend is 1>>
+				<<link [[스킨십한다|Robin Chocolate Kiss]]>><<npcincr Robin love 1>><<npcincr Robin lust 1>><</link>><<promiscuityLabel 1>><<glove>><<glust>>
 				<br>
 			<</if>>
 		<<else>>
 			<<robinStandCompanyEvent "park">>
 		<</if>>
-	<<elseif $rng gte 21 and isInPark("doren") and !$weekly.dorenchocolatebuy>>
-		<<set $dorenhotchocoprice to 40 + Math.floor(Math.random()*31)*2>>
-		<<set $dorenhotchocoamount to $dorenhotchocoprice/2>>
+	<<elseif $rng gte 21 and isInPark("doren") and !$weekly.doren.boughtFromHotChocolateStand>>
+		<<set $doren.hotChocolateCupsOrdered to random(20, 50)>>
 
-		<<set $weekly.dorenchocolatebuy to true>>
+		<<set $weekly.doren.boughtFromHotChocolateStand to true>>
 		<<npc "Doren" 2>><<person2>>
-		도렌이 가판대에 들른다. "좋은 <<= Time.hour lt 12 ? "아침이야" : "오후네">>. 무리한 부탁인 건 알지만, 핫초코 $dorenhotchocoamount 잔만 만들어 줄 수 있을까? 노숙자들한테 좀 나눠줄 생각이거든." <<He>>【은는】 로빈에게 £$dorenhotchocoprice【을를】 건넨다.
+		도렌이 가판대에 들른다. "좋은 <<= Time.hour lt 12 ? "아침이야" : "오후네">>. 무리한 부탁인 건 알지만, 핫초코 $doren.hotChocolateCupsOrdered 잔만 만들어 줄 수 있을까? 노숙자들한테 좀 나눠줄 생각이거든." <<He>>【은는】 로빈에게 £<<= $doren.hotChocolateCupsOrdered * 2>>【을를】 건넨다.
 		<br><br>
 		로빈은 <<person1>><<his>> 고개를 저으며, 도렌에게 돈을 돌려준다. "어려운 사람들을 위한 거라면, 제가 공짜로 드릴—"
 		<br><br>
 		"아니, 아니야, 로빈. 내가 돈을 낼게." 도렌이 단호하게 주장한다.
 		<br><br>
-		<<print '<<link [[핫초코 값을 대신 낸다고 제안한다 (£'+$dorenhotchocoprice+')|Hot Chocolate Doren]]>><<set $phase to 1>><</link>>'>>
+		<<print '<<link [[핫초코 값을 대신 낸다고 제안한다 (£'+($doren.hotChocolateCupsOrdered * 2)+')|Hot Chocolate Doren]]>><<set $phase to 1>><</link>>'>>
 		<br>
 		<<link [[로빈을 설득한다|Hot Chocolate Doren]]>><<set $phase to 2>><<npcincr Doren love 1>><</link>><<glove Doren>> /*Doren's love */
 		<br>
 		<<link [[로빈의 편을 든다|Hot Chocolate Doren]]>><<set $phase to 3>><<npcincr Robin love 1>><</link>><<glove Robin>> /*Robin's love */
 	<<else>>
-		<<if _robin.trauma gte 40>>
+		<<if C.npc.Robin.trauma gte 40>>
 			"우유가 좀 더 필요해. 미안해. 무겁다는 건 아는데, 좀 사다 줄 수 있을까?" <<He>>【은는】 따뜻한 옷차림에도 불구하고 몸을 떤다. "하베스트 가에 가면 팔 거야." <<He>>【이가】 당신에게 £5와 큰 병을 건네준다. "이 정도면 충분할 거야."
 		<<else>>
 			"우유를 한 냄비 더 데워야 해. 무거운 걸 알면서 부탁하기는 싫지만, 좀 더 사다 줄 수 있을까? 신선한 우유를 사려면 하베스트 가까지 가야 해." <<He>>【이가】 당신에게 £5와 큰 병을 건네준다. "가득 채우기엔 이 정도면 충분할 거야."
@@ -341,7 +340,7 @@
 			화장실을 지나면서 당신은 빈 병을 내려다본다. 하베스트 가까지 걸어가는 대신 당신 자신의 모유로 채울 수도 있다.
 			<br><br>
 
-			<<link [[자신의 모유를 짠다|Robin Milk Masturbation]]>><<set $masturbationstart to 1>><</link>><<promiscuous3>>
+			<<link [[자신의 모유를 짠다|Robin Milk Masturbation]]>><<set $masturbationstart to 1>><</link>><<promiscuityLabel 3>>
 			<br>
 		<<else>>
 			당신은 공원을 떠나 하베스트 가로 향하는 길을 따라간다.
@@ -353,7 +352,7 @@
 		<<link [[우유를 훔친다|Robin Milk Steal]]>><<crimeUp 5 "petty">><</link>><<skulduggerydifficulty>><<crime "petty">>
 		<br>
 		<<if hasSexStat("promiscuity", 2)>>
-			<<link [[유혹해서 우유를 싸게 산다|Robin Milk Seduction]]>><<endevent>><</link>><<promiscuous2>>
+			<<link [[유혹해서 우유를 싸게 산다|Robin Milk Seduction]]>><<endevent>><</link>><<promiscuityLabel 2>>
 			<br>
 		<</if>>
 	<</if>>
@@ -362,14 +361,13 @@
 
 :: Robin Chocolate Set
 <<set $outside to 1>><<set $location to "park">><<effects>>
-<<set _robin to statusCheck("Robin")>>
 
 <<if pcAreArmsBound("any")>>
 	<<He>>【이가】 당신의 팔을 본다. "오. 그렇게는 도울 수 없겠네. 자." <<He>>【이가】 당신 뒤로 걸어가더니, 능숙한 손길로 당신의 속박을 풀어준다.<<unbind>>
 	<br><br>
 <</if>>
 당신은 로빈이 <<his>> 장비를 공원으로 옮기는 것을 돕는다. "도와줘서 고마워." <<he>>【이가】 말한다.
-<<if _robin.trauma gte 40>>
+<<if C.npc.Robin.trauma gte 40>>
 	"혼자였으면 어쩔 뻔했는지 모르겠어."
 <<else>>
 	"혼자서 다 옮기기 힘들거든."
@@ -416,10 +414,9 @@
 
 :: Robin Chocolate Cow
 <<effects>>
-<<set _robin to statusCheck("Robin")>>
 
 당신이 <<persons>> 손을 잡기 직전, 로빈이 당신의 손목을 붙잡아 뒤로 끌어당긴다. <<person1>><<He>>【은는】 당신과 낯선 사람 사이에 끼어든다.
-<<if _robin.trauma gte 40>>
+<<if C.npc.Robin.trauma gte 40>>
 	"얘-얘를 데려갈 순 없어!" <<he>>【이가】 떨리는 손으로 <<person2>><<person>>에게 <<his>> 컵을 건네며 말한다.
 <<else>>
 	"가 주시길 부탁드립니다." <<he>>【이가】 <<person2>><<person>>에게 <<his>> 컵을 건네며 말한다.
@@ -429,7 +426,7 @@
 "조심해, <<nnpc_gendery "Robin">>." <<person2>><<person>>【이가】 말한다. "네 친구는 가치가 꽤 높아. 네가 <<phim stranger>>처럼 되는 꼴은 보고 싶지 않군."
 <br><br>
 
-<<if _robin.trauma gte 40>>
+<<if C.npc.Robin.trauma gte 40>>
 	로빈은 움찔했지만, <<nnpc_his "Robin">> 자리를 지킨다. "경찰 부르기 전에 떠나."
 <<else>>
 	로빈이 얼굴을 찌푸린다. "경찰 부르기 전에 마지막으로 떠나라고 하는 거야."
@@ -442,7 +439,7 @@
 당신은 로빈을 돌아보며, 여전히 낯선 사람이 간 길 쪽을 바라본 채 조용히 음매 하고 운다.
 <br><br>
 
-<<if _robin.trauma gte 40>>
+<<if C.npc.Robin.trauma gte 40>>
 	"다 괜찮아." 로빈이 말한다. "자."
 <<else>>
 	"괜찮아." 로빈이 말한다. "자."
@@ -460,7 +457,6 @@
 
 :: Robin Chocolate Slap
 <<effects>>
-<<set _robin to statusCheck("Robin")>>
 
 당신은 쟁반을 위로 던지고, <<person>>【을를】 향해 돌아서서 뺨을 후려친다. <<He>>【은는】 얼어붙은 땅 위에서 미끄러져 엉덩방아를 찧는다.<<ltrauma>><<trauma -6>>
 <br><br>
@@ -473,7 +469,7 @@
 
 <<person1>>
 로빈은 당신이 <<him>>에게 돌아오자 미소 짓는다.
-<<if _robin.trauma gte 40>>
+<<if C.npc.Robin.trauma gte 40>>
 	<<He>>【은는】 당신이 쟁반을 내려놓자마자 껴안는다. "고마워."
 <<else>>
 	"장사가 훨씬 잘되네." <<he>>【이가】 말한다. "고마워."
@@ -488,7 +484,6 @@
 
 :: Robin Chocolate Confess
 <<effects>>
-<<set _robin to statusCheck("Robin")>>
 
 <<speechresolve>>
 <<if _speechAttitudeResolved is "meek">>
@@ -510,7 +505,7 @@
 <</if>>
 <br><br>
 
-<<if _robin.trauma gte 40>>
+<<if C.npc.Robin.trauma gte 40>>
 	"괜찮아." 로빈이 말한다. <<He>>【은는】 당신의 옷과 팔을 훑어보고는 조금 긴장을 푼다. "네가 다치지만 않았으면 됐어."
 <<else>>
 	"괜찮아." 로빈이 웃는다. "미끄러지지 않게 조심해. 땅이 얼어붙을 수 있거든."
@@ -521,7 +516,6 @@
 
 :: Robin Chocolate Endure
 <<effects>>
-<<set _robin to statusCheck("Robin")>>
 
 <<set _wearingSkirt to (wornSetupClothes("lower").skirt is 1)>>
 <<set _notWearingSet to ($worn.lower.set isnot $worn.upper.set)>>
@@ -575,10 +569,10 @@
 <<He>>【은는】 핫초코 한 잔을 들고, 당신에게 고맙다고 말한 뒤 걸어간다.
 <br><br>
 
-<<set $robinmoney += Math.round(5 * (1 + (($beauty / 5000) + (fameTotal() / 2000))))>>
+<<set $robin.money.savings += Math.round(5 * (1 + (($beauty / 5000) + (Fame.total() / 2000))))>>
 <<person1>>
 로빈은 당신이 <<him>>에게 돌아오자 미소 짓는다.
-<<if _robin.trauma gte 40>>
+<<if C.npc.Robin.trauma gte 40>>
 	<<He>>【은는】 당신이 쟁반을 내려놓자마자 껴안는다. "고마워."
 <<else>>
 	"장사가 훨씬 잘되네." <<he>>【이가】 말한다. "고마워."
@@ -598,14 +592,14 @@
 	<<set $masturbation_bowl to 1>>
 	<<set $mouth to "disabled">>
 	당신은 방해받을 가능성이 낮은 화장실 칸으로 들어가, 병이 넘어지지 않을 자리에 놓는다.
-	<<promiscuity3>>
+	<<promiscuityMessage 3>>
 <</if>>
 <<masturbationeffects>>
 <<masturbationactions>>
 <<masturbationbowl>>
 <br><br>
 
-<<if $corruptionMasturbation>>
+<<if $earSlime.forcedMasturbation>>
 	<span class="red">귀 안의 <<slimeWord>>【이가】 멈추는 것을 허락하지 않는다.</span>
 <</if>>
 <div id="masturbationButtons">
@@ -624,13 +618,12 @@
 <<endcombat>>
 <<clothesontowel>>
 <<npc Robin>><<person1>>
-<<set _robin to statusCheck("Robin")>>
 <<if $masturbation_fluid gte 500>>
 	<<wearProp "bottle of breast milk">>
 	<span class="green">병이 우유로 가득 찼다.</span> 당신은 화장실을 나서며, 가판대에 도착할 때까지 병을 옆구리에 붙여 숨긴다.
 	<br><br>
 	로빈은 당신을 보자 미소 짓는다.
-	<<if _robin.trauma gte 40>>
+	<<if C.npc.Robin.trauma gte 40>>
 		"빨리 돌아와 줘서 고마워."
 	<<else>>
 		"빨리 왔네."
@@ -664,7 +657,7 @@
 	<br><br>
 
 	<<set _moneySaved to Math.round($masturbation_fluid / 100)>>
-	<<set $robinmoney += _moneySaved>>
+	<<set $robin.money.savings += _moneySaved>>
 
 	당신은 하베스트 가로 걸어가 신선한 농장 농산물을 광고하는 작은 가게로 간다. 그곳에서는 우유를 밀리리터 단위로 팔고, 주인은 이것저것 캐묻지 않고 당신의 병을 채워 준다.
 	<br><br>
@@ -710,7 +703,7 @@
 <<else>>
 	"다른 방식으로 지불할 수 있을까요?" 당신이 묻는다.
 <</if>>
-<<promiscuity2>>
+<<promiscuityMessage 2>>
 
 <<if $seductionrating gte $seductionrequired>>
 
@@ -944,12 +937,11 @@
 
 :: Robin Chocolate Take
 <<effects>><<wearProp "snowball">>
-<<set _robin to statusCheck("Robin")>>
 
 당신은 가판대 뒤에 웅크려 눈뭉치를 만들기 시작한다. 손바닥 사이에서 하나하나 꼭꼭 다진 뒤 옆에 놓는다.
 
-<<if _robin.dom gte 20 and _robin.trauma lt 40>>
-	<<if _robin.dom gte 60>><<set $phase to 0>><<else>><<set $phase to 1>><</if>>
+<<if C.npc.Robin.dom gte 20 and C.npc.Robin.trauma lt 40>>
+	<<if C.npc.Robin.dom gte 60>><<set $phase to 0>><<else>><<set $phase to 1>><</if>>
 	로빈은 몇 초 지켜보다가 당신 옆에서 더 만들기 시작한다. <span class="green">둘이서 함께 넉넉한 재고를 쌓는다.</span><<note "+ 준비성" "green">>
 <<else>>
 	<<set $phase to 2>>
@@ -1083,7 +1075,6 @@
 
 :: Robin Chocolate Kiss
 <<effects>>
-<<set _robin to statusCheck("Robin")>>
 <<person1>>
 <<speechresolve>>
 <<if (_speechAttitudeResolved is "meek" or _speechAttitudeResolved is "shy")>>
@@ -1114,7 +1105,7 @@
 <<He>>【은는】 처음에는 웃다가, 당신이 <<him>>에게 다시 입을 맞추자 숨을 짧게 들이쉰다.
 <br><br>
 
-<<if _robin.trauma gte 40>>
+<<if C.npc.Robin.trauma gte 40>>
 	로빈은 입맞춤에 크게 응하는 대신 당신을 두 팔로 꼭 감싼다. 당신은 속도를 늦추고, <<his>> 허리를 팔로 감은 채 <<him>> 곁에 자리를 잡는다.
 	<<npcincr Robin trauma -2>><<lrtrauma>>
 <<else>>
@@ -1123,12 +1114,12 @@
 <br><br>
 
 <<generate2>>
-얼마 뒤, 불량배들이 눈뭉치 던지기를 멈추고 떠난다. 당신이 아직 로빈 가까이에 있을 때 가판대 반대편에서 목소리가 부른다. "저기요?" <<person2>><<personsimple>>【이가】 말한다. "핫초코 냄새가 좋네요. 아무도 안 계세요?"
+얼마 뒤, 불량배들이 눈뭉치 던지기를 멈추고 떠난다. 당신이 아직 로빈 가까이에 있을 때 가판대 반대편에서 목소리가 부른다. "저기요?" <<person2>><<personSimple>>【이가】 말한다. "핫초코 냄새가 좋네요. 아무도 안 계세요?"
 <br><br>
 
 <<person1>>
 당신은 <<he>>【이가】 일어설 수 있도록 로빈에게서 떨어진다. 손님은 <<he>>【이가】 카운터 뒤에서 갑자기 나타나자 눈을 깜빡이고, 당신은 눈에 띄지 않게 숨어 있는다.
-<<if _robin.trauma lt 40>>
+<<if C.npc.Robin.trauma lt 40>>
 	<<person2>><<He>>【은는】 <<he>>【이가】 두 사람을 모두 봤다면, 당신과 로빈이 키스를 나누고 있었다는 것을 금세 알아챘을 것이다.
 <</if>>
 <br><br>
@@ -1136,7 +1127,6 @@
 
 :: Hot Chocolate Doren
 <<effects>>
-<<set _robin to statusCheck("Robin")>>
 <<pass 60>><<famegood 1>>
 <<person2>>
 <<speechresolve>>
@@ -1206,7 +1196,7 @@
 <</if>>
 <br><br>
 
-<<if _robin.trauma gte 40>>
+<<if C.npc.Robin.trauma gte 40>>
 	"알았어, 네가 그렇게 말한다면..." 로빈이 말한다.
 <<else>>
 	"좋아. 해보자!" 로빈이 말한다.
@@ -1216,8 +1206,8 @@
 로빈이 냄비에 우유를 새로 올린다. 당신은 카운터에 컵을 줄지어 놓고, 도렌은 코코아와 설탕을 계량한다. 로빈이 컵을 하나씩 채우고, 도렌은 준비되는 대로 <<person2>><<his>> 가방에 담는다.
 <br><br>
 
-"정말 고맙구나, 얘들아!" 도렌이 말한다. <<He>>【은는】 로빈에게 £$dorenhotchocoprice를 건네고, <<his>> 가방을 닫은 뒤 손을 흔들고 걸어간다.
+"정말 고맙구나, 얘들아!" 도렌이 말한다. <<He>>【은는】 로빈에게 £<<= $doren.hotChocolateCupsOrdered * 2>>를 건네고, <<his>> 가방을 닫은 뒤 손을 흔들고 걸어간다.
 <br><br>
-<<set $robinmoney += $dorenhotchocoprice>>
-<<unset $dorenhotchocoprice>><<unset $dorenhotchocoamount>>
+<<set $robin.money.savings += $doren.hotChocolateCupsOrdered * 2>>
+<<unset $doren.hotChocolateCupsOrdered>>
 <<robinChocolateOfferHelp>>

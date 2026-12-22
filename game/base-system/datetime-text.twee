@@ -1,12 +1,9 @@
+
 :: Widgets Time Date [widget]
 <<widget "sidebarBadEndTimeLabel">>
 	<<set _currentBadEnd to $badEndStats.last()>>
 	<<if Time.date.hasLostTrackOfTime(_currentBadEnd)>>
-		<<if _args[0] is "mobile">>
-			<mouse class="tooltip-centertop"><span class="red">?</span><span class="red">당신은 시간 감각을 잃었습니다</span></mouse>
-		<<else>>
-			<<sidebarDayStateTime>>
-		<</if>>
+		<<sidebarLostTrackOfTime _args[0]>>
 	<<elseif Time.date.hasLostTrackOfMinutes(_currentBadEnd)>>
 		<<sidebarHourUnknownMinutes _args[0]>>
 	<<else>>
@@ -65,10 +62,20 @@
 	<<switch Time.dayState>><<case "dawn">><<set _dayStateText to "새벽">><<case "day">><<set _dayStateText to "낮">><<case "dusk">><<set _dayStateText to "황혼">><<case "night">><<set _dayStateText to "밤">><<default>><<set _dayStateText to Time.dayState>><</switch>>
 	<mouse class="tooltip-centertop"><span class="red">_dayStateText?</span><span class="red">당신은 시간 감각을 잃었습니다</span></mouse>
 <</widget>>
+<<widget "sidebarLostTrackOfTime">>
+	<<if _args[0] is "mobile">>
+		<mouse class="tooltip-centertop"><span class="red">?</span><span class="red">당신은 시간 감각을 잃었습니다</span></mouse>
+	<<else>>
+		<<sidebarDayStateTime>>
+	<</if>>
+<</widget>>
+
 
 <<widget "sidebarTime">>
 	<<set _currentBadEnd to $badEndStats.last()>>
-	<<if _currentBadEnd?.trackedStart and _currentBadEnd.trackedEnd is undefined>>
+	<<if $quietus?.timeHidden>>
+		<<sidebarLostTrackOfTime _args[0]>>
+	<<elseif _currentBadEnd?.trackedStart and _currentBadEnd.trackedEnd is undefined>>
 		<<sidebarBadEndTimeLabel _args[0]>>
 	<<else>>
 		<<sidebarDefaultTime _args[0]>>

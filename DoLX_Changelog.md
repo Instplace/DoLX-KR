@@ -14,24 +14,20 @@
 
 ## Changes and Additions
 
-- Humanized the writing of Hotel Room 112, which previously was reported as reading AI-like.
-
-- **Thanks to UncannyValleyCode:**
-  - Added new Kylar fountain scene to park chats. Thanks to **wabbit** for writing the scene.
-  - Added new Avery's white roses scene to the mansion garden. Thanks to **wabbit** for writing the scene.
-  - Doubled the water dragon TF point gain from finding moonstones and black pearls at the island.
-  - Grouped the cattle mass milking options by method.
-  - Show cigarettes in the journal inventory.
+- **Thanks to Reiyu:**
+  - Updated to vanilla 0.5.14.3 and Reiyu's Bailey Expansion 0.7.0, including the new wardrobe. ([!115](https://gitgud.io/Akoz/dol-xchange/-/merge_requests/115))
 
 ## Fixes and Improvements
 
-- Fixed body freckle issues for modded imagepacks (Goose fem, beeesss, mikili, etc...)
+- **Thanks to UncannyValleyCode:**
+  - Autistic characters can now relax at the water dragon nest and hidden beach when nobody else is there. ([!108](https://gitgud.io/Akoz/dol-xchange/-/merge_requests/108))
+  - Perfume names now show correctly when you give one to Avery or show one to Poppy. ([!109](https://gitgud.io/Akoz/dol-xchange/-/merge_requests/109))
+  - Perfumes no longer disappear if you save at the perfume table. ([!110](https://gitgud.io/Akoz/dol-xchange/-/merge_requests/110))
+  - The clock now updates while you work at the perfume table. ([!111](https://gitgud.io/Akoz/dol-xchange/-/merge_requests/111))
+  - Cats with demon horns and wings are now called cat familiars, and cats with an angel's halo and wings are now called skogkatts. ([!113](https://gitgud.io/Akoz/dol-xchange/-/merge_requests/113))
+  - Custom contact lenses are now marked [C] everywhere, and ordering a custom black or brown pair no longer changes the eye colour of characters with black or brown eyes. ([!114](https://gitgud.io/Akoz/dol-xchange/-/merge_requests/114))
+
+## Behind the Scenes
 
 - **Thanks to UncannyValleyCode:**
-  - Moved the School Shoulder Bag to the Bag slot.
-  - Stopped Robin earning cafe pay during the breakup cooldown.
-  - Fixed tattoo removal removing the wrong tattoo when a pill expired during the procedure.
-  - Fixed pronoun error when placing a horse race bet.
-  - PC will now take out their worn dildo before putting on a chastity belt.
-  - The corset now has trait for pushup bra once again, and therefore will enhance cleavage.
-  - Fixed issue causing the purple pill setting not being respected in Remy's farm, when the effect is disabled.
+  - Release notes are now put together automatically, with a link to each change. ([!112](https://gitgud.io/Akoz/dol-xchange/-/merge_requests/112))

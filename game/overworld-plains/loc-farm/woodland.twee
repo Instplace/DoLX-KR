@@ -1,18 +1,19 @@
+
 :: Farm Woodland
 <<set $outside to 1>><<set $location to "alex_farm">><<set $bus to "woodland">><<effects>>
 <<farm_work_update>>
 
 당신은 농장 부지 안의 나무 아래로 들어선다.
-<<if $farm_work.woodland is 0>>
+<<if $alexFarm.workday.woodlandTended is 0>>
    무거운 나뭇가지와 두꺼운 나뭇잎 무더기가 길에 널려 있다.
    <span class="red">채집을 할 수 없을 것이다.</span>
-<<elseif $farm_work.woodland is 1>>
+<<elseif $alexFarm.workday.woodlandTended is 1>>
    나뭇가지와 나뭇잎이 길에 널려 있다.
    <span class="red">채집을 할 수 없을 것이다.</span>
-<<elseif $farm_work.woodland is 2 and $farm.woodland is 2>>
+<<elseif $alexFarm.workday.woodlandTended is 2 and $alexFarm.upgrades.woodland is 2>>
    약간의 나뭇가지와 드문드문한 나뭇잎만이 길을 덮고 있다.
    채집을 할 수 있을 테지만, <span class="yellow">일부 나뭇가지가 길을 막을 수도 있다.</span>
-<<elseif $farm_work.woodland is 3 and $farm.woodland is 3>>
+<<elseif $alexFarm.workday.woodlandTended is 3 and $alexFarm.upgrades.woodland is 3>>
    채집을 할 수 있을 것이며, <span class="green">숲을 통과하는 길도 깨끗하다.</span>
 <</if>>
 
@@ -35,7 +36,7 @@
 <</if>>
 <br><br>
 
-<<if $farm_work.pigs_out is 0>>
+<<if $alexFarm.workday.pigsOut is 0>>
    <<if _farm_work_time <= -3>>
        <<farm_text_many pig>>【은는】 우리에서 자고 있다.
    <<elseif _farm_work_time <= 0>>
@@ -43,21 +44,21 @@
    <<else>>
        <<farm_text_many pig>>【은는】 밖으로 내보내 달라고 꿀꿀거린다.
    <</if>>
-<<elseif $farm_work.pigs_out is 1>>
+<<elseif $alexFarm.workday.pigsOut is 1>>
    <<if Time.season is "winter">>
        <span class="teal">땅이 너무 차가워 식용 버섯을 찾을 수 없다.</span>
    <<elseif Weather.precipitation is "snow">>
        <span class="teal"><<farm_text_many pig>>【은는】 얼어붙은 수목 한계선에서 떨어져 머물고 있다.</span>
    <<elseif Weather.precipitation is "rain">>
        <span class="orange">
-           <<if $farm_work.pig.monster>> 돼지인간들이
+           <<if $alexFarm.workday.pig.monster>> 돼지인간들이
            <<else>> 돼지들이
            <</if>>
            진흙투성이 덤불을 뒤지고 있다.
        </span>
    <<else>>
        <span class="orange">
-           <<if $farm_work.pig.monster>> 돼지인간들이
+           <<if $alexFarm.workday.pig.monster>> 돼지인간들이
            <<else>>돼지들이
            <</if>>
            축축한 덤불을 뒤지고 있다.
@@ -66,25 +67,25 @@
 <<else>>
    <<if _farm_work_time < 46>>
        <<farm_text_many pig>>【은는】 우리 안을 어슬렁거리고 있다.
-       <<if $farm_work.pig.monster is false and random(1, 2009) is 1>>
+       <<if $alexFarm.workday.pig.monster is false and random(1, 2009) is 1>>
            돼지들이 숲 깊은 곳에 있는 화난 새 무리에 대해 서로 속삭인다. 새들이 동료들을 구하기 위해 거대한 새총을 만들고 있다는 내용이다. 돼지들의 목소리에는 두려움이 서려 있다. <<stress 12>><<ggstress>>
        <</if>>
    <<else>>
        <<farm_text_many pig>>【은는】 우리에서 자고 있다.
 	<</if>>
 <</if>>
-<<if $farm_work.alex is "woodland">>
+<<if $alexFarm.workday.alexTask is "woodland">>
 	알렉스가 길에서 죽은 나뭇가지를 끌어낸다.
 <</if>>
 <br><br>
 
 <<if $stress gte $stressmax>>
 	<<passoutfarmroad>>
-<<elseif $farm_attack_timer is 0 and Time.hour gte 21>>
+<<elseif $alexFarm.assault.daysUntilNext is 0 and Time.hour gte 21>>
 	<<npc Alex>><<person1>>
 	알렉스가 달려온다. <span class="red">"레미가 왔어."</span> <<he>>【이가】 말한다. "우린 할 수 있어. 가서 준비해, 내가
-	<<if $farm.tower_guard>>
-		$farm.tower_guard【을를】 확인해볼게."
+	<<if $alexFarm.towerGuard.name>>
+		$alexFarm.towerGuard.name【을를】 확인해볼게."
 	<<else>>
 		"놈들을 발견할 수 있는지 볼게."
 	<</if>>
@@ -96,18 +97,18 @@
 	<<link [[준비한다|Farm Assault Wardrobe]]>><<endevent>><<set $phase to 2>><</link>>
 	<br>
 <<else>>
-	<<if $farm_work.alex is "woodland">>
+	<<if $alexFarm.workday.alexTask is "woodland">>
 		<<if pcAreArmsBound("both")>>
 			<span class="red">양팔이 묶여 있어</span>, 알렉스가 삼림지를 돌보는 것을 도울 수 없다.
 		<<else>>
-			<<foresticon>><<link [[알렉스를 도와 삼림지를 돌본다 (0:20)|Farm Woodland Tend Alex]]>><<set $farm_work.woodland += 1>><<farm_count 20>><<physique 2>><<pass 20>><<tending 2>><<tiredness 2>><<set $farm_work.tending += 1>><</link>><<gtiredness>><<gtending>>
+			<<foresticon>><<link [[알렉스를 도와 삼림지를 돌본다 (0:20)|Farm Woodland Tend Alex]]>><<set $alexFarm.workday.woodlandTended to Math.min($alexFarm.workday.woodlandTended + 1, $alexFarm.upgrades.woodland)>><<farm_count 20>><<physique 2>><<pass 20>><<tending 2>><<tiredness 2>><</link>><<gtiredness>><<gtending>>
 		<</if>>
 		<br>
-	<<elseif $farm_work.woodland lt $farm.woodland>>
+	<<elseif $alexFarm.workday.woodlandTended lt $alexFarm.upgrades.woodland>>
 		<<if pcAreArmsBound("both")>>
 			<span class="red">양팔이 묶여 있어</span>, 삼림지를 돌볼 수 없다.
 		<<else>>
-			<<foresticon>><<link [[삼림지를 돌본다 (0:20)|Farm Woodland Tend]]>><<set $farm_work.woodland += 1>><<farm_count 20>><<physique 2>><<pass 20>><<tending 2>><<tiredness 2>><<set $farm_work.tending += 1>><</link>><<gtiredness>><<gtending>>
+			<<foresticon>><<link [[삼림지를 돌본다 (0:20)|Farm Woodland Tend]]>><<set $alexFarm.workday.woodlandTended += 1>><<farm_count 20>><<physique 2>><<pass 20>><<tending 2>><<tiredness 2>><</link>><<gtiredness>><<gtending>>
 		<</if>>
 		<br>
 	<</if>>
@@ -127,22 +128,18 @@
 
 		A Level 3 Woodland gives up to an average of £960 fungi after 2 hours of foraging, assuming the PC has Tending S, the Green Thumb Trait, and doesn't reward the pigs with food.
 	-->
-   <<if $farm_work.forage lt ($farm.woodland - 1) and $farm_work.woodland gte $farm.woodland>>
+   <<if $alexFarm.workday.timesForaged lt ($alexFarm.upgrades.woodland - 1) and $alexFarm.workday.woodlandTended gte $alexFarm.upgrades.woodland>>
 		<<if pcAreArmsBound("both")>>
 			<span class="red">양팔이 묶여 있어</span>, 채집할 수 없다.
 		<<else>>
 			<!-- Tiredness applied at the start of every 20 minute segment. -->
-			<<foresticon "bush">><<link [[과일을 채집한다 (1:00)|Farm Woodland Forage]]>><<set $farm_work.forage += 1>>
-				<<set $tempBasket to [0, 0, 0]>>
-				<<set $tempAttempts to 3>>
-				<<set $tempForageType to "fruit">>
+			<<foresticon "bush">><<link [[과일을 채집한다 (1:00)|Farm Woodland Forage]]>><<set $alexFarm.workday.timesForaged += 1>>
+				<<set $alexFarm.woodlandForage to { basket: { strawberry: 0, peach: 0, plum: 0 }, attemptsLeft: 3, type: "fruit" }>>
 			<</link>><<gtiredness>>
-			<<if $farm_work.pigs_out is 1 and Time.season is not "winter">>
+			<<if $alexFarm.workday.pigsOut is 1 and Time.season is not "winter">>
 				<br>
-				<<animalicon "pig">><<link [[버섯을 채집한다 (1:00)|Farm Woodland Forage]]>><<set $farm_work.forage += 1>>
-					<<set $tempBasket to [0, 0, 0]>>
-					<<set $tempAttempts to 3>>
-					<<set $tempForageType to "fungi">>
+				<<animalicon "pig">><<link [[버섯을 채집한다 (1:00)|Farm Woodland Forage]]>><<set $alexFarm.workday.timesForaged += 1>>
+					<<set $alexFarm.woodlandForage to { basket: { mushroom: 0, truffle: 0 }, attemptsLeft: 3, type: "fungi" }>>
 				<</link>><<gtiredness>>
 			<</if>>
 		<</if>>
@@ -220,11 +217,11 @@
 			<<link [[소리친다|Farm Woodland Tend Alex Call]]>><<stress -6>><<npcincr Alex love -1>><</link>><<llove>><<lstress>>
 			<br>
 			<<if hasSexStat("exhibitionism", 3)>>
-				<<link [[과시한다|Farm Woodland Tend Alex Flaunt]]>><<npcincr Alex lust 10>><</link>><<exhibitionist3>><<gglust>>
+				<<link [[과시한다|Farm Woodland Tend Alex Flaunt]]>><<npcincr Alex lust 10>><</link>><<exhibitionismLabel 3>><<gglust>>
 				<br>
 			<</if>>
 			<<if displayDefiantOption(500)>>
-				<<link [[놀린다|Farm Woodland Tend Alex Taunt]]>><<wolfDefiant 500>><<def 1>><<npcincr Alex dom -3>><<npcincr Alex lust 5>><</link>><<defianttext 500>><<lldom>><<glust>>
+				<<link [[놀린다|Farm Woodland Tend Alex Taunt]]>><<wolfDefiant 500>><<def 1>><<npcincr Alex dom -3>><<npcincr Alex lust 5>><</link>><<defiantText 500>><<lldom>><<glust>>
 				<br>
 			<</if>>
 
@@ -304,7 +301,7 @@
 
 	<<link [[사과한다|Farm Woodland Tend Apologise]]>><<npcincr Alex love 1>><<stress 6>><</link>><<gstress>><<glove>>
 	<br>
-	<<link [[놀린다|Farm Woodland Tend Tease]]>><<npcincr Alex dom 1>><</link>><<promiscuous1>><<gdom>>
+	<<link [[놀린다|Farm Woodland Tend Tease]]>><<npcincr Alex dom 1>><</link>><<promiscuityLabel 1>><<gdom>>
 
 <</if>>
 
@@ -356,7 +353,7 @@
 	<<default>>
 		"속옷 취향이 좋네." 당신이 말한다.
 <</switch>>
-<<promiscuity1>>
+<<promiscuityMessage 1>>
 
 알렉스의 얼굴이 더 붉어진다. <<He>>【은는】 다시 가지로 돌아가, <<his>> 다리를 꽉 붙이고 <<his>> 치마를 그 사이에 가둔 채 톱질을 마무리한다.
 <br><br>
@@ -383,41 +380,40 @@
 <<farm_work_update>>
 
 <!-- Check for if the PC will get the Extreme treatment. -->
-<<if $tempExtreme is undefined>>
-   <<if $farm.beasts.pigs gte -20>>
-       <<set $tempExtreme to false>>
+<<if $alexFarm.woodlandForage.pigsLedPcDeep is undefined>>
+   <<if $alexFarm.animalRespect.pigs gte -20>>
+       <<set $alexFarm.woodlandForage.pigsLedPcDeep to false>>
    <<else>>
-       <<set $tempExtreme to true>>
+       <<set $alexFarm.woodlandForage.pigsLedPcDeep to true>>
    <</if>>
 <</if>>
 
 <<farm_gen pig>>
 
-<<set $tempAttempts -= 1>>
-<<if $tempAttempts lt 0>>
+<<set $alexFarm.woodlandForage.attemptsLeft -= 1>>
+<<if $alexFarm.woodlandForage.attemptsLeft lt 0>>
    <!-- Triggers at the end of the foraging session -->
-   <<if $tempForageType is "fruit" or not $tempExtreme>>
+   <<if $alexFarm.woodlandForage.type is "fruit" or not $alexFarm.woodlandForage.pigsLedPcDeep>>
        여기서 수목 한계선이 보인다.
 
        <<set _uniqueItems to 0>>
-       <<for $_i = 0; $_i lt $tempBasket.length; $_i++>>
-           <<if $tempBasket[$_i] gt 0>>
+       <<for _item, _amount range $alexFarm.woodlandForage.basket>>
+           <<if _amount gt 0>>
                <<set _uniqueItems += 1>>
            <</if>>
        <</for>>
-       <<if $tempForageType is "fruit">>
-           <<set _basketTypes to ["strawberry", "peach", "plum"]>>
+		<<if $alexFarm.woodlandForage.type is "fruit">>
            <span class="green">
                <<set _uniqueCounter to 0>>
-               <<for $_j = 0; $_j < 3; $_j++>>
-                   <<if $tempBasket[$_j] gt 0>>
+				<<for _item, _amount range $alexFarm.woodlandForage.basket>>
+                   <<if _amount gt 0>>
                        <<set _uniqueCounter += 1>>
                        <<if _uniqueItems is 1>>
-                           <<foodstuffReport _basketTypes[$_j] $tempBasket[$_j] _basketTypes[$_j]>>【을를】 채집한다.
+                           <<foodstuffReport _item _amount _item>>【을를】 채집한다.
                        <<elseif _uniqueCounter is _uniqueItems>>
-                           그리고 <<foodstuffReport _basketTypes[$_j] $tempBasket[$_j] _basketTypes[$_j]>>【을를】 채집한다.
+                           그리고 <<foodstuffReport _item _amount _item>>【을를】 채집한다.
                        <<else>>
-                           <<foodstuffReport _basketTypes[$_j] $tempBasket[$_j] _basketTypes[$_j]>>,
+                           <<foodstuffReport _item _amount _item>>,
                        <</if>>
                    <</if>>
                <</for>>
@@ -428,17 +424,16 @@
                <<endWoodlandForage>>
            <</link>>
            <br>
-       <<elseif $tempForageType is "fungi">>
-           <<set _basketTypes to ["mushroom", "truffle", ""]>>
+		<<elseif $alexFarm.woodlandForage.type is "fungi">>
            <span class="green">
                <<if _uniqueItems is 1>>
-                   <<for $_j = 0; $_j < 2; $_j++>>
-                       <<if $tempBasket[$_j] gt 0>>
-                           <<foodstuffReport _basketTypes[$_j] $tempBasket[$_j] _basketTypes[$_j]>>【을를】 채집한다.
+					<<for _item, _amount range $alexFarm.woodlandForage.basket>>
+                       <<if _amount gt 0>>
+                           <<foodstuffReport _item _amount _item>>【을를】 채집한다.
                        <</if>>
                    <</for>>
                <<else>>
-                   <<foodstuffReport "mushroom" $tempBasket[0] "mushroom">>, 그리고 <<foodstuffReport "truffle" $tempBasket[1] "truffle">>【을를】 채집한다.
+                   <<foodstuffReport "mushroom" $alexFarm.woodlandForage.basket.mushroom "mushroom">>, 그리고 <<foodstuffReport "truffle" $alexFarm.woodlandForage.basket.truffle "truffle">>【을를】 채집한다.
                <</if>>
            </span>
            <br><br>
@@ -448,10 +443,10 @@
 
 				The requested quantity is increased by 2x if the Pig's Respect is between -20 and -6.
 			-->
-           <<if $farm.beasts.pigs gte -5>>
+           <<if $alexFarm.animalRespect.pigs gte -5>>
                <<set _respectModifier to 1>>
                <<farm_text_many pig>>【이가】 당신 주위로 몰려든다.
-               <<if $farm_work.pig.monster>>"보상?" "도움?" "먹이?" "보상?" 그들이 묻는다.
+               <<if $alexFarm.workday.pig.monster>>"보상?" "도움?" "먹이?" "보상?" 그들이 묻는다.
                <<else>>그들은 주둥이로 당신을 툭툭 치며 보상을 요구한다.
                <</if>>
                아무것도 주지 않을 수도 있지만, 너무 자주 거절하는 것은 <span class="red">매우 안 좋은 생각</span>일 것 같은 예감이 든다.
@@ -467,7 +462,7 @@
            <<set _averageValue to (2 * setup.foodstuff["mushroom"].shop.sell_price
                + 1 * setup.foodstuff["truffle"].shop.sell_price) / 3>>
            <!-- Units are in hundredths of a pound. Quantities will be rounded up because pigs are greedy. -->
-           <<set _requestedValue to $tempBasket[0] * _averageValue + $tempBasket[1] * _averageValue>>
+           <<set _requestedValue to $alexFarm.woodlandForage.basket.mushroom * _averageValue + $alexFarm.woodlandForage.basket.truffle * _averageValue>>
 
            <!-- Requires 8% of the market value in potatoes. -->
            <<set _requiredPotatoes to Math.ceil((_requestedValue * 0.08 * _respectModifier)
@@ -479,12 +474,12 @@
            <<set _requiredApples to Math.ceil((_requestedValue * 0.05 * _respectModifier)
                / setup.foodstuff["apple"].shop.sell_price)>>
 
-           <<if $farm_work.pigs_fed gte 6>>
+           <<if $alexFarm.workday.pigsFed gte 6>>
                <<foodstufficon "potato">><span class="blue">돼지들이 너무 배가 불러서 더 이상 감자를 원하지 않습니다.</span>
            <<elseif $foodstuff["potato"].amount gte _requiredPotatoes>>
                <<foodstufficon "potato">><<link [[감자로 보상한다 (0:20)|Farm Woodland Forage Reward]]>>
-                   <<set $tempRewardType to "potato">>
-                   <<set $tempRewardQuantity to _requiredPotatoes>>
+                   <<set $alexFarm.woodlandForage.rewardType to "potato">>
+                   <<set $alexFarm.woodlandForage.rewardQuantity to _requiredPotatoes>>
                    <<set $foodstuff["potato"].amount -= _requiredPotatoes>>
                <</link>>
            <<else>>
@@ -494,8 +489,8 @@
 
            <<if $foodstuff["wild_carrot"].amount gte _requiredCarrots>>
                <<foodstufficon "wild_carrot">><<link [[당근으로 보상한다 (0:10)|Farm Woodland Forage Reward]]>>
-                   <<set $tempRewardType to "carrot">>
-                   <<set $tempRewardQuantity to _requiredCarrots>>
+                   <<set $alexFarm.woodlandForage.rewardType to "carrot">>
+                   <<set $alexFarm.woodlandForage.rewardQuantity to _requiredCarrots>>
                    <<set $foodstuff["wild_carrot"].amount -= _requiredCarrots>>
                <</link>>
            <<else>>
@@ -506,20 +501,20 @@
            <<if $foodstuff["apple"].amount gte _requiredApples>>
                <<if currentSkillValue("housekeeping") gte 400 and $mathstrait gte 3>>
                    <<foodstufficon "apple">><<link [[사과로 보상한다 (0:20)|Farm Woodland Forage Reward]]>>
-                       <<set $tempRewardType to "apple">>
-                       <<set $tempRewardQuantity to _requiredApples>>
+                       <<set $alexFarm.woodlandForage.rewardType to "apple">>
+                       <<set $alexFarm.woodlandForage.rewardQuantity to _requiredApples>>
                        <<set $foodstuff["apple"].amount -= _requiredApples>>
                    <</link>>
                <<elseif currentSkillValue("housekeeping") gte 400>>
                    <<foodstufficon "apple">><<link [[사과로 보상한다 (0:15)|Farm Woodland Forage Reward]]>>
-                       <<set $tempRewardType to "apple">>
-                       <<set $tempRewardQuantity to _requiredApples>>
+                       <<set $alexFarm.woodlandForage.rewardType to "apple">>
+                       <<set $alexFarm.woodlandForage.rewardQuantity to _requiredApples>>
                        <<set $foodstuff["apple"].amount -= _requiredApples>>
                    <</link>>
                <<else>>
                    <<foodstufficon "apple">><<link [[사과로 보상한다 (0:10)|Farm Woodland Forage Reward]]>>
-                       <<set $tempRewardType to "apple">>
-                       <<set $tempRewardQuantity to _requiredApples>>
+                       <<set $alexFarm.woodlandForage.rewardType to "apple">>
+                       <<set $alexFarm.woodlandForage.rewardQuantity to _requiredApples>>
                        <<set $foodstuff["apple"].amount -= _requiredApples>>
                    <</link>>
                <</if>>
@@ -528,15 +523,15 @@
            <</if>>
            <br>
 
-			<<if beastSexEnabledForType("pig", $farm_work.pig.monster) and hasSexStat("deviancy", 5)>>
+			<<if beastSexEnabledForType("pig", $alexFarm.workday.pig.monster) and hasSexStat("deviancy", 5)>>
 				<<animalicon "pig">><<link [[당신의 몸으로 보상한다|Farm Woodland Forage Reward]]>>
-					<<set $tempRewardType to "body">>
-				<</link>><<deviant5>>
+					<<set $alexFarm.woodlandForage.rewardType to "body">>
+				<</link>><<deviancyLabel 5>>
 			<</if>>
 			<br>
 
            <<getouticon>><<link [[아무것도 주지 않는다|Farm Woodland Forage Reward]]>>
-               <<set $tempRewardType to "nothing">>
+               <<set $alexFarm.woodlandForage.rewardType to "nothing">>
            <</link>><<llrespect>>
            <br>
        <<else>>
@@ -562,22 +557,21 @@
 		당신은 나무 옆에 멈춰 서서 모은 것들을 세어 본다. 전부 바구니에 다시 담고 나자, 농장 쪽으로 몸을 돌린다.
 
        <<set _uniqueItems to 0>>
-       <<for $_i = 0; $_i lt $tempBasket.length; $_i++>>
-           <<if $tempBasket[$_i] gt 0>>
+       <<for _item, _amount range $alexFarm.woodlandForage.basket>>
+           <<if _amount gt 0>>
                <<set _uniqueItems += 1>>
            <</if>>
        <</for>>
 
-       <<set _basketTypes to ["mushroom", "truffle", ""]>>
        <span class="green">
            <<if _uniqueItems is 1>>
-               <<for $_j = 0; $_j < 2; $_j++>>
-                   <<if $tempBasket[$_j] gt 0>>
-                       <<foodstuffReport _basketTypes[$_j] $tempBasket[$_j] _basketTypes[$_j]>>【을를】 채집한다.
+				<<for _item, _amount range $alexFarm.woodlandForage.basket>>
+                   <<if _amount gt 0>>
+                       <<foodstuffReport _item _amount _item>>【을를】 채집한다.
                    <</if>>
                <</for>>
            <<else>>
-               <<foodstuffReport "mushroom" $tempBasket[0] "mushroom">>, 그리고 <<foodstuffReport "truffle" $tempBasket[1] "truffle">>【을를】 채집한다.
+               <<foodstuffReport "mushroom" $alexFarm.woodlandForage.basket.mushroom "mushroom">>, 그리고 <<foodstuffReport "truffle" $alexFarm.woodlandForage.basket.truffle "truffle">>【을를】 채집한다.
            <</if>>
        </span>
        <br><br>
@@ -604,20 +598,20 @@
 		<<farm_text_many pig>>【이가】 몇 걸음 앞에서 멈춰 서, 당신은 꼼짝없이 둘러싸인다.
 
 		<<farm_gen pig>>
-		<<if $farm_work.pig.monster>>
+		<<if $alexFarm.workday.pig.monster>>
 			<<farm_text_many pig>> 중 하나가 입을 연다. "우리 도와줬다. 너를. 여러 번. 너 보상 준다. 지금."
 		<<else>>
 			몇 마리가 당신의 바구니 쪽으로 주둥이를 숙였다가 다시 당신을 쳐다본다. 보상을 원하는 것이다.
 		<</if>>
 		<br><br>
 
-		<<if $rentMoney gt $money>>
+		<<if $bailey.rent.amount gt $money>>
 			수확물을 줄까 생각해보지만, 당신은 간신히 입에 풀칠이나 하는 처지다. 정말 그럴 여유가 있을까?
-		<<elseif $rentMoney * 2 gt $money>>
+		<<elseif $bailey.rent.amount * 2 gt $money>>
 			수확물을 줄까 생각해보지만, 돈이 빠듯하다. 그래도 다음 주 생활비를 충분히 벌 수 있을까?
 		<<else>>
 			수확물을 줄까 생각한다. 모든 것을 고려해볼 때, 당신은 약간의
-			<<if $tempBasket[0] gt 0>> 버섯을 포기할 여유는 있다.
+			<<if $alexFarm.woodlandForage.basket.mushroom gt 0>> 버섯을 포기할 여유는 있다.
 			<<else>> 송로버섯을 포기할 여유는 있다.
 			<</if>>
 		<</if>>
@@ -625,21 +619,21 @@
 		<br><br>
 
        <<foodstufficon "mushroom">><<link [[수확물을 바친다 (?:??)|Farm Woodland Forage Reward Extreme]]>>
-           <<set $tempRewardType to "basket">>
+           <<set $alexFarm.woodlandForage.rewardType to "basket">>
        <</link>>
        <br>
 
 		<!-- The "body" and "nothing" rewards are disabled when bestiality is disabled and the pigs aren't monsters. -->
-		<<if beastSexEnabledForType("pig", $farm_work.pig.monster)>>
+		<<if beastSexEnabledForType("pig", $alexFarm.workday.pig.monster)>>
 			<<if hasSexStat("deviancy", 5)>>
 				<<animalicon "pig">><<link [[몸을 바친다 (?:??)|Farm Woodland Forage Reward Extreme]]>>
-					<<set $tempRewardType to "body">>
-				<</link>><<deviant5>>
+					<<set $alexFarm.woodlandForage.rewardType to "body">>
+				<</link>><<deviancyLabel 5>>
 			<</if>>
 			<br>
 
            <<foresticon>><<link [[거절한다 (?:??)|Farm Woodland Forage Reward Extreme]]>>
-               <<set $tempRewardType to "nothing">>
+               <<set $alexFarm.woodlandForage.rewardType to "nothing">>
            <</link>><<dangerousText>>
            <br>
        <</if>>
@@ -648,15 +642,15 @@
    <<pass 20>>
    <<tiredness 2>>
 
-   <<if $tempForageType is "fruit">> <<outfitChecks>>
-   <<else>> <<pigsOpinion>>
+   <<if $alexFarm.woodlandForage.type is "fruit">>
+		<<outfitChecks>>
    <</if>>
 
-	<<if $tempForageType is "fruit">>
+	<<if $alexFarm.woodlandForage.type is "fruit">>
 		당신은 바구니를 들고 나무들 사이를 지나며, 낮은 가지와 덤불에서 잘 익은 열매를 찾는다.
-	<<elseif $tempForageType is "fungi">>
+	<<elseif $alexFarm.woodlandForage.type is "fungi">>
 		당신은 바구니를 들고 삼림지로 들어가, 뿌리 주변과 쓰러진 통나무, 축축한 곳에서 버섯을 찾는다.
-		<<if not $tempExtreme>>
+		<<if not $alexFarm.woodlandForage.pigsLedPcDeep>>
 			<<farm_text_many pig>>【이가】 당신 앞에서 움직이며, 당신을 이곳저곳으로 이끈다.
 		<<else>>
 			<span class="red"><<farm_text_many pig>>【이가】 당신 앞에서 움직이며, 당신을 이곳저곳으로 이끈다.</span>
@@ -674,41 +668,41 @@
 
 		Basket holds Strawberries, Peaches, and Plums when Foraging for Fruit, or Mushrooms and Truffles when Foraging for Fungi.
 	-->
-	<<if $tempForageType is "fruit">>
+	<<if $alexFarm.woodlandForage.type is "fruit">>
 		<<set _target to random(0, 2)>>
 		<<switch _target>>
 			<<case 0>>
 				<!-- Strawberries -->
 				<<wearProp "strawberry basket">>
 				<span class="green">잘 익은 <<foodstufficon "strawberry">> 딸기를 약간 찾는다.</span>
-				<<if $farm.woodland gte 3>>
+				<<if $alexFarm.upgrades.woodland gte 3>>
 					<<tending_pick strawberry 20 50>>
 				<<else>>
 					<<tending_pick strawberry 10 25>>
 				<</if>>
-				<<set $tempBasket[0] += _tending_amount>>
+				<<set $alexFarm.woodlandForage.basket.strawberry += _tending_amount>>
 			<<case 1>>
 				<!-- Peaches -->
 				<<wearProp "peach basket">>
 				<span class="green">잘 익은 <<foodstufficon "peach">> 복숭아를 약간 찾는다.</span>
-				<<if $farm.woodland gte 3>>
+				<<if $alexFarm.upgrades.woodland gte 3>>
 					<<tending_pick peach 10 40>>
 				<<else>>
 					<<tending_pick peach 5 20>>
 				<</if>>
-				<<set $tempBasket[1] += _tending_amount>>
+				<<set $alexFarm.woodlandForage.basket.peach += _tending_amount>>
 			<<case 2>>
 				<!-- Plums -->
 				<<wearProp "plum basket">>
 				<span class="green">잘 익은 <<foodstufficon "plum">> 자두를 약간 찾는다.</span>
-				<<if $farm.woodland gte 3>>
+				<<if $alexFarm.upgrades.woodland gte 3>>
 					<<tending_pick plum 20 40>>
 				<<else>>
 					<<tending_pick plum 10 20>>
 				<</if>>
-				<<set $tempBasket[2] += _tending_amount>>
+				<<set $alexFarm.woodlandForage.basket.plum += _tending_amount>>
 		<</switch>>
-	<<elseif $tempForageType is "fungi">>
+	<<elseif $alexFarm.woodlandForage.type is "fungi">>
 		<!-- When foraging for fungi, there is a 2/3 chance to find Mushrooms, and a 1/3 chance to find Truffles -->
 		<<set _target to random(1, 3)>>
 		<!--
@@ -718,22 +712,22 @@
 			<!-- Mushrooms -->
 			<<wearProp "mushroom basket">>
 			<span class="green"><<foodstufficon "mushroom">> 버섯을 약간 찾는다.</span>
-			<<if $farm.woodland gte 3>>
+			<<if $alexFarm.upgrades.woodland gte 3>>
 				<<tending_pick mushroom 10 30>>
 			<<else>>
 				<<tending_pick mushroom 5 15>>
 			<</if>>
-			<<set $tempBasket[0] += _tending_amount>>
+			<<set $alexFarm.woodlandForage.basket.mushroom += _tending_amount>>
 		<<else>>
 			<!-- Truffles -->
 			<<wearProp "truffle basket">>
 			<span class="green"><<foodstufficon "truffle">> 송로버섯을 약간 찾는다.</span>
-			<<if $farm.woodland gte 3>>
+			<<if $alexFarm.upgrades.woodland gte 3>>
 				<<tending_pick truffle 10 30>>
 			<<else>>
 				<<tending_pick truffle 5 15>>
 			<</if>>
-			<<set $tempBasket[1] += _tending_amount>>
+			<<set $alexFarm.woodlandForage.basket.truffle += _tending_amount>>
 		<</if>>
 	<<else>>
 		오류 (Farm Woodland Forage): forageType이 올바르지 않습니다. 버그를 제보해 주십시오.
@@ -749,7 +743,7 @@
 
 		If the chosen target on the PC's body fails, or if the PC gets hit with an unlucky 1/4, the pig will simply tackle them and the skill checks will be harder.
 	-->
-   <<if ($tempForageType is "fruit" and dangerEvent()) or ($tempForageType is "fungi" and (_fullyNaked or dangerEvent(1.25)))>>
+   <<if ($alexFarm.woodlandForage.type is "fruit" and dangerEvent()) or ($alexFarm.woodlandForage.type is "fungi" and (_fullyNaked or dangerEvent(1.25)))>>
        <<set _checkResults to [
            $hairlength gte random(300, 500),
            not _topless,
@@ -781,9 +775,9 @@
 		<<integritycheck no_text>><<exposure>>
 		<br><br>
 
-		<<if $tempForageType is "fungi"
-			and (($farm.woodland is 2 and random(1, 2) is 2) or ($farm.woodland is 3 and random(1, 5) lte 4))
-			and beastSexEnabledForType("pig", $farm_work.pig.monster)>>
+		<<if $alexFarm.woodlandForage.type is "fungi"
+			and (($alexFarm.upgrades.woodland is 2 and random(1, 2) is 2) or ($alexFarm.upgrades.woodland is 3 and random(1, 5) lte 4))
+			and beastSexEnabledForType("pig", $alexFarm.workday.pig.monster)>>
 			<!--
 				The event will be initiated by the PC's hair or clothes catching on a branch. Upon triggering this event, a pig will try to molest them.
 
@@ -797,7 +791,7 @@
                    당신이 몸을 빼내고 있을 때,
                <</if>>
 
-               <<if $farm_work.pig.monster>>
+               <<if $alexFarm.workday.pig.monster>>
                    <<farm_text pig>>【이가】 당신의 <<hairDetails>>【을를】 움켜쥐고 억지로 바닥에 눕히려 한다.
                <<else>>
                    돼지 한 마리가 뒷다리로 서서 당신을 바닥으로 억지로 눕히려 한다.
@@ -805,22 +799,22 @@
                <br><br>
 
                <<link [[꾸짖는다|Farm Woodland Pigs Scold]]>>
-                   <<set $tempPosition to "standing">>
+                   <<set $alexFarm.woodlandForage.position to "standing">>
                <</link>><<tendingdifficulty 1 1000>>
                <br>
                <<link [[밀쳐낸다|Farm Woodland Pigs Shove]]>>
-                   <<set $tempPosition to "standing">>
+                   <<set $alexFarm.woodlandForage.position to "standing">>
                <</link>><<physiquedifficulty 1 12000>>
                <br>
                <<link [[견딘다|Farm Woodland Pigs Endure]]>><<farm_pigs -1>><<trauma 6>><<stress 6>>
-                   <<set $tempPosition to "standing">>
+                   <<set $alexFarm.woodlandForage.position to "standing">>
                <</link>><<lrespect>><<gtrauma>><<gstress>>
                <br>
                <<if hasSexStat("deviancy", 3)>>
                    <<link [[<<farm_him pig>>【을를】 손으로 도와준다|Farm Woodland Pigs Hand]]>>
                        <<set $sexstart to 1>>
-                       <<set $tempPosition to "standing">>
-                   <</link>><<deviant3>>
+                       <<set $alexFarm.woodlandForage.position to "standing">>
+                   <</link>><<deviancyLabel 3>>
                    <br>
                <</if>>
            <<else>>
@@ -837,19 +831,19 @@
 
                <!-- Exact position is "missionary". -->
                <<link [[꾸짖는다|Farm Woodland Pigs Scold]]>>
-                   <<set $tempPosition to "prone">>
+                   <<set $alexFarm.woodlandForage.position to "prone">>
                <</link>><<tendingdifficulty 1 1300>>
                <br>
                <<link [[<<farm_him pig>>【을를】 밀쳐낸다|Farm Woodland Pigs Shove]]>>
-                   <<set $tempPosition to "prone">>
+                   <<set $alexFarm.woodlandForage.position to "prone">>
                <</link>><<physiquedifficulty 1 16000>>
                <br>
                <!-- Enduring not possible because the PC is already prone. -->
                <<if hasSexStat("deviancy", 4)>>
                    <<link [[<<farm_him pig>>【을를】 손으로 도와준다|Farm Woodland Pigs Hand]]>>
                        <<set $sexstart to 1>>
-                       <<set $tempPosition to "prone">>
-                   <</link>><<deviant4>>
+                       <<set $alexFarm.woodlandForage.position to "prone">>
+                   <</link>><<deviancyLabel 4>>
                    <br>
                <</if>>
            <</if>>
@@ -913,7 +907,7 @@
 :: Farm Woodland Forage Reward Extreme
 <<effects>><<outfitChecks>><<speechresolve>>
 
-<<if $tempRewardType is "basket">>
+<<if $alexFarm.woodlandForage.rewardType is "basket">>
 	당신은 바구니를 내민다. <<farm_text_many pig>> 그것을 빤히 쳐다본다.
 	<br><br>
 
@@ -922,32 +916,32 @@
 	<<if _speechAttitudeResolved is "meek">>
 		"이거면 충분할지 모르겠어." 당신이 버섯을 건네며 말한다. "이크!" 하지만 <<farm_text pig>>【이가】 손에서 바구니를 쳐버린다.
 		<!-- Lillia transformation when? Plz I need -->
-		<<if $tempBasket[1] gt 0>>녀석들은 쏟아진 내용물을 뒤지며 당신의 송로버섯이 마음에 드는 눈치다.
+		<<if $alexFarm.woodlandForage.basket.truffle gt 0>>녀석들은 쏟아진 내용물을 뒤지며 당신의 송로버섯이 마음에 드는 눈치다.
 		<<else>>녀석들은 쏟아진 내용물을 뒤지다 버섯을 한 움크 집어 들고는 뒤로 물러났다.
 		<</if>>
 	<<elseif _speechAttitudeResolved is "shy">>
 		당신은 바구니를 가슴 쪽으로 끌어당긴다. "너-너희도 좀 먹어도 돼." 바구니를 내려놓으려 웅크리지만, <<farm_text pig>>【이가】 바구니를 당신 손에서 쳐서 떨어뜨린다.
-		<<if $tempBasket[1] gt 0>>녀석들이 쏟아진 것들을 코로 뒤지더니 송로버섯부터 골라낸다.
+		<<if $alexFarm.woodlandForage.basket.truffle gt 0>>녀석들이 쏟아진 것들을 코로 뒤지더니 송로버섯부터 골라낸다.
 		<<else>>녀석들이 쏟아진 것들 주위로 몰려들어 가장 큰 버섯부터 챙긴다.
 		<</if>>
 	<<elseif _speechAttitudeResolved is "docile">>
 		"좋아. 이건 너희 거야." 당신이 말한다. 무릎을 꿇고 바구니를 풀밭에 쏟는다.
-		<<if $tempBasket[1] gt 0>>녀석들은 송로버섯 쪽으로 먼저 몰려들고 나서 나머지를 먹어 치운다.
+		<<if $alexFarm.woodlandForage.basket.truffle gt 0>>녀석들은 송로버섯 쪽으로 먼저 몰려들고 나서 나머지를 먹어 치운다.
 		<<else>>녀석들이 고개를 숙이고 버섯 더미를 먹어 치우기 시작한다.
 		<</if>>
 	<<elseif (_speechAttitudeResolved is "polite" or _speechAttitudeResolved is "flamboyant")>>
 		"날 도와줬으니 이걸 나눠 먹어." 당신이 말한다. 수확물을 풀밭에 펼쳐 놓는다.
-		<<if $tempBasket[1] gt 0>>몇 마리는 곧장 송로버섯으로 달려들고 나머지는 버섯을 골라 먹는다.
+		<<if $alexFarm.woodlandForage.basket.truffle gt 0>>몇 마리는 곧장 송로버섯으로 달려들고 나머지는 버섯을 골라 먹는다.
 		<<else>>녀석들이 수확물 주위로 모여들어 더미에서 버섯을 하나씩 가져간다.
 		<</if>>
 	<<elseif (_speechAttitudeResolved is "bratty" or _speechAttitudeResolved is "cruel")>>
 		당신이 녀석들을 노려보자, 녀석들도 당신을 노려본다. 결국 당신은 푹 주저앉는다. "아, 진짜. 알았어." 당신이 바구니를 풀밭에 털어버린다.
-		<<if $tempBasket[1] gt 0>>녀석들이 수확물을 골라내기 시작하더니, 당신의 송로버섯이 마음에 드는 눈치다.
+		<<if $alexFarm.woodlandForage.basket.truffle gt 0>>녀석들이 수확물을 골라내기 시작하더니, 당신의 송로버섯이 마음에 드는 눈치다.
 		<<else>>녀석들이 마음에 드는 것을 골라내며 당신의 버섯을 하나씩 가져간다.
 		<</if>>
 	<<else>>
 		"이거면 돼?" 당신이 묻는다. 그러고는 녀석들 앞에 수확물을 쏟아붓는다.
-		<<if $tempBasket[1] gt 0>>녀석들이 곰곰이 생각하더니, 흩어진 것들을 집어먹기 시작한다. 송로버섯이 마음에 든 모양이다.
+		<<if $alexFarm.woodlandForage.basket.truffle gt 0>>녀석들이 곰곰이 생각하더니, 흩어진 것들을 집어먹기 시작한다. 송로버섯이 마음에 든 모양이다.
 		<<else>>녀석들이 곰곰이 생각하더니, 흩어진 것들을 집어먹기 시작한다. 가장 큰 버섯들이 먼저 사라진다.
 		<</if>>
 	<</if>>
@@ -957,15 +951,15 @@
 	<<for $_i = 0; $_i < 5; $_i++>>
 		<<set _amountTaken to random(20, 40)>>
 		<!-- Take from truffles if they exist -->
-		<<if $tempBasket[1] gt 0 and $tempBasket[1] gte _amountTaken>>
-			<<set $tempBasket[1] -= _amountTaken>>
+		<<if $alexFarm.woodlandForage.basket.truffle gt 0 and $alexFarm.woodlandForage.basket.truffle gte _amountTaken>>
+			<<set $alexFarm.woodlandForage.basket.truffle -= _amountTaken>>
 			<<set $foodstuff["truffle"].amount -= _amountTaken>>
 			<<set _amountTaken to 0>>
 		<!-- Empty the truffles if there aren't enough -->
-		<<elseif $tempBasket[1] gt 0 and $tempBasket[1] lt _amountTaken>>
-			<<set _amountTaken to _amountTaken - $tempBasket[1]>>
-			<<set $foodstuff["truffle"].amount -= $tempBasket[1]>>
-			<<set $tempBasket[1] to 0>>
+		<<elseif $alexFarm.woodlandForage.basket.truffle gt 0 and $alexFarm.woodlandForage.basket.truffle lt _amountTaken>>
+			<<set _amountTaken to _amountTaken - $alexFarm.woodlandForage.basket.truffle>>
+			<<set $foodstuff["truffle"].amount -= $alexFarm.woodlandForage.basket.truffle>>
+			<<set $alexFarm.woodlandForage.basket.truffle to 0>>
 		<</if>>
 
 		<!--
@@ -973,14 +967,14 @@
 
 			Can use an "if" statement instead of an "elseif" here because the pig will either be fully satisfied by the truffles (0), or the truffles will run out and cause the pig to look for mushrooms instead (> 0)
 		-->
-		<<if $tempBasket[0] gt 0 and $tempBasket[0] gte _amountTaken>>
-			<<set $tempBasket[0] -= _amountTaken>>
+		<<if $alexFarm.woodlandForage.basket.mushroom gt 0 and $alexFarm.woodlandForage.basket.mushroom gte _amountTaken>>
+			<<set $alexFarm.woodlandForage.basket.mushroom -= _amountTaken>>
 			<<set $foodstuff["mushroom"].amount -= _amountTaken>>
 			<<set _amountTaken to 0>>
-		<<elseif $tempBasket[0] gt 0 and $tempBasket[0] lt _amountTaken>>
-			<<set _amountTaken to _amountTaken - $tempBasket[0]>>
-			<<set $foodstuff["mushroom"].amount -= $tempBasket[0]>>
-			<<set $tempBasket[0] to 0>>
+		<<elseif $alexFarm.woodlandForage.basket.mushroom gt 0 and $alexFarm.woodlandForage.basket.mushroom lt _amountTaken>>
+			<<set _amountTaken to _amountTaken - $alexFarm.woodlandForage.basket.mushroom>>
+			<<set $foodstuff["mushroom"].amount -= $alexFarm.woodlandForage.basket.mushroom>>
+			<<set $alexFarm.woodlandForage.basket.mushroom to 0>>
 		<</if>>
 
 		<!-- Check if the pig was fully satisfied. -->
@@ -997,24 +991,24 @@
 
 		The pigs will take 30-40 minutes to return to the farm from where they took the player.
 	-->
-	<<if _pigsUnsatisfied lte 0 or not beastSexEnabledForType("pig", $farm_work.pig.monster)>>
+	<<if _pigsUnsatisfied lte 0 or not beastSexEnabledForType("pig", $alexFarm.workday.pig.monster)>>
 		<<set _passTime to random(30, 40)>>
 		<<pass _passTime>>
 
 		<<if _pigsUnsatisfied lte 0>>
 			<<pass 10>>
 			마지막 먹이까지 다 먹고 나자, <<farm_text_many pig>>【이가】 땅바닥에 느긋하게 드러눕는다.
-			<<if beastSexEnabledForType("pig", $farm_work.pig.monster)>>
+			<<if beastSexEnabledForType("pig", $alexFarm.workday.pig.monster)>>
 				<<ggrespect>><<farm_pigs 4>>
 			<<else>>
 				<<grespect>><<farm_pigs 1>>
 			<</if>>
 			<br><br>
 
-			<<if $tempBasket[0] + $tempBasket[1] gt 0>>
+			<<if $alexFarm.woodlandForage.basket.mushroom + $alexFarm.woodlandForage.basket.truffle gt 0>>
 				<<set _uniqueItems to 0>>
-				<<for $_j = 0; $_j < 2; $_j++>>
-					<<if $tempBasket[$_j] gt 0>>
+				<<for _item, _amount range $alexFarm.woodlandForage.basket>>
+					<<if _amount gt 0>>
 						<<set _uniqueItems += 1>>
 					<</if>>
 				<</for>>
@@ -1022,30 +1016,30 @@
 				당신은 바구니를 집어 들고 녀석들이 풀밭에 흩어 놓은 것들을 모은다. 아직
 				<span class="green">
 					<<if _uniqueItems is 1>>
-						<<for $_j = 0; $_j < 2; $_j++>>
-							<<if $tempBasket[$_j] gt 0>>
-								<<foodstuffReport _basketTypes[$_j] $tempBasket[$_j] _basketTypes[$_j]>>【을를】 찾을 수 있다.
+						<<for _item, _amount range $alexFarm.woodlandForage.basket>>
+							<<if _amount gt 0>>
+								<<foodstuffReport _item _amount _item>>【을를】 찾을 수 있다.
 							<</if>>
 						<</for>>
 					<<else>>
-						<<foodstuffReport "mushroom" $tempBasket[0] "mushroom">>, 그리고 <<foodstuffReport "truffle" $tempBasket[1] "truffle">>【을를】 찾을 수 있다.
+						<<foodstuffReport "mushroom" $alexFarm.woodlandForage.basket.mushroom "mushroom">>, 그리고 <<foodstuffReport "truffle" $alexFarm.woodlandForage.basket.truffle "truffle">>【을를】 찾을 수 있다.
 					<</if>>
 				</span>
 			<</if>>
 			<br><br>
 
 			돌아가는 길을 모르기 때문에, 당신은 녀석들이 일어날 때까지 기다린다. 그동안 몇몇 <<farm_text_many pig>> 당신에게 다가와 식사의 보답으로 핥아주거나 코로 부벼댄다.
-			<<if beastSexEnabledForType("pig", $farm_work.pig.monster)>>
+			<<if beastSexEnabledForType("pig", $alexFarm.workday.pig.monster)>>
 				그들 중 일부는 여전히 음욕 어린 눈으로 당신을 바라보지만, 나머지는 일종의 원형을 만들어 그들이 접근하지 못하도록 막아준다.
 			<</if>>
 			<br><br>
 
-		<span class="red">돼지들이 더는 당신에게 몰려들지 않는다. 더 달라고 하는 녀석도 없다.</span><<stress 6>><<gstress>>
-		<br><br>
+			<span class="red">돼지들이 더는 당신에게 몰려들지 않는다. 더 달라고 하는 녀석도 없다.</span><<stress 6>><<gstress>>
+			<br><br>
 
 			<<farm_gen pig>>
 
-			<<if $farm_work.pig.monster>>
+			<<if $alexFarm.workday.pig.monster>>
 				"먹이 고맙다." <<farm_text pig>>【이가】 말한다. "이제 돌아간다." 당신은 녀석들을 따라간다.
 			<<else>>
 				결국 녀석들이 일어나 어디론가 엉금엉금 걸어가기 시작한다. 당신은 녀석들을 따라간다.
@@ -1125,7 +1119,7 @@
 
 			<<farm_gen pig>>
 
-			<<if $farm_work.pig.monster>>
+			<<if $alexFarm.workday.pig.monster>>
 				"거칠게 굴지 마." <<farm_text_many pig>> 중 하나가 말한다. "맛있는 걸 줬으니까."
 			<<else>>
 				나머지 녀석들은 그들을 힐끗 바라보더니 다시 빈둥거리기 시작한다.
@@ -1143,7 +1137,7 @@
 
 			<<farm_gen pig>>
 
-			<<if $farm_work.pig.monster>>
+			<<if $alexFarm.workday.pig.monster>>
 				"충분치 않아." <<farm_text pig>>【이가】 말한다. "하지만 뭐. 배고픔은 덜해졌어."
 			<<else>>
 				나머지 녀석들은 그들을 힐끗거리며 당신의 반응을 살폈다.
@@ -1159,7 +1153,7 @@
 
 			<<farm_gen pig>>
 
-			<<if $farm_work.pig.monster>>
+			<<if $alexFarm.workday.pig.monster>>
 				"너무 적게 줬어." <<farm_text pig>>【이가】 말한다. "아주 조금. 아직 배고파. 네가 만족시켜 줘."
 			<<else>>
 				녀석들이 여전히 배고파한다는 것을 알 수 있다. 녀석들은 욕정 어린 눈으로 당신을 바라본다.
@@ -1175,11 +1169,11 @@
 				<<set $sexstart to 1>>
 				<<beastNEWinit _pigsUnsatisfied pig>>
 
-				<<set $tempRewardHelpful to false>>
-				<<set $tempTrueConsensual to false>>
-				<<set $tempResponse to "submissive">>
-				<<set $tempLocation to "woodland">>
-			<</link>><<deviant5>>
+				<<set $alexFarm.woodlandForage.rewardedHelpfulPig to false>>
+				<<set $alexFarm.woodlandForage.pcCanStopSex to false>>
+				<<set $alexFarm.woodlandForage.response to "submissive">>
+				<<set $alexFarm.woodlandForage.location to "woodland">>
+			<</link>><<deviancyLabel 5>>
 			<br>
 		<</if>>
 
@@ -1187,20 +1181,20 @@
 			<<set $molestationstart to 1>>
 			<<beastNEWinit _pigsUnsatisfied pig>>
 
-			<<set $tempRewardHelpful to false>>
-			<<set $tempTrueConsensual to false>>
-			<<set $tempResponse to "defiant">>
-			<<set $tempLocation to "woodland">>
+			<<set $alexFarm.woodlandForage.rewardedHelpfulPig to false>>
+			<<set $alexFarm.woodlandForage.pcCanStopSex to false>>
+			<<set $alexFarm.woodlandForage.response to "defiant">>
+			<<set $alexFarm.woodlandForage.location to "woodland">>
 		<</link>>
 		<br>
 	<</if>>
 
-<<elseif $tempRewardType is "body">>
+<<elseif $alexFarm.woodlandForage.rewardType is "body">>
 	<!--
 		The PC will satisfy a pig with their body (+1 Pig's Respect). If the PC has good Science and Tending, they will recognise and reward a pig that was particularly helpful (+1 Pig's Respect).
 	-->
 	<<beastNEWinit 4 pig>>
-	<<set $farm_work.pig.gender to $NPCList[0].gender>>
+	<<set $alexFarm.workday.pig.gender to $NPCList[0].gender>>
 	
 	당신은 앞에 모인 <<farm_text_many pig>> 사이를 둘러보며, 누구에게 몸을 바칠지 골랐다.
 	<br><br>
@@ -1217,17 +1211,17 @@
 		<br><br>
 
 		당신은 바구니를 닫고 그에 기대어 누우며, <<farm_him pig>>【을를】 당신 쪽으로 끌어당긴다. <<farm_he pig>>【이가】 허리에 닿자, 당신은 다리로 <<farm_him pig>>【을를】 그곳에 고정한다.
-		<<if $farm_work.pig.monster>> "보상?" <<farm_he pig>>【이가】 묻는다.
+		<<if $alexFarm.workday.pig.monster>> "보상?" <<farm_he pig>>【이가】 묻는다.
 		<<else>> 녀석은 당신의 의도를 확신하지 못한 채 망설인다.
 		<</if>>
-		<<deviancy5>>
+		<<deviancyMessage 5>>
 
 		당신은 나머지 <<farm_text_many pig>> 향해 말을 건넸다.
 		<br><br>
 
 		<<if _speechAttitudeResolved is "meek">>
 			"저기, 저기요!" 당신이 말한다.
-			<<if $farm_work.pig.gender is "m">>
+			<<if $alexFarm.workday.pig.gender is "m">>
 				"<<farm_text pig>> 아저씨가 오늘 저를 엄청 도와줬거든요,
 			<<else>>
 				"<<farm_text pig>> 아줌마가 오늘 저를 엄청 도와줬거든요,
@@ -1241,14 +1235,14 @@
 			"오늘 도와줘서 고마워." 당신이 무리에게 말한다. "이 녀석이 특히 잘했으니 <<farm_he pig>>【이가】 보상을 받아. 다음에 너희도 그렇게 하면 기억해 둘게." 당신은 <<farm_him pig>>【을를】 가까이 끌어당긴다.
 		<<elseif (_speechAttitudeResolved is "bratty" or _speechAttitudeResolved is "cruel")>>
 			"야!" 당신이 말한다.
-			<<if $farm_work.pig.gender is "m">>
+			<<if $alexFarm.workday.pig.gender is "m">>
 				"여기 <<farm_text pig>> 아저씨가 오늘 엄청 도움이 됐어, 그래서 이 녀석이 큰 보상을 받게 될 거야. 바로 나지! 숲에서 다들 나를 쳐다보고 있던 거 다 아니까, 동참하고 싶다면 여기 <<farm_text pig>> 아저씨한테 팁이라도 물어보라고." 당신이 <<farm_him pig>>【을를】 위로 끌어올린다.
 			<<else>>
 				"여기 <<farm_text pig>> 아줌마가 오늘 엄청 도움이 됐어, 그래서 이 녀석이 큰 보상을 받게 될 거야. 바로 나지! 숲에서 다들 나를 쳐다보고 있던 거 다 아니까, 동참하고 싶다면 여기 <<farm_text pig>> 아줌마한테 팁이라도 물어보라고." 당신이 <<farm_him pig>>【을를】 위로 끌어올린다.
 			<</if>>
 		<<else>>
 			"야!" 당신이 말한다.
-			<<if $farm_work.pig.gender is "m">>
+			<<if $alexFarm.workday.pig.gender is "m">>
 				"<<farm_text pig>> 아저씨가 오늘 아주 유용했어,
 			<<else>>
 				"<<farm_text pig>> 아줌마가 오늘 아주 유용했어,
@@ -1263,11 +1257,11 @@
 		<<link [[다음|Farm Woodland Pigs Reward]]>>
 			<<set $sexstart to 1>>
 
-			<<set $tempRewardHelpful to true>>
-			<<set $tempGenderHelpful to $farm_work.pig.gender>>
-			<<set $tempTrueConsensual to false>>
-			<<set $tempResponse to "submissive">>
-			<<set $tempLocation to "woodland">>
+			<<set $alexFarm.woodlandForage.rewardedHelpfulPig to true>>
+			<<set $alexFarm.woodlandForage.helpfulPigGender to $alexFarm.workday.pig.gender>>
+			<<set $alexFarm.woodlandForage.pcCanStopSex to false>>
+			<<set $alexFarm.woodlandForage.response to "submissive">>
+			<<set $alexFarm.woodlandForage.location to "woodland">>
 		<</link>>
 		<br>
 	<<else>>
@@ -1275,10 +1269,10 @@
 		<br><br>
 
 		당신은 바구니를 닫고 그에 기대어 누우며, <<farm_him pig>>【을를】 당신 쪽으로 끌어당긴다. <<farm_he pig>>【이가】 허리에 닿자, 당신은 다리로 <<farm_him pig>>【을를】 그곳에 고정한다.
-		<<if $farm_work.pig.monster>> "나한테?" <<farm_he pig>>【이가】 묻는다.
+		<<if $alexFarm.workday.pig.monster>> "나한테?" <<farm_he pig>>【이가】 묻는다.
 		<<else>> 녀석은 당신의 몸에 밀착해오며 의도를 가늠하지 못한다.
 		<</if>>
-		<<deviancy5>>
+		<<deviancyMessage 5>>
 
 		당신은 나머지 <<farm_text_many pig>> 향해 말을 건넸다.
 		<br><br>
@@ -1294,14 +1288,14 @@
 			"오늘 도와줘서 고마워." 당신이 녀석들에게 말한다. "이번 보상은 이 녀석 거야. 차례를 받고 싶으면 다음에 더 많이 도와줘." 당신은 <<farm_him pig>>【을를】 끌어당긴다.
 		<<elseif (_speechAttitudeResolved is "bratty" or _speechAttitudeResolved is "cruel")>>
 			"야!" 당신이 말한다. "너희들 오늘 다들 꽤 도움이 됐어.
-			<<if $farm_work.pig.gender is "m">>
+			<<if $alexFarm.workday.pig.gender is "m">>
 				그 고마움의 표시로, 여기 <<farm_text pig>> 아저씨가 내 감사의 선물을 보여주게 할 거야. 숲에서 너희가 다들 나를 군침 흘리며 보던 거 다 아니까, 동참하고 싶으면 지금처럼 계속 잘하라고!" 당신이 <<farm_him pig>>【을를】 위로 끌어올린다.
 			<<else>>
 				그 고마움의 표시로, 여기 <<farm_text pig>> 아줌마가 내 감사의 선물을 보여주게 할 거야. 숲에서 너희가 다들 나를 군침 흘리며 보던 거 다 아니까, 동참하고 싶으면 지금처럼 계속 잘하라고!" 당신이 <<farm_him pig>>【을를】 위로 끌어올린다.
 			<</if>>
 		<<else>>
 			"야!" 당신이 말한다. "너희들 오늘 꽤 도움이 됐고, 너희도 다들 보상을 원한다는 거 알아.
-			<<if $farm_work.pig.gender is "m">>
+			<<if $alexFarm.workday.pig.gender is "m">>
 				고마움의 의미로, <<farm_text pig>> 아저씨와 내가 쇼를 보여줄 거야.
 			<<else>>
 				고마움의 의미로, <<farm_text pig>> 아줌마와 내가 쇼를 보여줄 거야.
@@ -1316,10 +1310,10 @@
 		<<link [[다음|Farm Woodland Pigs Reward]]>>
 			<<set $sexstart to 1>>
 
-			<<set $tempRewardHelpful to false>>
-			<<set $tempTrueConsensual to false>>
-			<<set $tempResponse to "submissive">>
-			<<set $tempLocation to "woodland">>
+			<<set $alexFarm.woodlandForage.rewardedHelpfulPig to false>>
+			<<set $alexFarm.woodlandForage.pcCanStopSex to false>>
+			<<set $alexFarm.woodlandForage.response to "submissive">>
+			<<set $alexFarm.woodlandForage.location to "woodland">>
 		<</link>>
 	<</if>>
 <<else>>
@@ -1340,7 +1334,7 @@
 	<</if>>
 	<br><br>
 
-	<<if $farm_work.pig.monster>> 다른 <<farm_text pig>>【이가】 대답한다. "멍청한 인간, 네 허락 안 구해. 우리가 가져간다. 네가 만족시켜."
+	<<if $alexFarm.workday.pig.monster>> 다른 <<farm_text pig>>【이가】 대답한다. "멍청한 인간, 네 허락 안 구해. 우리가 가져간다. 네가 만족시켜."
 	<<else>> 당신이 거절하자 돼지 몇 마리가 콧김을 내뿜으며 다가선다.
 	<</if>>
 	녀석들이 아랑곳하지 않고 다가온다. 당신은 숲 깊은 곳에 있다. 도망칠 곳은 없다.
@@ -1351,10 +1345,10 @@
 		<<set $molestationstart to 1>>
 		<<beastNEWinit 5 pig>>
 
-		<<set $tempRewardHelpful to false>>
-		<<set $tempTrueConsensual to false>>
-		<<set $tempResponse to "defiant">>
-		<<set $tempLocation to "woodland">>
+		<<set $alexFarm.woodlandForage.rewardedHelpfulPig to false>>
+		<<set $alexFarm.woodlandForage.pcCanStopSex to false>>
+		<<set $alexFarm.woodlandForage.response to "defiant">>
+		<<set $alexFarm.woodlandForage.location to "woodland">>
 	<</link>>
 	<br>
 <</if>>
@@ -1406,11 +1400,11 @@
 	The in-game name of "carrot" is "wild_carrot".
 	Quantities for "body" will be 2 at low Respect (<= -5), and 1 at normal respect (>5). "nothing" will be 0.
 -->
-<<if $tempRewardType is "potato" or $tempRewardType is "carrot" or $tempRewardType is "apple">>
-	<<if $tempRewardType is "carrot">>
+<<if $alexFarm.woodlandForage.rewardType is "potato" or $alexFarm.woodlandForage.rewardType is "carrot" or $alexFarm.woodlandForage.rewardType is "apple">>
+	<<if $alexFarm.woodlandForage.rewardType is "carrot">>
 		<<set _rewardIcon to "wild_carrot">>
 	<<else>>
-		<<set _rewardIcon to $tempRewardType>>
+		<<set _rewardIcon to $alexFarm.woodlandForage.rewardType>>
 	<</if>>
 
 	<<if _speechAttitudeResolved is "meek">>
@@ -1427,12 +1421,12 @@
 		"<<= setup.foodstuff[_rewardIcon].name>> 좀 줄까?" 당신이 묻는다.
 	<</if>>
 
-	<<if $farm_work.pig.monster>>
+	<<if $alexFarm.workday.pig.monster>>
 		"밥?" "보상?" "<<= setup.foodstuff[_rewardIcon].name>>?" "밥?" "<<pShe stranger>>【이가】 준대?" "보상?"
 	<<else>>
 		녀석들이 서로 꿀꿀거린다.
 	<</if>>
-	<<switch $tempRewardType>>
+	<<switch $alexFarm.woodlandForage.rewardType>>
 		<<case "potato">>
 			"감자"라는 말에 몇 마리가 농장 쪽으로 몸을 돌려 터덜터덜 돌아가기 시작한다.
 		<<case "carrot">>
@@ -1444,12 +1438,12 @@
 
 	숲을 나와, 당신은 창고로 향한다.
 
-	<<switch $tempRewardType>>
+	<<switch $alexFarm.woodlandForage.rewardType>>
 		<<case "potato">>
 			<<pass 20>>
 
 			당신은 바구니에 감자를 가득 담아 우리로 나른다. <<farm_text_many pig>>【이가】 당신이 다음 바구니를 가져오기도 전에 한 바구니를 다 먹어 치우는 바람에 여러 번 오가야 한다. 마지막 바구니쯤 되자 녀석들은 옆으로 드러눕는다.
-			<<set $farm_work.pigs_fed += 1>><<physique 2>>
+			<<set $alexFarm.workday.pigsFed += 1>><<physique 2>>
 			<br><br>
 
 			<span class="green">녀석들이 배불리 먹은 것 같다.</span><<ggrespect>><<farm_pigs 3>>
@@ -1498,7 +1492,7 @@
 	<br><br>
 
 	결국 당신이 녀석들에게 먹인 총량은
-	<span class="green"><<foodstufficon _rewardIcon>> $tempRewardQuantity개의 <<= setup.foodstuff[_rewardIcon].name>></span>이다.
+	<span class="green"><<foodstufficon _rewardIcon>> $alexFarm.woodlandForage.rewardQuantity개의 <<= setup.foodstuff[_rewardIcon].name>></span>이다.
 	<br><br>
 
 	<<link [[다음|Farm Work]]>>
@@ -1506,21 +1500,21 @@
 	<</link>>
 	<br>
 
-<<elseif $tempRewardType is "body">>
+<<elseif $alexFarm.woodlandForage.rewardType is "body">>
 	<!-- Should not be possible to reach this branch without bestiality being enabled or the farm pigs being monsters. -->
 	<!--
 		The PC will satisfy a pig with their body (+1 Pig's Respect). If the PC has good Science and Tending, they will recognise and reward a pig that was particularly helpful (+1 Pig's Respect).
 	-->
-	<<if $farm.beasts.pigs gte 5>>
+	<<if $alexFarm.animalRespect.pigs gte 5>>
 		<<set _pigsUnsatisfied to 1>>
-	<<elseif $farm.beasts.pigs gte -5>>
+	<<elseif $alexFarm.animalRespect.pigs gte -5>>
 		<<set _pigsUnsatisfied to 2>>
 	<<else>>
 		<<set _pigsUnsatisfied to 3>>
 	<</if>>
 
 	<<beastNEWinit _pigsUnsatisfied pig>>
-	<<set $farm_work.pig.gender to $NPCList[0].gender>>
+	<<set $alexFarm.workday.pig.gender to $NPCList[0].gender>>
 
 	당신은 앞에 모인 <<farm_text_many pig>> 사이를 둘러보며, 누구에게 보상을 줄지 골랐다.
 	<br><br>
@@ -1536,15 +1530,15 @@
 		<br><br>
 
 		당신은 바구니를 닫고 그에 기대어 누우며, <<farm_him pig>>【을를】 당신 쪽으로 끌어당긴다. <<farm_he pig>>【이가】 허리에 닿자, 당신은 다리로 <<farm_him pig>>【을를】 그곳에 고정한다.
-		<<if $farm_work.pig.monster>>"보상?" <<farm_he pig>>【이가】 묻는다.<<else>>녀석은 당신의 의도를 확신하지 못한 채 망설인다.<</if>>
-		<<deviancy5>>
+		<<if $alexFarm.workday.pig.monster>>"보상?" <<farm_he pig>>【이가】 묻는다.<<else>>녀석은 당신의 의도를 확신하지 못한 채 망설인다.<</if>>
+		<<deviancyMessage 5>>
 
 		당신은 나머지 <<farm_text_many pig>> 향해 말을 건넸다.
 		<br><br>
 
 		<<if _speechAttitudeResolved is "meek">>
 			"저기, 안녕!" 당신이 말한다.
-			<<if $farm_work.pig.gender is "m">>
+			<<if $alexFarm.workday.pig.gender is "m">>
 				"<<farm_text pig>> 아저씨가 오늘 저를 엄청 도와줬거든요,
 			<<else>>
 				"<<farm_text pig>> 아줌마가 오늘 저를 엄청 도와줬거든요,
@@ -1558,14 +1552,14 @@
 			"다들 도왔지만 이 녀석이 제일 많이 했어." 당신이 말한다. "그래서 오늘은 <<farm_he pig>>【이가】 보상을 받아. 계속 이렇게 하면 다음엔 나머지도 기억해 줄게." 당신은 <<farm_him pig>>【을를】 가까이 이끈다.
 		<<elseif (_speechAttitudeResolved is "bratty" or _speechAttitudeResolved is "cruel")>>
 			"이봐!" 당신이 외친다.
-			<<if $farm_work.pig.gender is "m">>
+			<<if $alexFarm.workday.pig.gender is "m">>
 				"여기 <<farm_text pig>> 아저씨가 오늘 엄청 도움이 됐어, 그래서 이 녀석이 큰 보상을 받게 될 거야. 바로 나지! 숲에서 다들 나를 쳐다보고 있던 거 다 아니까, 동참하고 싶다면 여기 <<farm_text pig>> 아저씨한테 팁이라도 물어보라고." 당신이 <<farm_him pig>>【을를】 위로 끌어올린다.
 			<<else>>
 				"여기 <<farm_text pig>> 아줌마가 오늘 엄청 도움이 됐어, 그래서 이 녀석이 큰 보상을 받게 될 거야. 바로 나지! 숲에서 다들 나를 쳐다보고 있던 거 다 아니까, 동참하고 싶다면 여기 <<farm_text pig>> 아줌마한테 팁이라도 물어보라고." 당신이 <<farm_him pig>>【을를】 위로 끌어올린다.
 			<</if>>
 		<<else>>
 			"이봐!" 당신이 외친다.
-			<<if $farm_work.pig.gender is "m">>
+			<<if $alexFarm.workday.pig.gender is "m">>
 				"<<farm_text pig>> 아저씨가 오늘 아주 유용했어,
 			<<else>>
 				"<<farm_text pig>> 아줌마가 오늘 아주 유용했어,
@@ -1581,11 +1575,11 @@
 		<<link [[다음|Farm Woodland Pigs Reward]]>>
 			<<set $sexstart to 1>>
 
-			<<set $tempRewardHelpful to true>>
-			<<set $tempGenderHelpful to $farm_work.pig.gender>>
-			<<set $tempTrueConsensual to true>>
-			<<set $tempResponse to "submissive">>
-			<<set $tempLocation to "treeline">>
+			<<set $alexFarm.woodlandForage.rewardedHelpfulPig to true>>
+			<<set $alexFarm.woodlandForage.helpfulPigGender to $alexFarm.workday.pig.gender>>
+			<<set $alexFarm.woodlandForage.pcCanStopSex to true>>
+			<<set $alexFarm.woodlandForage.response to "submissive">>
+			<<set $alexFarm.woodlandForage.location to "treeline">>
 		<</link>>
 		<br>
 	<<else>>
@@ -1594,8 +1588,8 @@
 
 		바구니를 닫고 그 위에 기대앉으며 <<farm_him pig>>【을를】 당신 쪽으로 이끈다. <<farm_he pig>>【이가】 기어와
 		허리께까지 올라오자, 다리로 <<farm_him pig>>【을를】 꼭 붙든다.
-		<<if $farm_work.pig.monster>>"나 주는 거야?" <<farm_he pig>>【이가】 묻는다.<<else>>녀석은 당신의 의도를 알지 못한 채 몸을 바짝 붙인다.<</if>>
-		<<deviancy5>>
+		<<if $alexFarm.workday.pig.monster>>"나 주는 거야?" <<farm_he pig>>【이가】 묻는다.<<else>>녀석은 당신의 의도를 알지 못한 채 몸을 바짝 붙인다.<</if>>
+		<<deviancyMessage 5>>
 
 		당신은 나머지 <<farm_text_many pig>> 향해 말을 건넸다.
 		<br><br>
@@ -1611,7 +1605,7 @@
 			"도와줘서 고마워." 당신이 녀석들에게 말한다. "오늘은 이 녀석으로 골랐어. 다음에 보상을 받고 싶으면 네가 뭘 할 수 있는지 보여줘." 당신은 <<farm_him pig>>【을를】 가까이 끌어당긴다.
 		<<elseif (_speechAttitudeResolved is "bratty" or _speechAttitudeResolved is "cruel")>>
 			"야!" 당신이 말한다. "너희들 오늘 다들 꽤 도움이 됐어.
-			<<if $farm_work.pig.gender is "m">>
+			<<if $alexFarm.workday.pig.gender is "m">>
 				고마움의 표시로, 여기 계신 <<farm_text pig>> 씨가 내 보답 선물을 너희에게 보여줄 거야. 숲에서 다들 나를 쳐다보는 거
 				다 봤으니까, 끼어들고 싶다면 앞으로도 열심히 일하는 게 좋을 거야!" 당신은 <<farm_him pig>>【을를】 자기 몸 위로 끌어당긴다.
 			<<else>>
@@ -1620,7 +1614,7 @@
 			<</if>>
 		<<else>>
 			"야!" 당신이 말한다. "너희들 오늘 꽤 도움이 됐고, 너희도 다들 보상을 원한다는 거 알아.
-			<<if $farm_work.pig.gender is "m">>
+			<<if $alexFarm.workday.pig.gender is "m">>
 				고마움의 의미로, <<farm_text pig>> 아저씨와 내가 쇼를 보여줄 거야.
 			<<else>>
 				고마움의 의미로, <<farm_text pig>> 아줌마와 내가 쇼를 보여줄 거야.
@@ -1634,15 +1628,15 @@
 		<<link [[다음|Farm Woodland Pigs Reward]]>>
 			<<set $sexstart to 1>>
 
-			<<set $tempRewardHelpful to false>>
-			<<set $tempTrueConsensual to false>>
-			<<set $tempResponse to "submissive">>
-			<<set $tempLocation to "treeline">>
+			<<set $alexFarm.woodlandForage.rewardedHelpfulPig to false>>
+			<<set $alexFarm.woodlandForage.pcCanStopSex to false>>
+			<<set $alexFarm.woodlandForage.response to "submissive">>
+			<<set $alexFarm.woodlandForage.location to "treeline">>
 		<</link>>
 	<</if>>
 <<else>>
 	<<farm_pigs -3>>
-	<<if $farm.beasts.pigs gte -5 or not beastSexEnabledForType("pig", $farm_work.pig.monster)>>
+	<<if $alexFarm.animalRespect.pigs gte -5 or not beastSexEnabledForType("pig", $alexFarm.workday.pig.monster)>>
 		녀석들이 당신을 빤히 보더니, 콧방귀를 뀌고는 툭툭 털며 가버린다.
 		<br><br>
 
@@ -1652,14 +1646,14 @@
 		<br>
 	<<else>>
 		<<beastNEWinit 1 pig>>
-		<<set $farm_work.pig.gender to $NPCList[0].gender>>
+		<<set $alexFarm.workday.pig.gender to $NPCList[0].gender>>
 
 		녀석들이 당신을 빤히 보더니, 콧방귀를 뀌고는 툭툭 털며 가버린다.
 		<br><br>
 
 		그러는 사이, <<farm_text pig>> 한 마리가 남는다.
 
-		<<if $farm_work.pig.monster>>
+		<<if $alexFarm.workday.pig.monster>>
 			<<if random(1, 3) is 1>>
 				"부족해. 만족 못 해." <<farm_He pig>>【이가】 말한다. "멍청한 인간 교배 필요."
 			<<elseif random(1, 2) is 1>>
@@ -1677,10 +1671,10 @@
 		<<link [[<<farm_him pig>> 물리친다|Farm Woodland Pigs Reward]]>>
 			<<set $molestationstart to 1>>
 
-			<<set $tempRewardHelpful to false>>
-			<<set $tempTrueConsensual to false>>
-			<<set $tempResponse to "defiant">>
-			<<set $tempLocation to "treeline">>
+			<<set $alexFarm.woodlandForage.rewardedHelpfulPig to false>>
+			<<set $alexFarm.woodlandForage.pcCanStopSex to false>>
+			<<set $alexFarm.woodlandForage.response to "defiant">>
+			<<set $alexFarm.woodlandForage.location to "treeline">>
 		<</link>>
 		<br>
 	<</if>>
@@ -1690,21 +1684,21 @@
 :: Farm Woodland Pigs Reward
 
 <<if $sexstart is 1 or $molestationstart is 1>>
-	<<if $tempLocation is "treeline">>
+	<<if $alexFarm.woodlandForage.location is "treeline">>
 		<span class="green">당신은 숲의 가장자리에 있다. 알렉스가 소리를 들을지도 모른다.</span>
 		<br><br>
-	<<elseif $tempLocation is "woodland">>
+	<<elseif $alexFarm.woodlandForage.location is "woodland">>
 		<span class="red">당신은 숲 깊은 곳에 있다. 알렉스는 당신의 비명을 듣지 못할 것이다.</span>
 		<br><br>
 	<<else>>
-		오류 (Farm Woodland Pigs Reward): 잘못된 tempLocation 값이다: "$tempLocation"
+		오류 (Farm Woodland Pigs Reward): 잘못된 tempLocation 값이다: "$alexFarm.woodlandForage.location"
 	<</if>>
 
 	<<if $sexstart is 1>>
 		<<set $sexstart to 0>>
 		<<set $consensual to 1>>
 
-		<<deviancy5>>
+		<<deviancyMessage 5>>
 		<<consensual>>
 		<<neutral 1>>
 		<<set $position to "missionary">>
@@ -1721,24 +1715,24 @@
 	<<beastCombatInit>>
 	<<beastTrainGenerate>>
 
-	<<if $tempLocation is "treeline" and Time.betweenHours(5, 20)>>
+	<<if $alexFarm.woodlandForage.location is "treeline" and Time.betweenHours(5, 20)>>
 		<<enable_rescue>>
 	<<else>>
 		<<set $rescue to 0>>
 	<</if>>
 
-	<<farm_trust pig>>
+	<<farm_trust pigs>>
 
 	<!--
 		Submissive starts has no change.
 		Defiant starts with increased Anger and decreased Trust.
 	-->
-	<<if $tempResponse is "defiant">>
+	<<if $alexFarm.woodlandForage.response is "defiant">>
 		<<set $enemyanger += 40>>
 		<<set $enemytrust -= 40>>
 	<</if>>
 
-	<<if $tempTrueConsensual>>
+	<<if $alexFarm.woodlandForage.pcCanStopSex>>
 		<<set $noFinish to 0>>
 	<<else>>
 		<<set $noFinish to 1>>
@@ -1756,24 +1750,24 @@
 <</if>>
 
 <!-- Fungi stealing checks for if the PC non-consensually "rewards" the pigs deep in the woodland. -->
-<<if $tempLocation is "woodland" and $consensual is 0>>
+<<if $alexFarm.woodlandForage.location is "woodland" and $consensual is 0>>
 <!-- PC effectively loses 1 fungi per turn. -->
 	<<for $_i = 0; $_i < 5; $_i++>>
-		<<if ($tempBasket[0] + $tempBasket[1] gt 0) and random(1, 5) is 1>>
-			<<if ($tempBasket[1] is 0) or ($tempBasket[0] gt 0 and $tempBasket[1] gt 0 and random(1, 2) is 1)>>
+		<<if ($alexFarm.woodlandForage.basket.mushroom + $alexFarm.woodlandForage.basket.truffle gt 0) and random(1, 5) is 1>>
+			<<if ($alexFarm.woodlandForage.basket.truffle is 0) or ($alexFarm.woodlandForage.basket.mushroom gt 0 and $alexFarm.woodlandForage.basket.truffle gt 0 and random(1, 2) is 1)>>
 				<<set _foodTarget to "버섯">>
-				<<set $tempBasket[0] -= 1>>
+				<<set $alexFarm.woodlandForage.basket.mushroom -= 1>>
 				<<set $foodstuff["mushroom"].amount -= 1>>
 			<<else>>
 				<<set _foodTarget to "송로버섯">>
-				<<set $tempBasket[1] -= 1>>
+				<<set $alexFarm.woodlandForage.basket.truffle -= 1>>
 				<<set $foodstuff["truffle"].amount -= 1>>
 			<</if>>
 
 			<!-- There are much more than 5 pigs in the audience, so trying to track them all is impractical. Instead, re-roll the pig's gender every time the pigs succeed at stealing from the PC's basket. -->
 			<br><br>
 			<<farm_gen pig>>
-			<<farm_text pig $farm_work.pig.gender>> 한 마리가 당신의 바구니에서 _foodTarget【을를】 우적우적 씹어 먹는다.
+			<<farm_text pig $alexFarm.workday.pig.gender>> 한 마리가 당신의 바구니에서 _foodTarget【을를】 우적우적 씹어 먹는다.
 		<</if>>
 	<</for>>
 <</if>>
@@ -1801,11 +1795,11 @@
 
 	<<if $combatTrain.length gt 0>>
 		<<combatTrainAdvance>>
-		<<set $farm_work.pig.gender to $NPCList[0].gender>>
+		<<set $alexFarm.workday.pig.gender to $NPCList[0].gender>>
 
 		그러자 또 다른 <<farm_text pig>>【이가】 다가온다.
 
-		<<if $farm_work.pig.monster>>
+		<<if $alexFarm.workday.pig.monster>>
 			<<if random(1, 3) is 1>>
 				"부족해. 만족 못 해." <<farm_He pig>>【이가】 말한다. "더 교배 필요해."
 			<<elseif random(1, 2) is 1>>
@@ -1824,15 +1818,15 @@
 
 		<<link [[다음|Farm Woodland Pigs Reward]]>>
 			<<set $consensual to 0>>
-			<<set $tempTrueConsensual to false>>
-			<<set $tempResponse to "defiant">>
+			<<set $alexFarm.woodlandForage.pcCanStopSex to false>>
+			<<set $alexFarm.woodlandForage.response to "defiant">>
 		<</link>>
 		<br>
 	<<else>>
 		<<clotheson>>
 		<<endcombat>>
 
-		<<if $tempLocation is "treeline">>
+		<<if $alexFarm.woodlandForage.location is "treeline">>
 			녀석들은 당신을 말리지 않는다. 당신은 바구니를 집어 들고 농장을 향해 걸어 나가기 시작한다.
 			<br><br>
 		<<else>>
@@ -1893,7 +1887,7 @@
 
 	<<farm_text pig>>【이가】 만족한 듯 당신에게서 내려온다.
 
-	<<if $farm_work.pig.monster>>
+	<<if $alexFarm.workday.pig.monster>>
 		나머지 녀석들이 환호한다.
 		<!-- +1 Respect if done consensually. -1 Respect if non-consensual. -->
 		<<if $consensual is 1>>
@@ -1954,11 +1948,11 @@
 
 	<<if $combatTrain.length gt 0>>
 		<<combatTrainAdvance>>
-		<<set $farm_work.pig.gender to $NPCList[0].gender>>
+		<<set $alexFarm.workday.pig.gender to $NPCList[0].gender>>
 
 		그러자 또 다른 <<farm_text pig>>【이가】 다가온다.
 
-		<<if $farm_work.pig.monster>>
+		<<if $alexFarm.workday.pig.monster>>
 			<<if random(1, 3) is 1>>
 				"부족해. 만족 못 해." <<farm_He pig>>【이가】 말한다. "더 교배 필요해."
 			<<elseif random(1, 2) is 1>>
@@ -1971,13 +1965,13 @@
 		<</if>>
 		<br><br>
 
-		<<if $tempRewardHelpful>>
-			<<set $tempRewardHelpful to false>>
-			당신이 관계를 가졌던 <<farm_text pig $tempGenderHelpful>>【이가】 움직여 <<farm_him pig>>【을를】 가로막는다. "안 돼. 넌 안 도와줬잖아. 보상 없어." <<farm_text_many pig>> 서로를 쳐다본다. 녀석들은 서로에게 덤벼들어 바닥에서 레슬링을 시작한다. 다른 <<farm_text_many pig>> 말없이 지켜본다.
+		<<if $alexFarm.woodlandForage.rewardedHelpfulPig>>
+			<<set $alexFarm.woodlandForage.rewardedHelpfulPig to false>>
+			당신이 관계를 가졌던 <<farm_text pig $alexFarm.woodlandForage.helpfulPigGender>>【이가】 움직여 <<farm_him pig>>【을를】 가로막는다. "안 돼. 넌 안 도와줬잖아. 보상 없어." <<farm_text_many pig>> 서로를 쳐다본다. 녀석들은 서로에게 덤벼들어 바닥에서 레슬링을 시작한다. 다른 <<farm_text_many pig>> 말없이 지켜본다.
 			<br><br>
 
 			<<link [[다음|Farm Woodland Pigs Helpful Fight]]>>
-				<<set $tempTrueConsensual to false>>
+				<<set $alexFarm.woodlandForage.pcCanStopSex to false>>
 			<</link>>
 		<<else>>
 			다른 <<farm_text_many pig>> 몇 마리가 계속 당신을 지켜보며 조금씩 다가온다. 앞으로 몇 마리나 더 만족시켜야 할까?
@@ -1986,16 +1980,16 @@
 			<!-- Does not make following encounters consensual, if they are already non-consensual. Pigs will just start off less angry. -->
 			<<if hasSexStat("deviancy", 5)>>
 				<<link [[녀석들에게 몸을 맡긴다|Farm Woodland Pigs Reward]]>>
-					<<set $tempTrueConsensual to false>>
-					<<set $tempResponse to "submissive">>
-				<</link>><<deviant5>>
-			<br>
+					<<set $alexFarm.woodlandForage.pcCanStopSex to false>>
+					<<set $alexFarm.woodlandForage.response to "submissive">>
+				<</link>><<deviancyLabel 5>>
+				<br>
 			<</if>>
 
 			<<link [[녀석들을 물리친다|Farm Woodland Pigs Reward]]>>
 				<<set $consensual to 0>>
-				<<set $tempTrueConsensual to false>>
-				<<set $tempResponse to "defiant">>
+				<<set $alexFarm.woodlandForage.pcCanStopSex to false>>
+				<<set $alexFarm.woodlandForage.response to "defiant">>
 			<</link>>
 			<br>
 		<</if>>
@@ -2005,11 +1999,11 @@
 		<<clotheson>>
 		<<endcombat>>
 
-		<<if $tempLocation is "treeline" and $consensual>>
+		<<if $alexFarm.woodlandForage.location is "treeline" and $consensual>>
 			당신은 바구니를 집어 들고 농장을 향해 걸어 돌아간다.
-		<<elseif $tempLocation is "treeline">>
+		<<elseif $alexFarm.woodlandForage.location is "treeline">>
 			당신은 바구니를 집어 들고 비틀거리며 농장으로 돌아간다.
-		<<elseif $tempLocation is "woodland" and $consensual>>
+		<<elseif $alexFarm.woodlandForage.location is "woodland" and $consensual>>
 			<<set _passTime to random(30, 40)>>
 			<<pass _passTime>>
 			<!-- Grand Pig Conspiracy when? -->
@@ -2021,7 +2015,7 @@
 			<br><br>
 
 			돌아가는 길을 모르므로, 당신은 녀석들이 일어날 때까지 기다린다.
-			<<if $tempRewardType is "basket">>
+			<<if $alexFarm.woodlandForage.rewardType is "basket">>
 				그동안 몇몇 <<farm_text_many pig>> 다가와 식사의 보답으로 핥아주거나 코로 부벼댄다.
 			<</if>>
 			그들 중 일부는 여전히 음욕 어린 눈으로 당신을 바라보지만, 나머지는 일종의 원형을 만들어 그들이 접근하지 못하도록 막아준다.
@@ -2031,8 +2025,8 @@
 			<<stress 6>><<gstress>>
 			<br><br>
 
-			<<if $farm_work.pig.monster>>
-				<<if $tempRewardType is "basket">>
+			<<if $alexFarm.workday.pig.monster>>
+				<<if $alexFarm.woodlandForage.rewardType is "basket">>
 					"몸도 좋고, 밥도 잘 먹었어." <<farm_text pig>>【이가】 말한다. "이제 돌아간다." 당신은 녀석들을 따라간다.
 				<<else>>
 					"몸이 좋군." <<farm_text pig>>【이가】 말한다. "이제 돌아간다." 당신은 녀석들을 따라간다.
@@ -2061,8 +2055,8 @@
 			<<trauma 6>><<stress 6>><<gtrauma>><<gstress>>
 			<br><br>
 
-			<<if $farm_work.pig.monster>>
-				<<if $tempRewardType is "basket" or $tempBasket[0] + $tempBasket[1] is 0>>
+			<<if $alexFarm.workday.pig.monster>>
+				<<if $alexFarm.woodlandForage.rewardType is "basket" or $alexFarm.woodlandForage.basket.mushroom + $alexFarm.woodlandForage.basket.truffle is 0>>
 					"밥 잘 먹었다, 암캐." <<farm_text pig>>【이가】 말한다. "우린 떠난다." 머뭇거리며, 당신은 녀석들을 따라간다.
 				<<else>>
 					"암캐가 좋은 교훈을 배웠군." <<farm_text pig>>【이가】 말한다. "우린 떠난다." 머뭇거리며, 당신은 녀석들을 따라간다.
@@ -2105,7 +2099,7 @@
 	-->
 	<<if $finish is 1>><<encounterEndViolence>><</if>>
 	<<farm_text pig>>【이가】 서서히 당신에게서 내려온다.
-	<<if $farm_work.pig.monster>>
+	<<if $alexFarm.workday.pig.monster>>
 		<<farm_He pig>>【이가】 낑낑거린다. "왜 짝짓기 안 해? 난 좋은데. 우리 좋잖아. 도와줄게."
 	<<else>>
 		녀석은 낑낑거린다. 다리를 앞발로 긁으며 눈빛으로 애원한다.
@@ -2117,7 +2111,7 @@
 	<<clotheson>>
 	<<endcombat>>
 
-	<<if $farm_work.pig.monster>>
+	<<if $alexFarm.workday.pig.monster>>
 		당신이 걸어 나가자, 다른 돼지인간들이 당신에게 야유를 보낸다.
 	<<else>>
 		당신이 걸어 나갈 때, 등 뒤에서 끽끽거리고 꿀꿀거리는 소리가 들려온다.
@@ -2146,16 +2140,16 @@
 	Your pig has a 40% chance of winning you the +1 Respect and -1 pig. Your power of horni fills it with determination! Unfortunately it just had sex with you, and you milked it RATHER good.
 -->
 <<if random(1, 5) lte 3>>
-	결국, 다른 <<farm_text pig>>【이가】 당신의 <<farm_text pig $tempGenderHelpful>>【을를】 바닥으로 짓누른다. <<farm_text_many pig>> 당신과 당신의 <<farm_text pig $tempGenderHelpful>> 번갈아 바라본다.
+	결국, 다른 <<farm_text pig>>【이가】 당신의 <<farm_text pig $alexFarm.woodlandForage.helpfulPigGender>>【을를】 바닥으로 짓누른다. <<farm_text_many pig>> 당신과 당신의 <<farm_text pig $alexFarm.woodlandForage.helpfulPigGender>> 번갈아 바라본다.
 	<<stress 6>><<gstress>>
 	<br><br>
 
-	<<if $farm_work.pig.monster>>
-		숨을 몰아쉬며, <<farm_he pig $tempGenderHelpful>>【은는】 다른 <<farm_text_many pig>>【을를】 올려다본다. "아니야... 도와줬어. 보상... 없어."
+	<<if $alexFarm.workday.pig.monster>>
+		숨을 몰아쉬며, <<farm_he pig $alexFarm.woodlandForage.helpfulPigGender>>【은는】 다른 <<farm_text_many pig>>【을를】 올려다본다. "아니야... 도와줬어. 보상... 없어."
 	<<else>>
 		녀석은 지친 기색으로 다른 돼지에게 깔린 채 버거워하면서도, 간신히 목소리를 짜내 낑낑거린다.
 	<</if>>
-	당신의 <<farm_text pig $tempGenderHelpful>>【은는】 녀석들이 고집을 부린다면 다른 <<farm_text_neutral pig>> 상대할 수 없을 것이다.
+	당신의 <<farm_text pig $alexFarm.woodlandForage.helpfulPigGender>>【은는】 녀석들이 고집을 부린다면 다른 <<farm_text_neutral pig>> 상대할 수 없을 것이다.
 	<br><br>
 
 	<!--
@@ -2170,9 +2164,9 @@
 	<</if>>
 
 <<else>>
-	마침내 당신의 <<farm_text pig $tempGenderHelpful>>【이가】 다른 <<farm_text pig>>【을를】 바닥에 짓눌렀다.
-	<<if $farm_work.pig.monster>>
-		숨을 몰아쉬며, <<farm_he pig $tempGenderHelpful>>【은는】 다른 <<farm_text_many pig>>【을를】 바라보며 같은 요구를 되풀이한다.
+	마침내 당신의 <<farm_text pig $alexFarm.woodlandForage.helpfulPigGender>>【이가】 다른 <<farm_text pig>>【을를】 바닥에 짓눌렀다.
+	<<if $alexFarm.workday.pig.monster>>
+		숨을 몰아쉬며, <<farm_he pig $alexFarm.woodlandForage.helpfulPigGender>>【은는】 다른 <<farm_text_many pig>>【을를】 바라보며 같은 요구를 되풀이한다.
 		"안 도와줬어. 보상 없어."
 	<<else>>
 		녀석은 낮게 웅크린 채 거칠게 숨을 쉬면서도, 다른 돼지가 가까이 다가오면 으르렁거린다.
@@ -2180,7 +2174,7 @@
 	<<farm_pigs 1>><<grespect>>
 	<br><br>
 
-	다른 <<farm_text_many pig>> 당신과 당신의 <<farm_text pig $tempGenderHelpful>> 번갈아 바라본다. 당신의 <<farm_text pig $tempGenderHelpful>>【은는】 녀석들이 우긴다면 다른 <<farm_text_neutral pig>> 상대하기에 너무 지쳐있음을 알 수 있다.
+	다른 <<farm_text_many pig>> 당신과 당신의 <<farm_text pig $alexFarm.woodlandForage.helpfulPigGender>> 번갈아 바라본다. 당신의 <<farm_text pig $alexFarm.woodlandForage.helpfulPigGender>>【은는】 녀석들이 우긴다면 다른 <<farm_text_neutral pig>> 상대하기에 너무 지쳐있음을 알 수 있다.
 
 	<<set $phase to 0>>
 	<<combatTrainAdvance>>
@@ -2194,8 +2188,8 @@
 <<effects>>
 
 <<if $combatTrain.length gt 0>>
-	<<if $farm_work.pig.monster>>
-		<<farm_he pig $tempGenderHelpful>>【이가】 말하자 나머지는 더 다가오지 않는다.
+	<<if $alexFarm.workday.pig.monster>>
+		<<farm_he pig $alexFarm.woodlandForage.helpfulPigGender>>【이가】 말하자 나머지는 더 다가오지 않는다.
 	<<else>>
 		싸움이 끝난 뒤 나머지는 거리를 둔다.
 	<</if>>
@@ -2206,17 +2200,17 @@
 	<<clotheson>>
 	<<endcombat>>
 
-	당신은 바구니를 집어 든다. 당신의 <<farm_text pig $tempGenderHelpful>>【은는】 다른 녀석들을 따라가지 않고 당신 앞에 서서 기다린다.
+	당신은 바구니를 집어 든다. 당신의 <<farm_text pig $alexFarm.woodlandForage.helpfulPigGender>>【은는】 다른 녀석들을 따라가지 않고 당신 앞에 서서 기다린다.
 
-	<<if $farm_work.pig.monster>>
-		"좋은 관계였어." <<farm_he pig $tempGenderHelpful>>【이가】 말한다. "고마움을 전하고 싶었어."
+	<<if $alexFarm.workday.pig.monster>>
+		"좋은 관계였어." <<farm_he pig $alexFarm.woodlandForage.helpfulPigGender>>【이가】 말한다. "고마움을 전하고 싶었어."
 	<<else>>
 		녀석은 당신의 다리를 비비며 핥아준다.
 	<</if>>
 	<<lstress>><<stress -6>>
 	<br><br>
 
-	당신은 <<farm_text pig $tempGenderHelpful>> 머리를 토닥여 준 뒤, 농장을 향해 다시 걸어가기 시작한다.
+	당신은 <<farm_text pig $alexFarm.woodlandForage.helpfulPigGender>> 머리를 토닥여 준 뒤, 농장을 향해 다시 걸어가기 시작한다.
 	<br><br>
 
 	<<link [[다음|Farm Woodland]]>>
@@ -2236,13 +2230,13 @@
 		Would make sense in the 3rd case if the same pig starts out extra tired from wrestling with the helpful pig, but there isn't a clean way to convert that stat into Enemy Pain / Arousal / Anger / Trust.
 	-->
 	<<if $phase is 0>>
-		<<set $farm_work.pig.gender to $NPCList[0].gender>>
+		<<set $alexFarm.workday.pig.gender to $NPCList[0].gender>>
 	<<else>>
 		<<farm_gen pig>>
 	<</if>>
 
 	또 다른 <<farm_text pig>>【이가】 앞으로 걸어나온다.
-	<<if $farm_work.pig.monster>>
+	<<if $alexFarm.workday.pig.monster>>
 		<<if random(1, 3) is 1>>
 			"아직 부족해. 아직 만족 못 해." <<farm_He pig>>【이가】 말한다. "더 교배해야 해."
 		<<elseif random(1, 2) is 1>>
@@ -2250,7 +2244,7 @@
 		<<else>>
 			"보상이 여전히 너무 적어." <<farm_he pig>>【이가】 말한다. "우린 만족 못 했어."
 		<</if>>
-		나머지 돼지인간들은 꿀꿀거림과 짧은 동의의 말로 답한다. 당신의 <<farm_text pig $tempGenderHelpful>>【은는】 <<farm_his pig $tempGenderHelpful>> 고개를 숙이고 물러선다. "미안. 해봤어. 못 지켜." <<farm_text pig>>【이가】 당신에게 다가오는 동안 <<farm_he pig $tempGenderHelpful>>【이가】 말한다.
+		나머지 돼지인간들은 꿀꿀거림과 짧은 동의의 말로 답한다. 당신의 <<farm_text pig $alexFarm.woodlandForage.helpfulPigGender>>【은는】 <<farm_his pig $alexFarm.woodlandForage.helpfulPigGender>> 고개를 숙이고 물러선다. "미안. 해봤어. 못 지켜." <<farm_text pig>>【이가】 당신에게 다가오는 동안 <<farm_he pig $alexFarm.woodlandForage.helpfulPigGender>>【이가】 말한다.
 	<<else>>
 		녀석은 당신의 돼지에게 꿀꿀거리더니, 당신에게 으르렁거린다. 다른 돼들도 함께 으르렁거린다. 당신의 돼지가 당신을 쳐다보며 낑낑거린다. 다른 돼지들이 그것을 향해 으르렁대기 시작한다. 다른 돼지가 그것에게 다가가자, 당신의 돼지는 기가 죽어 꼬리를 내린다. 녀석은 미안하다는 듯 다른 돼지가 당신에게 다가오는 것을 지켜본다.
 	<</if>>
@@ -2259,16 +2253,16 @@
      <!-- Shouldn't be possible for a PC to reach this scene without already having Deviancy 5, but just in case. -->
 	<<if hasSexStat("deviancy", 5)>>
 		<<link [[녀석들에게 몸을 맡긴다|Farm Woodland Pigs Reward]]>>
-			<<set $tempTrueConsensual to false>>
-			<<set $tempResponse to "submissive">>
-		<</link>><<deviant5>>
+			<<set $alexFarm.woodlandForage.pcCanStopSex to false>>
+			<<set $alexFarm.woodlandForage.response to "submissive">>
+		<</link>><<deviancyLabel 5>>
 		<br>
 	<</if>>
 
 	<<link [[<<farm_him pig>> 물리친다|Farm Woodland Pigs Reward]]>>
 		<<set $consensual to 0>>
-		<<set $tempTrueConsensual to false>>
-		<<set $tempResponse to "defiant">>
+		<<set $alexFarm.woodlandForage.pcCanStopSex to false>>
+		<<set $alexFarm.woodlandForage.response to "defiant">>
 	<</link>>
 	<br>
 <</if>>
@@ -2277,16 +2271,16 @@
 <<effects>>
 
 <<if $tendingSuccess>>
-	<<if $tempPosition is "standing">>
-		<<if $farm_work.pig.monster>>
+	<<if $alexFarm.woodlandForage.position is "standing">>
+		<<if $alexFarm.workday.pig.monster>>
 			"비켜!" 당신이 <span class="green">단호하고 확실한 목소리로</span> 말한다. <<farm_text pig>> 기가 죽어 물러나더니, 다시 나무 사이를 뒤지며 먹이를 찾기 시작한다.
 			<<farm_pigs 1>><<grespect>>
 		<<else>>
 			"엎드려!" 당신이 <span class="green">단호하고 확실한 목소리로</span> 말한다. 돼지가 기가 죽어 바닥에 엎드리더니, 다시 나무 사이를 뒤지기 시작한다.
 			<<farm_pigs 1>><<grespect>>
 		<</if>>
-	<<elseif $tempPosition is "prone">>
-		<<if $farm_work.pig.monster>>
+	<<elseif $alexFarm.woodlandForage.position is "prone">>
+		<<if $alexFarm.workday.pig.monster>>
 			"비켜!" 당신이 <span class="green">단호하고 확실한 목소리로</span> 말한다. <<farm_text pig>> 기가 죽어 당신에게서 물러나더니, 다시 나무 사이를 뒤지며 먹이를 찾기 시작한다.
 			<<farm_pigs 1>><<grespect>>
 		<<else>>
@@ -2294,16 +2288,16 @@
 			<<farm_pigs 1>><<grespect>>
 		<</if>>
 	<<else>>
-		오류 (Farm Woodland Pigs Scold): 잘못된 tempPosition 값이다: "$tempPosition"
+		오류 (Farm Woodland Pigs Scold): 잘못된 tempPosition 값이다: "$alexFarm.woodlandForage.position"
 	<</if>>
 	<br><br>
 
 	<<link [[계속한다|Farm Woodland Forage]]>><</link>>
 	<br>
 <<else>>
-	<<if ($tempPosition is "prone") or ($farm.beasts.pigs lt -5 and $rng gte 51)>>
-		<<if $tempPosition is "standing">>
-			<<if $farm_work.pig.monster>>
+	<<if ($alexFarm.woodlandForage.position is "prone") or ($alexFarm.animalRespect.pigs lt -5 and $rng gte 51)>>
+		<<if $alexFarm.woodlandForage.position is "standing">>
+			<<if $alexFarm.workday.pig.monster>>
 				"비-, 비켜!" 당신이 말하지만, <span class="red">목소리가 떨리는 바람에</span> <<farm_text pig>>【은는】 아랑곳하지 않는다. <<farm_He pig>>【은는】 당신을 바닥으로 쓰러뜨린다.
 				<<farm_pigs -1>><<trauma 6>><<stress 6>><<lrespect>><<gtrauma>><<gstress>>
 			<<else>>
@@ -2313,11 +2307,11 @@
 			<br><br>
 
 			<<link [[다음|Farm Woodland Pigs Rape]]>><<set $molestationstart to 1>>
-				<<set $tempPigTracker to []>>
+				<<set $alexFarm.woodlandForage.watchingPigGenders to []>>
 			<</link>>
 			<br>
 		<<else>>
-			<<if $farm_work.pig.monster>>
+			<<if $alexFarm.workday.pig.monster>>
 				"비-, 비켜!" 당신이 말하지만, <span class="red">목소리가 떨리는 바람에</span> <<farm_text pig>>【은는】 아랑곳하지 않는다. <<farm_He pig>>【은는】 당신의 위에 올라탄다.
 				<<farm_pigs -1>><<trauma 6>><<stress 6>><<lrespect>><<gtrauma>><<gstress>>
 			<<else>>
@@ -2327,12 +2321,12 @@
 			<br><br>
 
 			<<link [[다음|Farm Woodland Pigs Rape]]>><<set $molestationstart to 1>>
-				<<set $tempPigTracker to []>>
+				<<set $alexFarm.woodlandForage.watchingPigGenders to []>>
 			<</link>>
 			<br>
 		<</if>>
 	<<else>>
-		<<if $farm_work.pig.monster>>
+		<<if $alexFarm.workday.pig.monster>>
 			"비-비켜!" 당신이 말하지만, <span class="red">목소리가 떨려서</span> <<farm_text pig>>【은는】 아랑곳하지 않는다. <<farm_He pig>>【은는】 <<farm_his pig>> 움직임이 느려질 때까지 계속 당신에게 몸을 밀어붙이다가, 물러나 나무 사이에서 다시 먹이를 찾는다.
 			<<farm_pigs -1>><<trauma 6>><<stress 6>><<lrespect>><<gtrauma>><<gstress>>
 		<<else>>
@@ -2351,8 +2345,8 @@
 <<effects>>
 
 <<if $physiqueSuccess>>
-	<<if $tempPosition is "standing">>
-		<<if $farm_work.pig.monster>>
+	<<if $alexFarm.woodlandForage.position is "standing">>
+		<<if $alexFarm.workday.pig.monster>>
 			<span class="green">당신은 <<farm_text pig>>【을를】 밀쳐낸다.</span> <<farm_He pig>>【은는】 경계하며 물러서더니, 다시 나무 사이를 뒤지러 간다.
 			<<grespect>><<farm_pigs 1>>
 		<<else>>
@@ -2362,8 +2356,8 @@
 		<br><br>
 		<<link [[계속한다|Farm Woodland Forage]]>><</link>>
 		<br>
-	<<elseif $tempPosition is "prone">>
-		<<if $farm_work.pig.monster>>
+	<<elseif $alexFarm.woodlandForage.position is "prone">>
+		<<if $alexFarm.workday.pig.monster>>
 			<span class="green">당신은 몸 위에서 <<farm_text pig>> 밀어낸다.</span> 당신의 힘에 깜짝 놀란 <<farm_he pig>> 다시 나무 사이를 뒤지러 간다.
 			<<grespect>><<farm_pigs 1>>
 		<<else>>
@@ -2375,12 +2369,12 @@
 		<<link [[계속한다|Farm Woodland Forage]]>><</link>>
 		<br>
 	<<else>>
-		오류 (Farm Woodland Pigs Shove): 잘못된 tempPosition 값이다: "$tempPosition"
+		오류 (Farm Woodland Pigs Shove): 잘못된 tempPosition 값이다: "$alexFarm.woodlandForage.position"
 	<</if>>
 
 <<else>>
-	<<if ($tempPosition is "prone") or ($farm.beasts.pigs lt -5 and $rng gte 51)>>
-		<<if $farm_work.pig.monster>>
+	<<if ($alexFarm.woodlandForage.position is "prone") or ($alexFarm.animalRespect.pigs lt -5 and $rng gte 51)>>
+		<<if $alexFarm.workday.pig.monster>>
 			당신은 <<farm_text pig>>【을를】 몸 위에서 밀어내려 하지만, <span class="red"><<farm_he pig>>【이가】 맞서 버티며 당신을 다시 바닥에 쓰러뜨린다.</span>
 			<<farm_pigs -1>><<trauma 6>><<stress 6>><<violence 1>><<lrespect>><<gtrauma>><<gstress>><<gpain>>
 		<<else>>
@@ -2390,12 +2384,12 @@
 		<br><br>
 
 		<<link [[다음|Farm Woodland Pigs Rape]]>><<set $molestationstart to 1>>
-			<<set $tempPigTracker to []>>
+			<<set $alexFarm.woodlandForage.watchingPigGenders to []>>
 		<</link>>
 		<br>
 
 	<<else>>
-		<<if $farm_work.pig.monster>>
+		<<if $alexFarm.workday.pig.monster>>
 			당신은 <<farm_text pig>>【을를】 밀쳐내려 하지만, <span class="red"><<farm_he pig>>【이가】 맞서 몸부림치며 당신의 두 팔을 등 뒤로 붙잡는다.</span> <<farm_He pig>>【은는】 <<farm_his pig>> 움직임이 느려질 때까지 당신을 그대로 눌러 두다가, 놓아주고 나무 사이에서 다시 먹이를 찾는다.
 			<<farm_pigs -1>><<trauma 6>><<stress 6>><<lrespect>><<gtrauma>><<gstress>>
 		<<else>>
@@ -2414,9 +2408,9 @@
 :: Farm Woodland Pigs Endure
 <<effects>>
 
-<<if $farm.beasts.pigs lt -5 and $rng gte 51>>
+<<if $alexFarm.animalRespect.pigs lt -5 and $rng gte 51>>
 
-	<<if $farm_work.pig.monster>>
+	<<if $alexFarm.workday.pig.monster>>
 		<<farm_text pig>>【이가】 허릿짓을 해대는 동안 당신은 그저 버텨낸다. 만족하지 못한 <<farm_he pig>>【이가】 당신을 바닥에 눕힌다.
 	<<else>>
 		돼지가 허릿짓을 해대는 동안 당신은 그저 버텨낸다. 녀석의 무게에 밀려 결국 바닥에 쓰러진다.
@@ -2424,13 +2418,14 @@
 	<br><br>
 
 	<<link [[다음|Farm Woodland Pigs Rape]]>>
-		<<set $tempPosition to "standing">>
-		<<set $tempPigTracker to []>>
-	<<set $molestationstart to 1>><</link>>
+		<<set $alexFarm.woodlandForage.position to "standing">>
+		<<set $alexFarm.woodlandForage.watchingPigGenders to []>>
+		<<set $molestationstart to 1>>
+	<</link>>
 	<br>
 
 <<else>>
-	<<if $farm_work.pig.monster>>
+	<<if $alexFarm.workday.pig.monster>>
 		<<farm_text pig>>【이가】 허릿짓을 해대는 동안 당신은 그저 버텨낸다. <<farm_He pig>> 곧 지치더니 물러난다. <<farm_He pig>>【은는】 다시 나무 사이를 뒤지러 간다.
 	<<else>>
 		돼지가 허릿짓을 해대는 동안 당신은 그저 버텨낸다. 녀석은 곧 지치거나 만족했는지 바닥에 툭 떨어진다. 그리고 다시 나무 사이를 뒤지기 시작한다.
@@ -2452,24 +2447,24 @@
 	<<set $consensual to 1>>
 	<<neutral 1>>
 
-	<<if $farm_work.pig.monster>>
-		<<beastNEWinit 1 pig $farm_work.pig.gender $farm_work.pig.genitals monster>>
+	<<if $alexFarm.workday.pig.monster>>
+		<<beastNEWinit 1 pig $alexFarm.workday.pig.gender $alexFarm.workday.pig.genitals monster>>
 	<<else>>
-		<<beastNEWinit 1 pig $farm_work.pig.gender $farm_work.pig.genitals beast>>
+		<<beastNEWinit 1 pig $alexFarm.workday.pig.gender $alexFarm.workday.pig.genitals beast>>
 	<</if>>
 	<<beastCombatInit>>
 	<<set $rescue to 0>>
-	<<farm_trust pig>>
+	<<farm_trust pigs>>
 
-	<<if $tempPosition is "standing">>
+	<<if $alexFarm.woodlandForage.position is "standing">>
 		당신은 뒤로 손을 뻗어 <<farm_text pig>> 아래쪽을 더듬는다.
-		<<npchand>><<deviancy3>>
-	<<elseif $tempPosition is "prone">>
+		<<npchand>><<deviancyMessage 3>>
+	<<elseif $alexFarm.woodlandForage.position is "prone">>
 		당신은 손을 위로 뻗어 <<farm_text pig>> 아래쪽을 더듬는다.
 		<<set $position to "missionary">>
-		<<npchand>><<deviancy4>>
+		<<npchand>><<deviancyMessage 4>>
 	<<else>>
-		오류 (Farm Woodland Pigs Hand): 잘못된 tempPosition 값이다: "$tempPosition"
+		오류 (Farm Woodland Pigs Hand): 잘못된 tempPosition 값이다: "$alexFarm.woodlandForage.position"
 	<</if>>
 <</if>>
 
@@ -2562,14 +2557,14 @@
 	<<neutral 1>>
 	<<molested>>
 
-	<<if $farm_work.pig.monster>>
-		<<beastNEWinit 1 pig $farm_work.pig.gender $farm_work.pig.genitals monster>>
+	<<if $alexFarm.workday.pig.monster>>
+		<<beastNEWinit 1 pig $alexFarm.workday.pig.gender $alexFarm.workday.pig.genitals monster>>
 	<<else>>
-		<<beastNEWinit 1 pig $farm_work.pig.gender $farm_work.pig.genitals beast>>
+		<<beastNEWinit 1 pig $alexFarm.workday.pig.gender $alexFarm.workday.pig.genitals beast>>
 	<</if>>
 	<<beastCombatInit>>
 	<<set $rescue to 0>>
-	<<if $tempPosition is "prone">>
+	<<if $alexFarm.woodlandForage.position is "prone">>
 		<<set $position to "missionary">>
 	<</if>>
 <</if>>
@@ -2580,22 +2575,22 @@
 <<beast $enemyno>>
 <br>
 <!-- Truffle eaters go here. -->
-<<if $tempPigTracker.length is 0>>
+<<if $alexFarm.woodlandForage.watchingPigGenders.length is 0>>
 	당신의 바구니가 곁에 놓여 있다. 근처에 다른 <<farm_text_many pig>>【은는】 없다.
-<<elseif $tempPigTracker.length is 1>>
-	<<if $tempBasket[0] + $tempBasket[1] gt 0>>
-		<<farm_text pig $tempPigTracker[0]>> 한 마리가 당신과 바구니를 번갈아 쳐다본다.
+<<elseif $alexFarm.woodlandForage.watchingPigGenders.length is 1>>
+	<<if $alexFarm.woodlandForage.basket.mushroom + $alexFarm.woodlandForage.basket.truffle gt 0>>
+		<<farm_text pig $alexFarm.woodlandForage.watchingPigGenders[0]>> 한 마리가 당신과 바구니를 번갈아 쳐다본다.
 	<<else>>
-		<<farm_text pig $tempPigTracker[0]>> 한 마리가 바구니가 비어 있는 것에 실망한 듯 당신을 바라본다.
+		<<farm_text pig $alexFarm.woodlandForage.watchingPigGenders[0]>> 한 마리가 바구니가 비어 있는 것에 실망한 듯 당신을 바라본다.
 	<</if>>
-<<elseif $tempPigTracker.length is 2>>
-	<<if $tempBasket[0] + $tempBasket[1] gt 0>>
+<<elseif $alexFarm.woodlandForage.watchingPigGenders.length is 2>>
+	<<if $alexFarm.woodlandForage.basket.mushroom + $alexFarm.woodlandForage.basket.truffle gt 0>>
 		한 쌍의 <<farm_text_many pig>> 당신과 바구니를 번갈아 쳐다본다.
 	<<else>>
 		한 쌍의 <<farm_text_many pig>> 바구니가 비어 있는 것에 실망한 듯 당신을 바라본다.
 	<</if>>
 <<else>>
-	<<if $tempBasket[0] + $tempBasket[1] gt 0>>
+	<<if $alexFarm.woodlandForage.basket.mushroom + $alexFarm.woodlandForage.basket.truffle gt 0>>
 		작은 무리의 <<farm_text_many pig>> 구경을 하며 바구니에서 음식을 집어 먹는다.
 	<<else>>
 		작은 무리의 <<farm_text_many pig>> 바구니가 비어 있는 것에 실망한 듯 당신을 바라본다.
@@ -2604,19 +2599,19 @@
 <br><br>
 
 <!-- Pig stealing checks -->
-<<for $_i = 0; $_i < $tempPigTracker.length; $_i++>>
-	<<if ($tempBasket[0] + $tempBasket[1] gt 0) and random(1, 5) is 1>>
-		<<if ($tempBasket[1] is 0) or ($tempBasket[0] gt 0 and $tempBasket[1] gt 0 and random(1, 2) is 1)>>
+<<for $_i = 0; $_i < $alexFarm.woodlandForage.watchingPigGenders.length; $_i++>>
+	<<if ($alexFarm.woodlandForage.basket.mushroom + $alexFarm.woodlandForage.basket.truffle gt 0) and random(1, 5) is 1>>
+		<<if ($alexFarm.woodlandForage.basket.truffle is 0) or ($alexFarm.woodlandForage.basket.mushroom gt 0 and $alexFarm.woodlandForage.basket.truffle gt 0 and random(1, 2) is 1)>>
 			<<set _foodTarget to "버섯">>
-			<<set $tempBasket[0] -= 1>>
+			<<set $alexFarm.woodlandForage.basket.mushroom -= 1>>
 			<<set $foodstuff["mushroom"].amount -= 1>>
 		<<else>>
 			<<set _foodTarget to "송로버섯">>
-			<<set $tempBasket[1] -= 1>>
+			<<set $alexFarm.woodlandForage.basket.truffle -= 1>>
 			<<set $foodstuff["truffle"].amount -= 1>>
 		<</if>>
 
-		<<farm_text pig $tempPigTracker[$_i]>> 한 마리가 당신의 바구니에서 _foodTarget【을를】 우적우적 씹어 먹는다.
+		<<farm_text pig $alexFarm.woodlandForage.watchingPigGenders[$_i]>> 한 마리가 당신의 바구니에서 _foodTarget【을를】 우적우적 씹어 먹는다.
 		<br><br>
 	<</if>>
 <</for>>
@@ -2624,11 +2619,11 @@
 <!-- Pig generation checks -->
 <<if random(1, 5) is 1>>
 	<<farm_gen pig>>
-	<<set _pigGender to $farm_work.pig.gender>>
+	<<set _pigGender to $alexFarm.workday.pig.gender>>
 
 	<<farm_text pig _pigGender>> 한 마리가 숲 가장자리로 고개를 내민다. <<farm_he pig _pigGender>>【은는】 당신과 바구니를 번갈아 쳐다본다.
 
-	<<set $tempPigTracker.push(_pigGender)>>
+	<<set $alexFarm.woodlandForage.watchingPigGenders.push(_pigGender)>>
 	<br><br>
 <</if>>
 
@@ -2651,9 +2646,9 @@
 
 	<<farm_text pig $NPCList[0].pronoun>>【은는】 만족한 듯 당신에게서 내려온다.
 
-	<<if $tempPigTracker.length gt 0 and $farm_work.pig.monster>>
-		<<if $tempPigTracker.length is 1>>
-			다른 <<farm_text pig $tempPigTracker[0]>>【이가】 환호성을 지른다.
+	<<if $alexFarm.woodlandForage.watchingPigGenders.length gt 0 and $alexFarm.workday.pig.monster>>
+		<<if $alexFarm.woodlandForage.watchingPigGenders.length is 1>>
+			다른 <<farm_text pig $alexFarm.woodlandForage.watchingPigGenders[0]>>【이가】 환호성을 지른다.
 		<<else>>
 			나머지 녀석들이 환호성을 지른다.
 		<</if>>
@@ -2662,21 +2657,21 @@
 
 		<<if random(1, 2) is 2>>
 			"아까만큼 대단하진 않네."
-		<<elseif $tempPigTracker.length gt 1>>
+		<<elseif $alexFarm.woodlandForage.watchingPigGenders.length gt 1>>
 			"<<pshe stranger>>【이가】 제 분수를 알면 좋겠는데."
 		<</if>>
 		<br>
 
 		<<if random(1, 2) is 2>>
 			"좀 더 거칠게 했어야 했는데."
-		<<elseif $tempPigTracker.length gt 2>>
+		<<elseif $alexFarm.woodlandForage.watchingPigGenders.length gt 2>>
 			"다음엔 더 거칠게 할 수 있어."
 		<</if>>
 		<br>
 
 		<<if random(1, 2) is 2>>
 			"여기 <<phim stranger>>【을를】 계속 둘까?"
-		<<elseif $tempPigTracker.length gt 3>>
+		<<elseif $alexFarm.woodlandForage.watchingPigGenders.length gt 3>>
 			"<<pshe stranger>>【이가】 저런 거 엄청 좋아할걸."
 		<</if>>
 	<<else>>
@@ -2688,10 +2683,10 @@
 	<br><br>
 
 	바구니를 확인한다.
-	<<if $tempBasket[0] + $tempBasket[1] gt 0>>
+	<<if $alexFarm.woodlandForage.basket.mushroom + $alexFarm.woodlandForage.basket.truffle gt 0>>
 		당신은
 		<span class="orange">
-			<<foodstuffReport "mushroom" $tempBasket[0] "mushroom">>와 <<foodstuffReport "truffle" $tempBasket[1] "truffle">>【을를】
+			<<foodstuffReport "mushroom" $alexFarm.woodlandForage.basket.mushroom "mushroom">>와 <<foodstuffReport "truffle" $alexFarm.woodlandForage.basket.truffle "truffle">>【을를】
 		</span>
 		가지고 있다.
 	<<else>>
@@ -2707,8 +2702,8 @@
 
 <<elseif $enemyhealth lte 0>>
 	<<farm_text pig>>【은는】 겁을 먹고 당신에게서 뒷걸음질 친다.
-	<<if $tempPigTracker.length is 1>>
-		다른 <<farm_text pig $tempPigTracker[0]>>도 그 뒤를 따른다.
+	<<if $alexFarm.woodlandForage.watchingPigGenders.length is 1>>
+		다른 <<farm_text pig $alexFarm.woodlandForage.watchingPigGenders[0]>>도 그 뒤를 따른다.
 	<<else>>
 		나머지 녀석들도 그 뒤를 따른다.
 	<</if>>
@@ -2719,10 +2714,10 @@
 	<br><br>
 
 	바구니를 확인한다.
-	<<if $tempBasket[0] + $tempBasket[1] gt 0>>
+	<<if $alexFarm.woodlandForage.basket.mushroom + $alexFarm.woodlandForage.basket.truffle gt 0>>
 		당신은
 		<span class="green">
-			<<foodstuffReport "mushroom" $tempBasket[0] "mushroom">>와 <<foodstuffReport "truffle" $tempBasket[1] "truffle">>【을를】
+			<<foodstuffReport "mushroom" $alexFarm.woodlandForage.basket.mushroom "mushroom">>와 <<foodstuffReport "truffle" $alexFarm.woodlandForage.basket.truffle "truffle">>【을를】
 		</span>
 		가지고 있다.
 	<<else>>
@@ -2783,7 +2778,7 @@
 
 <<if Time.dayState is "night">>
 	오한이 들기 전에 안으로 들어가야겠어."
-<<elseif $farm_work.alex is "relax">>
+<<elseif $alexFarm.workday.alexTask is "relax">>
 	"나쁜 건 아니지. 어차피 쉬는 중이니까."
 <<else>>
 	"그래도 충분히 쉬었어. 다시 일하러 가야지."
@@ -2825,11 +2820,11 @@
 <<if Time.dayState is "night">>
 	"감기 걸리기 전에 안으로 들어가야겠다."
 	<br><br>
-	<<He>>【이가】 당신의 손을 잡고 오두막으로 이끈다.<<takeHandholdingVirginity "Alex" "loveInterest">><<pass 5>>
+	<<He>>【이가】 당신의 손을 잡고 오두막으로 이끈다.<<holdHands "Alex" "loveInterest">><<pass 5>>
 	<br><br>
 
 	<<link [[다음|Farm Cottage]]>><<endevent>><</link>>
-<<elseif $farm_work.alex is "relax">>
+<<elseif $alexFarm.workday.alexTask is "relax">>
 	<<He>>【은는】 다시 자리를 잡고 눕는다.
 	<br><br>
 
@@ -2856,7 +2851,7 @@
 
 <<if Time.dayState is "night">>
 	"감기 걸리기 전에 안으로 들어가야겠다." 알렉스가 말한다. <<He>>【이가】 오두막 쪽으로 걸어간다.
-<<elseif $farm_work.alex is "relax">>
+<<elseif $alexFarm.workday.alexTask is "relax">>
 	알렉스가 <<his>> 모자를 당겨 <<his>> 눈을 가린다.
 	<br><br>
 <<else>>
@@ -2982,7 +2977,7 @@
 	<<default>>
 		당신은 알렉스에게 <<undies>>【을를】 멋지게 보여주려고 갖은 방식으로 몸을 숙이고 엉덩이를 흔든다.
 <</switch>>
-<<exhibitionism3>>
+<<exhibitionismMessage 3>>
 
 당신은 나뭇가지를 다 잘라내고 다시 내려온다. 알렉스는 사다리를 잡고 있었을 뿐인데도 당신보다 더 지쳐 보인다.
 <br><br>

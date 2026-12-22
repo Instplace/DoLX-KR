@@ -1,18 +1,11 @@
+
 :: Widgets variablesVersionUpdate [widget]
 <<widget "backComp">>
+	<<initNNPCMemories>>
+	<<if $ivoryWraith is undefined>>
+		<<initIvoryWraithVariables>>
+	<</if>>
 	<<set _historyCompatChanged to false>>
-
-	<<if $baileypaychain is undefined>>
-		<<set $baileypaychain to 0>>
-	<</if>>
-
-	<<if $baileyCatchCounter is undefined>>
-		<<set $baileyCatchCounter to 0>>
-	<</if>>
-
-	<<if $baileyCardWins is undefined>>
-		<<set $baileyCardWins to 0>>
-	<</if>>
 
 	/* history-compat hydration for vars introduced after older moments were created */
 	/* vanilla renamed $alcoholMod to $drunkSensitivity in 0.5.12; the migration proper runs at the
@@ -239,14 +232,14 @@
 	/* Code that should not be moved into a check like above */
 	<<set $runWardrobeSanityChecker to true>>
 
-	<<if $objectVersion.updateClothes lt 85 or $objectVersion.updateClothes is undefined>>
+	<<if $objectVersion.updateClothes lt 87 or $objectVersion.updateClothes is undefined>>
 		<<updateClothes>>
 		<<if $objectVersion.updateClothes lt 38>>
 			<!-- V0.4.0.7 return items stuck in $store without proper .location -->
 			<<run for (const slot in V.store) V.store[slot].forEach(i => { if (i.location === 0) i.location = "getBack" })>>
 			<<storeon "getBack" "return">>
 		<</if>>
-		<<if $objectVersion.updateClothes lt 63>>
+		<<if $objectVersion.updateClothes lt 87>>
 			<!--Should'nt need to re-run that often-->
 			<<run clothesDataTrimmerLoop()>>
 		<</if>>
@@ -283,7 +276,7 @@
 
 		<!-- do NOT forget to bump this version in variables-start.twee, too -->
 
-		<<set $objectVersion.updateClothes to 85>>
+		<<set $objectVersion.updateClothes to 87>>
 	<</if>>
 
 	<<if !$specialClothesEffects?.pimp>>
@@ -293,7 +286,7 @@
 		}>>
 	<</if>>
 
-	<<if $objectVersion.specialClothes lt 22 or $objectVersion.specialClothes is undefined>>
+	<<if $objectVersion.specialClothes lt 23 or $objectVersion.specialClothes is undefined>>
 
 		<!-- Old special clothing system conversion code, DO NOT INCREMENT -->
 		<<if $objectVersion.specialClothes lt 20 and !Array.isArray($specialClothes)>>
@@ -330,7 +323,7 @@
 		<<specialClothesRefresh>>
 
 		<!-- DO increment this, and don't forget to do it in variables-start.twee, too -->
-		<<set $objectVersion.specialClothes to 22>>
+		<<set $objectVersion.specialClothes to 23>>
 	<</if>>
 	<<if $objectVersion.feats lt 2>>
 		<<updateFeats>>
@@ -345,10 +338,10 @@
 	<<if $objectVersion.museumAntiques lte 14 and $museumAntiques.antiques.antiquewhitescrystal isnot undefined>>
 		<<run delete $museumAntiques.antiques.antiquewhitescrystal>>
 	<</if>>
-	<<if $objectVersion.museumAntiques lt 21 or $objectVersion.museumAntiques is undefined>>
+	<<if $objectVersion.museumAntiques lt 22 or $objectVersion.museumAntiques is undefined>>
 		/*Moved undefined checks for new antiques to the widget below*/
 		<<updateMuseumAntiques>>
-		<<set $objectVersion.museumAntiques to 21>>
+		<<set $objectVersion.museumAntiques to 22>>
 	<</if>>
 
 	<<if $objectVersion.sexToys lt 2 or $objectVersion.sexToys is undefined>>
@@ -463,6 +456,8 @@
 			"left fishtail": "fishtail left",
 			"right fishtail": "fishtail right",
 			"swept left": "swept right",
+			"magical ribbons": "magical curls",
+			"unkept": "unkempt",
 		}>>
 		<<set _fringeUpdate to {
 			"blunt sidelocks": "blunt locks",
@@ -481,7 +476,16 @@
 				if (T.fringeUpdate[style.fringetype]) style.fringetype = T.fringeUpdate[style.fringetype];
 			})>>
 		<</if>>
-		<<set $objectVersion.hairFix to 1>>
+		<<set $objectVersion.hairFix to 2>>
+	<</if>>
+	<<if $objectVersion.hairFix lt 2>>
+		<<if $hairtype is "magical ribbons">><<set $hairtype to "magical curls">><</if>>
+		<<if $savedHairStyles>>
+			<<run Object.values($savedHairStyles).forEach(style => {
+				if (style.hairtype === "magical ribbons") style.hairtype = "magical curls";
+			})>>
+		<</if>>
+		<<set $objectVersion.hairFix to 2>>
 	<</if>>
 
 	<!-- Fix for child toy -->
@@ -555,7 +559,7 @@
 			V.NPCName,
 			V.NPCList,
 			Object.values(V.per_npc),
-			[V.dock_dog, V.pillory.tenant.person, V.model_host, V.model_dom, V.parentNPC, V.shyNPC, V.currentNPC],
+			[V.dock_dog, V.pillory?.tenant?.person, V.model_host, V.model_dom, V.parentNPC, V.shyNPC, V.currentNPC],
 		].flat().forEach(npc => {
 			if (npc && npc.skincolour === 0) delete npc.skincolour;
 		})>>
@@ -1126,15 +1130,12 @@
 	<<if $town_projects is undefined>>
 		<<set $town_projects to {}>>
 	<</if>>
-	<<if $ruffledisable is undefined>>
-		<<set $ruffledisable to "f">>
-	<</if>>
 	<<if $child_played is undefined>>
 		<<set $child_played to []>>
 	<</if>>
 
 	<!-- v0.4 Wraith stuff -->
-	<<if $necklaceThief is undefined>>
+	<<if $necklaceThief is undefined and $wraith isnot undefined>>
 		<<if $museumAntiques.antiques.antiqueivorynecklace isnot "notFound">>
 			<<set $necklaceThief to "player">>
 		<<elseif $town_projects.diving gte 3 and $museumAntiques.antiques.antiqueivorynecklace is "notFound">>
@@ -1577,11 +1578,6 @@
 		<<set $options.dateFormat to "en-GB">>
 	<</if>>
 
-	<!-- Fix for the players being able to access the Nursery while refusing to pay Bailey outside the orphanage -->
-	<<if $baileyRefusedToPay is undefined>>
-		<<set $baileyRefusedToPay to 0>>
-	<</if>>
-
 	<!-- Fix for alex pregnancy to allow for both the pc and Alex to be pregnant at the same time -->
 	<<if C.npc.Alex.pregnancy and C.npc.Alex.pregnancy.knowledge>>
 		<<set _pregnancyUpdate to getParasiteObject()>>
@@ -1618,7 +1614,6 @@
 		<<set $carried.handheld to clone(setup.clothes.handheld[0])>>
 		<<set $wardrobe.handheld to []>>
 		<<set $store.handheld to []>>
-		<<set $wear_handheld to "none">>
 		<!-- A herm body has no single sex to read the balloon colour from, so its chest stands in for one. -->
 		<<set _handheldFeminine to ($player.penisExist and $player.vaginaExist) ? $player.breastsize gt 3 : $player.sex is "f">>
 		<<if (_handheldFeminine and $background.crossdresser is false) or
@@ -1882,12 +1877,6 @@
 		<<unset $shopListMax>>
 	<</if>>
 
-	<<if $baileyRefusedToPayTotal is undefined>>
-		/* Dupicate stats are intentional to use as a potential gameplay mode */
-		<<set $baileyRefusedToPayTotal to 0>>
-		<<set $baileyRefusedToPayTotalStat to 0>>
-	<</if>>
-
 	<!-- V0.4.6.0 Removed a legacy variable that was never needed -->
 	<<unset $robin_naked_room_clothes>>
 
@@ -1958,7 +1947,7 @@
 			<<loadNPC 0 "dockDogUpdate">>
 			<<clearNPC "dockDogUpdate">>
 		<</if>>
-		<<personselect $_indexTmp>>
+		<<personSelect $_indexTmp>>
 		<<run delete $_indexTmp>>
 		<<run delete $_isOverwritingNPC>>
 	<</if>>
@@ -2314,9 +2303,6 @@
 		<<if $winterLakeTalk gte 3>>
 			<<set $nikiSeen.pushUnique("winter")>>
 		<</if>>
-	<</if>>
-	<<if C.npc.Niki.init is 1 and $nikiSeen is undefined>>
-		<<set $nikiSeen to []>>
 	<</if>>
 
 	<!-- Disabled the npc compressor -->
@@ -2898,15 +2884,15 @@
 	<<if $wardrobeDefaults is undefined>>
 		<<set $wardrobeDefaults to {
 			"showTraits": false,
-			"extraInfo": false
+			"showExtraInfo": false
 		}>>
 	<</if>>
 
 	<<if $wardrobeDefaults.showTraits is undefined>>
 		<<set $wardrobeDefaults.showTraits to false>>
 	<</if>>
-	<<if $wardrobeDefaults.extraInfo is undefined>>
-		<<set $wardrobeDefaults.extraInfo to false>>
+	<<if $wardrobeDefaults.showExtraInfo is undefined>>
+		<<set $wardrobeDefaults.showExtraInfo to false>>
 	<</if>>
 	<<if $wardrobeFavorites is undefined or !Array.isArray($wardrobeFavorites)>>
 		<<set $wardrobeFavorites to []>>
@@ -2931,6 +2917,7 @@
 			return true;
 		});
 	})()>>
+	<<run convertWardrobeFavourites()>>
 
 	<!-- add $hourly -->
 	<<if !$hourly>>
@@ -2938,7 +2925,7 @@
 	<</if>>
 
 	<!-- Move Harper specific variables to Harper object -->
-	<<if $harper_appointments is undefined>>
+	<<if $harper_appointments is undefined and $harper is undefined>>
 		<<set $harper_appointments to {dog: 0}>>
 		<<if $psych is 1>>
 			<<set $harper_appointments.enabled to true>>
@@ -3119,7 +3106,7 @@
 	/* Fixing some clumsy BF code and var nesting */
 	<<if $avery_mansion?.fox?.wounded>>
 		<<if $avery_mansion.fox.cover_blown_wounded>>
-			<<set $brownFoxCoverBlown to true>>
+			<<run Memories.Gwylan.add("brownFoxCoverBlown")>>
 			<<run delete $avery_mansion.fox.cover_blown_wounded>>
 			<<set $_woundDays to 40>>
 		<<elseif $avery_mansion.fox.remy_warn>>
@@ -3137,28 +3124,27 @@
 	<</if>>
 
 	<<if C.npc.Gwylan.init is 1 and !$gwylan>>
-		<<set $gwylanSeen to []>>
-		<<set $gwylanTalked to []>>
 		<<set $gwylan to {
 			progress: 0,
-			stage: 0,
-			sea: 0,
+			loveMilestone: 0,
+			seaWatchedCount: 0,
 			wary: 0,
-			robin: 0,
+			robinInterest: 0,
 			purged: 0,
 			timer: {},
 			request: {},
 			requestCount: 0,
 			requestDone: false,
+			clothesTalkedAbout: [],
 		}>>
 		<<set $gwylan.timer.lastSeen to Time.date.timeStamp>>
 		<<if $robin_forest_visited>>
-			<<set $gwylanSeen.pushUnique("robin_halloween")>>
-			<<set $gwylan.robinShop to true>>
-			<<set $gwylan.robin += 5>>
+			<<run Memories.Gwylan.add("robinHalloween")>>
+			<<run Memories.Gwylan.add("robinVisitedShop")>>
+			<<set $gwylan.robinInterest += 5>>
 		<</if>>
 		<<if $gwylanTea>>
-			<<set $gwylanSeen.pushUnique("passout_hot_cold")>>
+			<<run Memories.Gwylan.add("temperaturePassout")>>
 		<</if>>
 		<<if C.npc.Gwylan.outfits>>
 			<<initNNPCClothes "Gwylan" "update">>
@@ -3170,25 +3156,25 @@
 		<<if $avery_mansion?.fox>>
 			<<if $avery_mansion.fox.flirt>>
 				<<run delete $avery_mansion.fox.flirt>>
-				<<set $gwylanSeen.pushUnique("bf_flirt")>>
+				<<run Memories.Gwylan.add("brownFoxFlirted")>>
 				<<npcincr Gwylan lust 15>><<npcincr Gwylan dom 2>>
 			<</if>>
 			<<if $avery_mansion.fox.harper_sabotage>>
 				<<run delete $avery_mansion.fox.harper_sabotage>>
-				<<set $gwylanSeen.pushUnique("bf_harper")>>
+				<<run Memories.Gwylan.add("brownFoxHarperMixtureSwap")>>
 				<<npcincr Gwylan dom 1>>
 			<</if>>
 			<<if $avery_mansion.fox.aid>>
 				<<run delete $avery_mansion.fox.aid>>
-				<<set $gwylanSeen.pushUnique("bf_aid")>>
+				<<run Memories.Gwylan.add("brownFoxAided")>>
 				<<npcincr Gwylan dom 2>>
 			<</if>>
 			<<if $avery_mansion.fox.drink>>
 				<<run delete $avery_mansion.fox.drink>>
-				<<set $gwylanSeen.pushUnique("bf_drink")>>
+				<<run Memories.Gwylan.add("brownFoxDrink")>>
 				<<npcincr Gwylan dom 2>>
 			<</if>>
-			<<if $brownFoxCoverBlown>>
+			<<if Memories.Gwylan.has("brownFoxCoverBlown")>>
 				<<npcincr Gwylan dom -10>>
 				<<if !$avery_fate or $avery_fate is "ascended">>
 					<<set $gwylan.wary += 2>>
@@ -3204,8 +3190,8 @@
 			<</if>>
 		<</if>>
 
-		<<if !$gwylanRescue and ($gwylan_aborted isnot undefined or $gwylan_eden_coop)>>
-			<<set $gwylanRescue to {
+		<<if !$gwylan.rescue and ($gwylan_aborted isnot undefined or $gwylan_eden_coop)>>
+			<<set $gwylan.rescue to {
 				seen: [],
 				failed: ["","Eden","Black Wolf","Wraith"][$gwylan_aborted] || "",
 				count: 0,
@@ -3512,9 +3498,6 @@
 		<<unset $hospitalintro>>
 	<</if>>
 
-	<<if C.npc.Harper.init is 1 and $harperSeen is undefined>>
-		<<set $harperSeen to []>>
-	<</if>>
 
 	/* Unset Night Monster persistent NPC in favour of Named NPC (NNPC) */
 	<<if !$nightMonsterNNPCUpdate>>
@@ -3590,61 +3573,69 @@
 	<</if>>
 
 	<!-- Increment in variables-start.twee as well whenever new foodstuff objects are added -->
-	<<if !$objectVersion.foodstuff or $objectVersion.foodstuff lt 8>>
+	<<if !$objectVersion.foodstuff or $objectVersion.foodstuff lt 9>>
 		<<updateFoodstuff>>
-		<<set $objectVersion.foodstuff to 8>>
+		<<set $objectVersion.foodstuff to 9>>
 	<</if>>
 	<!-- UFarm variable refactor -->
 	<<if $livestock is undefined>>
 		<<set $livestock to {}>>
+
 		<<set $livestock.dig to {}>>
-			<<if $livestock_dig isnot undefined>>
-				<<set $livestock.dig.fence to $livestock_dig>>
-				<<set $livestock.dig.barn to 0>>
-			<</if>>
+		<<if $livestock_dig isnot undefined>>
+			<<set $livestock.dig.fence to $livestock_dig>>
+			<<set $livestock.dig.barn to 0>>
+		<</if>>
+
 		<<set $livestock.horse to {}>>
-			<<if $livestock_horse isnot undefined>>
-				<<set $livestock.horse.reputation to $livestock_horse>>
-			<</if>>
-			<<if $livestock_horse_rescued isnot undefined>>
-				<<set $livestock.horse.rescued to $livestock_horse_rescued>>
-			<</if>>
+		<<if $livestock_horse isnot undefined>>
+			<<set $livestock.horse.reputation to $livestock_horse>>
+		<</if>>
+		<<if $livestock_horse_rescued isnot undefined>>
+			<<set $livestock.horse.rescued to $livestock_horse_rescued>>
+		<</if>>
+
 		<<set $livestock.lock to {}>>
-			<<if $livestock_lock_intro isnot undefined>>
-				<<set $livestock.lock.intro to $livestock_lock_intro>>
-			<</if>>
-			<<if $farm_key isnot undefined>>
-				<<set $livestock.lock.keys to $farm_key>>
-			<</if>>
-			<<if $farmCellUnlk isnot undefined>>
-				<<set $livestock.lock.unlocked to $farmCellUnlk>>
-			<</if>>
-			<<if $farmPatrol isnot undefined>>
-				<<set $livestock.lock.patrol to $farmPatrol>>
-			<</if>>
-			<<if $farmGateCD isnot undefined>>
-				<<set $livestock.lock.cooldown to $farmGateCD>>
-			<</if>>
-			<<if $livestockLockSeq isnot undefined>>
-				<<set $livestock.lock.sequence to $livestockLockSeq>>
-			<</if>>
-			<<if $farmLockStr isnot undefined>>
-				<<set $livestock.lock.strength to $farmLockStr>>
-			<</if>>
-			<<if $farmLockQty isnot undefined>>
-				<<set $livestock.lock.quality to $farmLockQty>>
-			<</if>>
+		<<if $livestock_lock_intro isnot undefined>>
+			<<set $livestock.lock.intro to $livestock_lock_intro>>
+		<</if>>
+
+		<<if $farm_key isnot undefined>>
+			<<set $livestock.lock.keys to $farm_key>>
+		<</if>>
+		<<if $farmCellUnlk isnot undefined>>
+			<<set $livestock.lock.unlocked to $farmCellUnlk>>
+		<</if>>
+		<<if $farmPatrol isnot undefined>>
+			<<set $livestock.lock.patrol to $farmPatrol>>
+		<</if>>
+		<<if $farmGateCD isnot undefined>>
+			<<set $livestock.lock.cooldown to $farmGateCD>>
+		<</if>>
+		<<if $livestockLockSeq isnot undefined>>
+			<<set $livestock.lock.sequence to $livestockLockSeq>>
+		<</if>>
+		<<if $farmLockStr isnot undefined>>
+			<<set $livestock.lock.strength to $farmLockStr>>
+		<</if>>
+		<<if $farmLockQty isnot undefined>>
+			<<set $livestock.lock.quality to $farmLockQty>>
+		<</if>>
+
 		<<set $livestock.jobs to {}>>
-			<<if $livestock_pig isnot undefined>>
-				<<set $livestock.jobs.pig to $livestock_pig>>
-			<</if>>
-			<<if $livestock_harper isnot undefined>>
-				<<set $livestock.jobs.harper to $livestock_harper>>
-			<</if>>
+
+		<<if $livestock_pig isnot undefined>>
+			<<set $livestock.jobs.pig to $livestock_pig>>
+		<</if>>
+		<<if $livestock_harper isnot undefined>>
+			<<set $livestock.jobs.harper to $livestock_harper>>
+		<</if>>
+
 		<<set $livestock.winter to {}>>
-			<<set $livestock.winter.active to false>>
-			<<set $livestock.winter.trigger to 0>>
-			<<set $livestock.winter.exam to false>>
+		<<set $livestock.winter.active to false>>
+		<<set $livestock.winter.trigger to 0>>
+		<<set $livestock.winter.exam to false>>
+
 		<<if $livestock_food isnot undefined>>
 			<<set $livestock.food to true>>
 		<</if>>
@@ -3663,7 +3654,9 @@
 		<<if $livestock_semen isnot undefined>>
 			<<set $livestock.semen to $livestock_semen>>
 		<</if>>
+
 		<<set $livestock.seen to []>>
+
 		<<if $livestock_intro isnot undefined>>
 			<<set $livestock.intro to true>>
 			<<set $livestock.obey to $livestock_obey>>
@@ -3744,7 +3737,7 @@
 	<</if>>
 
 	/* 0.5.9.6 giving Avery's mansion antiques to PCs prevented by bug */
-	<<if $avery_antiques?.noticed.includes("dagger")>>
+	<<if _version lt 50906 and $avery_antiques?.noticed.includes("dagger")>>
 		<<if !$avery_antiques.exposed.includes("amulet") and $museumAntiques.antiques.antiquegoldamulet is "notFound">>
 			<<set $antiquemoney += 4000>><<museumAntiqueStatus "antiquegoldamulet" "found">>
 		<</if>>
@@ -3821,15 +3814,6 @@
 	<</if>>
 	<<if C.npc.Eden.init is 1 and !$edenSeen>>
 		<<set $edenSeen to []>>
-	<</if>>
-	<<if C.npc.Doren.init is 1 and !$dorenSeen>>
-		<<set $dorenSeen to []>>
-	<</if>>
-	<<if C.npc.Sam.init is 1 and !$samSeen>>
-		<<set $samSeen to []>>
-	<</if>>
-	<<if C.npc.Alex.init is 1 and !$alexSeen>>
-		<<set $alexSeen to []>>
 	<</if>>
 
 	/* Fixed Butterfly Eyepatch not being unlocked. Look entries up by name: save arrays don't share setup's order across versions, so fixed indexes hit other items (133 is the sage witch hat here). */
@@ -3920,14 +3904,6 @@
 	<</if>>
 	<<if $daily.stallRented is 1 and $daily.stall_lewdity is undefined>>
 		<<set $daily.stall_lewdity to Math.min(4,$stall_rejected)>>
-	<</if>>
-
-	<<if $robinSeen is undefined>>
-		<<set $robinSeen to []>>
-	<</if>>
-
-	<<if $specialClothes[$specialClothes.findIndex(x => x.name === "sage witch hat")].unlocked is 3 and !$gwylanSeen?.includes("ritual_sex")>>
-		<<set $specialClothes[$specialClothes.findIndex(x => x.name === "sage witch hat")].unlocked to 0>>
 	<</if>>
 
 	<!-- 0.5.11.3 -->
@@ -4060,7 +4036,7 @@
 	after the records migration above so getChildrenAt reads the new records. -->
 	<<if !$objectVersion.wardForceUnlock>>
 		<<if !$ward_unlocked>>
-			<<run getChildrenAt("home").filter(child => child.development.birthLocation isnot "hospital").forEach(child => setBabyIntro(getPregnancyOf(child).carrier, "Bailey", child.pregnancyId))>>
+			<<run getChildrenAt("home").filter(child => child.development.birthLocation isnot "hospital").forEach(child => addBabyIntro("Bailey", child.pregnancyId))>>
 		<</if>>
 		<<set $objectVersion.wardForceUnlock to 1>>
 	<</if>>
@@ -4071,7 +4047,7 @@
 			if (pregnancy.carrier === "pc" || C.npc[pregnancy.carrier] || pregnancy.deliveredLocation !== "home" || knowsPregnancy(pregnancy.pregnancyId, "Bailey")) return;
 			const litter = getChildrenOf(pregnancy.pregnancyId).filter(child => childIsBorn(child) && child.development.location === "home");
 			if (!litter.length) return;
-			addBabyIntro("Bailey", pregnancy.carrier, pregnancy.pregnancyId, litter.length, "stranger");
+			addBabyIntro("Bailey", pregnancy.pregnancyId, "stranger");
 			setKnowsPregnancy(pregnancy.pregnancyId, "Bailey");
 		})>>
 		<<set $objectVersion.randomCarrierWardIntro to 1>>
@@ -4226,14 +4202,14 @@
 	<</if>>
 
 	<!-- The dark skin percentage became a lightest/most common/darkest skin tone range
-	that goes from 0-100 from lightest to darkest tone.  Ivory Wraith's "ghost" is a skin type rather than a tone now. -->
+	that goes from 0-100 from lightest to darkest tone. Ivory Wraith's "ghost" is a skin type rather than a tone now. -->
 	<<if $objectVersion.skinTone is undefined>>
 		<<run [
 			V.NPCName,
 			V.NPCList,
 			Object.values(V.per_npc),
 			Object.values(V.storedNPCs).map(stored => stored.npc),
-			[V.dock_dog, V.pillory.tenant.person, V.model_host, V.model_dom, V.parentNPC, V.shyNPC, V.currentNPC],
+			[V.dock_dog, V.pillory?.tenant?.person, V.model_host, V.model_dom, V.parentNPC, V.shyNPC, V.currentNPC],
 		].flat().forEach(npc => {
 			if (!npc) return;
 			if (npc.skincolour === "ghost") { npc.skinType = "ghost"; delete npc.skincolour; }
@@ -4295,9 +4271,8 @@
 	<</for>>
 
 	/* Adding $avery_helicopter for Avery's helicopter event */
-	<<if C.npc.Avery.init is 1 and !$avery_helicopter>>
-		<<set $avery_helicopter to []>>
-		<<set $avery_helicopter.timer to 0>>
+	<<if !$avery_helicopter or Array.isArray($avery_helicopter)>>
+		<<set $avery_helicopter to Object.assign({ timer: 0 }, $avery_helicopter)>>
 	<</if>>
 
 	/* Mine Rework */
@@ -4347,10 +4322,6 @@
 	<</if>>
 
 	<<set $rentDay ??= $rentday>><<unset $rentday>>
-	<<set $rentTime ??= $renttime>><<unset $renttime>>
-	<<set $rentMoney ??= $rentmoney>><<unset $rentmoney>>
-	<<set $rentStage ??= $rentstage>><<unset $rentstage>>
-	<<set $rentSale ??= $rentsale>><<unset $rentsale>>
 
 	<<if $kylar_manor_secret gte 3 and !$kylar_altar_research>>
 		<<set $kylar_altar_research to []>>
@@ -4393,6 +4364,216 @@
 
 	<<if $virginityProtected is true and (![true, "Sydney"].includes($player.virginity.vaginal) or ![true, "Sydney"].includes($player.virginity.penile))>>
 		<<set $virginityProtected to false>>
+	<</if>>
+
+	<<if $pillory.tenant.special.name is "Leighton">>
+		<<run Memories.Leighton.add("putInPillory")>>
+	<</if>>
+	<<if C.npc.Whitney.state is "pillory">>
+		<<set $whitneySeen.pushUnique("pillory")>>
+	<</if>>
+
+	<<if $fame.pimp isnot undefined>>
+		<<run delete $fame.pimp>>
+	<</if>>
+
+	<!-- NNPC cleanup save migrations -->
+	<<if ($nnpcCleanupBatchDone ?? 0) lt 1>>
+		<<nnpcCleanupMigrationBailey>>
+		<<run baileyPrepareVars()>>
+		<<nnpcCleanupMigrationSirris>>
+		<<nnpcCleanupMigrationRobin>>
+		<<nnpcCleanupMigrationQuinn>>
+		<<nnpcCleanupMigrationNiki>>
+		<<nnpcCleanupMigrationNightMonster>>
+		<<nnpcCleanupMigrationZephyr>>
+		<<nnpcCleanupMigrationMorgan>>
+		<<nnpcCleanupMigrationLeighton>>
+		<<nnpcCleanupMigrationJordan>>
+		<<nnpcCleanupMigrationDarryl>>
+		<<nnpcCleanupMigrationCharlie>>
+		<<nnpcCleanupMigrationBriar>>
+		<<nnpcCleanupMigrationRemy>>
+		<<nnpcCleanupMigrationSam>>
+		<<nnpcCleanupMigrationWinter>>
+		<<museumCleanupMigration>>
+		<<nnpcCleanupMigrationIvoryWraith>>
+		<<nnpcCleanupMigrationDoren>>
+		<<nnpcCleanupMigrationRiver>>
+		<<nnpcCleanupMigrationMason>>
+		<<nnpcCleanupMigrationLandry>>
+		<<nnpcCleanupMigrationWren>>
+		<<nnpcCleanupMigrationHarper>>
+		<<nnpcCleanupMigrationBlackWolf>>
+		<<wolfPackCleanupMigration>>
+		<<nnpcCleanupMigrationKylar>>
+		<<nnpcCleanupMigrationGwylan>>
+		<<nnpcCleanupMigrationAlex>>
+		<<alexFarmCleanupMigration>>
+		<<set $nnpcCleanupBatchDone to 1>>
+	<</if>>
+
+	<<if $specialClothes[$specialClothes.findIndex(x => x.name === "sage witch hat")].unlocked is 3 and !Memories.Gwylan.has("ritualSex")>>
+		<<set $specialClothes[$specialClothes.findIndex(x => x.name === "sage witch hat")].unlocked to 0>>
+	<</if>>
+	
+	/* 0.5.14.0 */
+
+	<<set $player.heldHandsWith ??= []>>
+	<<if $player.virginity.handholding is undefined>>
+		<<set $player.virginity.handholding to true>>
+	<</if>>
+	<<if $player.heldHandsWith.length is 0 and $player.virginity.handholding isnot true and $player.virginity.handholding isnot false and C.npc[$player.virginity.handholding]>>
+		<<set $_info to clone($player.virginityDetails?.handholding ?? {})>>
+		<<run delete $_info.taker>>
+		<<run $player.heldHandsWith.push([$player.virginity.handholding, $_info])>>
+	<</if>>
+	<<if $virginTaken and $virginTaken.handholding is undefined>>
+		<<set $virginTaken.handholding to []>>
+	<</if>>
+
+	<<if $dance is undefined>>
+		<<set $dance to {
+			known: ["cool"],
+			selected: ["cool"],
+			presets: [[], [], [], []],
+			transformation: [],
+			time: 0,
+			totalTip: 0
+		}>>
+		<<if $danceactiondefault isnot undefined>>
+			<<set $dance.actionDefault to $danceactiondefault>>
+			<<unset $danceactiondefault>>
+		<</if>>
+		<<if $danceaction isnot undefined>>
+			<<set $dance.action to $danceaction>>
+			<<unset $danceaction>>
+		<</if>>
+		<<if $danceevent isnot undefined>>
+			<<set $dance.event to $danceevent>>
+			<<unset $danceevent>>
+		<</if>>
+		<<if $dancetip isnot undefined>>
+			<<set $dance.tip to $dancetip>>
+			<<unset $dancetip>>
+		<</if>>
+	<</if>>
+
+
+	<<set $collapsedDropdowns ??= []>>
+
+	<!-- Fixed $temple_quarters and $temple_garden being below 0 -->
+	<<if $temple_quarters>>
+		<<set $temple_quarters to Math.clamp(V.temple_quarters, 0, 100)>>
+	<</if>>
+	<<if $temple_garden>>
+		<<set $temple_garden to Math.clamp(V.temple_garden, 0, 100)>>
+	<</if>>
+	
+	<!-- Wardrobe rework -->
+	<<unset $wardrobeOption>>
+	<<unset $wardrobeRepeat>>
+	<<unset $delete_outfit>>
+	<<unset $clothingTraitTypes>>
+	<<if $shopClothingFilter isnot undefined>>
+		<<set $shopDefaults.hideUnavailable to $shopClothingFilter.availableOnly is true>>
+		<<set $shopDefaults.hideAvailable to $shopClothingFilter.unavailableOnly is true>>
+		<<unset $shopClothingFilter>>
+	<</if>>
+	<<unset $shopClothingFilterTraits>>
+	<<unset $shopClothingFilterGender>>
+	<<if $shopDefaults.hideUnavailable is undefined>>
+		<<set $shopDefaults.hideUnavailable to false>>
+		<<set $shopDefaults.hideAvailable to false>>
+	<</if>>
+	<<if $wardrobeDefaults.itemsPerPage is undefined>>
+		<<set $wardrobeDefaults.itemsPerPage to 20>>
+	<</if>>
+	<<if !isValidWardrobeSort($wardrobeDefaults.sort)>>
+		<<set $wardrobeDefaults.sort to { property: "none", isDescending: false }>>
+	<</if>>
+	<<if $wardrobe_location is "mansion_wardrobe">>
+		<<set $wardrobe_location to "avery_mansion">>
+	<</if>>
+	<<unset $wear_over_upper>>
+	<<unset $wear_over_lower>>
+	<<unset $wear_upper>>
+	<<unset $wear_lower>>
+	<<unset $wear_under_upper>>
+	<<unset $wear_under_lower>>
+	<<unset $wear_over_head>>
+	<<unset $wear_head>>
+	<<unset $wear_face>>
+	<<unset $wear_neck>>
+	<<unset $wear_hands>>
+	<<unset $wear_handheld>>
+	<<unset $wear_legs>>
+	<<unset $wear_feet>>
+	<<unset $wear_genitals>>
+	<<unset $randomWear>>
+	<<if $isHairRuffleProof is undefined>>
+		<<set $isHairRuffleProof to $ruffledisable is "t">>
+		<<unset $ruffledisable>>
+	<</if>>
+	<<if $shopDefaults.disableReturn isnot undefined>>
+		<<set $shopDefaults.stayOnItemAfterBuying to $shopDefaults.disableReturn>>
+		<<run delete $shopDefaults.disableReturn>>
+	<</if>>
+	<<if $shopDefaults.alwaysBackToShopButton isnot undefined>>
+		<<set $shopDefaults.alwaysShowBackToShop to $shopDefaults.alwaysBackToShopButton>>
+		<<run delete $shopDefaults.alwaysBackToShopButton>>
+	<</if>>
+	<<if $shopDefaults.noHelp isnot undefined>>
+		<<set $shopDefaults.hideHelp to $shopDefaults.noHelp>>
+		<<run delete $shopDefaults.noHelp>>
+	<</if>>
+	<<if $shopDefaults.noTraits isnot undefined>>
+		<<set $shopDefaults.hideTraits to $shopDefaults.noTraits>>
+		<<run delete $shopDefaults.noTraits>>
+	<</if>>
+	<<if $shopDefaults.highContrast isnot undefined>>
+		<<set $shopDefaults.highContrastEnabled to $shopDefaults.highContrast>>
+		<<run delete $shopDefaults.highContrast>>
+	<</if>>
+	<<if $shopDefaults.mannequinGenderFromClothes isnot undefined>>
+		<<set $shopDefaults.useClothingGenderForMannequin to $shopDefaults.mannequinGenderFromClothes>>
+		<<run delete $shopDefaults.mannequinGenderFromClothes>>
+	<</if>>
+	<<if $shopDefaults.compactMode isnot undefined>>
+		<<set $shopDefaults.compactModeEnabled to $shopDefaults.compactMode>>
+		<<run delete $shopDefaults.compactMode>>
+	<</if>>
+	<<if $wardrobeDefaults.extraInfo isnot undefined>>
+		<<set $wardrobeDefaults.showExtraInfo to $wardrobeDefaults.extraInfo>>
+		<<run delete $wardrobeDefaults.extraInfo>>
+	<</if>>
+	<<unset $outfit_name>>
+	<<run V.outfit.forEach(clothingSet => delete clothingSet.index)>>
+	<<if $simpleMirror isnot undefined>>
+		<<unset $simpleMirror>>
+		<<onMirrorExit>>
+	<</if>>
+	<<unset $passage_mirror>>
+
+	<<set $options.traitFilterMatch ??= "all">>
+
+	<<if !$objectVersion.earSlime or $objectVersion.earSlime lt 2>>
+		<<earSlimeCleanupMigration>>
+		<<set $objectVersion.earSlime to 2>>
+	<</if>>
+
+	<<set $hairAccessoryColour ??= "white">>
+	<<set $hairAccessoryColourCustom ??= "filter: hue-rotate(61deg) saturate(0.6016) brightness(3.08) contrast(1.46) sepia(0)">>
+
+	<<set $options.listboxOutfitsEnabled ??= false>>
+	<<set $options.highlightReminders ??= false>>
+
+	<<set $ivoryWraith.schism.timesPcNotReady ??= 0>>
+
+	<!-- To be removed later -->
+	<<if $gwylan?.timer.romance>>
+		<<unset $gwylan?.timer.romance>>
+		<<run Memories.Gwylan.delete("romance")>>
 	<</if>>
 <</widget>>
 

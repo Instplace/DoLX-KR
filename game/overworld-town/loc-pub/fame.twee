@@ -1,3 +1,4 @@
+
 :: Widgets Pub Fame [widget]
 <<widget "pubfameChange">>
 	<<set $_goal to _args[0]>>
@@ -10,33 +11,34 @@
 	This second number is higher if fame is low and it's being raised, OR if fame is high and it's being lowered.
 	The number is negative if fame is being lowered.
 	Finally, the number is 20% higher if the change is temporary. -->
-	<<set $_fameChange to random(80,150) * (1 + ($pubfameMoney * 0.5))>>
+	<<set $_requestedFameChange to random(80,150) * (1 + ($pubfameMoney * 0.5))>>
 	<<if $_goal.includes("Lower")>>
-		<<set $_fameChange += (Math.round(Math.sqrt($_currentFame)) + 5)>>
-		<<set $_fameChange *= -1>>
+		<<set $_requestedFameChange += (Math.round(Math.sqrt($_currentFame)) + 5)>>
+		<<set $_requestedFameChange *= -1>>
 	<<else>>
-		<<set $_fameChange += (Math.round(Math.sqrt($_currentFame) - 50) * -1)>>
+		<<set $_requestedFameChange += (Math.round(Math.sqrt($_currentFame) - 50) * -1)>>
 	<</if>>
 	<<if $_goal.includes("temp")>>
-		<<set $_fameChange to Math.round($_fameChange * 1.2)>>
+		<<set $_requestedFameChange to Math.round($_requestedFameChange * 1.2)>>
 	<</if>>
 
-	<<if $_currentFame + $_fameChange gt $_maxFame>>
-		<<set $_fameChange to $_maxFame - $_currentFame>>
-	<<elseif $_currentFame + $_fameChange lt 0>>
-		<<set $_fameChange to $_currentFame * -1>>
+	<<if $_currentFame + $_requestedFameChange gt $_maxFame>>
+		<<set $_requestedFameChange to $_maxFame - $_currentFame>>
+	<<elseif $_currentFame + $_requestedFameChange lt 0>>
+		<<set $_requestedFameChange to $_currentFame * -1>>
 	<</if>>
 
 	<<if $_isXChange>>
-		<<xchange-fame $_fameChange true>>
+		<<xchange-fame $_requestedFameChange true>>
 		<<if $_goal.includes("temp")>>
-			<<set $fameDecay[$_fame] to $_fameChange * 2 / 14>>
+			<<set $fameDecay[$_fame] to $_requestedFameChange * 2 / 14>>
 			<<set $fameDecayTimer[$_fame] to 14>>
 		<</if>>
 	<<else>>
-		<<fame $_fameChange $_fame>>
+		<<set $_fameBefore to $fame[$_fame]>>
+		<<fame $_requestedFameChange $_fame>>
 		<<if $_goal.includes("temp")>>
-			<<set $fameDecay[$_fame] to $_fameChange * 2 / 14>>
+			<<set $fameDecay[$_fame] to ($fame[$_fame] - $_fameBefore) / 14>>
 			<<set $fameDecayTimer[$_fame] to 14>>
 		<</if>>
 	<</if>>
@@ -146,7 +148,6 @@
 		"친절 명성": "good",
 		"사업 명성": "business",
 		"사교 명성": "social"
-		/* "Pimp fame": "pimp" */
 	}>>
 	<<if $photo_known gte 2>>
 		<<set _pubfameOptions["모델 명성"] to "model">>
@@ -205,7 +206,7 @@
 
 <<widget "pubfameDifficulty">>
 	<<if ($pubfame.goal.includes("Raise") and ["sex","prostitution","rape","bestiality","exhibitionism","pregnancy","xchange"].includes($pubfame.target))
-	or ($pubfame.goal.includes("Lower") and ["scrap","good","business","social","model","pimp"].includes($pubfame.target))>>
+	or ($pubfame.goal.includes("Lower") and ["scrap","good","business","social","model"].includes($pubfame.target))>>
 		<<set _difficulty to 0>>
 
 	<<elseif ($pubfame.goal is "permRaise" and $pubfame.target is "scrap")
@@ -213,7 +214,7 @@
 		<<set _difficulty to 3>>
 
 	<<elseif ($pubfame.goal is "permLower" and ["sex","prostitution","rape","bestiality","pregnancy","xchange"].includes($pubfame.target))
-	or ($pubfame.goal is "permRaise" and ["good","business","social","model","pimp"].includes($pubfame.target))
+	or ($pubfame.goal is "permRaise" and ["good","business","social","model"].includes($pubfame.target))
 	or ($pubfame.goal is "tempRaise" and $pubfame.target is "scrap")
 	or ($pubfame.goal is "tempLower" and $pubfame.target is "exhibitionism")>>
 		<<set _difficulty to 2>>
@@ -686,7 +687,7 @@
 <<elseif $pubfame.goal.includes("Raise") and ["sex","rape","bestiality","exhibitionism","xchange"].includes($pubfame.target)>>
 	미키가 눈을 깜빡인다. "네 <<pubfameTargetProse $pubfame.target>>【을를】 높여 달라고? 그건 너한테 해만 될 텐데." 그들이 어깨를 으쓱한다. "네가 원한다면야. 쉬운 일이니, <span class="green">간단한 부탁 하나 들어주면 돼.</span>"
 
-<<elseif $pubfame.goal.includes("Lower") and ["scrap","good","business","social","pimp"].includes($pubfame.target)>>
+<<elseif $pubfame.goal.includes("Lower") and ["scrap","good","business","social"].includes($pubfame.target)>>
 	미키가 눈을 깜빡인다. "네 <<pubfameTargetProse $pubfame.target>>【을를】 낮춰 달라고? 그건 너한테 해만 될 텐데." 그들이 어깨를 으쓱한다. "네가 원한다면야. 쉬운 일이니, <span class="green">간단한 부탁 하나 들어주면 돼.</span>"
 
 <<elseif $pubfame.goal.includes("Raise") and $pubfame.target is "prostitution">>
@@ -707,7 +708,7 @@
 <<elseif $pubfame.goal is "permLower" and ["sex","prostitution","rape","bestiality","pregnancy","impreg","xchange"].includes($pubfame.target)>>
 	"영구적으로 <<pubfameTargetProse $pubfame.target>>【을를】 낮추는 거, 알았어." 미키가 당신의 눈을 똑바로 쳐다본다. "이건 까다로운 일이라, <span class="purple">더 힘든 부탁을 해야겠어.</span> 괜찮았으면 좋겠네."
 
-<<elseif $pubfame.goal is "permRaise" and ["good","business","social","model","pimp"].includes($pubfame.target)>>
+<<elseif $pubfame.goal is "permRaise" and ["good","business","social","model"].includes($pubfame.target)>>
 	"영구적으로 <<pubfameTargetProse $pubfame.target>>【을를】 올리는 거, 알았어." 미키가 당신의 눈을 똑바로 쳐다본다. "이건 까다로운 일이라, <span class="purple">더 힘든 부탁을 해야겠어.</span> 괜찮았으면 좋겠네."
 
 <<elseif $pubfame.goal is "tempRaise" and $pubfame.target is "scrap">>
@@ -747,7 +748,7 @@
 			<</if>>
 
 		<<case "gwylan">>
-			"바닥에 중요한 코드가 적힌 스노 글로브가 있어." 미키가 팔짱을 낀다. "그래, 진심이야. 연락책이 쓸 만한 게 그것밖에 없었대. 그리고 서둘렀거든. 스노 글로브를 찾아서 나한테 가져와. <span @class="$forest_shop_intro isnot 1 ? 'gold' : ''">숲 외곽에 가게가 하나 있는데,</span> 아마 거기 있을 거야. 그곳은 뭐든지 모으거든."
+			"바닥에 중요한 코드가 적힌 스노 글로브가 있어." 미키가 팔짱을 낀다. "그래, 진심이야. 연락책이 쓸 만한 게 그것밖에 없었대. 그리고 서둘렀거든. 스노 글로브를 찾아서 나한테 가져와. <span @class="!Memories.Gwylan.has('forestShopIntro') ? 'gold' : ''">숲 외곽에 가게가 하나 있는데,</span> 아마 거기 있을 거야. 그곳은 뭐든지 모으거든."
 
 		<<case "temple">>
 			"버려진 계정을 해킹할 비밀번호를 찾고 있어." 미키가 말한다. "최소 64자 이상에, 무작위로 생성된 거야. 그놈들 편집증이 심했거든. 무차별 대입으로는 안 될 거야. 내 생각엔 책에다 비밀번호를 남겨둔 것 같아. 울프 가에 있는 신전 말이야. 난 직접 갈 수 없지만, 넌 할 수 있잖아. 알겠어? 좋아. 건축에 관한 책이었던 것 같아."
@@ -779,9 +780,9 @@
 				"가짜 신분이야. <<nnpc_him "Wren">>【이가】 나에 대해 아무것도 모르게 하려는 거지. 간단해."
 			<</if>>
 
-			<<if $wren_intro is undefined>>
+			<<if !Memories.Wren.has("toldPcName")>>
 				<br><br>
-				"<span class="gold"><<<nnpc_He "Wren">>【은는】 레미의 저택에서 지내,</span>" 미키가 덧붙인다. "마 마을 밖 황야에 있어. 레미 <<nnpc_himself "Remy">>【와과】 안 마주치고 들어갈 수 있을 거야. 아마도. 레미는 위험한 놈이거든.
+				"<span class="gold"><<nnpc_He "Wren">>【은는】 레미의 저택에서 지내,</span>" 미키가 덧붙인다. "마 마을 밖 황야에 있어. 레미 <<nnpc_himself "Remy">>【와과】 안 마주치고 들어갈 수 있을 거야. 아마도. 레미는 위험한 놈이거든.
 				<<if $catsuit_found isnot true>>밤늦게 부두에서도 렌을 찾을 수 있을지도 모르고.<</if>>
 				그 이상은 몰라."
 			<</if>>
@@ -798,12 +799,12 @@
 			<<else>>
 				미키가 당신을 바라본다. "들어가서, 카드를 훔치고, 나와. 가능하면 접수 담당자한테서 하나 슬쩍하고.
 			<</if>>
-			<<set $_harperSeenAtHospital to !$harperSeen?.includes("hospital")>>
+			<<set $_harperSeenAtHospital to !Memories.Harper.has("metAsDoctor")>>
 			<span @class="$_harperSeenAtHospital ? 'gold' : ''">의사 하퍼, <<nnpc_he "Harper">>【은는】 좀 문제 있는 작자야.</span> 하지만 <<nnpc_him "Harper">>【을를】 볼 일은 없을 거다. 다행히도."
 
 		<<case "morgan">>
-			"이번 건 좀 미안하게 됐네." 미키가 말한다. "필요한 USB 드라이브가 하나 있어. 하수도 안에 있지. 미안해." 그들이 고개를 젓는다. "직접 찾으려 하진 마. <span @class="$sewersintro isnot 1 ? 'gold' : ''">그 아래에는 누군가 있거든.</span> <<nnpc_He "Morgan">>【이가】 아마 이미 찾았을 거야. <<nnpc_him "Morgan">>한테 달라고 해 봐. 아니면 <<nnpc_him "Morgan">>한테서 빼앗든가. 어느 쪽이든 상관없어. 정말 미안하게 됐다."
-			<<if $sewersintro isnot 1>>
+			"이번 건 좀 미안하게 됐네." 미키가 말한다. "필요한 USB 드라이브가 하나 있어. 하수도 안에 있지. 미안해." 그들이 고개를 젓는다. "직접 찾으려 하진 마. <span @class="C.npc.Morgan.init isnot 1 ? 'gold' : ''">그 아래에는 누군가 있거든.</span> <<nnpc_He "Morgan">>【이가】 아마 이미 찾았을 거야. <<nnpc_him "Morgan">>한테 달라고 해 봐. 아니면 <<nnpc_him "Morgan">>한테서 빼앗든가. 어느 쪽이든 상관없어. 정말 미안하게 됐다."
+			<<if C.npc.Morgan.init isnot 1>>
 				<br><br>
 
 				미키가 잠시 당신의 표정을 살핀다. "일반 하수도를 말하는 게 아니야." 그들이 분명히 말한다. "그 아래에 더 오래된 시스템이 있어. 주 하수도망에서 접근할 수 있을 거야."
@@ -817,7 +818,7 @@
 				<<set _modelHair.push("blond","blond","no")>>
 			<</if>>
 			<<set $pubfame.niki.hair to _modelHair.pluck()>>
-			"네가 니키의 스튜디오에 들어가는 걸 봤어." 미키가 말한다. "니키한테 내가 없애고 싶은 사진들이 있거든. 내 사진은 아니고, 동료 사진이야. 돈이 좀 필요해서 찍었다는데, 지금은 후회하고 있대. <span class="gold">$pubfame.niki.hair 머리를 한 <<person>>이야.</span> 찾아서 없애 줘. 방법은 상관없어." 그들이 잠시 멈춘다. "사진을 없애라는 거야. <<personsimple>>【을를】 없애버리라는 게 아니라."
+			"네가 니키의 스튜디오에 들어가는 걸 봤어." 미키가 말한다. "니키한테 내가 없애고 싶은 사진들이 있거든. 내 사진은 아니고, 동료 사진이야. 돈이 좀 필요해서 찍었다는데, 지금은 후회하고 있대. <span class="gold">$pubfame.niki.hair 머리를 한 <<person>>이야.</span> 찾아서 없애 줘. 방법은 상관없어." 그들이 잠시 멈춘다. "사진을 없애라는 거야. <<personSimple>>【을를】 없애버리라는 게 아니라."
 			<<saveNPC 2 "pubfame_model">><<clearsinglenpc 2>>
 
 		<<case "bailey">>
@@ -848,7 +849,7 @@
 				<<set $pubfame.remy.password[1] to "under">><<set $pubfame.remy.password[2] to "the blood moon">>
 			<</if>>
 			<<set $pubfame.remy.attempts to 0>>
-			"레미를 알아?" 미키가 묻는다. "<span @class="$ridingschoolintro is undefined ? 'gold' : ''"><<nnpc_He "Remy">>【은는】 시골에 승마 학교를 갖고 있어</span>. 랜드리의 연락책 중 하나가 거기 있을 거야. 꽃이 어디서 피는지 물어봐. 그러면 <span class="gold"><<pubfameRemyPassword>></span>【이】라고 답할 거야. 알겠지?"
+			"레미를 알아?" 미키가 묻는다. "<span @class="!Memories.Remy.has('metAtRidingSchool') ? 'gold' : ''"><<nnpc_He "Remy">>【은는】 시골에 승마 학교를 갖고 있어</span>. 랜드리의 연락책 중 하나가 거기 있을 거야. 꽃이 어디서 피는지 물어봐. 그러면 <span class="gold"><<pubfameRemyPassword>></span>【이】라고 답할 거야. 알겠지?"
 			<br><br>
 
 			당신이 고개를 끄덕이자, 그들이 말을 잇는다. "그들을 만나서, 늙은이가 보냈다고 해. 소포를 받아서, 나한테 다시 가져와. 만약 소포를 안 주면, 나한테 말해. 그냥 안 가놓고 소포 못 받았다고 하지 마. 난 다 아니까."
@@ -993,7 +994,7 @@
 		"학교 수학 선생인 리버 알지? <<nnpc_him "River">> 상태 좀 보고 와줘. 별일 없는지. 내 얘기는 꺼내지도 말고, 그냥 <<nnpc_he "River">> 어떻게 지내는지만 알려주면 돼." 미키가 제 팔을 매만진다. "<<nnpc_He "River">> 예전에 날 도와준 적이 있거든. 마음이 쓰여서 그래."
 
 	<<case "gwylan">>
-		"바닥에 중요한 코드가 적힌 스노글로브가 있어." 미키가 팔짱을 낀다. "그래, 진심이야. 연락책 녀석이 쓸 만한 게 그것밖에 없었다나 봐. 워낙 급하기도 했고. 그 스노글로브를 찾아서 나한테 가져와. <span @class="$forest_shop_intro isnot 1 ? 'gold' : ''">숲 외곽에 가게가 하나 있는데,</span> 아마 거기 있을 거야. 거긴 온갖 잡동사니를 다 모아두니까."
+		"바닥에 중요한 코드가 적힌 스노글로브가 있어." 미키가 팔짱을 낀다. "그래, 진심이야. 연락책 녀석이 쓸 만한 게 그것밖에 없었다나 봐. 워낙 급하기도 했고. 그 스노글로브를 찾아서 나한테 가져와. <span @class="!Memories.Gwylan.has('forestShopIntro') ? 'gold' : ''">숲 외곽에 가게가 하나 있는데,</span> 아마 거기 있을 거야. 거긴 온갖 잡동사니를 다 모아두니까."
 
 	<<case "temple">>
 		"방치된 계정을 털 비밀번호가 필요해." 미키가 말한다. "최소 64자에 무작위 조합이야. 그 인간들 피해망상이 워낙 심했어야지. 무차별 대입 같은 걸로는 어림도 없어. 장담하는데 분명 책 속에 적어뒀을 거야. 울프 가에 있는 신전 말이야. 난 직접 갈 수 없지만, 너라면 할 수 있잖아. 알겠어? 좋아. 건축 관련 서적이었던 것 같아."
@@ -1018,12 +1019,12 @@
 		<br><br>
 
 		미키가 당신을 바라본다. "들어가서, 카드를 훔쳐서, 나오는 거야. 웬만하면 접수원한테서 하나 슬쩍해.
-		<<set $_harperSeenAtHospital to !$harperSeen?.includes("hospital")>>
+		<<set $_harperSeenAtHospital to !Memories.Harper.has("metAsDoctor")>>
 		<span @class="$_harperSeenAtHospital ? 'gold' : ''">하퍼라는 의사 녀석, <<nnpc_he "Harper">>【은는】 질이 나쁜 인간이야.</span> 마주칠 일은 없겠지만. 다행이지."
 
 	<<case "morgan">>
-		"미안하게 됐어." 미키가 말한다. "필요한 USB 드라이브가 하나 있는데, 하수도 안에 있거든. 미안해." 그들이 고개를 내젓는다. "직접 찾으려 하진 마. <span @class="$sewersintro isnot 1 ? 'gold' : ''">거기 밑에 사는 녀석이 하나 있거든.</span> <<nnpc_He "Morgan">>【이가】 진작 주워갔을 거야. <<nnpc_him "Morgan">>한테 달라고 해봐. 안 주면 빼앗든가. 어느 쪽이든 상관없어. 정말 미안해."
-		<<if $sewersintro isnot 1>>
+		"미안하게 됐어." 미키가 말한다. "필요한 USB 드라이브가 하나 있는데, 하수도 안에 있거든. 미안해." 그들이 고개를 내젓는다. "직접 찾으려 하진 마. <span @class="C.npc.Morgan.init isnot 1 ? 'gold' : ''">거기 밑에 사는 녀석이 하나 있거든.</span> <<nnpc_He "Morgan">>【이가】 진작 주워갔을 거야. <<nnpc_him "Morgan">>한테 달라고 해봐. 안 주면 빼앗든가. 어느 쪽이든 상관없어. 정말 미안해."
+		<<if C.npc.Morgan.init isnot 1>>
 			<br><br>
 
 			미키가 잠시 당신의 안색을 살핀다. "일반 하수도 얘기가 아니야." 그들이 못을 박는다. "저 아래에 더 오래된 구역이 있어. 본류 하수망을 통하면 들어갈 수 있을 거야."
@@ -1031,7 +1032,7 @@
 
 	<<case "niki">>
 		<<loadNPC 2 "pubfame_model">><<person3>>
-		"니키가 없애줬으면 하는 사진을 가지고 있어." 미키가 말한다. "내 건 아니고, 아는 녀석 사진이야. 돈이 궁해서 찍었다가 지금은 후회막급인 모양이더라고. <span class="gold">$pubfame.niki.hair 머리를 한 <<person>>이야.</span> 찾아서 처리해줘. 수단은 안 가려." 그들이 잠시 말을 멈춘다. "사진을 처리하라는 소리야. <<personsimple>>【을를】 담그라는 게 아니라."
+		"니키가 없애줬으면 하는 사진을 가지고 있어." 미키가 말한다. "내 건 아니고, 아는 녀석 사진이야. 돈이 궁해서 찍었다가 지금은 후회막급인 모양이더라고. <span class="gold">$pubfame.niki.hair 머리를 한 <<person>>이야.</span> 찾아서 처리해줘. 수단은 안 가려." 그들이 잠시 말을 멈춘다. "사진을 처리하라는 소리야. <<personSimple>>【을를】 담그라는 게 아니라."
 		<<clearsinglenpc 2>>
 
 	<<case "bailey">>
@@ -1044,7 +1045,7 @@
 		미키가 잠시 생각에 잠긴다. "주의를 끌 만한 게 필요할 거야. 아니면 들키기 전에 빠져나갈 길이라든가. 둘 다 있으면 더 좋고."
 
 	<<case "remy">>
-		"레미 알지?" 미키가 묻는다. "<span @class="$ridingschoolintro is undefined ? 'gold' : ''"><<nnpc_He "Remy">>【은는】 외곽에서 승마장을 하거든</span>. 랜드리의 연락책 중 하나가 거기 있을 거야. 꽃이 어디서 피는지 물어봐. 그럼 <span class="gold"><<pubfameRemyPassword>></span>라고 답할 거야. 알아들었지?"
+		"레미 알지?" 미키가 묻는다. "<span @class="!Memories.Remy.has('metAtRidingSchool') ? 'gold' : ''"><<nnpc_He "Remy">>【은는】 외곽에서 승마장을 하거든</span>. 랜드리의 연락책 중 하나가 거기 있을 거야. 꽃이 어디서 피는지 물어봐. 그럼 <span class="gold"><<pubfameRemyPassword>></span>라고 답할 거야. 알아들었지?"
 		<br><br>
 
 		당신이 고개를 끄덕이자, 그들이 말을 잇는다. "그 녀석을 만나서 영감이 보냈다고 해. 물건을 받아서 나한테 가져와. 만약 안 주려고 들면 나한테 바로 털어놓고. 가보지도 않고 물건 못 받았다고 발뺌할 생각은 마라. 다 아는 수가 있으니까."
@@ -1340,7 +1341,7 @@
 		<br>
 	<</if>>
 	<<if hasSexStat("promiscuity", 2)>>
-		<<link [[유혹한다|Pub Fame Question]]>><<set $phase to 1>><</link>><<promiscuous2>>
+		<<link [[유혹한다|Pub Fame Question]]>><<set $phase to 1>><</link>><<promiscuityLabel 2>>
 		<br>
 	<</if>>
 	<<link [[물어볼 것 없다|Pub Fame Question]]>><<set $phase to 0>><</link>>
@@ -1424,7 +1425,7 @@
 
 	<<case 5>>
 		미키가 씁쓸하게 웃는다.
-		<<if $schoolfameblackmail isnot undefined>>
+		<<if $leighton.schoolDaysSincePhotoshoot isnot undefined>>
 			"<<nnpc_he "Leighton">>【이가】 너한테 하는 짓이랑 똑같은 거지."
 		<<else>>
 			"<<nnpc_He "Leighton">>【은는】 무자비해. 네가 절대 알게 되지 않았으면 좋겠어."

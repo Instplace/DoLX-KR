@@ -1,4 +1,3 @@
-/* eslint-disable prettier/prettier */
 setup.WeatherDescriptions = {
 	type: {
 		clear: {
@@ -7,7 +6,7 @@ setup.WeatherDescriptions = {
 			dusk: "짙은 주황빛이 하늘을 물들입니다.",
 			night: "어두운 지평선 위로 별들이 선명하게 빛납니다.",
 			bloodMoon: "피의 달 아래 밤하늘이 불길한 붉은빛으로 물듭니다.",
-			transition: () => Weather.isOvercast ? "남은 구름이 걷히며 선명한 하늘이 드러납니다." : null,
+			transition: () => (Weather.isOvercast ? "남은 구름이 걷히며 선명한 하늘이 드러납니다." : null),
 		},
 		lightClouds: {
 			dawn: "구름 사이로 태양의 주황빛이 비칩니다.",
@@ -15,7 +14,7 @@ setup.WeatherDescriptions = {
 			dusk: "주황빛 줄기가 하늘을 가로지릅니다.",
 			night: "구름 사이로 별들이 보입니다.",
 			bloodMoon: "구름이 달의 섬뜩한 붉은빛 위를 떠다닙니다.",
-			transition: () => Weather.isOvercast ? "흐린 구름층이 흩어지며 맑은 하늘이 드러나고 있습니다." : null,
+			transition: () => (Weather.isOvercast ? "흐린 구름층이 흩어지며 맑은 하늘이 드러나고 있습니다." : null),
 		},
 		heavyClouds: {
 			dawn: () => "구름 낀 하늘이 떠오르는 태양에 주황빛으로 물듭니다.",
@@ -23,41 +22,55 @@ setup.WeatherDescriptions = {
 			dusk: () => "구름 낀 하늘이 주황빛을 띱니다.",
 			night: () => "두꺼운 구름 사이로 별들이 간신히 보입니다.",
 			bloodMoon: () => "하늘이 붉은빛으로 가득합니다.",
-			transition: () => !Weather.isOvercast ? "머리 위로 먹구름이 끼는 것이 보입니다." : null,
+			transition: () => (!Weather.isOvercast ? "머리 위로 먹구름이 끼는 것이 보입니다." : null),
 		},
 		lightPrecipitation: {
-			dawn: () => Weather.precipitation === "rain" ? "새벽의 희미한 빛 속에서 보슬비가 내립니다." : "희미한 새벽빛 속에서 가벼운 눈송이가 흩날립니다.",
-			day: () => Weather.precipitation === "rain" ? "가벼운 빗방울이 톡톡 떨어집니다." : "하늘 가득 부드럽게 눈이 내립니다.",
-			dusk: () => Weather.precipitation === "rain" ? "주황빛 황혼 속에 보슬비가 함께 내립니다." : "고운 눈발이 주황빛 저녁놀과 뒤섞입니다.",
-			night: () => Weather.precipitation === "rain" ? "밤새 가벼운 비가 내립니다." : "어두운 풍경 위로 가벼운 눈이 흩날립니다.",
-			bloodMoon: () => Weather.precipitation === "rain" ? "붉은 달이 가벼운 비 위로 비현실적인 빛을 드리웁니다." : "달의 붉은빛이 떨어지는 눈송이를 비춥니다.",
-			transition: () => !Weather.isOvercast && !Weather.isFreezing ? "하늘 위로 비구름이 끼는 것을 알아차립니다." : !Weather.isOvercast ? "구름이 점점 무거워집니다. 곧 눈이 내릴 것 같습니다." : null,
+			dawn: () => (Weather.precipitation === "rain" ? "새벽의 희미한 빛 속에서 보슬비가 내립니다." : "희미한 새벽빛 속에서 가벼운 눈송이가 흩날립니다."),
+			day: () => (Weather.precipitation === "rain" ? "가벼운 빗방울이 톡톡 떨어집니다." : "하늘 가득 부드럽게 눈이 내립니다."),
+			dusk: () => (Weather.precipitation === "rain" ? "주황빛 황혼 속에 보슬비가 함께 내립니다." : "고운 눈발이 주황빛 저녁놀과 뒤섞입니다."),
+			night: () => (Weather.precipitation === "rain" ? "밤새 가벼운 비가 내립니다." : "어두운 풍경 위로 가벼운 눈이 흩날립니다."),
+			bloodMoon: () =>
+				Weather.precipitation === "rain" ? "붉은 달이 가벼운 비 위로 비현실적인 빛을 드리웁니다." : "달의 붉은빛이 떨어지는 눈송이를 비춥니다.",
+			transition: () =>
+				!Weather.isOvercast && !Weather.isFreezing
+					? "하늘 위로 비구름이 끼는 것을 알아차립니다."
+					: !Weather.isOvercast
+					? "구름이 점점 무거워집니다. 곧 눈이 내릴 것 같습니다."
+					: null,
 		},
 		heavyPrecipitation: {
-			dawn: () => Weather.precipitation === "rain" ? "거센 폭우와 함께 하루가 시작됩니다." : "굵은 눈송이가 이른 아침을 뒤덮습니다.",
-			day: () => Weather.precipitation === "rain" ? "구름 낀 하늘에서 비가 세차게 쏟아집니다." : "거센 눈보라가 하늘을 가립니다.",
-			dusk: () => Weather.precipitation === "rain" ? "세찬 비가 더욱 거세집니다." : "저녁이 내려앉으며 눈이 쌓여 갑니다.",
-			night: () => Weather.precipitation === "rain" ? "어둠 속에서 세찬 빗소리만이 선명합니다." : "거센 눈보라가 밤을 집어삼킵니다.",
-			bloodMoon: () => Weather.precipitation === "rain" ? "쏟아지는 빗줄기가 붉은 하늘을 비춥니다." : "눈이 달의 섬뜩한 붉은빛을 반사하며, 세상을 비현실적인 침묵으로 뒤덮습니다.",
-			transition: () => !Weather.isOvercast && !Weather.isFreezing ? "먹구름이 모여들기 시작합니다. 곧 비가 올 것 같습니다." : !Weather.isOvercast ? "하늘 위로 구름이 모여듭니다. 곧 눈이 내릴 것 같습니다." : null,
+			dawn: () => (Weather.precipitation === "rain" ? "거센 폭우와 함께 하루가 시작됩니다." : "굵은 눈송이가 이른 아침을 뒤덮습니다."),
+			day: () => (Weather.precipitation === "rain" ? "구름 낀 하늘에서 비가 세차게 쏟아집니다." : "거센 눈보라가 하늘을 가립니다."),
+			dusk: () => (Weather.precipitation === "rain" ? "세찬 비가 더욱 거세집니다." : "저녁이 내려앉으며 눈이 쌓여 갑니다."),
+			night: () => (Weather.precipitation === "rain" ? "어둠 속에서 세찬 빗소리만이 선명합니다." : "거센 눈보라가 밤을 집어삼킵니다."),
+			bloodMoon: () =>
+				Weather.precipitation === "rain"
+					? "쏟아지는 빗줄기가 붉은 하늘을 비춥니다."
+					: "눈이 달의 섬뜩한 붉은빛을 반사하며, 세상을 비현실적인 침묵으로 뒤덮습니다.",
+			transition: () =>
+				!Weather.isOvercast && !Weather.isFreezing
+					? "먹구름이 모여들기 시작합니다. 곧 비가 올 것 같습니다."
+					: !Weather.isOvercast
+					? "하늘 위로 구름이 모여듭니다. 곧 눈이 내릴 것 같습니다."
+					: null,
 		},
 		storm: {
-			dawn: () => Weather.precipitation === "rain" ? "새벽부터 폭풍이 몰아칩니다." : "새벽부터 폭풍이 굵은 눈발을 몰고 옵니다.",
-			day: () => Weather.precipitation === "rain" ? "이따금 번개가 구름을 밝힙니다." : "하루 종일 폭풍이 휘몰아칩니다.",
-			dusk: () => Weather.precipitation === "rain" ? "주황빛 하늘 아래 폭풍이 휘몰아칩니다." : "주황빛 하늘이 폭풍 뒤로 어두워집니다.",
-			night: () => Weather.precipitation === "rain" ? "이따금 번개가 밤을 밝힙니다." : "폭풍이 밤새 짓누르듯 이어집니다.",
+			dawn: () => (Weather.precipitation === "rain" ? "새벽부터 폭풍이 몰아칩니다." : "새벽부터 폭풍이 굵은 눈발을 몰고 옵니다."),
+			day: () => (Weather.precipitation === "rain" ? "이따금 번개가 구름을 밝힙니다." : "하루 종일 폭풍이 휘몰아칩니다."),
+			dusk: () => (Weather.precipitation === "rain" ? "주황빛 하늘 아래 폭풍이 휘몰아칩니다." : "주황빛 하늘이 폭풍 뒤로 어두워집니다."),
+			night: () => (Weather.precipitation === "rain" ? "이따금 번개가 밤을 밝힙니다." : "폭풍이 밤새 짓누르듯 이어집니다."),
 		},
 		thunderstorm: {
-			dawn: () => Weather.precipitation === "rain" ? "새벽부터 뇌우가 몰아칩니다." : "새벽부터 폭풍이 몰아칩니다.",
-			day: () => Weather.precipitation === "rain" ? "번개가 구름을 밝힙니다." : "거센 폭풍이 하루 종일 휘몰아칩니다.",
-			dusk: () => Weather.precipitation === "rain" ? "주황빛 하늘 아래 뇌우가 휘몰아칩니다." : "주황빛 하늘이 폭풍 뒤로 어두워집니다.",
-			night: () => Weather.precipitation === "rain" ? "번갯불이 밤을 밝힙니다." : "폭풍이 밤새 짓누르듯 이어집니다.",
+			dawn: () => (Weather.precipitation === "rain" ? "새벽부터 뇌우가 몰아칩니다." : "새벽부터 폭풍이 몰아칩니다."),
+			day: () => (Weather.precipitation === "rain" ? "번개가 구름을 밝힙니다." : "거센 폭풍이 하루 종일 휘몰아칩니다."),
+			dusk: () => (Weather.precipitation === "rain" ? "주황빛 하늘 아래 뇌우가 휘몰아칩니다." : "주황빛 하늘이 폭풍 뒤로 어두워집니다."),
+			night: () => (Weather.precipitation === "rain" ? "번갯불이 밤을 밝힙니다." : "폭풍이 밤새 짓누르듯 이어집니다."),
 		},
 		tentaclePlains: `<span class="purple">하늘이 선명한 보랏빛으로 빛납니다.</span>`,
 	},
 	/* Specific tooltips based on your location */
 	location: {
-		lake: () => Weather.isFrozen("lake") ? "호수가 얼어붙어 있습니다." : "호수가 잔잔합니다.",
+		lake: () => (Weather.isFrozen("lake") ? "호수가 얼어붙어 있습니다." : "호수가 잔잔합니다."),
 	},
 	temperature: () => {
 		if (Weather.temperature <= -15) {
@@ -100,17 +113,17 @@ setup.WeatherDescriptions = {
 		const frigid = Weather.temperature < -15 ? "혹독하게 춥습니다" : "춥습니다";
 
 		// 50% lower than average low
-		if (average[0] + ((extreme[0] - average[0]) * 0.5) > Weather.temperature) {
+		if (average[0] + (extreme[0] - average[0]) * 0.5 > Weather.temperature) {
 			return `<span class="teal">예년답지 않게 ${frigid}.</span>`;
 		} else if (average[0] > Weather.temperature) {
-			return `<span class="teal">이 시기치고는 ${cool}.</span>`
+			return `<span class="teal">이 시기치고는 ${cool}.</span>`;
 		}
 
 		// 50% higher than average high
-		if (average[1] + ((extreme[1] - average[1]) * 0.5) < Weather.temperature) {
-			return `<span class="orange">예년답지 않게 ${warm}.</span>`
+		if (average[1] + (extreme[1] - average[1]) * 0.5 < Weather.temperature) {
+			return `<span class="orange">예년답지 않게 ${warm}.</span>`;
 		} else if (average[1] < Weather.temperature) {
-			return `<span class="orange">이 시기치고는 ${warm}.</span>`
+			return `<span class="orange">이 시기치고는 ${warm}.</span>`;
 		}
 
 		return "";
@@ -143,8 +156,7 @@ setup.WeatherDescriptions = {
 		}
 	},
 	bodyTemperatureChanges: () => {
-		if (Math.abs(Weather.BodyTemperature.target - Weather.bodyTemperature) <= 0.5)
-			return "";
+		if (Math.abs(Weather.BodyTemperature.target - Weather.bodyTemperature) <= 0.5) return "";
 		if (Weather.bodyTemperature < 35) {
 			if (Weather.BodyTemperature.target - Weather.bodyTemperature > 1) {
 				return "온기에 몸속 한기가 가십니다.";
@@ -195,17 +207,13 @@ setup.WeatherDescriptions = {
 		let output = "";
 		if (warmth > 6) {
 			output = "아주 따뜻합니다.";
-		}
-		else if (warmth > 4) {
+		} else if (warmth > 4) {
 			output = "따뜻하고 포근합니다.";
-		}
-		else if (warmth > 2) {
+		} else if (warmth > 2) {
 			output = "한기를 막는 데 도움이 됩니다.";
-		}
-		else if (warmth > 0) {
+		} else if (warmth > 0) {
 			output = "가볍고 시원합니다.";
-		}
-		else {
+		} else {
 			output = "보온 효과가 없습니다.";
 		}
 		return V.options.images ? output + ` (<span class="cold-resist-icon noDivider">${warmth}</span>)` : output;

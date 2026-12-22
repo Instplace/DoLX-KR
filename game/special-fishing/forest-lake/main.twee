@@ -1,3 +1,4 @@
+
 :: Fishing Forest Lake Wait
 <<effects>>
 <<run initFishingForestLake()>>
@@ -7,6 +8,7 @@
 <<fishingLocationDescription $bus>>
 <<fishingLocationPopulation $bus>>
 <br><br>
+<<wPersist "forest">>
 
 <<if $stress gte $stressmax>>
 	<<if isPregnancyEnding()>>
@@ -16,7 +18,7 @@
 	<</if>>
 <<else>>
 	<<if $exposed gte 1>>
-		<<exhibitionism "forestLakeFishing">>
+		<<exhibitionismLocation "forestLakeFishing">>
 		<br><br>
 	<</if>>
 	<<if $pleasure gte $pleasuremax>>
@@ -73,6 +75,17 @@
 <<addinlineevent "boneTackle" boneFindWeight()>>
 	<<include "Fishing Bone Tackle">>
 <</addinlineevent>>
+
+/* Ivory Wraith hunt start */
+<<if npcCanHunt("Ivory Wraith") and $ivoryWraith.state and $ivoryWraith.hunt.progress is 0 and isPlayerFishingAlone()>>
+	<<addinlineevent "wraithHuntStart" `fishingDangerEventWeight(2 * Math.clamp($ivoryWraith.hunt.chance / 10, 0, 1))`>>
+		<<set $fishingAmbientOverride to "wraithHuntStart">>
+		<<include "Fishing Forest Lake Wait">>
+		<<set $forestHunter to "Ivory Wraith">>
+		<<set $ivoryWraith.hunt.progress to 1>>
+		<<set $foresthunt to $ivoryWraith.hunt.progress>>
+	<</addinlineevent>>
+<</if>>
 
 /* Wolf Attack */
 <<if $fishing.fishingForestLake.event is "none">>
@@ -211,6 +224,12 @@
 		낚싯대 끝으로 얼음 구멍을 다시 깬 뒤, 물속으로 낚싯줄을 던진다.
 	<<elseif $fishingAmbientOverride is "castOut">>
 		물속으로 낚싯줄을 던진다.
+	<<elseif $fishingAmbientOverride is "wraithHuntStart">>
+		귀가 윙윙 울리기 시작하고, 누군가 지켜보고 있는 듯한 느낌이 든다. 본능적으로 뒤를 돌아본다.
+		<br><br>
+		순간, 나무들 사이로 창백한 얼굴의 윤곽이 보이는 것 같다. <<stress 6>><<gstress>>
+		<br><br>
+		<span class="red">당신은 침입자다. 무언가가 당신을 사냥하고 있다.</span>
 	<<else>>
 		<<cleareventpool>>
 		<<fishingWaitAmbient $bus>>

@@ -788,7 +788,7 @@ function determineRecipient(index) {
 			optionBuilder += `<option value="${li}">${displayLi}</option>`;
 		}
 	}
-	if (V.gwylanSeen?.includes("yearning")) {
+	if (Memories.Gwylan.has("yearning")) {
 		let displayGwylan = (window.KR && typeof window.KR.gatPersonNameDictKR === "function") ? window.KR.gatPersonNameDictKR("Gwylan") : "Gwylan";
 		optionBuilder += `<option value="Gwylan">${displayGwylan}</option>`;
 	}

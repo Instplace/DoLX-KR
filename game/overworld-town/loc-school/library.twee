@@ -1,3 +1,4 @@
+
 :: School Library
 <<set $outside to 0>><<set $location to "school">><<schooleffects>><<effects>><<set $bus to "schoollibrary">>
 당신은 학교 도서관에 있다.
@@ -303,11 +304,11 @@
 <<sydneySchedule>>
 <<if $stress gte $stressmax>>
 	<<link [[모든 것이 어둠 속으로 사라진다...|School Passout]]>><</link>>
-<<elseif _sydney_location is "library" and ($sydneyLeightonConfront is 1 or $leightonAssaulted is 1) and $exposed lte 0 and C.npc.Leighton.init is 1 and $pillory.tenant.special.name isnot "Leighton" and !$sydneyLeightonConfrontTimer>>
+<<elseif _sydney_location is "library" and ($sydneyLeightonConfront is 1 or (Memories.Leighton.has("pcPunchedToProtectSydney") and !Memories.Leighton.has("punishedPcAndSydneyForPunch"))) and $exposed lte 0 and C.npc.Leighton.init is 1 and $pillory.tenant.special.name isnot "Leighton" and !$sydneyLeightonConfrontTimer>>
 	<<unset $sydneyLeightonConfront>><<set $sydneyLeightonConfrontTimer to 7>><<set $corruptionEvent to 1>>
-	<<if ($bookStolenKnown isnot undefined and $bookStolenKnown gte 3) or $libraryMoneyStolen gte 1000 or $leightonAssaulted is 1>>
-		<<if $leightonAssaulted is 1>>
-			<<set $leightonAssaulted to 2>>
+	<<if ($bookStolenKnown isnot undefined and $bookStolenKnown gte 3) or $libraryMoneyStolen gte 1000 or (Memories.Leighton.has("pcPunchedToProtectSydney") and !Memories.Leighton.has("punishedPcAndSydneyForPunch"))>>
+		<<if (Memories.Leighton.has("pcPunchedToProtectSydney") and !Memories.Leighton.has("punishedPcAndSydneyForPunch"))>>
+			<<run Memories.Leighton.add("punishedPcAndSydneyForPunch")>>
 		<</if>>
 		<<npc "Sydney">><<person1>>
 		등 뒤에서 발소리가 들리고, 어깨에 손이 닿는다. "타이밍 좋군." 레이튼이다. "넌 도무지 교훈을 얻지 못하는 것 같구나. 네가 우리 물건을 훔친 횟수를 생각하면 경찰을 불러야 마땅하지만, 좀 더... 가정적인 벌로 대신하지."
@@ -388,7 +389,7 @@
 			<<oliveicon>><<link [[바구니에서 올리브색 책을 꺼낸다 (0:01)|Olive Book 1]]>><<set $oliveExitPassage to "School Library">><<pass 1>><</link>>
 			<br>
 		<</if>>
-		<<if $kylar_manor_secret gte 3 and $kylar_sleep_abduction gte 1 and !$kylar_altar_research.includes("library") and $kylar_altar_library lt 100>>
+		<<if $kylar.altar.storyStage gte 3 and Memories.Kylar.has("pcSleptAtManor") and !$kylar.altar.researchDone.includes("library") and $kylar.altar.libraryProgress lt 100>>
 			<<ind>><<link [[숲 속 제단을 조사한다 (0:20)|Library Altar Research]]>><<pass 20>><</link>><<skill_difficulty currentSkillValue('history') "역사" 1 1000>>
 			<br>
 		<</if>>
@@ -447,7 +448,7 @@
 		<</if>>
 		<br><br>
 
-		그 <<personsimple>>【은는】 미소를 지으며 고개를 끄덕여 화답한다. "대단하다! 네 프로젝트는 정말 잘 연구됐더라, 뭘 해야 할지 제대로 알고 있었어! 나도 너처럼 될 수 있으면 좋을 텐데! 나도 과학 경진대회에 참가했는데, 선생님들은 내 테이블에 와보지도 않으셨어."
+		그 <<personSimple>>【은는】 미소를 지으며 고개를 끄덕여 화답한다. "대단하다! 네 프로젝트는 정말 잘 연구됐더라, 뭘 해야 할지 제대로 알고 있었어! 나도 너처럼 될 수 있으면 좋을 텐데! 나도 과학 경진대회에 참가했는데, 선생님들은 내 테이블에 와보지도 않으셨어."
 		<br><br>
 
 		<<He>>【은는】 한숨을 쉰다. "<<nnpc_title "Leighton">> 교장 선생님조차도. 아마 내가 내세울 만한 성적이 없어서 그런가 봐, 하지만 가끔은 수업에 집중하기가 너무 힘들어! 특히 몇몇 학생들이 계속 나를 만지고 장난을 치거나, 학용품이 계속 사라질 때, 그리고 지각을 좀 많이 해서 벌을 받아야 했을 때—"
@@ -535,12 +536,12 @@
 		<<else>>
 			<<if $exposed gte 2>>
 				<<if hasSexStat("exhibitionism", 5)>>
-					<<link [[모습을 드러낸다|Library Study Show]]>><<set $phase to 0>><</link>><<exhibitionist5>>
+					<<link [[모습을 드러낸다|Library Study Show]]>><<set $phase to 0>><</link>><<exhibitionismLabel 5>>
 					<br>
 				<</if>>
 			<<elseif $exposed is 1>>
 				<<if hasSexStat("exhibitionism", 2)>>
-					<<link [[모습을 드러낸다|Library Study Show]]>><<set $phase to 1>><</link>><<exhibitionist2>>
+					<<link [[모습을 드러낸다|Library Study Show]]>><<set $phase to 1>><</link>><<exhibitionismLabel 2>>
 					<br>
 				<</if>>
 			<</if>>
@@ -617,9 +618,9 @@
 
 당신은 숨어 있던 곳에서 나온다. <<person>> 한 명은 당신을 보고 턱이 빠질 듯 놀란다.
 <<if $phase is 0>>
-	<<exhibitionism5>>
+	<<exhibitionismMessage 5>>
 <<else>>
-	<<exhibitionism2>>
+	<<exhibitionismMessage 2>>
 <</if>>
 
 <<if $rng gte 51>>
@@ -766,9 +767,9 @@
 <<set $outside to 0>><<set $location to "school">><<schooleffects>><<effects>>
 
 <<if $phase is 0>>
-	당신은 <<personsimple>>【와과】 몇 분간 가벼운 대화를 나누지만, 이내 공부하러 돌아가겠다며 자리를 뜬다.
+	당신은 <<personSimple>>【와과】 몇 분간 가벼운 대화를 나누지만, 이내 공부하러 돌아가겠다며 자리를 뜬다.
 <<else>>
-	당신은 <<personsimple>>에게 도움이 필요한지 묻는다. 이 말을 듣자, <<he>>【은는】 고맙다는 듯 과학 교과서를 꺼내 당신 옆에 앉는다. 당신은 추가 시간을 들여 내용을 복습하고 <<him>>에게 조언을 해주고, <<he>>【은는】 얼굴에 미소를 띤 채 떠난다.
+	당신은 <<personSimple>>에게 도움이 필요한지 묻는다. 이 말을 듣자, <<he>>【은는】 고맙다는 듯 과학 교과서를 꺼내 당신 옆에 앉는다. 당신은 추가 시간을 들여 내용을 복습하고 <<him>>에게 조언을 해주고, <<he>>【은는】 얼굴에 미소를 띤 채 떠난다.
 <</if>>
 <br><br>
 
@@ -1337,7 +1338,7 @@
 
 <div id="depositExit">
 	<<link "보증금을 낸다">>
-		<<set _depositAmount = setup.inflation.affordableBase(Math.max(_depositAmount * 100, 1))>>
+		<<set _depositAmount = setup.inflation.affordableBase(Math.max(_depositAmount * 100, 1), "libraryBooks")>>
 		<<replace #depositExit>><<depositLibraryExitConfirm>><</replace>>
 	<</link>>
 </div>
@@ -1350,44 +1351,44 @@
 <<if $rng is 3>>
 	당신은 지역 역사에 관한 책을 훑어보며, 숲에 관한 내용이 나올 때마다 멈춰서 읽는다.
 	<<if _historySuccess>>
-		<<set $kylar_altar_library += 15>>
+		<<set $kylar.altar.libraryProgress += 15>>
 		<span class="green">설명을 하나 찾는다.</span> 수 세기 전 숲까지 뻗어 있던 신전 부지의 도면도 함께 실려 있다.<<gggresearch>>
 		<br><br>
 	<<else>>
-		<<set $kylar_altar_library += 5>>
+		<<set $kylar.altar.libraryProgress += 5>>
 		<span class="blue">쓸 만한 내용은 찾지 못한다.</span> 이곳저곳에서 스치듯 보일 뿐이다.<<gresearch>>
 		<br><br>
 	<</if>>
 <<elseif $rng is 2>>
 	당신은 숲에서 발견한 제단에 관한 정보가 있기를 바라며, 지역 신전과 종교를 다룬 두툼한 책을 힘겹게 읽어 나간다.
 	<<if _historySuccess>>
-		<<set $kylar_altar_library += 15>>
+		<<set $kylar.altar.libraryProgress += 15>>
 		<span class="green">고대 의식을 상세히 다룬 대목을 찾는다.</span> 당신이 발견한 것과 같은 돌 제단을 썼다. 귀중품을 제물로 그곳에 바쳤다고 한다.<<gggresearch>>
 		<br><br>
 	<<else>>
-		<<set $kylar_altar_library += 5>>
+		<<set $kylar.altar.libraryProgress += 5>>
 		<span class="blue">쓸 만한 내용은 찾지 못한다.</span> 이곳저곳에서 스치듯 보일 뿐이다.<<gresearch>>
 		<br><br>
 	<</if>>
 <<else>>
 	당신은 옛 풍습을 다룬 책을 훑어보며, 숲과 관련된 장에 더 주의를 기울인다.
 	<<if _historySuccess>>
-		<<set $kylar_altar_library += 15>>
+		<<set $kylar.altar.libraryProgress += 15>>
 		<span class="green">제단의 삽화를 찾는다.</span> <<generatev1>><<person1>>제단 위에 묶인 <<person>>, 그 주위로 춤추는 형상들이 그려져 있다. 당신은 그 <<person>>【이가】 웃고 있는 건지 비명을 지르고 있는 건지 알 수 없다.<<gggresearch>>
 		<br><br>
 		<<endevent>>
 	<<else>>
-		<<set $kylar_altar_library += 5>>
+		<<set $kylar.altar.libraryProgress += 5>>
 		<span class="blue">쓸 만한 내용은 찾지 못한다.</span> 이곳저곳에서 스치듯 보일 뿐이다.<<gresearch>>
 		<br><br>
 	<</if>>
 <</if>>
 
-<<set $kylar_altar_library to Math.clamp($kylar_altar_library, 0, 100)>>
+<<set $kylar.altar.libraryProgress to Math.clamp($kylar.altar.libraryProgress, 0, 100)>>
 
-<<if $kylar_altar_library gte 100 and _sydney_location is "library" and ($sydneySeen isnot undefined and $sydneySeen.includes("library"))>>
+<<if $kylar.altar.libraryProgress gte 100 and _sydney_location is "library" and ($sydneySeen isnot undefined and $sydneySeen.includes("library"))>>
 	<<npc Sydney>><<person1>>
-	<<if $sydney_romance is 1>>
+	<<if $sydneyromance is 1>>
 		두 팔이 뒤에서 당신을 감싸고, 머리 하나가 어깨에 얹힌다. 시드니다.
 		<br><br>
 		"잡았어요." <<he>>【이가】 말하고는 당신의 뺨에 쪽 입 맞춘다. "요즘 숲에 엄청 관심이 많아졌더라고요. 제가 도울 일 있어요?" <<He>>【은는】 당신의 귀 쪽으로 몸을 기울여 속삭인다. "금지된 방에 몰래 데려가 줄 수도 있어요."
@@ -1398,9 +1399,9 @@
 	<br><br>
 	<<link [[금지된 방을 뒤진다 (0:05)|Library Altar Forbidden]]>><<pass 5>><</link>>
 	<br>
-	<<link [[다음 기회로 미룬다|Library Altar Refuse]]>><<set $kylar_altar_sydney_accost to true>><</link>>
+	<<link [[다음 기회로 미룬다|Library Altar Refuse]]>><<set $kylar.altar.sydneyOfferedForbiddenRoom to true>><</link>>
 	<br>
-<<elseif $kylar_altar_library gte 100>>
+<<elseif $kylar.altar.libraryProgress gte 100>>
 	이곳의 책은 다 훑어봤다. 어쩌면 사서가 더 잘 알지도 모른다. 카운터에 사람이 있을 때 <span class="gold">카운터에 가서 확인해 보는 편이 좋겠다.</span>
 	<br><br>
 
@@ -1421,7 +1422,7 @@
 
 <<link [[금지된 방을 뒤진다 (0:05)|Library Altar Forbidden]]>><<pass 5>><</link>>
 <br>
-<<link [[다음 기회로 미룬다|Library Altar Refuse]]>><<set $kylar_altar_sydney_accost to true>><</link>>
+<<link [[다음 기회로 미룬다|Library Altar Refuse]]>><<set $kylar.altar.sydneyOfferedForbiddenRoom to true>><</link>>
 <br>
 
 :: Library Altar Forbidden
@@ -1511,8 +1512,8 @@
 <br><br>
 
 <span class="gold">사라진 페이지는 신전에 있을지도 모른다.</span>
-<<set $kylar_altar_research.pushUnique("library")>>
-<<unset $kylar_altar_library>>
+<<set $kylar.altar.researchDone.pushUnique("library")>>
+<<unset $kylar.altar.libraryProgress>>
 <br><br>
 
 <<link [[다음|School Library]]>><<endevent>><</link>>
@@ -1530,8 +1531,8 @@
 <br><br>
 
 <span class="gold">사라진 페이지는 신전에 있을지도 모른다.</span>
-<<set $kylar_altar_research.pushUnique("library")>>
-<<unset $kylar_altar_library>>
+<<set $kylar.altar.researchDone.pushUnique("library")>>
+<<unset $kylar.altar.libraryProgress>>
 <br><br>
 
 <<link [[다음|School Library]]>><<endevent>><</link>>

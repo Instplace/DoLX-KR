@@ -1,8 +1,7 @@
 const TransformationsInterface = (() => {
 	"use strict";
 
-	// eslint-disable-next-line prefer-const
-	let defaultColour = "rgb(255, 255, 0)";
+	const defaultColour = "rgb(255, 255, 0)";
 
 	let current = null;
 
@@ -81,7 +80,6 @@ const TransformationsInterface = (() => {
 				square.classList.add("colour-preset");
 				square.dataset.colour = "#" + option;
 				square.style.backgroundColor = "#" + option;
-				// eslint-disable-next-line no-undef
 				square.style.borderColor = "#" + ColourUtils.invertHex(option);
 				/* event handler */
 				square.addEventListener("click", ev => {

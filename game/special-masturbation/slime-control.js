@@ -104,7 +104,7 @@ function masturbationSlimeControl() {
 		V.rightaction = "slime";
 	}
 
-	if (V.corruptionMasturbation) {
+	if (V.earSlime.forcedMasturbation) {
 		if (V.earSlime.event.includes("get your own sperm into your")) {
 			fragment.append(
 				Wikifier.wikifyEval("<span class='red'>그것은 계속 당신에게 자위를 강요하지만, 당신이 일을 할 수 있도록 통제는 제한한다.</span>")
@@ -276,7 +276,6 @@ function masturbationSlimeControl() {
 							} else if (V.anususe === 0 && random(0, 100) >= 75) {
 								V[armAction] = "manusentrancedildo";
 							} else if (
-								// eslint-disable-next-line no-dupe-else-if
 								["small dildo", "dildo"].includes(currentToy.name) &&
 								random(0, 100) >= 75 &&
 								V.mouth === 0 &&

@@ -1,3 +1,4 @@
+
 :: Statistics [widget]
 <<widget "statistics">>
 	<<foldout false "_virginitiesFoldout">>
@@ -13,28 +14,36 @@
 			} else {
 				T[type + "VirginityColour"] = "";
 			}
+			/* ???: If PC/Bcrush doesn't know who took their virginities. */
+			if ($player.virginity[type] is true) {
+				T[type + "VirginityText"] = "없음";
+			} else if ($player.virginity[type] is "???") {
+				T[type + "VirginityText"] = "???";
+			} else {
+				T[type + "VirginityText"] = ($player.virginity[type] is false ? "알 수 없는 이" : window.KR.getDescriptionKr($player.virginity[type])) + "【이가】 " + ($player.virginityDetails?.[type]?.consensual is false ? "빼앗김" : "가져감");
+			}
 		})>>
 		<<if $player.vaginaExist or $player.virginity.vaginal isnot true>>
-			질 첫 경험: <span @class="_vaginalVirginityColour"><<print ($player.virginity.vaginal is true ? "없음" : ($player.virginity.vaginal is false ? "알 수 없는 이" : window.KR.getDescriptionKr($player.virginity.vaginal)) + "【이가】 " + ($player.virginityDetails?.vaginal?.consensual is false ? "빼앗김" : "가져감"))>></span>
+			질 첫 경험: <span @class="_vaginalVirginityColour"><<print _vaginalVirginityText>></span>
 			<<virginityToolTip $player.virginityDetails.vaginal $player.virginity.vaginal "pc" "vaginal">>
 			<br>
 		<</if>>
 		<<if $player.penisExist or $player.virginity.penile isnot true>>
-			자지 동정: <span @class="_penileVirginityColour"><<print ($player.virginity.penile is true ? "없음" : ($player.virginity.penile is false ? "알 수 없는 이" : window.KR.getDescriptionKr($player.virginity.penile)) + "【이가】 " + ($player.virginityDetails?.penile?.consensual is false ? "빼앗김" : "가져감"))>></span>
+			자지 동정: <span @class="_penileVirginityColour"><<print _penileVirginityText>></span>
 			<<virginityToolTip $player.virginityDetails.penile $player.virginity.penile "pc" "penile">>
 			<br>
 		<</if>>
 
-		항문 첫 경험: <span @class="_analVirginityColour"><<print ($player.virginity.anal is true ? "없음" : ($player.virginity.anal is false ? "알 수 없는 이" : window.KR.getDescriptionKr($player.virginity.anal)) + "【이가】 " + ($player.virginityDetails?.anal?.consensual is false ? "빼앗김" : "가져감"))>></span>
-		<<virginityToolTip $player.virginityDetails.anal $player.virginity.anal "pc" "penile">>
+		항문 첫 경험: <span @class="_analVirginityColour"><<print _analVirginityText>></span>
+		<<virginityToolTip $player.virginityDetails.anal $player.virginity.anal "pc" "anal">>
 		<br>
-		입 첫 경험: <span @class="_oralVirginityColour"><<print ($player.virginity.oral is true ? "없음" : ($player.virginity.oral is false ? "알 수 없는 이" : window.KR.getDescriptionKr($player.virginity.oral)) + "【이가】 " + ($player.virginityDetails?.oral?.consensual is false ? "빼앗김" : "가져감"))>></span>
+		입 첫 경험: <span @class="_oralVirginityColour"><<print _oralVirginityText>></span>
 		<<virginityToolTip $player.virginityDetails.oral $player.virginity.oral "pc" "oral">>
 		<br>
-		첫 손잡기: <span @class="_handholdingVirginityColour"><<print ($player.virginity.handholding is true ? "없음" : ($player.virginity.handholding is false ? "알 수 없는 이" : window.KR.getDescriptionKr($player.virginity.handholding)) + "【이가】 " + ($player.virginityDetails?.handholding?.consensual is false ? "빼앗김" : "가져감"))>></span>
+		첫 손잡기: <span @class="_handholdingVirginityColour"><<print _handholdingVirginityText>></span>
 		<<virginityToolTip $player.virginityDetails.handholding $player.virginity.handholding "pc" "handholding">>
 		<br>
-		첫 키스: <span @class="_kissVirginityColour"><<print ($player.virginity.kiss is true ? "없음" : ($player.virginity.kiss is false ? "알 수 없는 이" : window.KR.getDescriptionKr($player.virginity.kiss)) + "【이가】 " + ($player.virginityDetails?.kiss?.consensual is false ? "빼앗김" : "가져감"))>></span>
+		첫 키스: <span @class="_kissVirginityColour"><<print _kissVirginityText>></span>
 		<<virginityToolTip $player.virginityDetails.kiss $player.virginity.kiss "pc" "kiss">>
 		<br>
 		<<if $temple_rank isnot undefined and $temple_rank isnot "prospective">>
@@ -43,6 +52,9 @@
 		<</if>>
 		<br>
 	<</foldout>>
+	<<if $quietusRunning>>
+		<<exit>>
+	<</if>>
 
 	<<foldout false "_virginitiesTakenFoldout">>
 		<span class="gold">빼앗은 첫 경험</span>
@@ -84,6 +96,22 @@
 		<br><br>
 	<</foldout>>
 
+	<<foldout false "_handHolding">>
+		<span class="gold">손을 잡은 상대</span>
+		<<if !$player.heldHandsWith or $player.heldHandsWith.length is 0>>
+			중요한 상대 없음<br>
+		<<else>>
+			<<for _entry range $player.heldHandsWith>>
+				<<if _entry[1].consensual isnot false>>
+					<<print _entry[0]>><br>
+				<<else>>
+					<span class="red"><<print _entry[0]>></span><br>
+				<</if>>
+			<</for>>
+		<</if>>
+		<br>
+	<</foldout>>
+
 	<<foldout false "_jobsFoldout">>
 		<span class="gold">일</span>
 		춤춘 횟수: $dancestat
@@ -118,7 +146,7 @@
 		<</if>>
 		비료 사용량: $fertiliser.used
 		<br>
-		농장 노동 시간: <<print Math.trunc($farm_shift / 60)>>
+		농장 노동 시간: <<print Math.trunc($alexFarm.totalMinutesWorked / 60)>>
 		<br>
 		<<if $plots>>
 			<<foldout false "_cropProgressFoldout">>
@@ -127,7 +155,7 @@
 			<</foldout>>
 			<br>
 		<</if>>
-		소젖을 짠 횟수: $cattle_milked
+		소젖을 짠 횟수: $alexFarm.totalCattleMilked
 		<br>
 		안마 접대 손님: $masseur_stat
 		<br>
@@ -623,9 +651,9 @@
 		수감 일수: $stat_police.prison
 		<br>
 		최면: $hypnotised
-		<<if $wraith.possessCount>>
+		<<if $ivoryWraith.timesPossessedPc>>
 			<br>
-			빙의 횟수: $wraith.possessCount
+			빙의 횟수: $ivoryWraith.timesPossessedPc
 		<</if>>
 		<br>
 		<<if modLISelected("Poppy") and C.npc.Poppy and C.npc.Poppy.init is 1>>아편 중독도: <<= $poppyDrug.addiction>><</if>>
@@ -647,16 +675,16 @@
 		<br>
 		부러진 우산: $umbrellaStat
 		<br>
-		<<if $earSlimeDaysStat>>
-			<<if earSlimeThoughts()>>머릿속 목소리와<<else>>귀 슬라임과<</if>> 함께한 일수: $earSlimeDaysStat
+		<<if $earSlime.daysStat>>
+			<<if earSlimeThoughts()>>머릿속 목소리와<<else>>귀 슬라임과<</if>> 함께한 일수: $earSlime.daysStat
 			<br>
 		<</if>>
 		<<if $earSlime.days>>
 			현재 <<if earSlimeThoughts()>>목소리와<<else>>귀 슬라임과<</if>> 함께한 일수: $earSlime.days
 			<br>
 		<</if>>
-		<<if $earSlimePassiveDaysStat>>
-			수동적인 <<if earSlimeThoughts()>>목소리와<<else>>귀 슬라임과<</if>> 함께한 최장 일수: $earSlimePassiveDaysStat
+		<<if $earSlime.passiveDaysStat>>
+			수동적인 <<if earSlimeThoughts()>>목소리와<<else>>귀 슬라임과<</if>> 함께한 최장 일수: $earSlime.passiveDaysStat
 			<br>
 		<</if>>
 		<<if $whitney_smoke gte 1>>
@@ -675,7 +703,7 @@
 			그윌란 의뢰 완료 수: $gwylan.requestCount
 			<br>
 		<</if>>
-		<<if $world_corruption_reduced and ($temple_confessor_intro or $gwylanSeen?.includes("ritual_beast"))>>
+		<<if $world_corruption_reduced and ($temple_confessor_intro or Memories.Gwylan.has("ritualBeast"))>>
 			세계 타락 정화 총합: $world_corruption_reduced
 			<br>
 		<</if>>
@@ -687,8 +715,8 @@
 			데이트 비용으로 베일리에게 지불한 총액: <<printmoney _baileyDateTotal>>
 			<br>
 		<</if>>
-		<<if $baileyRefusedToPayTotal>>
-			베일리 미지불 총액: <<printmoney $baileyRefusedToPayTotalStat "red">>
+		<<if $bailey.rent.unpaidRentMoney>>
+			베일리 미지불 총액: <<printmoney $bailey.rent.unpaidRentMoneyLifetime "red">>
 			<mouse class="tooltip linkBlue">(?)<span>'0.4.5.X' 및 이전 버전에서는 추적되지 않음</span></mouse>
 			<br>
 		<</if>>
@@ -1347,10 +1375,6 @@
 			<br>
 			사업 명성: <<print Math.trunc($fame.business)>>
 			<br>
-			<<if $debug>>
-				포주 명성: <<print Math.trunc($fame.pimp)>>
-				<br>
-			<</if>>
 			사교 명성: <<print Math.trunc($fame.social)>>
 			<br>
 			모델 명성: <<print Math.trunc($fame.model)>>
@@ -1368,6 +1392,37 @@
 			광산 희망: <<if $mine?.hope is undefined>>0<<else>><<print $mine.hope>><</if>>
 			<br><br>
 		<</foldout>>
+
+		<<if $officejobintro is 1 or $prison or $alexFarm.towerGuard.name or $kylar.stockholm>>
+			<<foldout false "_persistentNpcFoldout">>
+				<span class="gold">고정 NPC</span>
+				<<if $officejobintro is 1>>
+					<span class="manager"><<=$per_npc.manager?.name>></span>의 호감도: <<= !$managerLove ? "0" : Math.trunc($managerLove)>>
+					<br>
+				<</if>>
+				<<if $prison>>
+					<span class="scarred"><<= $per_npc.scarred_inmate?.name_known is 1 ? $per_npc.scarred_inmate?.name : "흉터난 수감자">></span>의 호감도: <<print Math.trunc($prison?.scarred)>>
+					<br>
+					<span class="relaxed"><<= $per_npc.relaxed_guard?.name_known is 1 ? $per_npc.relaxed_guard?.name : "느긋한 경비원">></span>의 신뢰도: <<print Math.trunc($prison?.relaxed)>>
+					<br>
+					<span class="methodical"><<= $per_npc.methodical_guard?.name_known is 1 ? $per_npc.methodical_guard?.name : "체계적인 경비원">></span>의 신뢰도: <<print Math.trunc($prison?.methodical)>>
+					<br>
+					<span class="veteran"><<= $per_npc.veteran_guard?.name_known is 1 ? $per_npc.veteran_guard?.name : "베테랑 경비원">></span>의 신뢰도: <<print Math.trunc($prison?.veteran)>>
+					<br>
+					<span class="anxious"><<= $per_npc.anxious_guard?.name_known is 1 ? $per_npc.anxious_guard?.name : "불안한 경비원">></span>의 신뢰도: <<print Math.trunc($prison?.anxious)>>
+					<br>
+				<</if>>
+				<<if $alexFarm.towerGuard.name>>
+					<<=$alexFarm.towerGuard.name>>의 숙련도: <<print Math.trunc($alexFarm.towerGuard.skill)>>
+					<br>
+				<</if>>
+				<<if $kylar.stockholm>>
+					카일라 부모의 신뢰도: <<print Math.trunc($kylar.parentsTrust)>>
+					<br>
+				<</if>>
+				<br>
+			<</foldout>>
+		<</if>>
 
 		<<foldout false "_crimeFoldout">>
 			<span class="gold">범죄</span>
@@ -1474,10 +1529,12 @@
 						/*The next cycle's length and fertile window aren't rolled until it begins, so the span is all that can honestly be given.*/
 						이번 주기의 가임기는 이미 지났습니다.
 						<br>
-						<<if _fertile.nextWindow.min is _fertile.nextWindow.max>>
-							다음 가임기는 약 <<print _fertile.nextWindow.min>>일 후에 시작됩니다.
-						<<else>>
-							다음 가임기는 약 <<print _fertile.nextWindow.min>>~<<print _fertile.nextWindow.max>>일 후에 시작됩니다.
+						<<if _fertile.nextWindow>>
+							<<if _fertile.nextWindow.min is _fertile.nextWindow.max>>
+								다음 가임기는 약 <<print _fertile.nextWindow.min>>일 후에 시작됩니다.
+							<<else>>
+								다음 가임기는 약 <<print _fertile.nextWindow.min>>~<<print _fertile.nextWindow.max>>일 후에 시작됩니다.
+							<</if>>
 						<</if>>
 					<<else>>
 						위험한 날: <<if $options.dateFormat is "en-GB">><<print _fertile.risky.replace(/(\d{1,2})\/(\d{1,2})/g, "$2월 $1일").replace(" to ", " ~ ")>><<else>><<print _fertile.risky.replace(/(\d{1,2})\/(\d{1,2})/g, "$1월 $2일").replace(" to ", " ~ ")>><</if>>
@@ -1719,7 +1776,7 @@
 <</widget>>
 
 <<widget "statisticsTimeCompare">><<silently>>
-	<<if $statFreeze is true>>
+	<<if $statFreeze is true and !isQuietusTime(_args[0])>>
 		<<set $_text_output to "통계가 고정된 동안에는 사용할 수 없음">>
 	<<elseif _args[0]>>
 		<<set _difference to new DateTime(_args[0]).compareWith(_args[1] or Time.date)>>
@@ -2212,21 +2269,11 @@
 				<</if>>
 			<<case "Moor Phallus Plant Masturbation">>
 				<<set $_special to "쾌락에 미쳐버림">>
-			<<case "Farm Fight End Threaten">>
-				<<if $baileyHandholdWeapon is "chainsaw">>
-					<<set $_special to "체인톱이 공회전하는 가운데 붙들림">>
-				<<elseif $baileyHandholdWeapon is "hammer">>
-					<<set $_special to "망치질 시간.">>
-				<<elseif $baileyHandholdWeapon is "screwdriver">>
-					<<set $_special to "스크루드라이버? 아직 잘 알지도 못하는 사이인데.">>
-				<<else>>
-					<<set $_special to "베일리에게 빼앗김">>
-				<</if>>
 			<<case "Forest Shop Caught Distract">>
 				<<set $_special to "그윌란이 입 가득한 상황에서 빠져나오도록 도움">>
 			<<default>>
 				<<if _args[0].passage?.includes("Gwylan Ritual Sex")>>
-					<<if ["vaginal", "penile"].includes(_args[3]) and $gwylanSeen?.includes("fallen_angel")>>
+					<<if ["vaginal", "penile"].includes(_args[3]) and Memories.Gwylan.has("fallenAngel")>>
 						<<set $_special to "숲을 정화하기 위해 마녀에게 굴복함">>
 					<<elseif _args[3] is "kiss">>
 						<<set $_special to "격정 속에서 그윌란의 첫 번째 규칙을 어김">>

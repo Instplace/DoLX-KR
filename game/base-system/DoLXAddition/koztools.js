@@ -540,9 +540,9 @@ window.updatePronounSummary = updatePronounSummary;
 
 	const runXChangeLoadCompat = () => {
 		if (V.xchange && Object.hasOwn(V.xchange, "_debugEffectHistory")) delete V.xchange._debugEffectHistory;
-		if (V.wraith && !Number.isFinite(V.wraith.will)) {
-			if (V.possessed) V.wraith.will = random(1300, 1700);
-			else delete V.wraith.will;
+		if (V.ivoryWraith?.possession && !Number.isFinite(V.ivoryWraith.possession.holdOnPc)) {
+			if (V.possessed) V.ivoryWraith.possession.holdOnPc = random(1300, 1700);
+			else delete V.ivoryWraith.possession.holdOnPc;
 		}
 		try {
 			setup.xchangeEnsurePillDefaults();
@@ -572,9 +572,9 @@ window.updatePronounSummary = updatePronounSummary;
 
 	if (typeof jQuery === "function") {
 		jQuery(document).on(":passagestart", () => {
-			if (V.wraith && !Number.isFinite(V.wraith.will)) {
-				if (V.possessed) V.wraith.will = random(1300, 1700);
-				else delete V.wraith.will;
+			if (V.ivoryWraith?.possession && !Number.isFinite(V.ivoryWraith.possession.holdOnPc)) {
+				if (V.possessed) V.ivoryWraith.possession.holdOnPc = random(1300, 1700);
+				else delete V.ivoryWraith.possession.holdOnPc;
 			}
 			try {
 				setup.xchangeEnsurePillDefaults();
@@ -1064,12 +1064,12 @@ function repairNonFiniteNumerics() {
 		V.chikantimeout = 0;
 	}
 
-	// Refund the extra 1500 from affected negative antiquemoney saves, then clamp at zero.
-	if (Number.isFinite(V.antiquemoney) && V.antiquemoney < 0) {
-		repaired.push(`antiquemoney=${V.antiquemoney}`);
-		V.antiquemoney = Math.max(0, V.antiquemoney + 1500);
+	// Refund the extra 1500 from affected negative antiqueMoney saves, then clamp at zero.
+	if (Number.isFinite(V.antiqueMoney) && V.antiqueMoney < 0) {
+		repaired.push(`antiqueMoney=${V.antiqueMoney}`);
+		V.antiqueMoney = Math.max(0, V.antiqueMoney + 1500);
 	}
-	fix("antiquemoney", 0);
+	fix("antiqueMoney", 0);
 
 	// A non-finite Poppy patience value forces every comparison down the anger branch.
 	const poppyIndex = V.NPCNameList?.indexOf("Poppy");
@@ -2006,7 +2006,7 @@ function valuableSaleMultiplier() {
 }
 window.valuableSaleMultiplier = valuableSaleMultiplier;
 
-function antiqueSaleValue(amount = V.antiquemoney) {
+function antiqueSaleValue(amount = V.antiqueMoney) {
 	const base = (Number.isFinite(amount) ? amount : 0) * 100;
 	const mathsBuff = V.mathsTraitBuffs && V.mathsTraitBuffs.antiques === 1 ? 1 + (Number(V.mathstrait) || 0) / 4 : 1;
 	return Math.round(base * mathsBuff * valuableSaleMultiplier());

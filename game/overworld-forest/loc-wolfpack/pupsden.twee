@@ -28,10 +28,6 @@
 :: Pups Den
 <<set $outside to 0>><<set $location to "wolf_cave">><<effects>>
 
-<<if ((Time.hour gte 8 and Time.hour lte 15) or (Time.hour gte 18))>>
-	<<unset $breastfeedend>>
-<</if>>
-
 당신은 늑대 동굴 안의 외딴 굴에 있다. 임시로 만든 씹는 장난감들이 주위에 흩어져 있다.
 <br><br>
 
@@ -42,7 +38,7 @@
 	검은 늑대가 굴 한쪽 구석에 누워 있고, 새끼 늑대들이 그 주위를 둘러싸고 있다.
 	<br><br>
 
-	<<if $breastfeedend isnot 1>>
+	<<if $daily.wolfPack.pupsLastFedWhen isnot getPupsFeedingTime()>>
 		<<wolfcaveicon "bw">><<link [[다가간다|BW Pups Breastfeed]]>><</link>>
 		<br>
 
@@ -54,18 +50,18 @@
 
 <</if>>
 
-<<if animalSexEnabledForType("wolf") and !$wolfcave_monster_roll and $settings.breastFeedingEnabled and $lactating is 1 and hasSexStat("deviancy", 3)>>
+<<if animalSexEnabledForType("wolf") and !resolveIfCaveWolvesAreMonsters() and $settings.breastFeedingEnabled and $lactating is 1 and hasSexStat("deviancy", 3)>>
 
-	<<if $wolfcavebreast is 3>>
+	<<if $daily.wolfPack.pupsBreastfed is 3>>
 		<span class="blue">새끼들이 젖으로 배를 채웠다.</span>
 		<br>
 	<<else>>
-		<<ind>><<link [[새끼들에게 젖을 먹인다 (0:05)|Wolf Cave Breastfeed]]>><<set $phase to 0>><</link>><<deviant3>>
+		<<ind>><<link [[새끼들에게 젖을 먹인다 (0:05)|Wolf Cave Breastfeed]]>><<set $phase to 0>><</link>><<deviancyLabel 3>>
 		<br>
 	<</if>>
 <</if>>
 
-<<if getBornChildren().find(child => getPregnancyOf(child).carrier === "pc" && child.development.location === "wolf_cave") and ((Time.hour gte 6 and Time.hour lte 7) or (Time.hour gte 16 and Time.hour lte 17)) and $breastfeedend isnot 1>>
+<<if getBornChildren().find(child => getPregnancyOf(child).carrier === "pc" && child.development.location === "wolf_cave") and ((Time.hour gte 6 and Time.hour lte 7) or (Time.hour gte 16 and Time.hour lte 17)) and $daily.wolfPack.pupsLastFedWhen isnot getPupsFeedingTime()>>
 	<<wolfcaveicon "children">><<link [[당신의 아이들을 확인한다|PC Pups Breastfeed]]>><</link>>
 	<br>
 <<else>>
@@ -79,7 +75,7 @@
 :: BW Pups Breastfeed
 <<effects>><<npc "Black Wolf">>
 
-<<if $breastfeedend isnot 1>>
+<<if $daily.wolfPack.pupsLastFedWhen isnot getPupsFeedingTime()>>
 
 	새끼들이 검은 늑대의 가슴 주변으로 모여들었다. 녀석들은 젖을 차지하려고 서로를 밀쳐낸다.
 	<br><br>
@@ -146,14 +142,14 @@
 
 <<link [[계속 조른다|BW Pups Breastfeed Insist]]>><</link>>
 <br>
-<<link [[떠난다|Pups Den]]>><<set $breastfeedend to 1>><<endevent>><</link>>
+<<link [[떠난다|Pups Den]]>><<set $daily.wolfPack.pupsLastFedWhen to getPupsFeedingTime()>><<endevent>><</link>>
 
 :: BW Pups Breastfeed Insist
 <<effects>>
 
 그렇다고 멈출 수는 없다. 당신은 <<beasttype>>의 경고를 무시하고 다시 한 번 가까이 다가간다.
 
-<<if $wolfpackharmony gte 15>>
+<<if $wolfPack.mood.harmony gte 15>>
 	<<bHe>>【은는】 다시 으르렁거리지만, 이번에는 좀 더 부드러운 어조다.
 	<<if $monster is 1>>
 		검은 늑대가 <<bhis>> 팔을 옆으로 치우자, 당신의 손이 닿는 곳에 <<bhis>> 맨가슴이 드러난다.
@@ -193,7 +189,7 @@
 
 <</if>>
 
-<<link [[다음|Pups Den]]>><<set $breastfeedend to 1>><<endevent>><</link>>
+<<link [[다음|Pups Den]]>><<set $daily.wolfPack.pupsLastFedWhen to getPupsFeedingTime()>><<endevent>><</link>>
 
 :: BW Pups Breastfeed Help
 <<effects>>
@@ -217,7 +213,7 @@
 
 <<set $milk_amount -=_pupsCount/2>>
 
-<<link [[다음|Pups Den]]>><<set $breastfeedend to 1>><<endevent>><</link>>
+<<link [[다음|Pups Den]]>><<set $daily.wolfPack.pupsLastFedWhen to getPupsFeedingTime()>><<endevent>><</link>>
 
 :: PC Pups Breastfeed
 <<effects>>
@@ -300,4 +296,4 @@
 
 <</if>>
 
-<<link [[다음|Pups Den]]>><<set $breastfeedend to 1>><<endevent>><</link>>
+<<link [[다음|Pups Den]]>><<set $daily.wolfPack.pupsLastFedWhen to getPupsFeedingTime()>><<endevent>><</link>>

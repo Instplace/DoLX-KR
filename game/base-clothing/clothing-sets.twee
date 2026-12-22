@@ -1,32 +1,95 @@
+
 :: Widgets Outfits [widget]
 <<widget "listoutfits">>
-	<div class="wardrobe-modebar wardrobe-setsbar no-numberify" role="radiogroup" aria-label="세트 클릭 동작">
-		<span class="wardrobe-mode-caption">세트를 클릭하면:</span>
-		<label class="wardrobe-mode"><<radiobutton "$delete_outfit" "none" checked>><span class="wardrobe-mode-label">입기</span></label>
-		<label class="wardrobe-mode wardrobe-mode-danger" title="클릭한 세트를 지금 입은 옷으로 덮어씁니다"><<radiobutton "$delete_outfit" 2>><span class="wardrobe-mode-label">덮어쓰기</span><em class="wardrobe-danger-note">클릭한 세트를 대체합니다</em></label>
-		<label class="wardrobe-mode wardrobe-mode-danger"><<radiobutton "$delete_outfit" 1>><span class="wardrobe-mode-label">삭제</span><em class="wardrobe-danger-note">클릭한 세트를 지웁니다</em></label>
-		<span class="wardrobe-setslinks">
-			<label class="no-numberify"><<link "현재 옷차림으로 새 세트 만들기">><<toggleclass "#newClothingSetFromCurrent" "hidden">><</link>></label> |
-			<label class="no-numberify"><<link "모든 세트 편집">><<overlayReplace "outfitEditor">><</link>></label>
-		</span>
-	</div>
-	<div id="newClothingSetFromCurrent" class="wardrobeSubSection hidden">
-		<<wardrobeNewOutfit>>
-		<br>
-	</div>
+	<<clothingSetSaveLine>>
+	<div id="clothingSetUndoBanner" class="no-numberify"><<clothingSetUndoBanner>></div>
+	<div id="clothingSetGrid"><<clothingSetGrid>></div>
+	<div id="clothingSetMenu" class="no-numberify"><<clothingSetMenu>></div>
+<</widget>>
 
-	<!-- List the currently saved outfits -->
+<<widget "clothingSetGrid">>
 	<div class="outfitContainer no-numberify">
-		<<for _index, $_outfit range $outfit>>
-			<<if $_outfit.location and $_outfit.location isnot $wardrobe_location>>
-				<<continue>>
-			<</if>>
-			<<set _outfitname to $_outfit.name + ($_outfit.colors is false ? "" : " [C]") + ($_outfit.location is undefined ? "" : " [L]")>>
+		<div @class="'clothingSetCell clothingSetCellFixed' + (setup.clothingLayer.all.every(slot => $worn[slot].name is 'naked') ? ' worn' : '')">
+			<<button "모두 벗기">><<wardrobeAction>><<wardrobeStripAll>><</wardrobeAction>><</button>>
+		</div>
+		<<set _wornClothingSetName to currentOutfit()>>
+		<<for _index range getClothingSetIndexesInWardrobe($wardrobe_location)>>
+			<<set _outfitname to $outfit[_index].name + ($outfit[_index].colors is false ? "" : " [C]") + ($outfit[_index].location is undefined ? "" : " [L]")>>
 			<<capture _index>>
-				<<button _outfitname>><<set $wear_outfit to _index>><<updatewardrobe "outfits">><</button>>
+				<div @class="'clothingSetCell' + (_wornClothingSetName is $outfit[_index].name ? ' worn' : '') + (getWardrobeView().openClothingSetIndex is _index ? ' open' : '')" @data-index="_index">
+					<span class="clothingSetDragHandle" title="끌어서 순서 바꾸기">⠿</span>
+					<<button _outfitname>><<set $wear_outfit to _index>><<wardrobeAction>><<wearoutfit>><<wardrobeUpdateExposure>><</wardrobeAction>><</button>>
+					<span class="clothingSetMenuButton">
+						<<button "⋮">><<run toggleClothingSetMenu(_index)>><<clothingSetGridRefresh>><</button>>
+					</span>
+				</div>
 			<</capture>>
 		<</for>>
 	</div>
+<</widget>>
+
+<<widget "clothingSetMenu">>
+	<<if getWardrobeView().openClothingSetIndex isnot null>>
+		<<set _setMenuIndex to getWardrobeView().openClothingSetIndex>>
+		<<set _visibleSets to getClothingSetIndexesInWardrobe($wardrobe_location)>>
+		<<set _visibleSetIndex to _visibleSets.indexOf(_setMenuIndex)>>
+		<<capture _setMenuIndex _visibleSets _visibleSetIndex>>
+			<div class="clothingSetMenu">
+				<<if getWardrobeView().isRenamingClothingSet>>
+					<<textbox "_clothingSetNewName" $outfit[_setMenuIndex].name>>
+					<span id="clothingSetRenameApply"><<link "✓">><<run renameClothingSet(_setMenuIndex, _clothingSetNewName)>><<run openClothingSetMenu(_setMenuIndex)>><<clothingSetGridRefresh>><</link>></span>
+					<<run $(() => {
+						$("#textbox--clothingsetnewname").on("keydown", e => {
+							if (e.key !== "Enter") return;
+							T.clothingSetNewName = e.target.value;
+							$("#clothingSetRenameApply a").trigger("click");
+						}).trigger("focus");
+					})>>
+				<<else>>
+					<span class="bold"><<print $outfit[_setMenuIndex].name>></span>
+					<<if $outfit[_setMenuIndex].colors>><span class="grey">색상 저장됨</span><</if>>
+					<<if $outfit[_setMenuIndex].location>><span class="grey">이 옷장 전용</span><</if>>
+				<</if>>
+				<span class="menuActions">
+					<span class="menuAction"><<link "현재 옷으로 덮어쓰기">><<run overwriteClothingSet(_setMenuIndex)>><<clothingSetGridRefresh>><</link>></span>
+					<<if !getWardrobeView().isRenamingClothingSet>>
+						<span class="menuAction"><<link "이름 바꾸기">><<run startRenamingClothingSet()>><<clothingSetGridRefresh>><</link>></span>
+					<</if>>
+					<<if _visibleSets.length gt 1>>
+						<span class="menuAction">
+							<<if _visibleSetIndex gt 0>>
+								<<link "◀">><<run moveClothingSet(_setMenuIndex, _visibleSets[_visibleSetIndex - 1])>><<run openClothingSetMenu(_visibleSets[_visibleSetIndex - 1])>><<clothingSetGridRefresh>><</link>>
+							<<else>>
+								<span class="link-disabled">◀</span>
+							<</if>>
+							<<if _visibleSetIndex lt _visibleSets.length - 1>>
+								<<link "▶">><<run moveClothingSet(_setMenuIndex, _visibleSets[_visibleSetIndex + 1])>><<run openClothingSetMenu(_visibleSets[_visibleSetIndex + 1])>><<clothingSetGridRefresh>><</link>>
+							<<else>>
+								<span class="link-disabled">▶</span>
+							<</if>>
+						</span>
+					<</if>>
+					<span class="menuAction red"><<link "삭제">><<set _clothingSetDeleteUndo to deleteClothingSet(_setMenuIndex)>><<run closeClothingSetMenu()>><<clothingSetGridRefresh>><</link>></span>
+					<span class="menuAction"><<link "✕">><<run closeClothingSetMenu()>><<clothingSetGridRefresh>><</link>></span>
+				</span>
+			</div>
+		<</capture>>
+	<</if>>
+<</widget>>
+
+<<widget "clothingSetUndoBanner">>
+	<<if _clothingSetDeleteUndo>>
+		<div class="wardrobeUndoBanner">
+			"<<print _clothingSetDeleteUndo.clothingSet.name>>" 세트를 삭제했습니다.
+			<<link "되돌리기">><<run undoClothingSetDelete(_clothingSetDeleteUndo)>><<unset _clothingSetDeleteUndo>><<run closeClothingSetMenu()>><<clothingSetGridRefresh>><</link>>
+		</div>
+	<</if>>
+<</widget>>
+
+<<widget "clothingSetGridRefresh">>
+	<<replace "#clothingSetGrid">><<clothingSetGrid>><</replace>>
+	<<replace "#clothingSetMenu">><<clothingSetMenu>><</replace>>
+	<<wardrobeRedrawUndoBanners>>
 <</widget>>
 
 <<widget "listoutfitsPassage">>
@@ -63,39 +126,39 @@
 		<<case "Farm Bed">>
 			<<set _passage to "Farm Bed">>
 			<<set $wardrobe_location to "alexFarm">>
-			<<set $storeLocation to "Farm Bed">>
+			<<set _sleepStoreLocation to "Farm Bed">>
 		<<case "Farm Alex Bed">>
 			<<set _passage to "Farm Alex Bed">>
 			<<set $wardrobe_location to "alexFarm">>
-			<<set $storeLocation to "farm alex bed">>
+			<<set _sleepStoreLocation to "farm alex bed">>
 		<<case "prison bed">>
 			<<set _passage to "Prison Bed">>
 			<<set $wardrobe_location to "prison">>
-			<<set $storeLocation to "prison bed">>
+			<<set _sleepStoreLocation to "prison bed">>
 		<<case "Robin Bed">>
 			<<set _passage to "Robin Room Bed">>
 			<<set $wardrobe_location to "wardrobe">>
-			<<set $storeLocation to "bed">>
+			<<set _sleepStoreLocation to "bed">>
 		<<case "Temple Bunk Bed">>
 			<<set _passage to "Temple Bunk Bed">>
 			<<set $wardrobe_location to "temple">>
-			<<set $storeLocation to "Temple Bunk Bed">>
+			<<set _sleepStoreLocation to "Temple Bunk Bed">>
 		<<case "Pirate Bed Lie">>
 			<<set _passage to "Pirate Bed Lie">>
 			<<set $wardrobe_location to "pirate">>
-			<<set $storeLocation to "Pirate Bed Lie">>
+			<<set _sleepStoreLocation to "Pirate Bed Lie">>
 		<<case "Mansion Bed">>
 			<<set _passage to "Mansion Bed">>
 			<<set $wardrobe_location to "avery_mansion">>
-			<<set $storeLocation to "Mansion Bed">>
+			<<set _sleepStoreLocation to "Mansion Bed">>
 		<<case "Flats Poppy Bed">>
 			<<set _passage to "Flats Poppy Bed">>
 			<<set $wardrobe_location to "wardrobe">>
-			<<set $storeLocation to "bed">>
+			<<set _sleepStoreLocation to "bed">>
 		<<default>>
 			<<set _passage to "Bed">>
 			<<set $wardrobe_location to "wardrobe">>
-			<<set $storeLocation to "bed">>
+			<<set _sleepStoreLocation to "bed">>
 	<</switch>>
 	<<wardrobeSelection true>>
 	<<if !$earSlime.alwaysSleepNaked or $hypnosis_traits.silence>>
@@ -124,9 +187,9 @@
 				<<else>>
 					<<bedicon>>
 				<</if>>
-				<<capture _index>>
+				<<capture _index _sleepStoreLocation>>
 					<<set _outfitname to $_outfit.name + ($_outfit.colors is false ? "" : " [C]")>>
-					<<link [[_outfitname+" 의상을 입고 침대에 오른다"|_passage]]>><<if _args[0] is "Robin Bed">><<storeon "Robin's Room">><</if>><<set $wear_outfit to _index>><<saveTempHairStyle>><</link>>
+					<<link [[_outfitname+" 의상을 입고 침대에 오른다"|_passage]]>><<if _args[0] is "Robin Bed">><<storeon "Robin's Room">><</if>><<set $wear_outfit to _index>><<set $storeLocation to _sleepStoreLocation>><<saveTempHairStyle>><</link>>
 				<</capture>>
 				<br>
 			<</if>>
@@ -258,15 +321,8 @@
 	<</if>>
 <</widget>>
 
-<<widget "deleteoutfit">>
-	<<if $delete_outfit is 1 and $wear_outfit isnot "none">>
-		<<set $outfit.deleteAt($wear_outfit)>>
-		<<set $wear_outfit to "none">>
-	<</if>>
-<</widget>>
-
 <<widget "saveTempHairStyle">>
-	<<set $tempSavedHairStyles to {hairtype:$hairtype, fringetype:$fringetype, hairposition:$hairposition}>>
+	<<set $tempSavedHairStyles to {hairtype:$hairtype, fringetype:$fringetype, hairposition:$hairposition, hairAccessoryColour:$hairAccessoryColour, hairAccessoryColourCustom:($hairAccessoryColour is "custom" ? V.hairAccessoryColourCustom : undefined)}>>
 <</widget>>
 
 <<widget "loadTempHairStyle">>
@@ -274,6 +330,13 @@
 		<<set $hairtype to $tempSavedHairStyles['hairtype']>>
 		<<set $fringetype to $tempSavedHairStyles['fringetype']>>
 		<<set $hairposition to $tempSavedHairStyles['hairposition']>>
+		<<if typeof $tempSavedHairStyles['hairAccessoryColour'] is "string">>
+			<<if setHairAccessoryColour($tempSavedHairStyles['hairAccessoryColour'])>>
+				<<if $tempSavedHairStyles['hairAccessoryColour'] is "custom" and typeof $tempSavedHairStyles['hairAccessoryColourCustom'] is "string">>
+					<<set V.hairAccessoryColourCustom to $tempSavedHairStyles['hairAccessoryColourCustom']>>
+				<</if>>
+			<</if>>
+		<</if>>
 		<<unset $tempSavedHairStyles>>
 	<</if>>
 <</widget>>
@@ -281,10 +344,7 @@
 <<widget "wearoutfit">>
 	<<set _selectedWardrobe to selectWardrobe()>>
 	<<updateWornClothingLocation $wardrobe_location>>
-	<<deleteoutfit>>
-	<<overwriteoutfit>>
-	<<set $delete_outfit to "none">>
-	/* Strip worn strap-on before equipping outfit. Must run after delete/overwrite, both of which blank $wear_outfit, so picking a set in those modes never undresses the player (and overwrite records the strap-on instead of "naked"). */
+	/* Strip worn strap-on before equipping outfit */
 	<<if $wear_outfit isnot "none" and $worn.under_lower.type.includes("strap-on")>>
 		<<set _strap to $player.inventory.sextoys[$worn.under_lower.name]?.find(toy => toy.worn)>>
 		<<if _strap>>
@@ -738,6 +798,13 @@
 			<<set $hairtype to $_outfitHair.hairtype>>
 			<<set $fringetype to $_outfitHair.fringetype>>
 			<<set $hairposition to $_outfitHair.hairposition>>
+			<<if $_outfitHair.hairAccessoryColour and typeof $_outfitHair.hairAccessoryColour is "string">>
+				<<if setHairAccessoryColour($_outfitHair.hairAccessoryColour)>>
+					<<if $_outfitHair.hairAccessoryColour is "custom" and typeof $_outfitHair.hairAccessoryColourCustom is "string">>
+						<<set V.hairAccessoryColourCustom to $_outfitHair.hairAccessoryColourCustom>>
+					<</if>>
+				<</if>>
+			<</if>>
 		<</if>>
 		<<if $outfit[$wear_outfit].makeup>>
 			/*Update Makeup*/
@@ -935,36 +1002,6 @@
 	<<unset $storeLocation>>
 <</widget>>
 
-<<widget "overwriteoutfit">>
-	<<if $delete_outfit is 2 and $wear_outfit isnot "none">>
-		<<set _equip to setup.clothingLayer.all>>
-		<<set _outfit to $outfit[$wear_outfit]>>
-		<<set _positions to {}>>
-		<<for $_slot range _equip>>
-			<<set _outfit[$_slot] to $worn[$_slot].name>>
-			<<if _outfit.colors>>
-				<<set _outfit.colors[$_slot] to [clone($worn[$_slot].colour),clone($worn[$_slot].accessory_colour)]>>
-				<<if $worn[$_slot].pattern>>
-					<<run _outfit.colors[$_slot].push(clone($worn[$_slot].pattern))>>
-				<</if>>
-				<<if $worn[$_slot].colour is "custom" or $worn[$_slot].accessory_colour is "custom">>
-					<<run _outfit.colors[$_slot+"custom"] to [clone($worn[$_slot].colourCustom),clone($worn[$_slot].accessory_colourCustom)]>>
-				<</if>>
-			<</if>>
-			<<if $worn[$_slot].altposition>>
-				<<set _positions[$_slot] to $worn[$_slot].altposition>>
-			<</if>>
-			<<if $worn[$_slot].altsleeve>>
-				<<set _positions.sleeves to $worn[$_slot].altsleeve>>
-			<</if>>
-		<</for>>
-		<<if Object.keys(_positions).length > 0>>
-			<<set _outfit.positions to _positions>>
-		<</if>>
-		<<set $wear_outfit to "none">>
-	<</if>>
-<</widget>>
-
 <<widget "outfitEditor">>
 	<<link "필터 옵션">><<toggleclass "#outfitEditorFilter" "hidden">><</link>> |
 	<<link "불러오기">><<toggleclass "#outfitEditorImport" "hidden">><</link>> |
@@ -1148,7 +1185,7 @@
 			<!--Runs too many times for some reason, needs to be improved-->
 			<<run $(() => { $('.outfitEditorItem .name .macro-textbox').on('input change', e => {
 				let index = e.target.name.replace(/\D/g,'');
-				V.outfit[index].name = V.outfit[index].name.replace(/[^a-zA-Z\u4e00-\u9fa5가-힣ㄱ-ㅎㅏ-ㅣ 0-9.!()]+/g,"").substr(0,30);
+				V.outfit[index].name = sanitiseClothingSetName(V.outfit[index].name);
 			}).trigger('input change') })>>
 		</div>
 		<div>

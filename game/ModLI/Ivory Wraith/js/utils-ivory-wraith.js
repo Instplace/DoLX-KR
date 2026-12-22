@@ -10,7 +10,7 @@ W.countSpecialTattoos = () => {
 };
 
 W.wraithIsAngry = () => {
-	if (V.wraith.state === "haunt" || V.necklaceThief === "player" || ["dead", "sold"].includes(V.wraith.offspring)) {
+	if (V.ivoryWraith.state === "haunt" || V.ivoryWraith.necklace.takenBy === "pc" || ["dead", "sold"].includes(V.ivoryWraith.offspring.status)) {
 		return true;
 	}
 	return false;
@@ -52,11 +52,11 @@ W.wraithBrandWeight = () => {
 
 /*
 	The Wraith can reach you while you sleep during a blood moon, even in a bad end, and will try to make you escape.
-	Requires $wraith.nightmare and can only trigger once per bad end.
+	Requires $ivoryWraith.hunt.nightmare and can only trigger once per bad end.
 */
 W.badEndPossessionCheck = () => {
 	if (V.statFreeze || V.replayScene || V.hc || V.possessed) return false;
-	if (!V.wraith || !V.wraith.init || V.wraith.state === "" || !(V.wraith.nightmare >= 1)) return false;
+	if (!V.ivoryWraith || !V.ivoryWraith.state || !V.ivoryWraith.hunt.nightmare) return false;
 	if (!Time.isBloodMoon()) return false;
 
 	/*
@@ -70,7 +70,7 @@ W.badEndPossessionCheck = () => {
 		A single tattoo from a stranger is not enough.
 	*/
 	if (W.wraithBrandWeight() < 1) return false;
-	const attached = (V.wraith.possessCount || 0) >= 2 || C.npc["Ivory Wraith"].love >= 40;
+	const attached = (V.ivoryWraith.timesPossessedPc || 0) >= 2 || C.npc["Ivory Wraith"].love >= 40;
 	if (!attached) return false;
 
 	const badEnd = Array.isArray(V.badEndStats) ? V.badEndStats.last() : undefined;
@@ -93,7 +93,7 @@ W.badEndPossessionCheck = () => {
 W.combatGripCheck = () => {
 	if (V.statFreeze || V.replayScene || V.hc || V.possessed || V.wraithGrip) return false;
 	if (V.combat !== 1) return false;
-	if (!V.wraith || !V.wraith.init || V.wraith.state === "") return false;
+	if (!V.ivoryWraith || !V.ivoryWraith.state) return false;
 
 	const vacant = V.dissociation >= 2 || V.trance >= 1;
 	if (!vacant) return false;

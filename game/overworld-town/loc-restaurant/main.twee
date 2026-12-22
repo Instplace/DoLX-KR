@@ -1,0 +1,836 @@
+
+:: Restaurant
+<<set $outside to 0>><<effects>>
+
+당신은 스타피쉬 가의 식당에 있다.
+<<if Time.hour is 21>>
+	테이블은 대부분 비어 있지만, 주방에서 바쁘게 일하는 소리가 들린다.
+<<elseif Time.openingHours()>>
+	빽빽한 테이블 위로 생선과 채소를 요리하는 냄새가 퍼진다. 사람들이 아주 일찍부터 자리를 예약해야 할 것 같다.
+	<<if !$deliveryJob>>
+		주방 문 옆의 표지판에 "배달원 구함"이라고 적혀 있다.
+	<</if>>
+<<else>>
+	해산물 냄새가 남아 있다.
+<</if>>
+앞쪽 창가에 커다란 수족관이 놓여 있어, 거리와 실내 양쪽을 향해 있다.
+<br><br>
+
+<<if $stress gte $stressmax>>
+	<<passoutshop "restaurant">>
+<<else>>
+	<<if Time.hour is 21>>
+		마감 시간이다. 경비원이 모두를 바깥으로 몰아낸다.
+		<br><br>
+		<<icon "starfish.png">><<link [[나간다|Starfish Street]]>><<endevent>><</link>>
+		<br>
+	<<elseif !Time.openingHours()>>
+		<<if !$weekly.theft.restaurant>>
+			<<shopicon "register">><<link [[계산대를 살펴본다|Restaurant Register]]>><</link>>
+			<br>
+		<</if>>
+		<br><br>
+		<<icon "starfish.png">><<link [[나간다|Starfish Street]]>><<endevent>><</link>>
+		<br>
+	<<elseif $restaurantThiefWarning is 1>>
+		<<loadNPC 0 "seaChef">><<person1>>
+		요리사가 김 속에서 나타나 팔짱을 낀 채 당신 앞에 선다.
+		<br><br>
+		"일하다 훔치지 마." <<he>>【이가】 말한다. "아무리 솔깃해도 안 돼. 우린 지켜야 할 평판이 있다고."
+		<br><br>
+		<<He>>【은는】 칼날을 살펴보더니 얼굴을 찌푸린다. "기다리는 배달이 있어." <<He>>【은는】 엄지로 뒤쪽을 가리키고는 걸어가 버린다.
+		<br><br>
+		<<link [[다음|Restaurant]]>><<endevent>><<set $restaurantThiefWarning to 0>><</link>>
+		<br>
+	<<elseif $restaurantThiefWarning is 2>>
+		<<loadNPC 0 "seaChef">><<person1>>
+		요리사가 김 속에서 나타나 팔짱을 낀 채 당신 앞에 선다.
+		<br><br>
+		"도둑질에 대해 내가 뭐라고 했지?" <<he>>【이가】 말한다. "일하다 물건을 슬쩍할 녀석을 쓸 수는 없잖아? <span class="red">이제 너한테 배달은 없어.</span> <span class="pink">어떤 일로 보상하기 전까지는.</span> 보수도 쳐주지."
+		<<set $restaurantDeliveryFailed to 2>>
+		<br><br>
+		주방 반대편에서 쾅 소리가 나자, 요리사가 그쪽으로 성큼성큼 걸어간다.
+		<br><br>
+
+		<<link [[다음|Restaurant]]>><<endevent>><<set $restaurantThiefWarning to 0>><</link>>
+		<br>
+	<<elseif $restaurantDeliveryFailed is 1>>
+		<<loadNPC 0 "seaChef">><<person1>>
+		당신이 주방에 들어서자, 요리사가 길을 막아선다. "지난 배달을 날려 먹었더군." <<he>>【이가】 감정 없는 목소리로 말한다. <<He>>【은는】 당신을 위아래로 훑어본다. "보통은 두 번째 기회란 없어. 공들인 음식을 버릴 순 없으니까. 하지만 네가 꽤 귀여우니 예외로 해 주지. 식당에 보탬이 되는 일을 하면. 보수도 쳐줄게."
+		<br><br>
+		<<He>>【은는】 말을 이으려 입을 열지만, 날카롭게 높은 휘파람 소리가 <<his>> 주의를 주방 반대편으로 끌어간다.
+		<br><br>
+		<<link [[다음|Restaurant]]>><<endevent>><<set $restaurantDeliveryFailed to 2>><</link>>
+		<br>
+	<<else>>
+		<<if !$deliveryJob>>
+			<<restaurantIcon>><<link [[배달 일에 대해 묻는다 (0:05)|Restaurant Inquire]]>><<pass 5>><</link>>
+			<br>
+		<<elseif $restaurantDeliveryFailed is 2>>
+			<<if $restaurantWindowStage is undefined>>
+				<<ind>><<link [[그 일에 대해 묻는다 (0:05)|Restaurant Delivery Service]]>><<pass 5>><<set $restaurantWindowStage to 0>><</link>>
+				<br>
+			<<elseif $restaurantWindowStage is 0>>
+				<<ind>><<link [[전시 일을 수락한다 (0:05)|Restaurant Delivery Service]]>><<pass 5>><</link>>
+				<br>
+			<<else>>
+				<span class="blue">배달을 더 받으려면 먼저 전시 일을 끝내야 한다.</span>
+				<br>
+				<<ind>><<link [[전시 일 (1:00)|Restaurant Display Start]]>><</link>>
+				<br>
+			<</if>>
+		<<elseif $deliveryJob gte 1>>
+			<<restaurantIcon>><<link [[음식을 배달한다|Restaurant Delivery]]>><</link>>
+			<br>
+			<<if StartConfig.sneaky>>
+				<<link [[벌 활성화|Restaurant]]>><<set $restaurantDeliveryFailed to 2>><</link>> SNEAKY
+				<br>
+			<</if>>
+		<</if>>
+		<br>
+
+		<<icon "starfish.png">><<link [[나간다|Starfish Street]]>><<endevent>><</link>>
+		<br>
+	<</if>>
+<</if>>
+<br>
+
+:: Restaurant Lock
+<<set $outside to 1>><<effects>><<set $lock to 200>>
+식당은 문을 닫았다. <<openinghours>>
+<br><br>
+
+<<if currentSkillValue('skulduggery') gte $lock>>
+	<<if pcAreArmsBound("both")>>
+		<span class="blue">팔이 묶여 있지 않다면</span> 자물쇠를 딸 수 있을 것 같다.
+		<br><br>
+	<<else>>
+		<<wearProp "lockpick">>
+		<span class="green">자물쇠는 따기 쉬워 보인다.</span>
+		<br><br>
+
+		<<lockicon "pick">><<link [[딴다 (0:10)|Restaurant]]>><<pass 10>><<crimeUp 5 "trespassing">><</link>><<crime "trespassing">>
+		<br>
+	<</if>>
+<<else>>
+	<span class="red">자물쇠는 당신의 실력으로는 도저히 딸 수 없어 보인다.</span><<skulduggeryrequired>>
+	<br><br>
+<</if>>
+
+<<clifficon>><<link [[나간다|Starfish Street]]>><</link>>
+<br>
+
+:: Restaurant Inquire
+<<effects>>
+
+<<generate1>><<person1>>
+당신은 <<if $NPCList[0].pronoun is "m">>웨이터<<else>>웨이트리스<</if>>에게 다가가 배달 일에 대해 묻는다. "정문으로 나가서, 왼쪽 골목으로 내려가세요."
+<br><br>
+
+당신은 안내를 따라가, 식당 냄새가 풍겨 나오는 열린 문을 발견한다. 안으로 들어간다.
+<br><br>
+<<endevent>>
+<<if !$per_npc.seaChef>>
+	<<generate1>>
+	<<saveNPC 0 "seaChef">>
+<<else>>
+	<<loadNPC 0 "seaChef">>
+<</if>>
+<<person1>>
+
+요리사 앞치마를 두른 <<person>>【이가】 방 안의 누구보다 우뚝 솟은 채, 칼을 무기처럼 휘두르며 주문을 외쳐 댄다. <<He>>【은는】 당신을 유심히 쳐다본다.
+<br><br>
+"배달 일 하러 왔어?" <<he>>【이가】 묻는다. <<His>> 손은 썰고 자르는 것을 멈추지 않는다. "간단해. 시내 곳곳에서 주문이 들어오니까, 네가 거기까지 가져다주기만 하면 돼. 한 건당 <span class="gold">£5</span>를 선불로 주고, 어려운 배달엔 보너스가 붙어."
+<br><br>
+
+"팁은 네가 가져. 어때, 할 거야?"
+<br><br>
+
+<<link [[고개를 끄덕인다|Restaurant Inquire Nod]]>><<set $deliveryJob to 1>><</link>>
+<br>
+<<link [[거절한다|Restaurant Inquire Decline]]>><<set $deliveryJob to 0>><</link>>
+<br>
+
+
+:: Restaurant Inquire Nod
+<<effects>>
+<<restaurantInit>>
+당신은 고개를 끄덕인다.
+<br><br>
+"준비되면 언제든 시작해." <<person>>【이가】 말한다. "낮에는 늘 바쁘니까." <<He>>【은는】 당신에게서 등을 돌리고 또 다른 주문을 외친다.
+<br><br>
+
+<<link [[다음|Restaurant]]>><<endevent>><</link>>
+<br>
+
+:: Restaurant Inquire Decline
+<<effects>>
+
+<<person>>【은는】 고개를 끄덕인다. "마음이 바뀌면 언제든 뽑아 줄게." <<He>>【은는】 다시 주문을 외치기 시작한다.
+<br><br>
+
+<<link [[다음|Restaurant]]>><<endevent>><</link>>
+<br>
+
+:: Restaurant Delivery
+<<effects>>
+
+당신은 식당 뒤쪽으로 걸어가 직원용 문으로 들어간다.
+<br><br>
+
+배달이 세 건 기다리고 있다.
+<br><br>
+
+<<deliveryList>>
+
+<<link [[다시 생각한다|Restaurant]]>><</link>>
+<br>
+
+
+:: Restaurant Delivery Service
+<<effects>>
+
+<<loadNPC 0 "seaChef">><<person1>>
+주방에서 가마솥이라 불러도 될 만큼 커다란 냄비를 젓고 있는 요리사를 발견한다. <<He>>【은는】 온갖 소음 속에서도 당신이 다가오는 것을 알아채고, 자신을 따라 밖으로 나오라고 손짓한다.
+<br><br>
+
+<<He>>【은는】 앞쪽 창문 앞에서 멈춰 선다. "한 가지 묘기를 벌이기로 했어. 사람들 입에 오르내릴 만한 걸로. 수족관에 우리만의 인어를 두고 싶은데.
+<br><br>
+
+<<link [[<<he>>【이가】 당신에게 그 인어가 되길 바라는지 묻는다|Restaurant Delivery Service You]]>><</link>>
+<br>
+<<link [[<<he>>【이가】 당신더러 인어를 잡아 오라는 건지 묻는다|Restaurant Delivery Service Mer]]>><</link>>
+<br>
+<<link [[침묵한다|Restaurant Delivery Service Silent]]>><</link>>
+<br>
+
+:: Restaurant Delivery Service You
+<<effects>>
+
+<<if $speech_attitude is "meek">>
+	"제가 저 안에서 헤엄치길 바라시는 건가요?" 당신이 묻는다.
+<<elseif $speech_attitude is "bratty">>
+	"저더러 인어 분장이라도 하라는 거예요?" 당신이 말한다.
+<<else>>
+	"제가 인어 분장을 하길 바라시는 건가요?" 당신이 묻는다.
+<</if>>
+<br><br>
+
+요리사가 고개를 끄덕인다. "딱 한 시간만. <span class="gold">£10</span>을 주고, 배달도 다시 맡겨 주지. 의상은 이미 맞춰 놨고, 안전한지 내가 직접 입어서 확인까지 해 봤어."
+<br><br>
+
+"할 거야?"
+<br><br>
+
+<<link [[수락한다|Restaurant Delivery Service Accept]]>><<set $restaurantWindowStage to 1>><</link>>
+<br>
+<<link [[거절한다|Restaurant Delivery Service Decline]]>><</link>>
+<br>
+
+:: Restaurant Delivery Service Mer
+<<effects>>
+
+<<if $speech_attitude is "meek">>
+	"저는 사냥꾼 체질이 아닌 것 같은데요." 당신이 말한다.
+<<elseif $speech_attitude is "bratty">>
+	"저더러 전설 속 생물을 찾아오라는 거예요?" 당신이 묻는다.
+<<else>>
+	"저는 인어를 어떻게 잡는지 모르는데요." 당신이 말한다.
+<</if>>
+<br><br>
+요리사는 고개를 돌리지 않은 채 당신을 곁눈질한다. "웃기네. 아니, 네가 분장을 해 줬으면 해. 딱 한 시간만. <span class="gold">£10</span>을 주고, 배달도 다시 맡겨 주지. 의상은 이미 맞춰 놨고, 안전한지 내가 직접 입어서 확인까지 해 봤어."
+<br><br>
+
+"할 거야?"
+<br><br>
+
+<<link [[수락한다|Restaurant Delivery Service Accept]]>><<set $restaurantWindowStage to 1>><</link>>
+<br>
+<<link [[거절한다|Restaurant Delivery Service Decline]]>><</link>>
+<br>
+
+
+:: Restaurant Delivery Service Silent
+<<effects>>
+
+당신은 침묵한다. 요리사가 당신의 얼굴을 살핀다. "분장을 해 줬으면 해. 딱 한 시간만. <span class="gold">£10</span>을 주고, 배달도 다시 맡겨 주지. 의상은 이미 맞춰 놨고, 안전한지 내가 직접 입어서 확인까지 해 봤어."
+<br><br>
+
+"할 거야?"
+<br><br>
+
+<<link [[수락한다|Restaurant Delivery Service Accept]]>><<set $restaurantWindowStage to 1>><</link>>
+<br>
+<<link [[거절한다|Restaurant Delivery Service Decline]]>><</link>>
+<br>
+
+:: Restaurant Delivery Service Accept
+<<effects>>
+
+요리사가 고개를 끄덕이고, 따라 들어오라고 손짓한다.
+<br><br>
+
+당신은 주방을 지나, 작은 옷장이 있는 뒷방으로 간다. 발을 넣어 입을 수 있을 만큼 커다란 인어 꼬리가 의자 등받이에 걸쳐져 있다.
+<br><br>
+
+"네 의상이야." <<he>>【이가】 인어 꼬리를 가리키며 말한다. "이것도." <<He>>【은는】 서랍을 열어 조개껍데기 비키니 상의를 꺼낸다. <<He>>【은는】 잠시 망설인다. "원한다면 말이야."
+<br><br>
+
+"영업시간 중에는 언제든 괜찮아." <<he>>【이가】 말한다. "준비되면 알려 줘."
+<br><br>
+
+<<link [[다음|Restaurant]]>><<endevent>><</link>>
+<br>
+
+
+:: Restaurant Delivery Service Decline
+<<effects>>
+
+"마음대로 해." 요리사가 말한다. "생각이 바뀌면 어디로 찾아와야 하는지 알지?"
+<br><br>
+
+<<link [[다음|Restaurant]]>><<endevent>><</link>>
+<br>
+
+:: Restaurant Display Start
+<<effects>>
+<<undress "restaurant">>
+<<exposure>>
+당신은 뒷방에 들어가 옷을 벗고 인어 의상을 살펴본다. 잘 만들어졌지만, 그 안에 다른 옷을 입을 공간은 없다.
+<br><br>
+
+조개껍데기 비키니 상의가 카운터 위에 놓여 있다.
+<br><br>
+
+<<if $player.gender_appearance is "f">>
+	<<if hasSexStat("exhibitionism", 4)>>
+		<<link [[상의를 벗은 채로 간다|Restaurant Display Dress]]>><<overlowerwear "mer tail">><</link>><<exhibitionismLabel 4>>
+		<br>
+	<<else>>
+		<span class="blue">상의를 벗고 갈 만큼 노출증이 있지는 않다.</span>
+		<br>
+	<</if>>
+	<<link [[조개껍데기 비키니 상의를 입는다|Restaurant Display Dress]]>><<overlowerwear "mer tail">><<underupperwear 40>><</link>><<exhibitionismLabel 1>>
+	<br>
+<<else>>
+	<<link [[상의를 벗은 채로 간다|Restaurant Display Dress]]>><<overlowerwear "mer tail">><</link>><<exhibitionismLabel 1>>
+	<br>
+	<<link [[조개껍데기 비키니 상의를 입는다|Restaurant Display Dress]]>><<overlowerwear "mer tail">><<underupperwear 40>><</link>><<exhibitionismLabel 1>>
+	<br>
+<</if>>
+<<link [[다시 생각한다|Restaurant]]>><<storeon "restaurant">><</link>>
+<br>
+
+
+:: Restaurant Display Dress
+<<effects>>
+
+<<loadNPC 0 "seaChef">><<person1>><<set _bikini to $worn.under_upper.name is "shell bikini top">><<set _toplessF to !_bikini and $player.gender_appearance is "f">>
+당신은 자리에 앉아 인어 의상 속으로 몸을 비집고 들어간다<<if _bikini>>. 그런 다음 조개껍데기 비키니 상의를 착용한다<</if>>. 조금 헐렁하지만 괜찮을 것 같다. 하지만 서 있기는 어렵고, 걷기는 더 어렵다. 방 반대편까지 겨우 갔을 때, 요리사가 도착한다.
+<<exhibitionismMessage `_toplessF ? 4 : 1`>>
+
+<<He>>【은는】 당신의 의상을 살펴본다<<if _toplessF>>. 드러난 가슴에는 시선을 오래 두지 않는다<</if>>. "좋아." 아무 말 없이, 힘들이는 기색도 없이, <<he>>【은는】 당신을 번쩍 안아 들고 문으로 나선다.
+<br><br>
+
+<<link [[다음|Restaurant Display Start 2]]>><</link>>
+<br>
+
+:: Restaurant Display Start 2
+<<effects>>
+
+요리사는 주방으로 들어가지 않고, 당신을 안은 채 옆문으로 나가 좁은 계단을 올라 위층의 방으로 간다. 수족관의 윗부분이 맞은편에 있고, 거리에서는 보이지 않는다.
+<br><br>
+
+<<He>>【은는】 당신을 가까이 데려가 물속에 내려놓는다. 물은 그리 차갑지 않다. 머리를 물 밖에 내놓은 채 뜰 만한 공간이 있고, 곳곳에 놓인 장식용 바위를 붙잡아 몸을 가눌 수 있다.
+<br><br>
+
+벌써 안팎에서 구경꾼들이 몰려든다. 머리 위의 뚜껑이 닫히고, 찰칵 소리와 함께 잠긴다. <<covered>>
+<br><br>
+
+물고기 한 마리가 당신 따위는 신경 쓰지 않는다는 듯 헤엄쳐 지나간다.
+<br><br>
+
+<<link [[다음|Restaurant Display]]>><<endevent>><<restaurantDisplayInit>><</link>>
+<br>
+
+:: Restaurant Display
+<<effects>>
+<<water>>
+<<cleareventpool>>
+
+당신은 식당 앞쪽 수족관 창가 전시 속에 떠 있다. 바깥 거리와 식당 안쪽 양쪽에서 구경꾼들이 빤히 쳐다본다.
+<br><br>
+
+<<if $worn.under_upper.type.includes("naked")>>
+	<span class="pink"><<breasts>>에 시선이 느껴진다.</span>
+	<br><br>
+<</if>>
+
+<<if $restaurantDisplaySquidLower gte 3>>
+	<span class="pink">인어 의상 속의 오징어가 허벅지 주위를 헤엄치는 것이 느껴진다.</span>
+	<br><br>
+<<elseif $restaurantDisplaySquidLower gte 2>>
+	<span class="purple">인어 의상 속의 오징어가 무릎 주위를 헤엄치는 것이 느껴진다.</span>
+	<br><br>
+<<elseif $restaurantDisplaySquidLower gte 1>>
+	<span class="blue">인어 의상 속의 오징어가 발목 주위를 헤엄치는 것이 느껴진다.</span>
+	<br><br>
+<</if>>
+
+<<addinlineevent "restaurant_display_1" 1>>
+	사람들이 모여들고, 몇몇은 당신 쪽으로 카메라를 겨눈다.
+	<br><br>
+	<<link [[포즈를 취한다|Restaurant Display Pose]]>><<restaurantDisplayInterest 1>><</link>><<ginterest>>
+	<br>
+	<<link [[태연한 척한다|Restaurant Display Nonchalant]]>><</link>>
+	<br>
+<</addinlineevent>>
+
+<<addinlineevent "restaurant_display_2" 1>>
+	<<generate1>><<person1>>
+	<<person>>【이가】 <<his>> 손을 유리 위에 올린다.
+	<br><br>
+
+	<<link [[<<his>> 손 맞은편 유리에 손을 올린다|Restaurant Display Place]]>><</link>>
+	<br>
+	<<link [[무시한다|Restaurant Display Place Ignore]]>><</link>>
+	<br>
+<</addinlineevent>>
+
+<<addinlineevent "restaurant_display_3" 1>>
+	버스가 바깥에 한 무리의 사람들을 쏟아낸다. 관광객처럼 보인다. 그들은 당신의 의상에 푹 빠진 듯하다.<<ginterest>><<restaurantDisplayInterest 1>>
+	<br><br>
+
+	<<restaurantDisplayLinks>>
+<</addinlineevent>>
+
+<<addinlineevent "restaurant_display_4" 1>>
+	<<generate1>><<person1>>안쪽에서 <<person>>【이가】 창문을 두드린다. <<He>>【은는】 입에 음식을 가득 문 채 당신에게 무어라 말하지만, 웅얼거림 이상은 알아들을 수 없다.
+	<br><br>
+
+	<<restaurantDisplayLinks>>
+<</addinlineevent>>
+
+<<addinlineevent "restaurant_display_5" 1>>
+	<<generate1>><<person1>>
+	<<if $worn.under_upper.type.includes("naked")>>
+		<<person>>【이가】 걸음을 멈추고 당신의 <<breasts>>【을를】 힐끔거리더니 식당으로 들어간다.<<ginterest>><<restaurantDisplayInterest 1>>
+		<br><br>
+
+		<<restaurantDisplayLinks>>
+	<<else>>
+		<<person>>【이가】 걸음을 멈추고 당신의 <<breasts>>【을를】 힐끔거린다.
+		<br><br>
+
+		<<if hasSexStat("exhibitionism", 4)>>
+			<<link [[<<him>>에게 슬쩍 보여 준다|Restaurant Display Peek]]>><<restaurantDisplayInterest 1>><</link>><<exhibitionismLabel 4>><<ginterest>>
+			<br>
+		<</if>>
+		<<link [[손을 흔든다|Restaurant Display Peek Wave]]>><</link>>
+		<br>
+		<<link [[무시한다|Restaurant Display Peek Ignore]]>><</link>>
+		<br>
+	<</if>>
+<</addinlineevent>>
+
+<<addinlineevent "restaurant_display_6" 1>>
+	학교 학생들이 무리 지어 있는 것이 보인다. 그들이 당신을 알아보면 어떻게 생각할지 알 수 없다.
+	<br><br>
+
+	<<link [[얼굴을 가린다|Restaurant Display Hide]]>><</link>>
+	<br>
+	<<link [[가리지 않는다|Restaurant Display Hide Open]]>><</link>><<difficulty 50>>
+	<br>
+<</addinlineevent>>
+
+
+<<addinlineevent "restaurant_display_7" 1>>
+	식당의 한 테이블에서 누군가의 생일을 축하하고 있다. 노래를 부르는데, 유리 너머로 가사까지 들린다.
+	<br><br>
+
+	<<restaurantDisplayLinks>>
+<</addinlineevent>>
+
+<<if isBestialityOnForAnyCreature()>>
+	<<if $worn.under_upper.name is "naked">>
+		<<if $restaurantDisplaySquidLower gte 3>>
+			<<addinlineevent "restaurant_display_squid_bikini_strip" 1>>
+				오징어 한 마리가 바위 뒤에서 나타나 곧장 당신의 <<breasts>>【으로로】 돌진한다. 오징어는 다리로 당신의 젖꼭지를 튕기고는 당신이 반응하기도 전에 달아나더니, 등 뒤로 헤엄쳐 돌아가 다른 각도에서 당신을 더듬는다.<<garousal>><<gstress>><<arousal 600>><<stress 6>><<ginterest>><<restaurantDisplayInterest 1>>
+				<br><br>
+
+				<<restaurantDisplayLinks>>
+			<</addinlineevent>>
+		<<else>>
+			<<addinlineevent "restaurant_display_squid_bikini_strip" 1>>
+
+			오징어 한 마리가 바위 뒤에서 나타나 곧장 당신의 <<breasts>>【으로로】 돌진한다. 그와 동시에 다른 오징어가 당신의 허리께로 돌진해, 의상 속으로 파고들려 한다.<<gstress>><<stress 6>>
+			<br><br>
+
+			<<link [[<<breasts>>【을를】 지킨다|Restaurant Display Defend Breasts]]>><</link>>
+			<br>
+			<<link [[의상을 지킨다|Restaurant Display Defend Costume]]>><<restaurantDisplayInterest 1>><<arousal 600>><</link>><<garousal>><<ginterest>>
+			<br>
+			<<link [[둘 다 지킨다|Restaurant Display Defend Both]]>><</link>><<difficulty 50>>
+			<br>
+
+			<</addinlineevent>>
+		<</if>>
+	<<else>>
+		<<addinlineevent "restaurant_display_squid_bikini_strip" 1>>
+			오징어 한 마리가 바위 뒤에서 나타나 곧장 당신의 비키니 상의로 돌진한다. 오징어는 다리로 끈을 휘감아, <span class="pink">벗겨 내려 한다.</span>
+			<br><br>
+			그와 동시에 다른 오징어가 당신 뒤로 헤엄쳐 올라와, <span class="pink">인어 하의 속으로 비집고 들어가려 한다.</span>
+			<br><br>
+
+			<<link [[비키니 상의를 지킨다|Restaurant Display Top Bikini]]>><</link>>
+			<br>
+			<<link [[두 번째 오징어가 꼬리 안으로 파고드는 것을 막는다|Restaurant Display Top Tail]]>><</link>>
+			<br>
+			<<link [[둘 다 지킨다|Restaurant Display Top Both]]>><</link>><<difficulty 50>>
+			<br>
+		<</addinlineevent>>
+	<</if>>
+	<<if $restaurantDisplaySquidLower gte 3>>
+		<<addinlineevent "restaurant_display_squid_lower_3" 1>>
+			인어 의상 속의 오징어들이 쉴 새 없이 꿈틀거리며 종잡을 수 없는 움직임으로 당신의 <<genitals>>【와과】 <<bottom>>【을를】 집요하게 희롱한다.<<gggarousal>><<arousal 1800>>
+			<br><br>
+
+			<<restaurantDisplayLinks>>
+		<</addinlineevent>>
+
+		<<addinlineevent "restaurant_display_squid_lower_pull_3" 1>>
+			<<physiquedifficulty 1 9000 no_text>>
+			인어 의상 속의 오징어들이 윗부분까지 헤엄쳐 올라온다. 오징어들은 다리로 가장자리를 붙잡고, <span class="pink">아래로 끌어내리려 한다.</span>
+			<br><br>
+			<<if $physiqueSuccess>>
+				당신은 두 손으로 의상을 움켜쥐고 <span class="green">단단히 붙들어</span> 오징어들이 끌어내리지 못하게 막는다.
+				<br><br>
+				오징어들은 다시 깊이 헤엄쳐 내려가, 또 다른 장난을 꾸민다.
+				<br><br>
+			<<else>>
+				당신은 두 손으로 의상을 움켜쥐지만 <span class="red">미끈거리는 재질 위로 손가락이 미끄러진다.</span> 오징어들이 의상을 허벅지까지 끌어내리고, <span class="pink">구경꾼들이 당신의 <<genitals>>【을를】 슬쩍 볼 수 있을 만큼 드러난다.</span>
+				<br><br>
+
+				당신이 체면을 되찾으려 애쓰는 사이 카메라 셔터 소리가 들린다.<<gtrauma>><<trauma 6>><<gstress>><<stress 6>><<garousal>><<arousal 600>><<fameexhibitionism 5 "pic">>
+				<br><br>
+			<</if>>
+			<<restaurantDisplayLinks>>
+		<</addinlineevent>>
+	<<elseif $restaurantDisplaySquidLower gte 2>>
+		<<addinlineevent "restaurant_display_squid_lower_3" 1>>
+			인어 의상 속의 오징어들이 당신의 <<genitals>>【을를】 희롱하며 다리로 어루만지고, 더한 짓을 하겠다는 듯 위협한다.<<ggarousal>><<arousal 1200>>
+			<br><br>
+
+			<<restaurantDisplayLinks>>
+		<</addinlineevent>>
+
+		<<addinlineevent "restaurant_display_squid_lower_pull_2" 1>>
+			<<physiquedifficulty 1 6000 no_text>>
+			인어 의상 속의 오징어들이 윗부분까지 헤엄쳐 올라온다. 오징어들은 다리로 가장자리를 붙잡고, <span class="pink">아래로 끌어내리려 한다.</span>
+			<br><br>
+			<<if $physiqueSuccess>>
+				당신은 두 손으로 의상을 움켜쥐고 <span class="green">단단히 붙들어</span> 오징어들이 끌어내리지 못하게 막는다.
+				<br><br>
+				오징어들은 다시 깊이 헤엄쳐 내려가, 또 다른 장난을 꾸민다.
+				<br><br>
+			<<else>>
+				당신은 두 손으로 의상을 움켜쥐지만 <span class="red">미끈거리는 재질 위로 손가락이 미끄러진다.</span> 오징어들이 의상을 허벅지까지 끌어내리고, <span class="pink">구경꾼들이 당신의 <<genitals>>【을를】 슬쩍 볼 수 있을 만큼 드러난다.</span>
+				<br><br>
+
+				당신이 체면을 되찾으려 애쓰는 사이 카메라 셔터 소리가 들린다.<<gtrauma>><<trauma 6>><<gstress>><<stress 6>><<garousal>><<arousal 600>><<fameexhibitionism 5 "pic">>
+				<br><br>
+			<</if>>
+			<<restaurantDisplayLinks>>
+		<</addinlineevent>>
+	<<elseif $restaurantDisplaySquidLower gte 1>>
+		<<addinlineevent "restaurant_display_squid_lower_2" 1>>
+			인어 의상 속의 오징어가 당신의 <<bottom>>【을를】 희롱해 몸이 떨린다.<<garousal>><<arousal 600>>
+			<br><br>
+
+			<<restaurantDisplayLinks>>
+		<</addinlineevent>>
+		<<addinlineevent "restaurant_display_squid_lower_pull_1" 1>>
+			<<physiquedifficulty 1 3000 no_text>>
+			인어 의상 속의 오징어가 윗부분까지 헤엄쳐 올라온다. 오징어는 다리로 가장자리를 붙잡고, <span class="pink">아래로 끌어내리려 한다.</span>
+			<br><br>
+			<<if $physiqueSuccess>>
+				당신은 두 손으로 의상을 움켜쥐고 <span class="green">단단히 붙들어</span> 오징어들이 끌어내리지 못하게 막는다.
+				<br><br>
+				오징어는 다시 깊이 헤엄쳐 내려가, 또 다른 장난을 꾸민다.
+				<br><br>
+			<<else>>
+				당신은 두 손으로 의상을 움켜쥐지만 <span class="red">미끈거리는 재질 위로 손가락이 미끄러진다.</span> 오징어가 의상을 허벅지까지 끌어내리고, <span class="pink">구경꾼들이 당신의 <<genitals>>【을를】 슬쩍 볼 수 있을 만큼 드러난다.</span>
+				<br><br>
+
+				당신이 체면을 되찾으려 애쓰는 사이 카메라 셔터 소리가 들린다.<<gtrauma>><<trauma 6>><<gstress>><<stress 6>><<garousal>><<arousal 600>><<fameexhibitionism 5 "pic">>
+				<br><br>
+			<</if>>
+			<<restaurantDisplayLinks>>
+		<</addinlineevent>>
+	<</if>>
+<</if>>
+
+<<runeventpool>>
+
+:: Restaurant Display Defend Breasts
+<<effects>>
+
+당신은 가슴께의 오징어를 쳐내 더듬는 손길에서 벗어나지만, 다른 오징어가 의상 속으로 파고든다.
+<br><br>
+<<set $restaurantDisplaySquidLower += 1>>
+
+<<restaurantDisplayLinks>>
+
+:: Restaurant Display Defend Costume
+<<effects>>
+
+당신은 의상에 붙은 오징어를 쳐내지만, 다른 오징어에게 당신의 <<breasts>>【이가】 드러난 채가 된다. 오징어는 잠시 당신을 튕기고 짜 대며 구경꾼들을 즐겁게 하다가, 당신이 겨우 쫓아낸다.
+<br><br>
+
+<<restaurantDisplayLinks>>
+
+:: Restaurant Display Defend Both
+<<effects>>
+
+<<if random(1, 2) is 2>>
+	당신은 한 마리를 가슴께에서 쳐내고, 다른 한 마리를 붙잡아 멀리 내던진다. <span class="green">오징어들은 일단 바위 밑으로 사라진다.</span>
+	<br><br>
+<<else>>
+	당신은 가슴에서 오징어를 쳐내는 동시에 다른 오징어가 의상 속으로 들어오지 못하게 막으려 하지만, <span class="red">둘 다 실패한다.</span> 첫 번째 오징어는 당신의 손길을 피하고, 두 번째 오징어는 손가락 틈새로 비집고 들어와 의상 속에서 꿈틀댄다.<<garousal>><<arousal 600>><<ginterest>><<restaurantDisplayInterest 1>><<set $restaurantDisplaySquidLower += 1>>
+	<br><br>
+<</if>>
+
+<<restaurantDisplayLinks>>
+
+:: Restaurant Display Pose
+<<effects>>
+
+당신은 양손으로 브이를 그리며 카메라를 향해 웃는다. 더 많은 사람들이 휴대폰을 꺼내 들고, 소란을 살피러 오는 사람들도 있다. 앞뒤에서 셔터 소리가 빠르게 이어진다.
+<br><br>
+
+<<restaurantDisplayLinks>>
+
+:: Restaurant Display Nonchalant
+<<effects>>
+
+당신은 물에 떠 있는 것이 세상에서 가장 당연한 일인 양, 카메라를 든 사람들은 아무 상관 없다는 듯 행동한다. 사람들은 그게 꽤 마음에 드는 모양이다.
+<br><br>
+
+<<restaurantDisplayLinks>>
+
+:: Restaurant Display Top Bikini
+<<effects>>
+
+당신은 비키니 상의에서 오징어를 떼어내고, 오징어는 바위 틈의 안전한 곳으로 달아난다. 그 사이 다른 오징어가 손이 닿지 않는 곳으로 <span class="pink">인어 의상 속에 파고든다.</span><<gstress>><<stress 6>><<set $restaurantDisplaySquidLower += 1>>
+<br><br>
+
+<<restaurantDisplayLinks>>
+
+:: Restaurant Display Top Tail
+<<effects>>
+
+당신은 인어 꼬리에서 오징어를 떼어내고, 오징어는 바위 틈의 안전한 곳으로 달아난다. 그 사이 다른 오징어가 <span class="pink">조개껍데기 비키니 상의를 뜯어내 당신의 <<breasts>>【이가】 드러난다.</span>
+<br><br>
+
+범인 오징어는 비키니 상의를 챙긴 채 좁은 틈새로 미끄러져 들어간다. <<underupperruined>><<covered>><<garousal>><<gstress>><<arousal 600>><<stress 6>>
+<br><br>
+
+식당 안쪽 관객도, 바깥 거리의 관객도 열광한다.<<restaurantDisplayInterest 2>><<gginterest>>
+<br><br>
+
+<<restaurantDisplayLinks>>
+
+
+
+:: Restaurant Display Top Both
+<<effects>>
+
+<<if random(1, 2) is 2>>
+	당신은 한 손으로 비키니 상의에서 오징어를 떼어내고, 다른 손으로 인어 의상을 지킨다. <span class="green">두 마리 모두 바위 틈새로 달아난다.</span>
+	<br><br>
+<<else>>
+	당신은 한 손으로 비키니 상의에서 오징어를 떼어내고 다른 손으로 인어 의상을 지키려 하지만, <span class="red">두 마리 모두 손가락 사이로 빠져나가</span> 한 마리는 비키니 상의를 뜯어 가고, 다른 한 마리는 의상 속으로 파고든다.<<set $restaurantDisplaySquidLower += 1>>
+	<br><br>
+
+	첫 번째 오징어는 비키니 상의를 챙긴 채 좁은 틈새로 달아난다.<<underupperruined>> <<covered>><<garousal>><<gstress>><<arousal 600>><<stress 6>>
+	<br><br>
+
+	식당 안쪽 관객도, 바깥 거리의 관객도 열광한다.<<restaurantDisplayInterest 2>><<gginterest>>
+	<br><br>
+<</if>>
+
+<<restaurantDisplayLinks>>
+
+
+
+
+:: Restaurant Display Place
+<<effects>>
+
+당신은 유리에 손을 올린다. 그 행동이 <<person>>의 마음 어딘가를 건드린 듯하지만, 무엇인지는 알 수 없다. <<He>>【은는】 금방이라도 울음을 터뜨릴 것 같은 얼굴로 달려가 버린다.
+<br><br>
+
+<<restaurantDisplayLinks>>
+
+:: Restaurant Display Place Ignore
+<<effects>>
+
+당신은 <<person>>【을를】 무시하고, <<he>>【이가】 걸어갈 때까지 내버려 둔다.
+<br><br>
+
+<<restaurantDisplayLinks>>
+
+
+
+
+:: Restaurant Display End
+<<effects>>
+
+<<loadNPC 0 "seaChef">><<person1>>
+위에서 찰칵 소리가 나더니 뚜껑이 열린다. 요리사가 물속으로 손을 뻗어 당신의 어깨를 붙잡고 물 밖으로 끌어올리기 시작한다.
+<br><br>
+
+<<if $restaurantDisplaySquidLower gte 3>>
+	서늘한 공기가 피부에 닿는 순간, 의상 속의 오징어가 아래로 헤엄쳐 내려가는 것이 느껴진다. <span class="pink">당신의 다리에서 인어 꼬리를 벗겨 내려 한다.</span>
+	<br><br>
+	<<link [[발버둥친다|Restaurant Display End Struggle]]>><</link>><<swimmingdifficulty 1 900>>
+	<br>
+<<elseif $restaurantDisplaySquidLower gte 2>>
+	서늘한 공기가 피부에 닿는 순간, 의상 속의 오징어가 아래로 헤엄쳐 내려가는 것이 느껴진다. <span class="pink">당신의 다리에서 인어 꼬리를 벗겨 내려 한다.</span>
+	<br><br>
+	<<link [[발버둥친다|Restaurant Display End Struggle]]>><</link>><<swimmingdifficulty 1 600>>
+	<br>
+<<elseif $restaurantDisplaySquidLower gte 1>>
+	서늘한 공기가 피부에 닿는 순간, 의상 속의 오징어가 아래로 헤엄쳐 내려가는 것이 느껴진다. <span class="pink">당신의 다리에서 인어 꼬리를 벗겨 내려 한다.</span>
+	<br><br>
+	<<link [[발버둥친다|Restaurant Display End Struggle]]>><</link>><<swimmingdifficulty 1 300>>
+	<br>
+<<else>>
+	<<He>>【은는】 당신을 가장자리에 앉히고 수건을 준비해 둔다.
+	<br><br>
+	<<link [[다음|Restaurant Display End 2]]>><</link>>
+	<br>
+<</if>>
+
+:: Restaurant Display End Struggle
+<<effects>>
+
+<<if $swimmingSuccess>>
+	짧은 순간, 당신은 물속에서 몸을 비틀어 오징어들이 의상을 끌어내리는 대신 빠져나갈 틈을 준다. <span class="green">오징어들은 장단을 맞춰 의상에서 빠져나가 당신의 체면을 지켜 준다.</span>
+	<br><br>
+
+	요리사가 당신을 가장자리에 앉히고 수건을 준비해 둔다.
+	<br><br>
+
+	<<link [[다음|Restaurant Display End 2]]>><</link>>
+	<br>
+<<else>>
+	당신은 물속에 조금 더 버텨, 의상에서
+	<<if $restaurantDisplaySquidLower is 1>>
+		그
+	<</if>>
+	오징어를 떼어내려 발버둥 쳐 보지만, <span class="red">소용없다.</span> 요리사가 당신을 끌어올리는 사이, 오징어
+	<<if $restaurantDisplaySquidLower is 1>>
+		가
+	<<else>>
+		들이
+	<</if>>
+	의상을 몸에서 끌어내려, 당신의 <<genitals>>【을를】 거리 쪽에, <<bottom>>【을를】 식당 쪽에 드러낸다.
+	<br><br>
+
+	당신이 노출된 것은 요리사가 당신을 시야 밖으로 데려가기 전까지 잠깐이었지만, 들려오는 즐거운 킥킥 소리로 보아 그걸로 충분했던 모양이다.<<gtrauma>><<gstress>><<trauma 6>><<stress 6>><<fameexhibitionism 15 "pic">><<overlowerruined>>
+	<br><br>
+	<<exposure>>
+	요리사는 당신을 가장자리에 앉힌 뒤에야 꼬리가 없어진 것을 알아차린다. <<He>>【은는】 시선을 돌리고 수건을 건넨다.
+	<br><br>
+
+	<<link [[다음|Restaurant Display End 2]]>><<towelup>><</link>>
+	<br>
+<</if>>
+
+:: Restaurant Display End 2
+<<effects>>
+
+<<if $restaurantDisplayInterest gte 10>>
+	"나쁘지 않아." 요리사가 말한다. "한 번 더 시키고 싶지만, 그러면 물고기들이 너무 놀랄 것 같군."<<gggcool>><<restaurantRep 3>>
+<<elseif $restaurantDisplayInterest gte 6>>
+	"이러면 사람들 입에 오르내리겠어." 요리사가 말한다. "잘했어."<<ggcool>><<restaurantRep 2>>
+<<elseif $restaurantDisplayInterest gte 2>>
+	"손님들이 즐거워하는 것 같군." 요리사가 말한다. "좋아."<<gcool>><<restaurantRep 1>>
+<<else>>
+	"물이 너무 차갑진 않았길 바란다." 요리사가 말한다.
+<</if>>
+<br><br>
+
+<<if $worn.over_lower.type.includes("naked")>>
+	<<He>>【은는】 당신이 일어서도록 도와주고, 둘은 함께 당신의 옷이 있는 방으로 걸어간다.
+<<else>>
+	<<He>>【은는】 다시 당신을 안아 올려 옷이 있는 방으로 데려간다.
+<</if>>
+"약속대로 지난번 실수는 용서해 주지."
+<br><br>
+<<He>>【은는】 약간의 돈을 건네고, 당신이 옷을 입도록 자리를 비켜 준다.
+<<if $restaurantDisplayInterest gte 10>>
+	<<moneyGain 50>>【을를】 번다.
+<<elseif $restaurantDisplayInterest gte 6>>
+	<<moneyGain 30>>【을를】 번다.
+<<elseif $restaurantDisplayInterest gte 2>>
+	<<moneyGain 20>>【을를】 번다.
+<<else>>
+	<<moneyGain 10>>【을를】 번다.
+<</if>>
+<br><br>
+<<strip>>
+<<storeon "restaurant">>
+<<set $restaurantDeliveryFailed to 0>>
+
+<<link [[다음|Restaurant]]>><<endevent>><<restaurantDisplayEnd>><</link>>
+<br>
+
+:: Restaurant Display Peek
+<<effects>>
+
+당신은 조개껍데기 비키니를 옆으로 젖혀 <<person>>에게 아슬아슬하게 보여 준다. <<He>>【은는】 코가 유리에 닿자 깜짝 놀란 듯하다.
+<<exhibitionismMessage 4>>
+
+<<restaurantDisplayLinks>>
+
+
+:: Restaurant Display Peek Wave
+<<effects>>
+
+당신이 <<person>>에게 손을 흔들자, <<he>>【은는】 갑자기 부끄러워하는 얼굴로 손을 흔들어 답한다.
+<br><br>
+
+<<restaurantDisplayLinks>>
+
+:: Restaurant Display Peek Ignore
+<<effects>>
+
+당신은 <<person>>【을를】 무시하고, <<hes>> 실컷 구경할 때까지 내버려 둔다.
+<br><br>
+
+<<restaurantDisplayLinks>>
+
+
+:: Restaurant Display Hide
+<<effects>>
+
+당신은 학생들이 지나갈 때까지 식당 쪽으로 몸을 돌려 신분을 숨긴다.
+<br><br>
+
+<<restaurantDisplayLinks>>
+
+:: Restaurant Display Hide Open
+<<effects>>
+
+	<<generatey1>><<generatey2>><<person1>>
+<<if random(1, 2) is 2>>
+	학생들이 당신 앞에서 멈춰 선다. <<person>>【이가】 <<person2>><<person>>의 귓가에 무언가 속삭이고는 둘 다 걸어간다. 무슨 말이 오갔는지 궁금해진다.<<gcool>><<status 1>>
+	<br><br>
+<<else>>
+	학생들이 당신 앞에서 멈춰 선다. <<person>>【이가】 <<person2>><<person>>의 귓가에 무언가 속삭이고는 둘 다 걸어간다. 무슨 말이 오갔는지 궁금해진다.<<lcool>><<status -1>>
+	<br><br>
+<</if>>
+
+<<restaurantDisplayLinks>>

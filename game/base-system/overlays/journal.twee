@@ -4,7 +4,10 @@
 	<br>
 	<<print getFormattedDate(Time.date) + "입니다.">>
 	<ul class="journal">
-	<<if Time.days lt 0>>
+	<<if $quietusRunning>>
+		<li>It is <<print Time.season>>.</li>
+		<li><<schoolterm>></li>
+	<<elseif Time.days lt 0>>
 		<<if Time.days lt -365>>
 			<<set _yearsBefore = Math.floor(Time.startDate.year - Time.year)>>
 			<li>게임이 시작되기 전, 대략 <span class="gold"><<print _yearsBefore>></span>년 전입니다.</li>
@@ -102,11 +105,18 @@
 			<</if>>
 		<</if>>
 	<</if>>
+	<<if $quietusRunning>>
+		<hr>
+		<h1 class="header gold bold">Time-Sensitive</h1>
+		<ul class="journal">
+			<<quietusJournal>>
+		</ul>
+	<</if>>
 	<<if $statFreeze>>
 		<<exit>>
 	<</if>>
 
-	<<if $rentTime isnot undefined || $rentMoney isnot undefined>>
+	<<if $bailey.rent.daysUntilDue isnot undefined || $bailey.rent.amount isnot undefined>>
 		<hr>
 		<h1 class="header gold bold">중요 알림</h1>
 		<ul class="journal">
@@ -119,39 +129,39 @@
 			<<else>>
 				<<set _avery_pay to false>>
 			<</if>>
-			<<set $rentMoney to [10000,30000,50000,70000,100000,150000,200000][Math.clamp($rentStage - 1,0,6)]>>
+			<<set $bailey.rent.amount to [10000,30000,50000,70000,100000,150000,200000][Math.clamp($bailey.rent.timesRaised - 1,0,6)]>>
 			<<rentmod>>
 			<<if !_avery_pay>>
-				<<set _journalRentMoney to $rentMoney>>
-				<<set _journalRentTotal to _journalRentMoney + ($babyRent or 0)>>
+				<<set _journalRentMoney to $bailey.rent.amount>>
+				<<set _journalRentTotal to _journalRentMoney + ($bailey.rent.extraForChildren or 0)>>
 				<<if $baileyDeposit gte _journalRentTotal>>
-					<<set _rentstage to $rentStage>>
+					<<set _rentstage to $bailey.rent.timesRaised>>
 					<<set _baileyDepositDays to 0>>
 					<<set _baileyDepositWorth to 0>>
 					<<for _baileyDeposit = $baileyDeposit; _baileyDeposit >= _journalRentTotal && _baileyDepositDays lt 1000; _baileyDeposit -= _journalRentTotal>>
 						<<set _baileyDepositDays += 1>>
 						<<set _baileyDepositWorth += _journalRentTotal>>
 						<<set _rentstage += 1>>
-						<<set $rentMoney to [10000,30000,50000,70000,100000,150000,200000][Math.clamp(_rentstage - 1,0,6)]>>
+						<<set $bailey.rent.amount to [10000,30000,50000,70000,100000,150000,200000][Math.clamp(_rentstage - 1,0,6)]>>
 						<<rentmod>>
-						<<set _journalRentTotal to $rentMoney + ($babyRent or 0)>>
+						<<set _journalRentTotal to $bailey.rent.amount + ($bailey.rent.extraForChildren or 0)>>
 					<</for>>
-					<<set $rentMoney to _journalRentMoney>>
+					<<set $bailey.rent.amount to _journalRentMoney>>
 					<li>베일리에게 맡긴 예치금이 아직 <span class="gold">_baileyDepositDays</span><<if _baileyDepositDays gte 1000>>+<</if>>주 치 남아 있으며, 이는 <<printmoney _baileyDepositWorth>><<if _baileyDepositDays gte 1000>>+<</if>>에 해당합니다.</li>
 				<<else>>
-					<<if $rentTime isnot undefined>>
+					<<if $bailey.rent.daysUntilDue isnot undefined>>
 						<<if isRentDue() or isBaileyLookingForPlayer()>>
 							<li>
-							<<if $baileyRefusedToPay>>
-								베일리가 <<rentday>>에 다시 찾아오려 할 것이며, 요구하는 금액은 <<printmoney $rentMoney>><<babyRentDisplay " (고아원 아이 돌봄 명목 " " 포함)" "gold"><<bratTaxDisplay " (이번 주 말썽을 부린 대가 " " 포함)" "gold">>입니다.
+							<<if $bailey.rent.safehouseRefusals>>
+								베일리가 <<rentday>>에 다시 찾아오려 할 것이며, 요구하는 금액은 <<printmoney $bailey.rent.amount>><<babyRentDisplay " (고아원 아이 돌봄 명목 " " 포함)" "gold">><<bratTaxDisplay " (이번 주 말썽을 부린 대가 " " 포함)" "gold">>입니다.
 							<<else>>
-								베일리가 당신을 찾고 있으며, 요구하는 금액은 <<printmoney $rentMoney>><<babyRentDisplay " (고아원 아이 돌봄 명목 " " 포함)" "gold"><<bratTaxDisplay " (이번 주 말썽을 부린 대가 " " 포함)" "gold">>입니다.
+								베일리가 당신을 찾고 있으며, 요구하는 금액은 <<printmoney $bailey.rent.amount>><<babyRentDisplay " (고아원 아이 돌봄 명목 " " 포함)" "gold">><<bratTaxDisplay " (이번 주 말썽을 부린 대가 " " 포함)" "gold">>입니다.
 							<</if>>
-							<<if $rentThug>>
-								<<if $rentTime is 0 and !$baileyRefusedToPay>>
+							<<if $bailey.thugs>>
+								<<if $bailey.rent.daysUntilDue is 0 and !$bailey.rent.safehouseRefusals>>
 									<span class="green">베일리의 부하들은 아직 당신을 쫓고 있지 않습니다.</span>
 								<<else>>
-									<<switch $rentThug?.anger>>
+									<<switch $bailey.thugs?.anger>>
 										<<case 0>><span class="teal">베일리의 부하들이 당신을 찾고 있습니다.</span>
 										<<case 1>><span class="lblue">베일리의 부하들이 당신을 붙잡는 데 집중하고 있습니다.</span>
 										<<case 2>><span class="blue">베일리의 부하들이 당신 때문에 짜증이 나 있습니다.</span>
@@ -162,17 +172,17 @@
 								<</if>>
 							<</if>></li>
 						<<else>>
-							<li><<rentday>>까지 베일리가 요구하는 금액은 <<printmoney $rentMoney>><<babyRentDisplay " (고아원 아이 돌봄 명목 " " 포함)" "gold"><<bratTaxDisplay " (이번 주 말썽을 부린 대가 " " 포함)" "gold">>입니다.</li>
+							<li><<rentday>>까지 베일리가 요구하는 금액은 <<printmoney $bailey.rent.amount>><<babyRentDisplay " (고아원 아이 돌봄 명목 " " 포함)" "gold">><<bratTaxDisplay " (이번 주 말썽을 부린 대가 " " 포함)" "gold">>입니다.</li>
 						<</if>>
-					<<elseif $rentMoney isnot undefined>>
-						<li>베일리가 요구하는 금액은 <<printmoney $rentMoney>><<babyRentDisplay " (고아원 아이 돌봄 명목 " " 포함)" "gold">>입니다.</li>
+					<<elseif $bailey.rent.amount isnot undefined>>
+						<li>베일리가 요구하는 금액은 <<printmoney $bailey.rent.amount>><<babyRentDisplay " (고아원 아이 돌봄 명목 " " 포함)" "gold">>입니다.</li>
 					<</if>>
 				<</if>>
 			<</if>>
 
-			<<if $bailey_confiscation?.items?.length gt 0>> /* Bailey Confiscation System */
-				<<set _rentDueDate to getFormattedDate(new DateTime(Time.date).addDays(($bailey_confiscation.day + 7) - Time.days), true)>>
-				<<set _discardDate to getFormattedDate(new DateTime(Time.date).addDays(($bailey_confiscation.day + 8) - Time.days), true)>>
+			<<if $bailey.rent.confiscation?.items?.length gt 0>> /* Bailey Confiscation System */
+				<<set _rentDueDate to getFormattedDate(new DateTime(Time.date).addDays(($bailey.rent.confiscation.day + 7) - Time.days), true)>>
+				<<set _discardDate to getFormattedDate(new DateTime(Time.date).addDays(($bailey.rent.confiscation.day + 8) - Time.days), true)>>
 				<li>베일리가 당신의 <<baileyConfiscationListFull>>【을를】 압수했습니다. <span class="gold"><<print _rentDueDate>></span>까지 집세를 내거나 <span class="gold"><<print _discardDate>></span> 전에 물건을 되사지 않으면, <<nnpc_he "Bailey">>【은는】 그것들을 전당포에 넘길 것입니다.</li>
 			<</if>>
 
@@ -258,30 +268,30 @@
 				<li>발렌타인데이(<<= getFormattedDate(new DateTime(Time.year, 2, 14))>>)에 포피와 데이트가 있습니다. <<nnpc_Hes "Poppy">> <<ampm 20 00>>에 <<nnpc_his "Poppy">> 집에서 당신을 기다리고 있습니다. 격식 있는 옷차림을 잊지 마십시오.</li>
 			<</if>>
 
-			<<if ($baileyDateScheduled or $baileyDateAllNightScheduled) and Time.hour lte 20 and !$baileyDateAttended>>
+			<<if ($bailey.mod.dates.scheduled or $bailey.mod.dates.allNightScheduled) and Time.hour lte 20 and !$bailey.mod.dates.attended>>
 				<li><span class="pink">오늘 밤</span> 베일리와 데이트가 예정되어 있습니다. <<nnpc_He "Bailey">>【은는】 <span class="gold"><<ampm 19 00>></span>부터 <span class="gold"><<ampm 20 00>></span> 사이에 고아원에서 당신을 기다립니다.</li>
 			<</if>>
 
-			<<if $baileyHalloweenScheduled is Time.year and Time.monthDay is 31 and Time.monthName is "October" and (Time.hour lt 19 or (Time.hour is 19 and Time.minute lte 30)) and $baileyHalloweenAttended isnot Time.year>>
+			<<if $bailey.mod.halloween.scheduled is Time.year and Time.monthDay is 31 and Time.monthName is "October" and (Time.hour lt 19 or (Time.hour is 19 and Time.minute lte 30)) and $bailey.mod.halloween.attended isnot Time.year>>
 				<li>베일리가 <span class="pink">오늘 밤</span> <<nnpc_his "Bailey">> 자선 파티에서 당신을 기다리고 있습니다. <<nnpc_He "Bailey">>【은는】 <span class="gold"><<ampm 18 30>></span>부터 <span class="gold"><<ampm 19 30>></span> 사이에 고아원으로 당신을 데리러 올 것입니다.</li>
 			<</if>>
 
-			<<if $baileyMonogamous and baileyWeeksMissed() gte 1>>
+			<<if $bailey.mod.monogamous and baileyWeeksMissed() gte 1>>
 				<li>베일리가 이번 주말에 <span class="gold"><<ampm 21 00>></span>부터 <span class="gold"><<ampm 6 00>></span> 사이에 <<nnpc_his "Bailey">> 집에서 당신을 기다립니다.</li>
 			<</if>>
 
-			<<if $harper_appointments.enabled or $schoolPsych is 1>>
+			<<if $harper.appointments.status>>
 				<li>당신은
 				<<if Time.weekDay is 6>>
-					<<if $daily.harperVisit is 1>>
+					<<if $daily.harper.pcVisitedOffice>>
 						다음 주 <span class="gold">금요일</span>에
 					<<else>>
-						<span class="gold">오늘</span>
+						<span class="pink">오늘</span>
 					<</if>>
 				<<else>>
 					<span class="gold">금요일</span>에
 				<</if>>
-				하퍼 의사와의 상담 예약이 <<if $harper_appointments.enabled>>있습니다<<else>>있을 수도 있습니다<</if>>.</li>
+				하퍼 의사와의 상담 예약이 <<if $harper.appointments.status is "weekly">>있습니다<<else>>있을 수도 있습니다<</if>>.</li>
 			<</if>>
 
 			<<if $brothelshowdata.type isnot "none" and $brothelshowdata.intro>>
@@ -334,7 +344,7 @@
 				<</if>>
 			<</if>>
 
-			<<if $wrenHeist is true and Time.hour lte 20 and $wrenHeistDance.attended isnot true>>
+			<<if $wren.heist.tonight and Time.hour lte 20 and !$wren.heist.tonight.pcArrived>>
 				<li><span class="pink">오늘 밤</span> <span class="gold"><<ampm 19 00>></span>에서 <span class="gold"><<ampm 21 00>></span> 사이에 렌과 만나기로 되어 있습니다. <<nnpc_He "Wren">>【은는】 당신에게 다뉴브 가의 저택으로 가는 길을 알려주었습니다.</li>
 			<</if>>
 
@@ -373,15 +383,15 @@
 				<</if>>
 			<</if>>
 
-			<<if $farm_stage gte 7>>
+			<<if $alexFarm.stage gte 7>>
 				<li>
-					<<if $farm_attack_timer is 0>>
+					<<if $alexFarm.assault.daysUntilNext is 0>>
 						<span class="pink">오늘 밤</span> 레미가 농장을 습격할 것입니다.
 					<<else>>
-						<<nDays $farm_attack_timer>>, 레미가 농장을 습격할 것입니다.
+						<<nDays $alexFarm.assault.daysUntilNext>>, 레미가 농장을 습격할 것입니다.
 					<</if>>
 					<<nnpc_He Remy>>【은는】 <span class="gold"><<ampm 21 00>></span>부터 <span class="gold">자정</span> 사이에 도착할 것입니다.
-					<<if $farm.wrenSabotage is 1>>
+					<<if $alexFarm?.wrenSabotage is 1>>
 						<span class="green">렌의 패거리가 습격이 밭에 닿기 전에 방해할 준비를 마쳤습니다.</span>
 					<</if>>
 				</li>
@@ -479,13 +489,12 @@
 				<</if>>
 			<</if>>
 
-			<<if $gwylanSeen?.includes("ritual_beast")>>
+			<<if Memories.Gwylan.has("ritualBeast")>>
 				<li>
-					<<run statusCheck("Gwylan")>>
 					<<if $gwylan.timer.ritual and Time.date.dayDifference(new DateTime(V.gwylan.timer.ritual)) > 0>>
 						<<set _ritualDays to Time.date.dayDifference(new DateTime(V.gwylan.timer.ritual))>>
 						<<if isGwylanAbsent() is "nobody">>누군가<<else>>그윌란이<</if>> <span class="gold"><<number _ritualDays>></span>일 후에 다른 의식을 치를 준비가 될 것입니다.
-					<<elseif _gwylanStatus.includes("badEndReady") or $gwylan.hunting is 3>>
+					<<elseif _gwylanStatus.includes("badEndReady") or $gwylan.hunting is "ritualMissedRomanceState">>
 						<span class="red"><<if isGwylanAbsent() is "nobody">>누군가<<else>>그윌란이<</if>> 당신과 다른 의식을 치르기 위해 기다리고 있습니다.</span>
 					<<else>>
 						<span class="pink"><<if isGwylanAbsent() is "nobody">>누군가<<else>>그윌란이<</if>> 다른 의식을 치를 준비가 되었습니다.</span>
@@ -509,13 +518,13 @@
 				</li>
 			<</if>>
 
-			<<if $schoolfameblackmail isnot undefined and Time.schoolDay>>
-				<<set _blackmail_colour to $schoolfameconsensual is 1 ? "white" : $schoolfameblackmail gte 3 ? "red" : "pink">>
+			<<if $leighton.schoolDaysSincePhotoshoot isnot undefined and Time.schoolDay>>
+				<<set _blackmail_colour to Memories.Leighton.has("agreedToPayForPhotoshoots") ? "white" : $leighton.schoolDaysSincePhotoshoot gte 3 ? "red" : "pink">>
 				/*White for paid lewd photoshoots, red for when the school board event is possible, pink for unpaid lewd photoshoots */
-				<<if $schoolfameboard isnot 1 or $schoolfameconsensual is 1>>
-					<<if $schoolfameblackmail gt 0 and Time.hour lt 17>>
+				<<if (!Memories.Leighton.has("postedPhotosOnNoticeBoard") and !Memories.Leighton.has("pcDemandedPhotoshootStop")) or Memories.Leighton.has("agreedToPayForPhotoshoots")>>
+					<<if $leighton.schoolDaysSincePhotoshoot gt 0 and Time.hour lt 17>>
 						<li> 레이튼은 <span @class=_blackmail_colour>오늘</span> <<ampm 7 00>>부터 <<ampm 17 00>> 사이에 당신이 사무실로 찾아오기를 기다리고 있습니다. </li>
-					<<elseif $schoolfameblackmail is 0>>
+					<<elseif $leighton.schoolDaysSincePhotoshoot is 0>>
 						<li> 오늘 레이튼의 사무실에서 사진 촬영을 마쳤습니다. </li>
 					<</if>>
 				<</if>>
@@ -534,7 +543,7 @@
 			<</if>>
 		<</for>>
 	<</if>>
-	<<if $museumintro is 1>>
+	<<if Memories.Winter.has("firstMuseumVisit")>>
 		<<museumAntiqueText>><<museumPaintingText>><<set _museumItemsFound to []>><<set _museumItemsTalk to []>>
 		<<set _museumKeys to Object.keys($museumAntiques.antiques)>>
 		<<for _i to 0; _i lt _museumKeys.length; _i++>>
@@ -570,9 +579,9 @@
 		|| _dockKnown isnot undefined
 		|| $exhibitionismrun
 		|| ($brothelshowdata.intro and $brothelshowdata.type is "none")
-		|| $robindebtevent gte 1 and $robinmissing isnot 0
-		|| $pubtask2 is 1
-		|| $pubtask
+		|| $robin.punishment.daysLeft gte 1 and $robin.punishment.current isnot "none"
+		|| $landry.blackBox.pcHasBox
+		|| $landry.blackBox.location
 		|| $police_hack is 1
 		|| $pub_hack_job gte 1
 		|| $pubfame
@@ -581,14 +590,14 @@
 		|| $earSlime.forcedDressing isnot undefined
 		|| $temple_rank is "prospective"
 		|| $chef_state gte 4
-		|| $mason_pond gte 1
+		|| ($mason_pond gte 1 and $mason_pond lte 4)
 		|| ($brothel_machine_repair gte 1 and $brothel_machine_repair lte 3)
 		|| (Transformations.hasFlightWings() and $birdFly isnot 1)
 		|| getChildrenAt("inventory").filter(child => child.species === "hawk").length gt 0
 		|| $adultshopgrandopening
 		|| ($adultshopintro is 1 and $adultshopunlocked is undefined)
 		|| $daily.stallRented isnot undefined
-		|| ($farm isnot undefined and $farm.build isnot "")
+		|| $alexFarm.upgrades.buildInProgress
 		|| $gwylan?.request.event
 		|| $gwylan?.wingPotionReady
 		|| $xchange.blackmail.activeQuest
@@ -689,10 +698,10 @@
 				<</if>>
 			<</if>>
 
-			<<if $pubtask2 is 1>>
+			<<if $landry.blackBox.pcHasBox>>
 				<li><<crimeicon "black box">> 술집의 랜드리에게 블랙박스를 반납해야 합니다.</li>
-			<<elseif $pubtask>>
-				<li><<crimeicon "black box">> 랜드리가 <<= $pubtask is "forest" ? "숲" : $pubtask is "moor" ? "황야" : $pubtask is "sewers" ? "하수도" : $pubtask>>에서 블랙박스를 찾아오길 바랍니다.</li>
+			<<elseif $landry.blackBox.location>>
+				<li><<crimeicon "black box">> 랜드리가 <<= $landry.blackBox.location is "forest" ? "숲" : $landry.blackBox.location is "moor" ? "황야" : $landry.blackBox.location is "sewers" ? "하수도" : $landry.blackBox.location>>에서 블랙박스를 찾아오길 바랍니다.</li>
 			<</if>>
 
 			<<if $farm_manors_usb gte 1>>
@@ -724,7 +733,7 @@
 							<<case "river">>
 								<<investigateicon>> 미키는 학교 수학 교사인 리버에 대해 조사해주기를 원합니다.
 							<<case "gwylan">>
-								<<icon "snowgsnowglobelobe.gif">> 미키는 <<if $forest_shop_intro is 1>>그윌란의 상점<<else>>숲 외곽에 있는 상점<</if>>에서 특정한 스노우 글로브를 찾기를 원합니다.
+								<<icon "snowgsnowglobelobe.gif">> 미키는 <<if Memories.Gwylan.has("forestShopIntro")>>그윌란의 상점<<else>>숲 외곽에 있는 상점<</if>>에서 특정한 스노우 글로브를 찾기를 원합니다.
 							<<case "temple">>
 								<<templeicon>> 미키는 안쪽 표지에 비밀번호가 적혀 있는 건축학 관련 책을 신전에서 찾기를 원합니다.
 							<<case "kylar">>
@@ -735,7 +744,7 @@
 									미키는 <<if C.npc.Kylar.init isnot 1>>학교 학생인 <</if>>카일라에게 편지를 전달해주기를 원합니다.
 								<</if>>
 							<<case "wren">>
-								<<icon "manila-envelope.png">> 미키는 편지를 전달해주기를 원합니다 <<if $wren_intro is undefined>>렌이라는 이름의 <<nnpc_gender "Wren">>에게. <<nnpc_He "Wren">>【은는】 황야의 레미의 저택이나, 밤에 부두에서 찾을 수 있습니다<<else>>렌에게<</if>>.
+								<<icon "manila-envelope.png">> 미키는 편지를 전달해주기를 원합니다 <<if !Memories.Wren.has("toldPcName")>>렌이라는 이름의 <<nnpc_gender "Wren">>에게. <<nnpc_He "Wren">>【은는】 황야의 레미의 저택이나, 밤에 부두에서 찾을 수 있습니다<<else>>렌에게<</if>>.
 							<<case "hospital">>
 								<<icon "access-card.png">>
 								미키는 당신이 병원에서 카드키를 훔쳐오기를 원합니다.
@@ -743,9 +752,9 @@
 									하지만, 이 장소의 카드키도 그들이 좋아할지 모른다고 생각합니다.
 								<</if>>
 							<<case "morgan">>
-								<<techicon "usb">> 미키는 옛 하수도에서 USB 드라이브를 회수해 주기를 원합니다. 그들은 <<if $sewersintro is 1>>모건<<else>>그 아래에 있는 누군가가<</if>> 가지고 있을 것이라 생각합니다.
+								<<techicon "usb">> 미키는 옛 하수도에서 USB 드라이브를 회수해 주기를 원합니다. 그들은 <<if C.npc.Morgan.init is 1>>모건<<else>>그 아래에 있는 누군가가<</if>> 가지고 있을 것이라 생각합니다.
 							<<case "niki">>
-								<<photographystudioicon>> 미키는 니키의 사진관에서 <<hairmapcolourtext $pubfame.niki.hair>> 머리의 <<print window.KR.getDescriptionKr($per_npc.pubfame_model.fullDescription)>> 사진을 가져와 달라고 합니다.
+								<<photographystudioicon>> 미키는 니키의 사진관에서 <<hairMapColourText $pubfame.niki.hair>> 머리의 <<print window.KR.getDescriptionKr($per_npc.pubfame_model.fullDescription)>> 사진을 가져와 달라고 합니다.
 							<<case "bailey">>
 								<<techicon "usb">> 미키는 베일리가 로그인해 있는 동안 베일리의 컴퓨터에 장치를 심기를 원합니다.
 							<<case "briar">>
@@ -758,7 +767,7 @@
 								<</if>>.
 							<<case "remy">>
 								<!-- intentionally does not include the password -->
-								<<steedicon>> 미키는 레미의 승마 학교<<if $ridingschoolintro is undefined>>, 하베스트 가를 지난 시골에 있는<</if>>의 연락책에게서 패키지를 회수해주기를 원합니다.
+								<<steedicon>> 미키는 레미의 승마 학교<<if !Memories.Remy.has("metAtRidingSchool")>>, 하베스트 가를 지난 시골에 있는<</if>>의 연락책에게서 패키지를 회수해주기를 원합니다.
 							<<case "compound">>
 								<<techicon "vcam">> 미키는 엘크 가의 시설 주변에 카메라를 설치해주기를 원합니다.
 								<<if $pubfame.compound.cameras.length gte 1>>
@@ -772,15 +781,15 @@
 				<</if>>
 			<</if>>
 
-			<<if $robindebtevent gte 1 and $robinmissing is "docks" and $docksrobinintro isnot 1>>
+			<<if $robin.punishment.daysLeft gte 1 and $robin.punishment.current is "docks" and !Memories.Robin.has("foundAtDocks")>>
 				<li><<docksicon>> 로빈이 사라졌습니다. <<nnpc_He "Robin">>【은는】 메르 가의 부두로 끌려갔습니다.</li>
 			<</if>>
 
-			<<if $robindebtevent gte 1 and $robinmissing is "landfill" and $mistrobinintro isnot 1 and $robinmistknown>>
+			<<if $robin.punishment.daysLeft gte 1 and $robin.punishment.current is "landfill" and !Memories.Robin.has("foundAtLandfill") and $robin.punishment.pcKnowsRobinAtLandfill>>
 				<li><<landfillicon>> 로빈이 사라졌습니다. <<nnpc_He "Robin">>【은는】 엘크 가의 쓰레기 매립지로 끌려갔습니다.</li>
 			<</if>>
 
-			<<if $robindebtevent gte 1 and $robinmissing is "pillory" and $robinPillory.known is 1>>
+			<<if $robin.punishment.daysLeft gte 1 and $robin.punishment.current is "pillory" and $robin.punishment.pillory.known>>
 				<li><<pilloryicon>> 로빈이 사라졌습니다.
 					<<if Time.hour lte 14>>
 						<<nnpc_Hes "Robin">> 클리프 가의 형틀에 <<ampm 15 00>>에 매달릴 예정입니다.
@@ -854,9 +863,9 @@
 				<</if>>
 			<</if>>
 
-			<<if $farm_stage gte 5 and $estate_fence is undefined>>
+			<<if $alexFarm.stage gte 5 and $estate_fence is undefined>>
 				<li><<mooricon "remy">> 레미가 황야의 저택을 거점으로 알렉스의 농장을 침범하고 있습니다.</li>
-			<<elseif $farm_stage gte 5 or isPubfameTaskAccepted("wren")>>
+			<<elseif $alexFarm.stage gte 5 or isPubfameTaskAccepted("wren")>>
 				<<if $estate_fence is "quest" and currentSkillValue('skulduggery') lt 800>>
 					<li><<mooricon "remy">> 레미의 저택에 침입할 수 있게 도와줄 사람을 찾으십시오. 뒷골목과 연줄이 있거나 황야에 대해 잘 아는 사람이어야 합니다.</li>
 				<<elseif $estate_fence is "bird">>
@@ -866,8 +875,8 @@
 				<</if>>
 			<</if>>
 
-			<<if $farm>>
-				<<if $farm.tower gte 1 and !$farm.tower_guard>>
+			<<if $alexFarm.stage gte 2>>
+				<<if $alexFarm.upgrades.tower gte 1 and !$alexFarm.towerGuard.name>>
 					<li><<investigateicon>> 농장의 감시탑을 지킬 사람이 없습니다. 하베스트 가의 펍에서 적당한 지원자를 찾을 수 있습니다.</li>
 				<</if>>
 			<</if>>
@@ -880,27 +889,25 @@
 				<</if>>
 			<</if>>
 
-			<<if $jordan_ritual_dance is 1>>
+			<<if $jordan.missingFlockQuest is "askedPc">>
 				<li><<danubeicon>> 조던은 다뉴브 가에 있는 저택 중 한 곳을 조사해 달라고 부탁했습니다. 그곳에 일하러 갔던 신도 중 한 명이 실종되었다고 합니다. 찰리와 댄서로서의 신분을 이용해 접근할 수 있습니다.</li>
-			<<elseif $jordan_ritual_dance is 2>>
+			<<elseif $jordan.missingFlockQuest is "pcFoundRitual">>
 				<li><<templeicon>> 다뉴브 가의 저택에서 기묘한 의식을 목격했습니다. 신전의 최고 <<nnpc_title "Jordan">>인 조던에게 알려주십시오.</li>
 			<</if>>
 
 			<<if $daily.stallRented isnot undefined and $daily.stallRented is 1>>
-				<li>
 				<<if $stallDeposit gte 3000>>
 					<<set _string to Math.floor($stallDeposit / 3000)>>
-					노점을 빌려 쓰고 있으며 보증금이 아직 <span class="gold">_string</span>일 치 남아 있습니다.
-				<<else>>
-					노점을 빌려 쓰고 있으며 오늘 중으로 임대가 만료됩니다.
+					<li>노점을 빌려 쓰고 있으며 보증금이 아직 <span class="gold">_string</span>일 치 남아 있습니다.</li>
+				<<elseif not setup.hbsc.isAutoPayEnabled("marketStall")>>
+					<li>노점을 빌려 쓰고 있으며 오늘 중으로 임대가 만료됩니다.</li>
 				<</if>>
-				</li>
 			<</if>>
 
-			<<if $farm>>
-				<<if $farm.build>>
+			<<if $alexFarm.stage gte 2>>
+				<<if $alexFarm.upgrades.buildInProgress>>
 				<li>
-					<<switch $farm.build>>
+					<<switch $alexFarm.upgrades.buildInProgress>>
 						<<case "parasites 1">>
 							<<farmicon 'parasitebarn'>> 기생충 축사가 지어지고 있습니다.
 						<<case "parasites 2">>
@@ -956,7 +963,7 @@
 						<<case "greenhouse 2">>
 							고아원 온실에 수경 재배 베드가 만들어지고 있습니다.
 					<</switch>>
-					<<nDays $farm.build_timer>>에 완공될 것입니다.
+					<<nDays $alexFarm.upgrades.daysUntilBuilt>>에 완공될 것입니다.
 				</li>
 				<</if>>
 			<</if>>
@@ -1166,10 +1173,10 @@
 			<<if $halloween_whitney is 1 and C.npc.Whitney.state isnot "dungeon">>
 				<li>휘트니가 <<ampm 19 00>>부터 도무스 가에서 사탕 얻기 놀이를 할 것입니다.</li>
 			<</if>>
-			<<if $halloween_robin is 1 and $robinmissing is 0>>
+			<<if $robin.halloween.firstRoomVisit and $robin.punishment.current is "none">>
 				<li>로빈이 <<ampm 16 00>>에서 <<ampm 19 00>> 사이에 사탕 얻기 놀이를 하러 가고 싶어 합니다.</li>
 			<</if>>
-			<<if $halloween_kylar is 1 and C.npc.Kylar.state isnot "prison">>
+			<<if $kylar.halloween.invitedPcToPark and C.npc.Kylar.state isnot "prison">>
 				<li>카일라가 <<ampm 21 00>> 이후에 공원에서 만나자고 부탁했습니다.</li>
 			<</if>>
 			<<if $halloween_eden is 1>>
@@ -1177,7 +1184,7 @@
 			<</if>>
 			<<if $halloween_lake is 1>>
 				<li>학생들이 호수에서 <<ampm 18 00>>부터 자정까지 파티를 열 것입니다.</li>
-				<<if $halloweenWolves>>
+				<<if $wolfPack.halloweenWolfHurtAtLake>>
 					<li>그곳에서 늑대 무리 중 한 마리가 다쳤습니다.</li>
 				<</if>>
 			<</if>>
@@ -1199,9 +1206,9 @@
 				<</if>>
 			</li>
 
-			<<if $christmas_gift_robin is undefined and C.npc.Robin.init is 1>>
-				<li>쇼핑센터<<if $forest_shop_intro is 1>>나 숲속 상점<</if>>에서 로빈에게 줄 선물을 살 수 있습니다.</li>
-			<<elseif $christmas_gift_robin and $christmas_gift_robin_wrapped isnot 1 and C.npc.Robin.init is 1>>
+			<<if $robin.christmas.giftFromPc is undefined and C.npc.Robin.init is 1>>
+				<li>쇼핑센터<<if Memories.Gwylan.has("forestShopIntro")>>나 숲속 상점<</if>>에서 로빈에게 줄 선물을 살 수 있습니다.</li>
+			<<elseif $robin.christmas.giftFromPc and !$robin.christmas.pcWrappedGift and C.npc.Robin.init is 1>>
 				<li>로빈의 선물을 방에서 포장할 수 있습니다.</li>
 			<</if>>
 
@@ -1320,7 +1327,7 @@
 						<<else>>
 							<span class='fa-icon fa-unselected'></span>
 						<</if>>
-						<<sneakicon>>무릎을 꿇고 인사합니다.
+						<<icon "actions/kneel.png">>무릎을 꿇고 인사합니다.
 					<<elseif $avery_mansion.jobs.includes("bow")>>
 						<br>
 						<<if $avery_mansion.bow>>
@@ -1328,7 +1335,11 @@
 						<<else>>
 							<span class='fa-icon fa-unselected'></span>
 						<</if>>
-						<<sneakicon>><<= $player.gender_appearance is "f" ? "메이드처럼 인사하여" : "집사처럼 인사하여">> 맞이합니다.
+						<<if $player.gender_appearance is "f">>
+							<<icon "actions/curtsy.png">>에이버리에게 무릎을 굽혀 인사하며 맞이합니다.
+						<<else>>
+							<<icon "actions/bow.png">>에이버리에게 고개 숙여 인사하며 맞이합니다.
+						<</if>>
 					<</if>>
 					<<if $avery_mansion.jobs.includes("meek")>>
 						<br>
@@ -1450,24 +1461,24 @@
 		</ul>
 	<</if>>
 
-	<<if $kylar_altar_research and $kylar_sleep_abduction and !$kylar_altar_research.includes("tape")>>
+	<<if $kylar.altar.researchDone and Memories.Kylar.has("pcSleptAtManor") and !$kylar.altar.researchDone.includes("tape")>>
 		<h1 class="header gold bold">숲 제단 조사</h1>
 		<ul class="journal">
-			<<if $kylar_altar_research.includes("library")>>
+			<<if $kylar.altar.researchDone.includes("library")>>
 				<li><span class="black">학교 도서관에서 알아낼 수 있는 모든 것을 알아냈습니다.</span></li>
-				<<if !$kylar_altar_research.includes("temple")>>
+				<<if !$kylar.altar.researchDone.includes("temple")>>
 					<li>신전에서 사라진 페이지를 찾아야 합니다.</li>
 				<<else>>
 					<li><span class="black">신전에서 사라진 페이지를 찾았습니다.</span></li>
 				<</if>>
-				<<if $kylar_altar_research.includes("temple") and !$kylar_altar_research.includes("tape")>>
+				<<if $kylar.altar.researchDone.includes("temple") and !$kylar.altar.researchDone.includes("tape")>>
 					<li>찾아낸 비디오테이프를 재생해야 합니다. 카일라의 저택에 재생기가 있습니다.</li>
 				<</if>>
 			<<else>>
-				<<if $kylar_altar_library gte 100>>
+				<<if $kylar.altar.libraryProgress gte 100>>
 					<li>학교 도서관 안내 데스크에 문의해야 합니다.</li>
-				<<elseif $kylar_altar_library gte 1>>
-					<li>학교 도서관 조사 진행도: <span class="gold">$kylar_altar_library%</span></li>
+				<<elseif $kylar.altar.libraryProgress gte 1>>
+					<li>학교 도서관 조사 진행도: <span class="gold">$kylar.altar.libraryProgress%</span></li>
 				<<else>>
 					<li>학교 도서관에서 정보를 찾아야 합니다.</li>
 				<</if>>
@@ -1685,9 +1696,10 @@
 	<<run pocketCheckSpoilage()>>
 	<<set _foodstuffKeys to Object.keys($foodstuff)>>
 	<<set _hasProduce to Object.keys($foodstuff).some(key => $foodstuff[key].amount >= 1)>>
+	<<set _prisonTeeth to ["prison", "prison_beach"].includes($location) ? $prison.teeth : 0>>
 	<<set _hasFoodNotice to pocketSpoiledNotice().length>>
 	<<set _hasCookedFood to pocketFoodList().length or refrigeratorFoodList().length>>
-	<<set _carrying to $whitneyWaterdragonPlushie is "carried" or [$antiquemoney, $blackmoney, $phials_held, $lurkers_held, $popcorn, $milkshake, $panties_held, $prison?.teeth, $bicycle?.durability?.repair, $cigarettes].some(i => i >= 1)>>
+	<<set _carrying to $whitneyWaterdragonPlushie is "carried" or [$antiqueMoney, $blackmoney, $phials_held, $lurkers_held, $popcorn, $milkshake, $panties_held, _prisonTeeth, $fertiliser.current, $bicycle?.durability?.repair, $cigarettes].some(i => i >= 1)>>
 	<<if _carrying or _hasProduce or _hasCookedFood or _hasFoodNotice>>
 		<hr>
 		<h1 class="header gold bold">인벤토리</h1>
@@ -1705,15 +1717,15 @@
 			<<if $whitneyWaterdragonPlushie is "carried">>
 				<li><<furnitureicon "waterdragon-plushie">> 휘트니의 수룡 인형.</li>
 			<</if>>
-			<<if ["prison", "prison_beach"].includes($location) and $prison.teeth gte 1>>
+			<<if _prisonTeeth gte 1>>
 				<li><<icon "tending/sharks-teeth.png">> 상어 이빨 <span class="green"><<number $prison.teeth>></span>개.
-				<<if $prison_wren_intro isnot 1>>
+				<<if Memories.Wren.has("metPcInPrison")>>
 					금요일 점심 식사 후 마당에서 렌을 찾을 수 있습니다.
 				<</if>>
 				</li>
 			<</if>>
-			<<if $antiquemoney gt 0>>
-				<li><<museumicon>>골동품 <span class="green">£<<print $antiquemoney>></span>어치<<if previewSaleValue(antiqueSaleValue(), "museumAntique") gt $antiquemoney * 100>>(시세 약 <<printmoney `previewSaleValue(antiqueSaleValue(), "museumAntique")`>>)<</if>>. 박물관에 팔 수 있습니다.</li>
+			<<if $antiqueMoney gt 0>>
+				<li><<museumicon>>골동품 <span class="green">£<<print $antiqueMoney>></span>어치<<if previewSaleValue(antiqueSaleValue(), "museumAntique") gt $antiqueMoney * 100>>(시세 약 <<printmoney `previewSaleValue(antiqueSaleValue(), "museumAntique")`>>)<</if>>. 박물관에 팔 수 있습니다.</li>
 			<</if>>
 			<<if $blackmoney gt 0>>
 				<li><<highicon>>장물 <span class="green">£<<print $blackmoney>></span>어치<<if previewSaleValue(blackMoneySaleValue(), "pubStolenGoods") gt $blackmoney * 100>>(제대로 된 장물아비에게는 약 <<printmoney `previewSaleValue(blackMoneySaleValue(), "pubStolenGoods")`>>)<</if>>. 암시장의 누군가에게 팔 수 있습니다.</li>
@@ -1856,10 +1868,10 @@
 		<</for>>
 	<</if>>
 
-	<<if $museumintro is 1 or $plants_known.length gte 0>>
+	<<if Memories.Winter.has("firstMuseumVisit") or $plants_known.length gte 0>>
 		<hr>
 		<h1 class="header gold bold">수집품</h1>
-		<<if $museumintro is 1>>
+		<<if Memories.Winter.has("firstMuseumVisit")>>
 			<<museumAntiqueText>><<museumPaintingText>>
 			<<if $museumAntiqueJournalHints.length gte 1 || Object.values(V.museumAntiques.paintings).includes("found")>>
 				<<if $museumAntiqueJournalHints.length gte 1>>
@@ -1872,14 +1884,14 @@
 			<<set $_totalFound to $_antiquesFound + $_paintingsFound>>
 			<<if $_totalFound is 0>>
 				아직 박물관에 줄 아이템을 하나도 찾지 못했습니다. 세상을 더 탐험하여 골동품을 발견합시다.
-			<<elseif $_antiquesFound is $museumAntiques.maxCount and !$museum_paintings_intro>>
+			<<elseif $_antiquesFound is $museumAntiques.maxCount and !Memories.Winter.has("askedPcToFindPaintings")>>
 				박물관에 골동품이 <span class="gold"><<= $_antiquesFound>></span>점 있습니다.
 				박물관에 줄 <span class="green">모든</span> 골동품을 찾았습니다.
 			<<elseif $_totalFound is $museumAntiques.maxCount + Object.values($museumAntiques.paintings).length>>
 				박물관에 <span class="gold"><<= $_antiquesFound>></span>점의 골동품과 <span class="gold"><<= $_paintingsFound>></span>점의 그림이 있습니다.
 				박물관에 줄 <span class="green">모든</span> 아이템을 찾았습니다.
 			<<else>>
-				박물관에 기증할 골동품 <span class="gold"><<= $_antiquesFound>></span>점<<if $museum_paintings_intro>>【와과】 그림 <span class="gold"><<= $_paintingsFound>></span>점<</if>>을 찾았습니다.
+				박물관에 기증할 골동품 <span class="gold"><<= $_antiquesFound>></span>점<<if Memories.Winter.has("askedPcToFindPaintings")>>【와과】 그림 <span class="gold"><<= $_paintingsFound>></span>점<</if>>을 찾았습니다.
 				<<set _antiquesMissing to $museumAntiques.maxCount - $_antiquesFound>>
 				<<set _paintingsMissing to Object.values($museumAntiques.paintings).length - $_paintingsFound>>
 				<<if $_antiquesFound is $museumAntiques.maxCount>>
@@ -1888,13 +1900,13 @@
 					그림은 <span class="green">모두</span> 찾았지만,
 						<span class="gold"><<= _antiquesMissing>></span>개의 골동품을 발견하지 못했습니다.
 				<<else>>
-					골동품 <span class="gold"><<= _antiquesMissing>></span>점<<if $museum_paintings_intro>>【와과】 그림 <span class="gold"><<= _paintingsMissing>></span>점<</if>>을 찾지 못했습니다.
+					골동품 <span class="gold"><<= _antiquesMissing>></span>점<<if Memories.Winter.has("askedPcToFindPaintings")>>【와과】 그림 <span class="gold"><<= _paintingsMissing>></span>점<</if>>을 찾지 못했습니다.
 				<</if>>
 			<</if>>
 			<br><br>
 			<details class="journal">
 				<summary class="journal">박물관 전시품</summary>
-				<<if $museum_paintings_intro>>
+				<<if Memories.Winter.has("askedPcToFindPaintings")>>
 					<span class="gold bold m-2">골동품</span>
 					<br>
 				<</if>>
@@ -1927,7 +1939,7 @@
 						<</if>>
 					<</for>>
 				</div>
-				<<if $museum_paintings_intro>>
+				<<if Memories.Winter.has("askedPcToFindPaintings")>>
 					<hr>
 					<span class="gold bold m-2">그림</span>
 					<br>
@@ -2202,62 +2214,61 @@
 <<widget "journalNotes">>
 	<<run journalNotesInit()>>
 	<<set _listPageName to $journalNotesPage>>
-	<<foldout false "_journalFoldout">>
-		<span>기타</span>
-		페이지:
-		<<listbox "_listPageName" autoselect>>
-			<<optionsfrom Object.keys($journalNotes)>>
-		<</listbox>>
-		<<link "로드">>
-			<<journalNotesTextareaSave>>
-			<<run journalNotesSetPage(_listPageName)>>
-			<<replace "#journalNotesMessage">><</replace>>
-			<<replace "#journalNotesTextarea">><<journalNotesTextarea>><</replace>>
-		<</link>> |
-		<<link "삭제">>
-			<<journalNotesTextareaSave>>
-			<<capture _listPageName>>
-				<<replace "#journalNotesMessage">>
-					<span class="red"><<= _listPageName>> 페이지를 삭제하시겠습니까? 적어 둔 내용이 모두 사라집니다.</span>
-					<<link "확인">>
-						<<run journalNotesDeletePage(_listPageName)>>
-						<<replace "#customOverlayContent">><<journalNotes>><</replace>>
-					<</link>> |
-					<<link "취소">>
-						<<replace "#journalNotesMessage">><</replace>>
-					<</link>>
-				<</replace>>
-			<</capture>>
-		<</link>> |
-		<<if $debug>>
-			<<link "디버그: 코드 실행 <<=($options.enableJournalDebugTwee ? '비활성화' : '활성화')>>">>
-				<<if $options.enableJournalDebugTwee>>
-					<<set delete $options.enableJournalDebugTwee>>
-				<<else>>
-					<<set $options.enableJournalDebugTwee to true>>
-				<</if>>
-				<<replace "#customOverlayContent">><<journalNotes>><</replace>>
-			<</link>>
-			<mouse class="tooltip linkBlue">(?)<span>
-				일지 노트를 Twee 코드로 실행할 수 있게 합니다.
-			</span></mouse> |
-		<</if>>
-		<br><br>
-
-		새 페이지 이름: <<textbox "_pageName" "">>
-		<<link "새 페이지">>
-			<<journalNotesTextareaSave>>
-			<<if journalNotesNewPage(_pageName)>>
-				<<replace "#customOverlayContent">><<journalNotes>><</replace>>
+	<br>
+	페이지:
+	<<listbox "_listPageName" autoselect>>
+		<<optionsfrom Object.keys($journalNotes)>>
+	<</listbox>>
+	<<link "로드">>
+		<<journalNotesTextareaSave>>
+		<<run journalNotesSetPage(_listPageName)>>
+		<<replace "#journalNotesMessage">><</replace>>
+		<<replace "#journalNotesTextarea">><<journalNotesTextarea>><</replace>>
+	<</link>> |
+	<<link "삭제">>
+		<<journalNotesTextareaSave>>
+		<<capture _listPageName>>
+			<<replace "#journalNotesMessage">>
+				<span class="red"><<= _listPageName>> 페이지를 삭제하시겠습니까? 적어 둔 내용이 모두 사라집니다.</span>
+				<<link "확인">>
+					<<run journalNotesDeletePage(_listPageName)>>
+					<<replace "#customOverlayContent">><<journalNotes>><</replace>>
+				<</link>> |
+				<<link "취소">>
+					<<replace "#journalNotesMessage">><</replace>>
+				<</link>>
+			<</replace>>
+		<</capture>>
+	<</link>>
+	<<if $debug>>
+		| 
+		<<link "디버그: 코드 실행 <<=($options.enableJournalDebugTwee ? '비활성화' : '활성화')>>">>
+			<<if $options.enableJournalDebugTwee>>
+				<<set delete $options.enableJournalDebugTwee>>
 			<<else>>
-				<<replace "#journalNotesMessage">><span class="red">고유한 이름이 필요합니다.</span><</replace>>
+				<<set $options.enableJournalDebugTwee to true>>
 			<</if>>
+			<<replace "#customOverlayContent">><<journalNotes>><</replace>>
 		<</link>>
 		<mouse class="tooltip linkBlue">(?)<span>
-			페이지 이름은 A-Z, 숫자, 밑줄(_), 대시(-), 공백만 포함할 수 있습니다.
+			일지 노트를 Twee 코드로 실행할 수 있게 합니다.
 		</span></mouse>
-		<div id="journalNotesMessage"></div>
-	<</foldout>>
+	<</if>>
+	<br><br>
+
+	새 페이지 이름: <<textbox "_pageName" "">>
+	<<link "새 페이지">>
+		<<journalNotesTextareaSave>>
+		<<if journalNotesNewPage(_pageName)>>
+			<<replace "#customOverlayContent">><<journalNotes>><</replace>>
+		<<else>>
+			<<replace "#journalNotesMessage">><span class="red">고유한 이름이 필요합니다.</span><</replace>>
+		<</if>>
+	<</link>>
+	<mouse class="tooltip linkBlue">(?)<span>
+		페이지 이름은 A-Z, 숫자, 밑줄(_), 대시(-), 공백만 포함할 수 있습니다.
+	</span></mouse>
+	<div id="journalNotesMessage"></div>
 	<br>
 	<div id="journalNotesTextarea"><<journalNotesTextarea>></div>
 <</widget>>
@@ -2266,8 +2277,8 @@
 	<<if $options.enableJournalDebugTwee and $debug>>
 		<div class="settingsToggleItemWide">
 			<<foldout true "_journalDebugTweeFoldout">>
-				<span style="font-size:large">출력</span>
-				<span id='journalDebugTweeOutput'>@@color:red;wiki&lpar;&rpar;는 아래의 텍스트 영역에서 Twee 코드를 실행합니다.@@<br></span>
+				<span>출력:</span>
+				<span id='journalDebugTweeOutput'>@@color:red; wiki&lpar;&rpar; 버튼을 누르면 아래 텍스트 영역의 Twee 코드를 실행하고, 출력 결과를 여기에 표시합니다.@@<br></span>
 			<</foldout>>
 			<hr>
 			<<button "@@color:red;.wiki&lpar;'$journalNotesPage'&rpar;@@">>

@@ -51,8 +51,7 @@ Weather.Renderer.Layers.add({
 	effects: [
 		{
 			effect: "lightning",
-			// eslint-disable-next-line object-shorthand
-			drawCondition: function () {
+			drawCondition() {
 				return Weather.enableLightning && !this?.renderInstance.sidebarSkyDisabled;
 			},
 			params: {},
@@ -73,8 +72,7 @@ Weather.Renderer.Layers.add({
 	effects: [
 		{
 			effect: "lightning",
-			// eslint-disable-next-line object-shorthand
-			drawCondition: function () {
+			drawCondition() {
 				return Weather.enableLightning && !this?.renderInstance.sidebarSkyDisabled;
 			},
 			params: {},
@@ -95,8 +93,7 @@ Weather.Renderer.Layers.add({
 	effects: [
 		{
 			effect: "lightning",
-			// eslint-disable-next-line object-shorthand
-			drawCondition: function () {
+			drawCondition() {
 				return Weather.enableLightning && !this?.renderInstance.sidebarSkyDisabled;
 			},
 			params: {},

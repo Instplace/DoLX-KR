@@ -177,25 +177,6 @@ function clothingInit() {
 	V.overlowerwetstage = 0;
 	V.overupperwetstage = 0;
 	V.waterwash = 0;
-	V.wear_over_upper = "none";
-	V.wear_over_lower = "none";
-	V.wear_upper = "none";
-	V.wear_lower = "none";
-	V.wear_under_upper = "none";
-	V.wear_under_lower = "none";
-	V.wear_over_head = "none";
-	V.wear_head = "none";
-	V.wear_face = "none";
-	V.wear_neck = "none";
-	V.wear_scarf = "none";
-	V.wear_hands = "none";
-	V.wear_handheld = "none";
-	V.wear_bag = "none";
-	V.wear_earrings = "none";
-	V.wear_rings = "none";
-	V.wear_legs = "none";
-	V.wear_feet = "none";
-	V.wear_genitals = "none";
 	V.wear_outfit = "none";
 }
 DefineMacro("clothinginit", clothingInit);
@@ -361,7 +342,6 @@ function givestartclothing() {
 	} else if (clothesType === "female") {
 		V.outfit.push(
 			{
-				index: V.outfit.length,
 				name: "평상복",
 				over_upper: "naked",
 				over_lower: "naked",
@@ -383,7 +363,6 @@ function givestartclothing() {
 				colors: false,
 			},
 			{
-				index: V.outfit.length,
 				name: "교복",
 				over_upper: "naked",
 				over_lower: "naked",
@@ -406,7 +385,6 @@ function givestartclothing() {
 				colors: false,
 			},
 			{
-				index: V.outfit.length,
 				name: "수영복",
 				over_upper: "naked",
 				over_lower: "naked",
@@ -477,7 +455,6 @@ function givestartclothing() {
 	} else {
 		V.outfit.push(
 			{
-				index: V.outfit.length,
 				name: "평상복",
 				over_upper: "naked",
 				over_lower: "naked",
@@ -499,7 +476,6 @@ function givestartclothing() {
 				colors: false,
 			},
 			{
-				index: V.outfit.length,
 				name: "교복",
 				over_upper: "naked",
 				over_lower: "naked",
@@ -522,7 +498,6 @@ function givestartclothing() {
 				colors: false,
 			},
 			{
-				index: V.outfit.length,
 				name: "수영복",
 				over_upper: "naked",
 				over_lower: "naked",
@@ -962,3 +937,4 @@ function initNpcClothes() {
 		{ name: "jordanHabit",			type: "temple", gender: "n", outfit: 1, clothes: npcAssignClothesToSet("cowled robe", "habit skirt"), desc: "수도복", namedNpcOnly: true },
 	];
 }
+/* eslint-enable prettier/prettier */

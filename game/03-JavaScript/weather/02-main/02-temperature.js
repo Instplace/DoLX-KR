@@ -1,5 +1,3 @@
-/* eslint-disable no-unmodified-loop-condition */
-
 Weather.Temperature = (() => {
 	// Sets current temperate (at start of day) to this temperature
 	// However, the actual temperature might vary, since it interpolates to the next day's temperature during the day
@@ -334,7 +332,9 @@ Weather.Temperature = (() => {
 					do {
 						extremeTemp = getRandomTemperature(temperatureRange.extreme);
 					} while (
+						// eslint-disable-next-line no-unmodified-loop-condition
 						(extremeDirection <= 0 && extremeTemp >= temperatureRange.average[0]) ||
+						// eslint-disable-next-line no-unmodified-loop-condition
 						(extremeDirection >= 0 && extremeTemp <= temperatureRange.average[1])
 					);
 					keyPoints.set(randomDay, extremeTemp);

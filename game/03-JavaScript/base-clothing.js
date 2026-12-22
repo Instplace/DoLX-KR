@@ -1,4 +1,4 @@
-/* globals fameSum fameMax crimeSumCurrent playerHasXChangeBody */
+/* globals fameMax crimeSumCurrent playerHasXChangeBody */
 function getClothingCost(item, slot) {
 	let cost = setup.clothes[slot][clothesIndex(slot, item)].cost * V.settings.clothingCostModifier;
 
@@ -175,8 +175,9 @@ function convertNormalToOver(names) {
 		}
 
 		// convert what Bailey confiscated, which records the slot each item came from
-		if (V.bailey_confiscation && Array.isArray(V.bailey_confiscation.items)) {
-			for (const held of V.bailey_confiscation.items) {
+		const confiscation = V.bailey?.rent?.confiscation ?? V.bailey_confiscation;
+		if (confiscation && Array.isArray(confiscation.items)) {
+			for (const held of confiscation.items) {
 				if (held.source !== "clothing" || held.item?.name !== itemName) continue;
 				if (held.slot !== "upper" && held.slot !== "lower") continue;
 				held.slot = "over_" + held.slot;
@@ -253,8 +254,9 @@ function moveClothingSlot(fromSlot, toSlot, isMatch) {
 	}
 
 	/* Bailey's confiscated pile records the slot it took each item from. */
-	if (V.bailey_confiscation && Array.isArray(V.bailey_confiscation.items)) {
-		for (const held of V.bailey_confiscation.items) {
+	const confiscation = V.bailey?.rent?.confiscation ?? V.bailey_confiscation;
+	if (confiscation && Array.isArray(confiscation.items)) {
+		for (const held of confiscation.items) {
 			if (held.source === "clothing" && held.slot === fromSlot && matches(held.item)) {
 				held.slot = toSlot;
 				reslot(held.item);
@@ -338,7 +340,7 @@ window.templeChastityGainTrust = templeChastityGainTrust;
 function templeChastityLewdFame() {
 	// Rape fame is ignored because the temple doesn't blame the wearer for what happened to them.
 	const lewd = ["exhibitionism", "prostitution", "bestiality", "sex", "pimp"];
-	return fameSum(...lewd) + fameMax(...lewd);
+	return Fame.sum(...lewd) + fameMax(...lewd);
 }
 window.templeChastityLewdFame = templeChastityLewdFame;
 
@@ -651,6 +653,7 @@ function getClothingOptionsItem(slot, item, stage) {
 		integrity: integrityKeyword(item, slot),
 		colour: item.colour,
 		alt: item.altposition,
+		altsleeve: item.altsleeve,
 		pattern: item.pattern,
 		pattern_layer: item.pattern_layer,
 		type: item.type,
@@ -710,7 +713,7 @@ function exportOutfit(outfitIndex) {
 	const outfit = { ...V.outfit[outfitIndex] };
 
 	for (const property in outfit) {
-		if (["index", "location", "hairStyle"].includes(property) || outfit[property] === "naked") {
+		if (["location", "hairStyle"].includes(property) || outfit[property] === "naked") {
 			Reflect.deleteProperty(outfit, property);
 		}
 	}
@@ -750,7 +753,6 @@ function importOutfit() {
 			}
 		}
 
-		outfit.index = V.outfit.length;
 		outfit.location = undefined;
 		V.outfit.push(outfit);
 	} catch (error) {
@@ -771,3 +773,16 @@ function wearingSchoolOutfit() {
 }
 
 window.wearingSchoolOutfit = wearingSchoolOutfit;
+
+/**
+ * Whether an item's sleeves can be rolled up in this position.
+ *
+ * @param {ClothesItem} item
+ * @param {string} altposition "none" or "alt"
+ * @returns {boolean}
+ */
+function canRollSleeves(item, altposition) {
+	if (item.altsleeve === undefined) return false;
+	return item.altsleeveOnlyIn === undefined || item.altsleeveOnlyIn === altposition;
+}
+window.canRollSleeves = canRollSleeves;

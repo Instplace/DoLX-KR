@@ -220,7 +220,7 @@
 	setup.perfumeryExtraction = { registry, puzzle, calculate, resolve, profile, methods, defaults, overrides, excluded };
 })();
 
-/* globals V */
+/* globals V, updateMoment, UIBar */
 (() => {
 	"use strict";
 	// Translate facet names into smells for the extraction controls.
@@ -716,6 +716,8 @@
 		}
 		function collected(p) {
 			result = p;
+			UIBar.update();
+			updateMoment();
 			render();
 			changed();
 			host.querySelector(".perf-ex-done h4")?.setAttribute("tabindex", "-1");
@@ -773,6 +775,7 @@
 						delete e.stock[key];
 						changed();
 					}
+					if (["save", "forget", "discard"].includes(action)) updateMoment();
 					render();
 					if (focus) host.querySelector(focus)?.focus({ preventScroll: true });
 				} catch (error) {

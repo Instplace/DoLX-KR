@@ -1,3 +1,4 @@
+
 :: Eden Cabin
 <<set $outside to 0>><<set $location to "cabin">><<effects>><<set $bus to "edencabin">><<getTarget true>><<edenFluidsCheck>>
 /* make sure that all links that lead here have <<endevent>> */
@@ -113,6 +114,8 @@
 
 	<<link [[다음|Eden Wardrobe]]>><<endevent>><</link>>
 	<br><br>
+<<elseif ["sequin dress with boa", "feather vest"].includes($worn.upper.name) and !$possessed and (Time.hour gte 17 or (Time.hour gte 7 and Time.hour lte 8))>>
+	<<include "Eden Cabaret Clothing Reaction Start">>
 <<else>>
 	<<if $awareness lt 0>>
 		<span class="teal">당신은 자신이 무엇을 하고 있는지조차 알 수 없어 멈칫한다. 이 상황이 어딘가 이상하게 느껴지지만, 이유는 딱 집어 말할 수 없다.</span>
@@ -863,7 +866,7 @@
 <<else>>
 	당신은 이불 속으로 파고든다.
 <</if>>
-<<if $wraith.state and $wraithPrison and ($moonstate is "evening" or $moonstate is _nightstate)>>
+<<if $ivoryWraith.state and Memories.IvoryWraith.has("foundUnderwaterPrison") and ($moonstate is "evening" or $moonstate is _nightstate)>>
 	불안감을 느끼자, 당신의 시선이 거울로 향한다.
 <</if>>
 <br><br>
@@ -880,7 +883,7 @@
 <<sleep>>
 <<effects>>
 
-<<if $wraith.nightmare is 2 and Time.isBloodMoon()>>
+<<if $ivoryWraith.hunt.nightmare is "wokePc" and Time.isBloodMoon()>>
 	<<sleepeffects>>
 	당신은 붉은 달 아래 서 있는, 흰 옷을 걸친 아름다운 형상의 꿈을 꾼다. 그것은 환영하는 몸짓으로 당신에게 팔을 벌리고 있다. 당신이 가까이 다가갈수록, 그 시선이 당신의 마음을 꿰뚫는 것이 느껴진다.
 	<br><br>
@@ -940,7 +943,7 @@
 			<</if>>
 			<br><br>
 
-			<<link [[받아들인다|Eden Sleep Sex]]>><<set $sexstart to 1>><</link>><<promiscuous1>>
+			<<link [[받아들인다|Eden Sleep Sex]]>><<set $sexstart to 1>><</link>><<promiscuityLabel 1>>
 			<br>
 			<<link [[밀어낸다|Eden Sleep Push]]>><<npcincr Eden love -3>><<npcincr Eden dom -1>><</link>><<lllove>><<ldom>>
 			<br>
@@ -966,7 +969,7 @@
 	<<maninit>>
 	<<set $enemytrust += 100>><<set $enemyhealth to 600>><<set $enemyhealthmax to 600>>
 	<<healthMultiplier>>
-	<<promiscuity1>>
+	<<promiscuityMessage 1>>
 <<elseif $molestationstart is 1>>
 	<<set $molestationstart to 0>>
 	<<controlloss>>
@@ -1099,14 +1102,14 @@
 
 :: Eden Night Wardrobe
 <<effects>>
+<div id="wardrobeExits"><<wardrobeExits>></div>
 
 에덴의 옷장을 살펴본다.
 <br><br>
 
 <<set $wardrobe_location to "edensCabin">>
 <<wardrobeSelection>>
-<<wardrobewear>>
-<div id="wardrobeExits"><<wardrobeExits>></div>
+<div id="wardrobeMessage"><<onWardrobeOpen>></div>
 <<wardrobe>>
 
 :: Eden Exposed
@@ -1177,9 +1180,9 @@
 <<effects>>
 
 <<if $bus is "edenclearing">>
-에덴이 다양한 크기의 나무 막대들을 가져온다.
+	에덴이 다양한 크기의 나무 막대들을 가져온다.
 <<else>>
-에덴이 당신을 밖으로 데리고 나가 다양한 크기의 나무 막대들을 가져온다.
+	에덴이 당신을 밖으로 데리고 나가 다양한 크기의 나무 막대들을 가져온다.
 <</if>>
 
 "이것들 사포질해야 해." <<he>>【이가】 사포를 건네주며 말한다. 당신은 현관 옆에 앉아 막대 하나를 집어 들고, 그 거친 나무 질감을 확인한다.
@@ -1334,7 +1337,7 @@
 	<br>
 
 <<elseif edenFreedomStatus() gte 1 and Time.hour gte 6>>
-	<<edenTrackers>>
+	<<edenTrackers>><<unset $edenescape>>
 	<<npcincr Eden love -1>>
 	당신이 오두막에 다가가자 에덴이 고개를 든다. <<He>>【은는】 하던 일을 멈추고 당신에게 달려온다.
 	<<if $edenPreyEscaped>><<unset $edenPreyEscaped>>
@@ -1349,6 +1352,7 @@
 	<<link [[설명한다|Eden Return Apologise]]>><<set $phase to 1>><</link>>
 
 <<elseif $edenPreyEscaped and Time.hour gte 6>><<unset $edenPreyEscaped>>
+	<<unset $edenescape>>
 	에덴이 <<his>> 총을 닦고 있는 것이 보인다. 당신이 나타나자 <<him>>【이가】 당신을 노려본다.
 	<br>
 	"내게서 도망치면 안 됐어." <<he>>【은는】 당신을 위아래로 훑어보며 말한다. "필요하다면, 정신 못 차리게 박아주지. 다음번엔, 넌 내 거야."
@@ -1376,6 +1380,7 @@
 	<</if>>
 
 <<elseif $worn.neck.collared isnot 1 and $edenaskcollar isnot 1 and Time.hour gte 6>>
+	<<unset $edenescape>>
 	당신이 에덴 옆을 지나가자, <<he>>【은는】 잠시 하던 일을 멈추고 당신을 돌아본다. <<His>> 시선이 당신의 목에 꽂힌다.
 	<br><br>
 
@@ -1394,10 +1399,12 @@
 	<<if isPregnancyEnding()>>
 		<<pregnancyPassout "edencabin">>
 	<<else>>
+		<<unset $edenescape>>
 		<<link [[모든 것이 어둠 속으로 사라진다...|Eden Cabin Passout]]>><</link>>
 	<</if>>
 
 <<elseif Time.hour is 17 and $exposed gte 1 and !$daily.eden.exposed>>
+	<<unset $edenescape>>
 	에덴이 오두막 문으로 걸어가, <<he>>【이가】 들어가기 직전에 당신을 돌아본다. <<He>>【은는】 잠시 당신의 <<lewdness>> 모습을 훑어본다. "안으로 들어가는 게 좋을 거야."
 	<br><br>
 
@@ -1412,6 +1419,9 @@
 	<<link [[다음|Eden Wardrobe]]>><<endevent>><</link>>
 
 <<else>>
+	<<if Time.hour lte 10 or (Time.hour gte 11 and Time.hour lte 14 and $daily.eden.hunting isnot 1) or Time.hour gte 15>>
+		<<unset $edenescape>>
+	<</if>>
 	<<if $awareness lt 0>>
 		<span class="teal">당신은 왜 이렇게 서 있는지도 모른 채 가볍게 안절부절못한다. 조금 이상하게 느껴지지만, 이유는 딱히 설명할 수 없다.</span>
 		<br><br>
@@ -1576,7 +1586,7 @@
 			<</if>>
 			<br><br>
 
-			<<link [[허락한다|Eden Firewood Sex]]>><<set $sexstart to 1>><<npcincr Eden love 1>><<npcincr Eden dom 1>><</link>><<promiscuous1>>
+			<<link [[허락한다|Eden Firewood Sex]]>><<set $sexstart to 1>><<npcincr Eden love 1>><<npcincr Eden dom 1>><</link>><<promiscuityLabel 1>>
 			<br>
 			<<link [[거절한다|Eden Firewood Refuse]]>><<npcincr Eden love -3>><<npcincr Eden dom -1>><</link>><<lllove>><<ldom>>
 			<br>
@@ -2120,7 +2130,7 @@
 "난 널 믿어." <<he>>【이가】 말한다. "그러니 내 말대로 하지 않으면, 상처받아."
 <br><br>
 
-<<link [[유혹한다|Eden Recaptured Seduction]]>><</link>><<promiscuous1>>
+<<link [[유혹한다|Eden Recaptured Seduction]]>><</link>><<promiscuityLabel 1>>
 <br>
 <<link [[사과한다|Eden Recaptured Apologise]]>><<npcincr Eden love 1>><<npcincr Eden dom 1>><</link>><<gdom>><<glove>>
 <br>
@@ -2388,19 +2398,19 @@
 <</if>>
 
 <<if $skin.left_bottom.special is "cattle">>
-		<<He>>【은는】 당신의 가축 낙인을 보고 미간을 찌푸린다. 에덴은 당신을 식탁에 앉히고 이상한 액체를 바른다. 잉크가 피부에서 흘러내린다.
-		<<bodywriting_clear left_bottom>>
+	<<He>>【은는】 당신의 가축 낙인을 보고 미간을 찌푸린다. 에덴은 당신을 식탁에 앉히고 이상한 액체를 바른다. 잉크가 피부에서 흘러내린다.
+	<<bodywriting_clear left_bottom>>
 <</if>>
 
 <<if ($edenwhip is 1 or $skin.left_bottom.special is "cattle")>>
 	"누가 이런 짓을 한 거야?" 에덴이 묻는다.
 	<br>
 	"레미." 당신이 말한다.
-		<<if $edenshoutrescue is 1>>
-			"네가 얼굴을 때렸던 그 사람."
-			<br>
-			"그놈?" <<he>>【이가】 묻는다. "주먹으로 때리는 것 이상을 했어야 했는데."
-		<</if>>
+	<<if $edenshoutrescue is 1>>
+		"네가 얼굴을 때렸던 그 사람."
+		<br>
+		"그놈?" <<he>>【이가】 묻는다. "주먹으로 때리는 것 이상을 했어야 했는데."
+	<</if>>
 <<else>>
 	"무슨 일이었어?" <<he>>【이가】 묻는다.
 <</if>>
@@ -2733,7 +2743,7 @@
 
 :: Eden Mirror
 <<effects>>
-<<edenicon>><<link [[물러선다|Eden Cabin]]>><<unset $mirrorMenu>><<unset $bodywritingSet>><<postMirror>><</link>>
+<<edenicon>><<link [[물러선다|Eden Cabin]]>><<onMirrorExit>><</link>>
 <br>
 <<mirror>>
 <br><br>
@@ -2936,7 +2946,7 @@
 	<br><br>
 <</if>>
 
-<<link [[유혹한다|Eden Recaptured Seduction]]>><</link>><<promiscuous1>>
+<<link [[유혹한다|Eden Recaptured Seduction]]>><</link>><<promiscuityLabel 1>>
 <br>
 <<link [[사과한다|Eden Recaptured Apologise]]>><<npcincr Eden love 1>><<npcincr Eden dom 1>><</link>><<gdom>><<glove>>
 <br>

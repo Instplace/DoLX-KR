@@ -1,3 +1,4 @@
+
 :: Cheats [widget]
 <<widget "cheats">>
 	<<link [[확인|$passage]]>><<set $cheatReload to true>><</link>>
@@ -494,6 +495,7 @@
 
 			<br>
 			<label>자동 수선 <<checkbox "$cheatClothes" false true autocheck>></label> |
+			<label>자동 건조 <<checkbox "$cheatClothesAutoDry" false true autocheck>></label> |
 			/* Don't show links if player doesn't have anything to fix/destroy */
 			<<if $_clothes.length lt 8>>
 				<<link "모두 고치기">>
@@ -1504,7 +1506,7 @@
 		<div class="settingsToggleItem">
 			<span class="gold">가슴 크기</span>
 			<<set _breastsText to ["납작함", "봉긋함", "아주 작음", "작음", "탱탱함", "적당함", "풍만함", "큼", "넉넉함", "거대함", "엄청 큼", "초거대", "터무니없이 큼"]>>
-			<<numberslider "$player.breastsize" $player.breastsize  0 _breastsText.length-1 1 {
+			<<numberslider "$player.breastsize" $player.breastsize 0 _breastsText.length-1 1 {
 				onInputChange: value => {
 					wikifier("<<updatesidebarimg false>>");
 				},
@@ -1516,7 +1518,7 @@
 
 			<span class="gold">엉덩이 크기</span>
 			<<set _buttsText to ["가냘픔", "날씬함", "적당함", "푹신함", "부드러움", "둥긂", "통통함", "큼", "거대함"]>>
-			<<numberslider "$player.bottomsize" $player.bottomsize  0 _buttsText.length-1 1 {
+			<<numberslider "$player.bottomsize" $player.bottomsize 0 _buttsText.length-1 1 {
 				onInputChange: value => {
 					wikifier("<<updatesidebarimg false>>");
 				},
@@ -1703,10 +1705,10 @@
 			<<numberStepper "<<symbol love>> 애정" `C.npc.Kylar.love` { callback: value => { C.npc.Kylar.love = value } }>>
 			<<numberStepper "<<symbol lust>> 욕정" `C.npc.Kylar.lust` { callback: value => { C.npc.Kylar.lust = value } }>>
 			<<numberStepper "<<symbol jealousy>> 질투" `C.npc.Kylar.rage` { callback: value => { C.npc.Kylar.rage = value }, reverse: true }>>
-			|<<if $kylar_mad isnot 1>>
-				<<link [[납치 활성화|$passage]]>><<set $kylar_mad to 1>><</link>> |
-			<<elseif $kylar_mad is 1>>
-				<<link [[납치 비활성화|$passage]]>><<set $kylar_mad to 0>><</link>> |
+			|<<if !$kylar.stalking.willAbductPc>>
+				<<link [[납치 활성화|$passage]]>><<set $kylar.stalking.willAbductPc to true>><</link>> |
+			<<else>>
+				<<link [[납치 비활성화|$passage]]>><<set $kylar.stalking.willAbductPc to false>><</link>> |
 			<</if>>
 			<<if C.npc.Kylar.state is "prison">>
 				<<link [[카일라를 복귀시킨다|$passage]]>><<reclaimKylar>><</link>> |
@@ -1897,7 +1899,7 @@
 			<span id="poppytemper"><<poppyTemper>></span><span id="poppydesc" class="description"><<poppyTemperDesc>></span>
 		</div><</if>>
 		/* Gwylan's love is a calculated value and any change added here would not stick. */
-		<<if $gwylanSeen?.includes("yearning")>>
+		<<if Memories.Gwylan.has("yearning")>>
 			<div class="settingsToggleItem">
 				<span class="gold">그윌란</span>
 				<span id="gwylandesc" class="description">
@@ -1983,25 +1985,25 @@
 		<hr>
 	<div class="settingsGrid">
 		<div class="settingsHeader options">평판</div>
-		<<if $farm_stage gte 2>>
+		<<if $alexFarm.stage gte 2>>
 			<div class="settingsToggleItem">
 				<<farmicon>><span class="gold">농장 상태</span>
-				<<numberStepper "말의 존중" `V.farm.beasts.horses` { callback: value => { V.farm.beasts.horses = value }, min: -30, max: 30 }>>
-				<<numberStepper "돼지의 존중" `V.farm.beasts.pigs` { callback: value => { V.farm.beasts.pigs = value }, min: -30, max: 30}>>
-				<<numberStepper "소의 존중" `V.farm.beasts.cattle` { callback: value => { V.farm.beasts.cattle = value }, min: -30, max: 30 }>>
-				<<numberStepper "개의 존중" `V.farm.beasts.dogs` { callback: value => { V.farm.beasts.dogs = value }, min: -30, max: 30 }>>
+				<<numberStepper "말의 존중" `V.alexFarm.animalRespect.horses` { callback: value => { V.alexFarm.animalRespect.horses = value }, min: -30, max: 30 }>>
+				<<numberStepper "돼지의 존중" `V.alexFarm.animalRespect.pigs` { callback: value => { V.alexFarm.animalRespect.pigs = value }, min: -30, max: 30}>>
+				<<numberStepper "소의 존중" `V.alexFarm.animalRespect.cattle` { callback: value => { V.alexFarm.animalRespect.cattle = value }, min: -30, max: 30 }>>
+				<<numberStepper "개의 존중" `V.alexFarm.animalRespect.dogs` { callback: value => { V.alexFarm.animalRespect.dogs = value }, min: -30, max: 30 }>>
 			</div>
 			<div class="settingsToggleItem">
 				<<farmicon>><span class="gold">농장 진행도</span>
 				<br>
-				<<if $farm_stage gte 12>>
+				<<if $alexFarm.stage gte 12>>
 					모든 밭을 <span class="green">개간했습니다</span>.
 				<<else>>
 					<span id="farmYard"><<cheatsRep "farm">></span>
 				<</if>>
-				<<if $farm_stage gte 5>>
+				<<if $alexFarm.stage gte 5>>
 					<hr>
-					<<numberStepper "레미의 위협도" `V.farm.aggro` { reverse: true, callback: value => { V.farm.aggro = value; Wikifier.wikifyEval("<<replace #farmAggro>><<cheatsRep aggro>><</replace>>") } }>>
+					<<numberStepper "레미의 위협도" `V.alexFarm.remyEncroachment` { reverse: true, callback: value => { V.alexFarm.remyEncroachment = value; Wikifier.wikifyEval("<<replace #farmAggro>><<cheatsRep aggro>><</replace>>") } }>>
 					<span id="farmAggro"><<cheatsRep "aggro">></span>
 				<</if>>
 			</div>
@@ -2009,14 +2011,14 @@
 		<div class="settingsToggleItem">
 			<<wolfcaveicon "pup">><span class="gold">늑대 무리</span>
 			<br>
-			<<if $syndromewolves is 1>>
-				지위: <span id="wolfpackleader"><<cheatsRep "wolfpackleader">></span>
+			<<if $wolfPack.standing.stockholm>>
+				지위: <span id="wolfPackLeader"><<cheatsRep "wolfPackLeader">></span>
 			<</if>>
-			<<numberStepper "신뢰" $wolfpacktrust "wolfpacktrust" {max: 30}>>
-			<<numberStepper "공포" $wolfpackfear "wolfpackfear" {max: 30}>>
-			<<if $syndromewolves is 1>>
-				<<numberStepper "조화" $wolfpackharmony "wolfpackharmony" {max: 20}>>
-				<<numberStepper "흉포함" $wolfpackferocity "wolfpackferocity" {max: 20}>>
+			<<numberStepper "신뢰" $wolfPack.standing.trust {max: 30, callback: value => { V.wolfPack.standing.trust = value }}>>
+			<<numberStepper "공포" $wolfPack.standing.fear {max: 30, callback: value => { V.wolfPack.standing.fear = value }}>>
+			<<if $wolfPack.standing.stockholm>>
+				<<numberStepper "조화" $wolfPack.mood.harmony {max: 20, callback: value => { V.wolfPack.mood.harmony = value }}>>
+				<<numberStepper "흉포함" $wolfPack.mood.ferocity {max: 20, callback: value => { V.wolfPack.mood.ferocity = value }}>>
 			<</if>>
 		</div>
 		<div class="settingsToggleItem">
@@ -2110,52 +2112,52 @@
 <<widget "cheatsRep">>
 	<<switch _args[0]>>
 		<<case "aggro">>
-			<<if $farm.aggro gte 100>>
+			<<if $alexFarm.remyEncroachment gte 100>>
 				<span class="red">레미의 패거리들이 대놓고 활동하며, 농장과 사업을 노골적으로 방해하고 있습니다.</span>
-			<<elseif $farm.aggro gte 60>>
+			<<elseif $alexFarm.remyEncroachment gte 60>>
 				<span class="pink">농장이 밤낮으로 방해를 받고 있습니다.</span>
-			<<elseif $farm.aggro gte 40>>
+			<<elseif $alexFarm.remyEncroachment gte 40>>
 				<span class="purple">농장이 밤마다 방해를 받고 있습니다.</span>
-			<<elseif $farm.aggro gte 20>>
+			<<elseif $alexFarm.remyEncroachment gte 20>>
 				<span class="blue">무언가가 농장 동물들을 겁주고 있습니다.</span>
-			<<elseif $farm.aggro gte 10>>
+			<<elseif $alexFarm.remyEncroachment gte 10>>
 				<span class="lblue">농장 주변에서 무단 침입의 흔적이 발견되었습니다.</span>
-			<<elseif $farm.aggro gte 1>>
+			<<elseif $alexFarm.remyEncroachment gte 1>>
 				<span class="teal">낯선 사람들이 농장을 지켜보는 것이 목격되었습니다.</span>
 			<<else>>
 				<span class="green">농장은 평화롭습니다.</span>
 			<</if>>
 		<<case "farm">>
-			<<if $farm_stage lt 12>>
-				<<set _clearing to (100 - $farm.clearing)>>
+			<<if $alexFarm.stage lt 12>>
+				<<set _clearing to (100 - $alexFarm.clearingLeft)>>
 				<<set _percent=Math.floor((_clearing/100)*100)>>
 				밭 중 하나가 개간 중입니다,
-				<<if $farm.clearing lte 0>>
+				<<if $alexFarm.clearingLeft lte 0>>
 					<span class="green">식물을 심을 준비가 되었습니다!</span>
 					<div class="meter">
 					<<print '<div class="greenbar" style="width:' + _percent + '%"></div>'>>
 					</div>
-				<<elseif $farm.clearing lte 20>>
+				<<elseif $alexFarm.clearingLeft lte 20>>
 					<span class="teal">식물을 심을 준비가 거의 끝났습니다.</span>
 					<div class="meter">
 					<<print '<div class="tealbar" style="width:' + _percent + '%"></div>'>>
 					</div>
-				<<elseif $farm.clearing lte 40>>
+				<<elseif $alexFarm.clearingLeft lte 40>>
 					<span class="lblue">그리고 사람의 손길이 닿은 태가 나기 시작합니다.</span>
 					<div class="meter">
 					<<print '<div class="lbluebar" style="width:' + _percent + '%"></div>'>>
 					</div>
-				<<elseif $farm.clearing lte 60>>
+				<<elseif $alexFarm.clearingLeft lte 60>>
 					<span class="blue">그리고 곳곳에 흙이 드러났습니다.</span>
 					<div class="meter">
 					<<print '<div class="bluebar" style="width:' + _percent + '%"></div>'>>
 					</div>
-				<<elseif $farm.clearing lte 80>>
+				<<elseif $alexFarm.clearingLeft lte 80>>
 					<span class="purple">하지만 여전히 덤불이 무성합니다.</span>
 					<div class="meter">
 					<<print '<div class="purplebar" style="width:' + _percent + '%"></div>'>>
 					</div>
-				<<elseif $farm.clearing lte 99>>
+				<<elseif $alexFarm.clearingLeft lte 99>>
 					<span class="pink">하지만 거의 진전이 없습니다.</span>
 					<div class="meter">
 					<<print '<div class="pinkbar" style="width:' + _percent + '%"></div>'>>
@@ -2167,36 +2169,36 @@
 					</div>
 				<</if>>
 				<br>
-			<<elseif $farm.waterField is 1 and !$farm.build_finished.includes("water field 2")>>
-				<<set _clearing to (1200 - $farm.clearing)>>
+			<<elseif $alexFarm.waterField is 1 and !$alexFarm.upgrades.finishedUnseen.includes("water field 2")>>
+				<<set _clearing to (1200 - $alexFarm.clearingLeft)>>
 				<<set _percent=Math.floor((_clearing/1200)*100)>>
 				수경지를 굴착하고 모양을 잡는 중입니다.
-				<<if $farm.clearing lte 0>>
+				<<if $alexFarm.clearingLeft lte 0>>
 					<span class="green">다음 단계로 넘어갈 준비가 되었습니다!</span>
 					<div class="meter">
 					<<print '<div class="greenbar" style="width:' + _percent + '%"></div>'>>
 					</div>
-				<<elseif $farm.clearing lte 240>>
+				<<elseif $alexFarm.clearingLeft lte 240>>
 					<span class="teal">거의 다 파냈습니다.</span>
 					<div class="meter">
 					<<print '<div class="tealbar" style="width:' + _percent + '%"></div>'>>
 					</div>
-				<<elseif $farm.clearing lte 480>>
+				<<elseif $alexFarm.clearingLeft lte 480>>
 					<span class="lblue">상당한 진전이 있었습니다.</span>
 					<div class="meter">
 					<<print '<div class="lbluebar" style="width:' + _percent + '%"></div>'>>
 					</div>
-				<<elseif $farm.clearing lte 720>>
+				<<elseif $alexFarm.clearingLeft lte 720>>
 					<span class="blue">굴착이 한창 진행 중입니다.</span>
 					<div class="meter">
 					<<print '<div class="bluebar" style="width:' + _percent + '%"></div>'>>
 					</div>
-				<<elseif $farm.clearing lte 960>>
+				<<elseif $alexFarm.clearingLeft lte 960>>
 					<span class="purple">하지만 아직 옮겨야 할 흙이 많습니다.</span>
 					<div class="meter">
 					<<print '<div class="purplebar" style="width:' + _percent + '%"></div>'>>
 					</div>
-				<<elseif $farm.clearing lte 1199>>
+				<<elseif $alexFarm.clearingLeft lte 1199>>
 					<span class="pink">하지만 진행이 더딥니다.</span>
 					<div class="meter">
 					<<print '<div class="pinkbar" style="width:' + _percent + '%"></div>'>>
@@ -2209,8 +2211,8 @@
 				<</if>>
 				<br>
 			<</if>>
-			<<if $farm.clearing gt 0>>
-				| <<farmicon "clear yard">><<link "밭 개간하기">><<set $farm.clearing to 0>><<replace "#farmYard">><<cheatsRep "farm">><</replace>><</link>>
+			<<if $alexFarm.clearingLeft gt 0>>
+				| <<farmicon "clear yard">><<link "밭 개간하기">><<set $alexFarm.clearingLeft to 0>><<replace "#farmYard">><<cheatsRep "farm">><</replace>><</link>>
 			<<else>>
 				<span class="green">알렉스와 대화하여 농장 진행도를 올리십시오.</span>
 			<</if>>
@@ -2234,8 +2236,8 @@
 				<<case 1>><span class="lblue">학교의 몇몇 무리에서 남성과 여성의 부위를 모두 가진 학생에 대해 수군대기 시작했습니다.</span>
 				<<default>><span class="green">학교에서 당신에 대한 소문은 전혀 없습니다.</span>
 			<</switch>>
-		<<case "wolfpackleader" "pirate_rank">>
-			<<set _ranks to _args[0] is "pirate_rank" ? {0: "쓰레기", 1: "선원"} : {0: "무리 동료", 1: "무리 우두머리"}>>
+		<<case "pirate_rank">>
+			<<set _ranks to {0: "쓰레기", 1: "선원"}>>
 			<<capture _i, _ranks>>
 				<<for _i to 0; _i lt Object.keys(_ranks).length; _i++>>
 					<span @class="V[_args[0]] is _i ? 'goldLink' : 'unselected'">
@@ -2247,6 +2249,20 @@
 					<<= _i < Object.keys(_ranks).length - 1 ? "|" : "">>
 				<</for>>
 			<</capture>>
+		<<case "wolfPackLeader">>
+			<span @class="$wolfPack.standing.pcLeadsPack ? 'unselected' : 'goldLink'">
+				<<link "무리 동료">>
+					<<set $wolfPack.standing.pcLeadsPack to false>>
+					<<replace "#wolfPackLeader">><<cheatsRep "wolfPackLeader">><</replace>>
+				<</link>>
+			</span>
+			|
+			<span @class="$wolfPack.standing.pcLeadsPack ? 'goldLink' : 'unselected'">
+				<<link "무리 우두머리">>
+					<<set $wolfPack.standing.pcLeadsPack to true>>
+					<<replace "#wolfPackLeader">><<cheatsRep "wolfPackLeader">><</replace>>
+				<</link>>
+			</span>
 		<<default>>
 	<</switch>>
 <</widget>>
@@ -2275,7 +2291,7 @@
 				<br>
 				<<townhallicon>><<link [[HBSC 은행 지점|HBSC Bank Branch]]>><</link>>
 				<br>
-				<<if $dorenintro gte 1 and $exposed lte 0>>
+				<<if Memories.Doren.has("tookPcToFlat") and $exposed lte 0>>
 					<<dooricon "doren">><<link [[도렌의 아파트|Doren Entrance]]>><<cheats-teleport-function>><</link>>
 					<br>
 				<</if>>
@@ -2324,7 +2340,7 @@
 					<<landfillicon>><<link [[쓰레기 매립지|Trash Gate Enter]]>><<cheats-teleport-function>><</link>>
 					<br>
 				<</if>>
-				<<if $compound.card or $farm_stage gte 9>>
+				<<if $compound.card or $alexFarm.stage gte 9>>
 					<<landfillicon>><<link [[엘크 가의 단지|Elk Compound]]>><<cheats-teleport-function>><</link>>
 					<br>
 				<</if>>
@@ -2956,7 +2972,7 @@
 					<<else>>
 						<<set _impregnator += "foreigner">>
 					<</if>>
-					<<playerPregnancy _impregnator "human" true _womb undefined true>>
+					<<playerPregnancy _impregnator "human" true _womb true>>
 					<</link>>
 				<</if>>
 				<<if $settings.playerPregnancyBeastEnabled>>
@@ -2983,7 +2999,7 @@
 						<</if>>
 						<<set _spermType to "wolf">>
 					<</if>>
-					<<playerPregnancy _impregnator _spermType true _womb undefined true>>
+					<<playerPregnancy _impregnator _spermType true _womb true>>
 					<</link>>
 				<</if>>
 				<<for _pregEnabled range _impregnatorNPC>>
@@ -3008,13 +3024,13 @@
 					<</switch>>
 					<<capture _actor, _spermType, _womb>>
 					| <<link [[`<<print window.KR.gatPersonNameDictKR(_actor.nam)>>`|$passage]]>>
-						<<playerPregnancy _actor.nam _spermType true _womb undefined true>>
+						<<playerPregnancy _actor.nam _spermType true _womb true>>
 					<</link>>
 					<</capture>>
 				<</for>>
 				<<if $player.penisExist>>
 					| <<link [[자기 자신|$passage]]>>
-					<<playerPregnancy "pc" "human" true _womb undefined true>>
+					<<playerPregnancy "pc" "human" true _womb true>>
 					<</link>>
 				<</if>>
 				<br><br>
@@ -3550,13 +3566,13 @@
 			<<numberStepper "매춘" $fame.prostitution { callback: value => { V.fame.prostitution = value }, max: 2000 * $AMCTraits.prostitutionFame, reverse: true, percentage: false}>>
 			<<numberStepper "강간" $fame.rape { callback: value => { V.fame.rape = value }, max: 2000 * $AMCTraits.rapeFame, reverse: true, percentage: false}>>
 			<<numberStepper "수간" $fame.bestiality { callback: value => { V.fame.bestiality = value }, max: 2000 * $AMCTraits.bestialityFame, reverse: true, percentage: false}>>
-			<<numberStepper "임신" $fame.pregnancy { callback: value => { V.fame.pregnancy = value }, max: Math.clamp(playerNormalPregnancyTotal() * $AMCTraits.pregnancyFame,1,8) * 250, step: 2000 / 100, percentage: false, reverse: true}>>
+			<<numberStepper "임신" $fame.pregnancy { callback: value => { V.fame.pregnancy = value }, max: Math.clamp((playerNormalPregnancyTotal() + 1) * $AMCTraits.pregnancyFame,1,8) * 250, step: 2000 / 100, percentage: false, reverse: true}>>
 			<<numberStepper "수정" $fame.impreg { callback: value => { V.fame.impreg = value }, max: 2000 * $AMCTraits.impregFame, reverse: true, percentage: false}>>
 			<<numberStepper "노출" $fame.exhibitionism { callback: value => { V.fame.exhibitionism = value }, max: 2000 * $AMCTraits.exhibitionismFame, reverse: true, percentage: false}>>
 			<<numberStepper "X-체인지 명성" $xchange_fame { callback: value => { V.xchange_fame = Math.clamp(value, 0, 1000) }, max: 1000, reverse: true, percentage: false}>>
-			<<if playerNormalPregnancyTotal() lt 8>>
-				<span class="description"><<set _pregsNeeded to Math.trunc(8-playerNormalPregnancyTotal())>>
-				당신의 임신 명성은 당신이 겪은 임신 횟수에 의해 제한됩니다. 최대 임신 명성에 도달하려면 <span class="gold"><<number _pregsNeeded>></span>번 더 임신해야 합니다.</span>
+			<<if playerNormalPregnancyTotal() lt 7>>
+				<span class="description"><<set _pregsNeeded to Math.trunc(7-playerNormalPregnancyTotal())>>
+				당신의 임신 명성은 당신이 출산한 횟수에 의해 제한됩니다. 최대 임신 명성에 도달하려면 <span class="gold"><<number _pregsNeeded>></span>번 더 출산해야 합니다.</span>
 			<</if>>
 		<<case "positive">>
 			<<numberStepper "전투" $fame.scrap { callback: value => { V.fame.scrap = value }, max: 2000 * $AMCTraits.scrapFame, percentage: false}>>

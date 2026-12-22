@@ -1698,6 +1698,22 @@ setup.feats = {
 		hint: "힌트: 자연의 모든 비밀을 수확하십시오.",
 		softLockable: true,
 	},
+	"Just Grooving": {
+		title: "그저 그루브",
+		desc: "한 곡을 온전히 소화할 만큼 춤을 익혔습니다.",
+		difficulty: 1,
+		series: "dancing",
+		filter: ["All", "Discoveries-Town"],
+		hint: "힌트: 자신만의 리듬을 찾으십시오.",
+	},
+	"Revolutionary Groove": {
+		title: "혁명적 그루브",
+		desc: "배울 수 있는 모든 춤을 익혔습니다.",
+		difficulty: 2,
+		series: "dancing",
+		filter: ["All", "Discoveries-Town"],
+		hint: "힌트: 어떤 동작도 빼놓지 마십시오.",
+	},
 	"Wet Rod": {
 		title: "젖은 낚싯대",
 		desc: "모든 종류의 물고기를 한 마리씩 잡았습니다.",
@@ -3173,6 +3189,15 @@ setup.feats = {
 		filter: ["All", "Discoveries-Town"],
 		hint: "힌트: 그들의 요청에 계속 응하십시오.",
 	},
+	Quietus: {
+		title: "콰이어터스",
+		desc: "빚이 청산되는 순간을 목격했습니다.",
+		difficulty: 3,
+		series: "",
+		hint: "힌트: 마지막 크리스마스를 지켜보십시오.",
+		filter: ["All", "Discoveries-Other"],
+		softLockable: true,
+	},
 };
 
 async function featsMergePre() {
@@ -3202,7 +3227,6 @@ async function featsMergePre() {
 
 	// Count the index db saves
 	try {
-		// eslint-disable-next-line no-undef
 		idb
 			.getSaveDetails()
 			.then(saveDataDetails => {
@@ -3233,7 +3257,6 @@ function featsMerge() {
 
 	if (!featData.specialClothes) featData.specialClothes = [];
 	if (!featData.seeds) featData.seeds = [];
-	// eslint-disable-next-line prettier/prettier
 	if (!Array.isArray(featData.specialClothes))
 		featData.specialClothes = getUnlockedSpecialSets(updateSpecialClothesNames(featData.specialClothes)).filter(set => setup.specialClothesSets[set].feat);
 	const loadFeats = (data = {}) => {
@@ -3320,7 +3343,6 @@ function featsMerge() {
 
 	// Read the index db saves
 	try {
-		// eslint-disable-next-line no-undef
 		idb
 			.getAllSaves()
 			.then(saves =>
@@ -3513,7 +3535,7 @@ function earnHourlyFeats() {
 	}
 
 	// LI Romance
-	const loveCount = (V.robinromance ? 1 : 0) + (V.whitneyromance ? 1 : 0) + (V.kylarenglish ? 1 : 0) + (V.sydneyromance ? 1 : 0);
+	const loveCount = (V.robin.romance ? 1 : 0) + (V.whitneyromance ? 1 : 0) + (V.kylar.romance ? 1 : 0) + (V.sydneyromance ? 1 : 0);
 	if (loveCount >= 3) earnFeat("Love Triangles");
 	if (loveCount >= 4) earnFeat("Love Trapezoids");
 
@@ -3590,7 +3612,13 @@ function earnHourlyFeats() {
 	if (V.daily.ex.road === 1 && V.daily.ex.cream === 1 && V.daily.ex.flyover === 1) earnFeat("A Lewd Adventure");
 	if (V.athletics >= 1000) earnFeat("Swift");
 
-	if (V.farm_stage >= 2 && V.farm.beasts.horses >= 20 && V.farm.beasts.cattle >= 20 && V.farm.beasts.dogs >= 20 && V.farm.beasts.pigs >= 20) {
+	if (
+		V.alexFarm.stage >= 2 &&
+		V.alexFarm.animalRespect.horses >= 20 &&
+		V.alexFarm.animalRespect.cattle >= 20 &&
+		V.alexFarm.animalRespect.dogs >= 20 &&
+		V.alexFarm.animalRespect.pigs >= 20
+	) {
 		earnFeat("Animal Tender");
 	}
 
@@ -3598,7 +3626,6 @@ function earnHourlyFeats() {
 	if (V.masochism_level >= 4) earnFeat("Twisted Desire");
 	if (V.sadism_level >= 4) earnFeat("Served Hot");
 
-	// V.fame.pimp has been excluded, should be added back in if enabled
 	if (
 		V.fame.sex <= 29 &&
 		V.fame.prostitution <= 29 &&
@@ -3712,7 +3739,7 @@ function earnHourlyFeats() {
 		V.player.virginity.penile === true
 	)
 		earnFeat("Demon of Purity");
-	if (!V.activeNightmare && playerVirginitiesTakenBySameNamedNpc()) earnFeat("Monogamous");
+	if (playerVirginitiesTakenBySameNamedNpc()) earnFeat("Monogamous");
 
 	if (V.whitneycollar === 1) earnFeat("Owned");
 	if (V.whitneyWaterdragonPlushie) earnFeat("That Stupid Thing");
@@ -3761,7 +3788,7 @@ function earnHourlyFeats() {
 	if (V.compound.discovered) earnFeat("Illicit Science");
 
 	const fishKeys = Object.keys(setup.fishing.lootTables.fish);
-	if (fishKeys.every(key => V.fishing.record[key]?.numCaught > 0)) {
+	if (fishKeys.every(key => numberOfFishCaughtOfType(key) > 0)) {
 		earnFeat("Wet Rod");
 	}
 
@@ -3966,7 +3993,7 @@ const boostData = {
 		xchangeGrayAgentTrait: {
 			name: "X-체인지 그레이 에이전트",
 			required: [],
-			cost: 75,
+			cost: 1,
 			max: 1,
 			missing: "",
 		},

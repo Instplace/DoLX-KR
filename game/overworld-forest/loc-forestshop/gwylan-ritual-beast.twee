@@ -1,5 +1,6 @@
+
 :: Gwylan Forest Journey Cancel
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $daily.gwylan.eventCancelled and $hypnosis_traits.devotion gte 1 and !$willpowerSuccess>>
 	떠나려고 몸을 돌리려 하지만, <<hypnosisText "하지만 곧 생각의 흐름을 잃는다. 대신 다른 생각이 자리 잡는다. 오늘 달리 할 일이 뭐가 있지? 바쁜 것도 아니다. 여기서 해야 할 일이 있다.">>
 	<br><br>
@@ -21,13 +22,13 @@
 <</if>>
 
 :: Gwylan Forest Journey Prep
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<npc Gwylan>><<person1>>
 <<set _hideRitualOptions to true>>
-<<if !$gwylanSeen.includes("ritual_beast")>>
+<<if !Memories.Gwylan.has("ritualBeast")>>
 	그윌란에게 도울 준비가 되었다고 말한다.
 	<br><br>
-<<elseif !$gwylanSeen.includes("ritual_sex_intro")>>
+<<elseif !Memories.Gwylan.has("ritualSexIntro")>>
 	그윌란에게 <<his>> 의식을 돕고 싶다고 말한다.
 	<br><br>
 <<elseif !$ritualForced>>
@@ -44,7 +45,7 @@
 <<elseif Time.hour lte 8>>
 	<<set _ritualFailSafe to true>><<unset $ritualForced>>
 	<<set $daily.gwylan.ritualRequestBlocked to true>>
-	<<He>>【은는】 하품한다. "너무 일러. 먼저 아침부터 먹어야지.<<if $gwylan_cafe_intro>> 나중에 카페에서 볼까?<</if>>"
+	<<He>>【은는】 하품한다. "너무 일러. 먼저 아침부터 먹어야지.<<if Memories.Gwylan.has("cafeSeen")>> 나중에 카페에서 볼까?<</if>>"
 	<br><br>
 
 	<<gwylanOptions>>
@@ -82,9 +83,9 @@
 	<<if _gwylanTF.known>>
 		<<set $beastRitual.difficultyMin += 150>><<set $beastRitual.difficultyMax += 300>>
 	<</if>>
-	<<if !$gwylanSeen.includes("ritual_beast")>>
+	<<if !Memories.Gwylan.has("ritualBeast")>>
 		<<He>>【은는】 손을 마주 잡는다. "훌륭해! 신나는걸, 마지막으로 도움을 받았던 게 언제인지 기억도 안 나. 숲 더 깊은 곳으로 들어갈 거야. 오늘이 끝날 때쯤이면 네 호기심도 충족될 테고."
-	<<elseif $gwylanSeen.includes("struggles") and !$gwylanSeen.includes("ritual_sex_intro") and !_gwylanStatus.includes("cautious")>>
+	<<elseif Memories.Gwylan.has("struggles") and !Memories.Gwylan.has("ritualSexIntro") and !_gwylanStatus.includes("cautious")>>
 		<<He>>【은는】 고개를 끄덕인다. "<span class="blue">일이 끝나면 너와 이야기하고 싶은 게 있어.</span> 하지만 급한 건 아니야. 가서 준비 좀 할게."
 		<<He>>【은는】 몇 분 후 짙은 녹색의 벨트 달린 튜닉을 입고 돌아온다. 여러 개의 가방과 약병, 칼집에 넣은 칼로 장식되어 있다.
 		"같이 와줘서 고마워. 가자!"
@@ -124,7 +125,7 @@
 	<</if>>
 
 	<<set _petplayChance to 0>>
-	<<if $gwylanSeen.includes("ritual_sex")>>
+	<<if Memories.Gwylan.has("ritualSex")>>
 		<<if $worn.neck.name is "familiar collar" and $worn.neck.cursed is 1>>
 			<<set _petplayChance to 100>>
 		<<elseif _gwylanStatus.includesAny("dom", "lust")>>
@@ -148,7 +149,7 @@
 			<<set _petplayOption to "command">>
 			목줄이 나타나면서 목걸이가 당겨지는 것이 느껴진다. "<<pcpetname "Gwylan" "my">>【은는】 산책하고 싶어? <<gwylanCommand "앉아." 1>>"
 			<<attach_leash true>><<set $beastRitual.leash to true>>
-			<<set $gwylanSeen.pushUnique("petplay")>>
+			<<run Memories.Gwylan.add("petplay")>>
 			<<set _linebreak to true>>
 		<<elseif $worn.neck.collared is 1>>
 			<<set _petplayOption to "ask">>
@@ -159,18 +160,18 @@
 				그윌란이 멈춰 서서 지나가며 당신의 목걸이를 따라 <<his>> 손을 미끄러뜨린다.
 			<</if>>
 			"어머, 준비하고 왔네! <<pcpetname "Gwylan" "my">>【은는】 산책하고 싶어?<<if !$worn.neck.type.includes("leash")>> 목줄 몇 개 굴러다니는 거 있는데. 그럼 다시는 떨어질 일 없을 거야.<</if>>"
-			<<if !$gwylanSeen.includes("petplay")>>
+			<<if !Memories.Gwylan.has("petplay")>>
 				<<he>>【은는】 농담인지 아닌지 알 수 없다.
 			<</if>>
 			<<if !$worn.neck.type.includes("leash")>>
-				<<if !$gwylanSeen.includes("petplay")>>
+				<<if !Memories.Gwylan.has("petplay")>>
 					<<He>>【은는】 선반 뒤를 뒤지기 시작하는데, 그 모습에 <<he>>【이가】 농담이 아니라는 것을 바로 알 수 있다.
 				<<else>>
 					<<He>>【은는】 선반 뒤를 뒤지기 시작한다.
 				<</if>>
 				잠시 후 <<he>>【이가】 당신에게 다시 걸어오고, 작은 딸깍 소리가 들린다. <span class="lewd"><<He>>【은는】 당신의 목걸이에 목줄을 채웠다.</span>
 				<<attach_leash true>><<set $beastRitual.leash to true>>
-			<<elseif !$gwylanSeen.includes("petplay")>>
+			<<elseif !Memories.Gwylan.has("petplay")>>
 				<<his>> 얼굴에 띤 유혹적인 표정을 보니 <<he>>【이가】 농담이 아니라는 것을 알 수 있다.
 			<</if>>
 			<<npcincr Gwylan lust 2>><<glust>>
@@ -181,7 +182,7 @@
 				<<He>>【은는】 목줄을 <<his>> 손에 감아 당신을 좀 더 가까이 끌어당긴다.
 				"<<gwylanCommand "앉아." 1>>"
 			<</if>>
-			<<set $gwylanSeen.pushUnique("petplay")>>
+			<<run Memories.Gwylan.add("petplay")>>
 			<<set _linebreak to true>>
 		<<elseif !$worn.neck.cursed>>
 			<<set _petplayOption to "ask">>
@@ -204,7 +205,7 @@
 			<<else>>
 				"다시는 우리가 떨어지게 할 수 없어."
 			<</if>>
-			<<set $gwylanSeen.pushUnique("petplay")>>
+			<<run Memories.Gwylan.add("petplay")>>
 			<<set _linebreak to true>>
 		<</if>>
 	<</if>>
@@ -222,17 +223,17 @@
 			<<link [[고양이처럼 뒹굴며 기지개를 켠다|Gwylan Forest Journey Pet]]>><<sub 1>><<set $phase to 3>><<npcincr Gwylan lust 2>><<transform cat 1>><</link>><<cat>><<glust>>
 			<br>
 		<<else>>
-			<<link [[개처럼 앉아서 애원한다|Gwylan Forest Journey Pet]]>><<sub 1>><<set $phase to 3>><<npcincr Gwylan lust 2>><</link>><<deviant1>><<glust>>
+			<<link [[개처럼 앉아서 애원한다|Gwylan Forest Journey Pet]]>><<sub 1>><<set $phase to 3>><<npcincr Gwylan lust 2>><</link>><<deviancyLabel 1>><<glust>>
 			<br>
 		<</if>>
 	<<else>>
-		<<if $gwylanSeen.includes("romance") or C.npc.Gwylan.dom gte random(20, 100) and $gwylanSeen.includes("forest_journey_handheld")>>
+		<<if Memories.Gwylan.has("romance") or C.npc.Gwylan.dom gte random(20, 100) and Memories.Gwylan.has("beastRitualHandheld")>>
 			<<if $beastRitual.binding is "leash">>
 				<<set $beastRitual.binding to "both">>
-				<<He>>【은는】 한 손으로 당신의 목줄을 잡고 다른 손으로는 당신의 손을 잡는다. <<He>>【은는】 당신을 가게 밖으로 이끌어 숲으로 들어간다. <<takeHandholdingVirginity "Gwylan" "consensual">>
+				<<He>>【은는】 한 손으로 당신의 목줄을 잡고 다른 손으로는 당신의 손을 잡는다. <<He>>【은는】 당신을 가게 밖으로 이끌어 숲으로 들어간다. <<holdHands "Gwylan" "consensual">>
 			<<else>>
 				<<set $beastRitual.binding to "handheld">>
-				<<He>>【이가】 당신을 가게 밖 숲으로 이끌며 <<hers>> 손으로 당신의 손을 잡는다. <<takeHandholdingVirginity "Gwylan" "consensual">>
+				<<He>>【이가】 당신을 가게 밖 숲으로 이끌며 <<hers>> 손으로 당신의 손을 잡는다. <<holdHands "Gwylan" "consensual">>
 			<</if>>
 		<<elseif $beastRitual.binding is "leash">>
 			<<He>>【은는】 당신의 뺨을 꼬집는다. "가까이 있어, <<pcpetname "Gwylan" "simple">>." 당신은 가게를 나와 목줄에 이끌려 <<him>>【와과】 함께 숲으로 향한다.
@@ -243,7 +244,7 @@
 
 		<<link [[조용히 걷는다|Gwylan Forest Journey 2]]>><<pass 20>><<set $phase to 1>><</link>>
 		<br>
-		<<if !$gwylanSeen.includes("ritual_beast")>>
+		<<if !Memories.Gwylan.has("ritualBeast")>>
 			<<link [[<<him>>에게 무엇을 할 것인지 자세히 물어본다|Gwylan Forest Journey 2]]>><<pass 20>><<set $phase to 2>><</link>>
 		<<else>>
 			<<link [[걸으면서 대화한다|Gwylan Forest Journey 2]]>><<pass 20>><<set $phase to 3>><</link>>
@@ -255,7 +256,7 @@
 		<</if>>
 		<<if _petplayOption is "ask">>
 			<<if hasSexStat("deviancy", 2)>>
-				<<link [[<<him>>에게 당신을 개처럼 산책시키게 한다|Gwylan Forest Journey 2]]>><<sub 1>><<pass 20>><<set $phase to 5>><<npcincr Gwylan lust 2>><</link>><<glust>><<deviant2>>
+				<<link [[<<him>>에게 당신을 개처럼 산책시키게 한다|Gwylan Forest Journey 2]]>><<sub 1>><<pass 20>><<set $phase to 5>><<npcincr Gwylan lust 2>><</link>><<glust>><<deviancyLabel 2>>
 				<br>
 			<<else>>
 				<<insufficientStat "deviancy" "<<him>>에게 당신을 개처럼 산책시키게 하기엔">>
@@ -265,7 +266,7 @@
 <</if>>
 
 :: Gwylan Forest Journey Pet
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<set $beastRitual.binding to "leash">>
 <<if $phase is 1 or $phase is 2 and $hypnosis_traits.devotion gte 1 and !$willpowerSuccess>>
 	/* Sit */
@@ -295,7 +296,7 @@
 	<<link [[<<his>> 손을 잡는다|Gwylan Forest Journey 2]]>><<pass 20>><<set $phase to 4>><<if C.npc.Gwylan.dom lt 10>><<npcincr Gwylan dom 1>><</if>><</link>><<if C.npc.Gwylan.dom lt 10>><<gyearning>><</if>><<handholdingvirginitywarning>>
 	<br>
 	<<if hasSexStat("deviancy", 2)>>
-		<<link [[<<him>>에게 당신을 개처럼 끌고 가게 한다|Gwylan Forest Journey 2]]>><<sub 1>><<pass 20>><<set $phase to 5>><<npcincr Gwylan lust 2>><</link>><<glust>><<deviant2>>
+		<<link [[<<him>>에게 당신을 개처럼 끌고 가게 한다|Gwylan Forest Journey 2]]>><<sub 1>><<pass 20>><<set $phase to 5>><<npcincr Gwylan lust 2>><</link>><<glust>><<deviancyLabel 2>>
 		<br>
 	<<else>>
 		<<insufficientStat "deviancy" "<<him>>에게 당신을 개처럼 산책시키게 하기엔">>
@@ -332,7 +333,7 @@
 		당신은 앉았다가, 이내 고양이처럼 드러누워 기지개를 켠다. <<gwylanHypnoName "cap">>【은는】 웅크려 앉아 당신의 <<bellyDescription>>【을를】 긁어주기 시작한다.
 	<<else>>
 		당신은 개처럼 앉아 짖는 시늉을 한다. 당신은 구걸하듯 가슴에 팔을 모으고, 복종의 눈빛으로 <<gwylanHypnoName>>【을를】 올려다본다.
-		<<deviancy1>>
+		<<deviancyMessage 1>>
 	<</if>>
 	"아, 우리 <<pcpetname "Gwylan" "good">>【이가】 누구일까?" <<if $hypnosis_traits.devotion gte 1>><<His>> 손길에 당신은 더없는 행복감에 휩싸인다. <<stress -3>><<trauma -3>><<lstress>><<ltrauma>><</if>>
 	<br><br>
@@ -347,7 +348,7 @@
 	<<link [[일어서서 <<his>> 손을 잡는다|Gwylan Forest Journey 2]]>><<pass 20>><<set $phase to 4>><<if C.npc.Gwylan.dom lt 10>><<npcincr Gwylan dom 1>><</if>><</link>><<if C.npc.Gwylan.dom lt 10>><<gyearning>><</if>><<handholdingvirginitywarning>>
 	<br>
 	<<if hasSexStat("deviancy", 2)>>
-		<<link [[네 발로 따라간다|Gwylan Forest Journey 2]]>><<sub 1>><<pass 20>><<set $phase to 5>><<npcincr Gwylan lust 2>><</link>><<glust>><<deviant2>>
+		<<link [[네 발로 따라간다|Gwylan Forest Journey 2]]>><<sub 1>><<pass 20>><<set $phase to 5>><<npcincr Gwylan lust 2>><</link>><<glust>><<deviancyLabel 2>>
 		<br>
 	<<else>>
 		<<insufficientStat "deviancy" "<<him>>【을를】 따라가며 계속 네 발로 기기엔">>
@@ -355,7 +356,7 @@
 <</if>>
 
 :: Gwylan Forest Journey 2
-<<set $outside to 1>><<set $location to "forest">><<effects>><<run statusCheck("Gwylan")>>
+<<set $outside to 1>><<set $location to "forest">><<effects>>
 <<if $worn.feet.type.includes("rugged") and $phase isnot 5>>
 	<<set $beastRitual.difficultyMin -= 50>><<set $beastRitual.difficultyMax -= 50>>
 <</if>>
@@ -392,11 +393,11 @@
 	그윌란은 콧노래를 부르며 앞으로 씩씩하게 걸어간다.
 	<br><br>
 
-	<<if $gwylanSeen.includes("forest_journey_handheld")>>
-		<<him>> 옆에서 걸으며 손을 내밀어 <<hers>> 손 하나를 잡는다. <<takeHandholdingVirginity "Gwylan" "consensual">> <span class="teal"><<He>>【이가】 망설이며 당신의 손을 마주 잡아준다.</span>
+	<<if Memories.Gwylan.has("beastRitualHandheld")>>
+		<<him>> 옆에서 걸으며 손을 내밀어 <<hers>> 손 하나를 잡는다. <<holdHands "Gwylan" "consensual">> <span class="teal"><<He>>【이가】 망설이며 당신의 손을 마주 잡아준다.</span>
 	<<else>>
-		<<set $gwylanSeen.pushUnique("forest_journey_handheld")>>
-		<<him>> 옆에서 걸으며 손을 내밀어 <<hers>> 손 하나를 잡는다. <<takeHandholdingVirginity "Gwylan" "consensual">> <<He>>【이가】 콧노래를 멈추지만, 계속 걷는다. <span class="teal"><<He>>【이가】 망설이며 당신의 손을 마주 잡아준다.</span>
+		<<run Memories.Gwylan.add("beastRitualHandheld")>>
+		<<him>> 옆에서 걸으며 손을 내밀어 <<hers>> 손 하나를 잡는다. <<holdHands "Gwylan" "consensual">> <<He>>【이가】 콧노래를 멈추지만, 계속 걷는다. <span class="teal"><<He>>【이가】 망설이며 당신의 손을 마주 잡아준다.</span>
 		<<if $beastRitual.binding isnot "leash">>
 			"좋은 생각이야, 이렇게 하면 헤어질 가능성이 줄어들겠지."
 		<</if>>
@@ -414,7 +415,7 @@
 		네 발로 기는 자세를 취하고 그윌란을 따라간다.
 	<</if>>
 	<<He>>【은는】 처음에는 알아채지 못한 듯, 콧노래를 부르며 앞으로 씩씩하게 걸어간다. <<He>>【이가】 돌아서서 당신을 마주보고는, 즉시 멈춰 선다.
-	<<deviancy2>>
+	<<deviancyMessage 2>>
 
 	<<He>>【은는】 잠시 쳐다보다가 킥킥 웃는다.
 	<<if $beastRitual.petplay is 2>>
@@ -444,9 +445,9 @@
 흙 속의 무언가를 살핀다. "사실, 우린 이미 도착했어." 당신은 주위를 둘러본다.
 <<if $tending gte 700>>
 	당신의 관리 스킬 덕분에, <span class="blue">이곳이 분쟁 지역이라는 것을 안다</span>. 온갖 종류의 짐승들과, 심지어 일부 포식성 식물들까지 숲의 이 구역에서 충돌한다.
-<<elseif $wolfpackleader gte 1>>
+<<elseif $wolfPack.standing.pcLeadsPack>>
 	<span class="blue">이곳이 당신의 늑대 무리 영역이라는 것을 잘 알고 있다.</span>
-<<elseif $syndromewolves gte 1>>
+<<elseif $wolfPack.standing.stockholm>>
 	<span class="blue">이곳이 늑대 무리의 영역이라는 것을 잘 알고 있다.</span>
 <<elseif (effectiveTransformationLevel("wolf") gte 6)>>
 	<span class="blue">이곳이 늑대들의 영역이라는 것을 당신은 잘 알고 있다.</span>
@@ -455,7 +456,7 @@
 <</if>>
 <br><br>
 
-<<if !$gwylanSeen.includes("ritual_beast")>>
+<<if !Memories.Gwylan.has("ritualBeast")>>
 	그윌란이 코웃음을 친다. 뒤돌아 <<him>>【을를】 보면, <<he>>【이가】 사용한 탄피를 들고 있는 것이 보인다. "이걸 쏜 짐승만으로도 소란스러운데, 질식할 위험이 있는 멋진 물건이 또 나왔군." <<He>>【은는】 그것을 <<his>> 허리띠에 달린 작은 가방에 넣는다.
 	<br><br>
 
@@ -569,10 +570,9 @@
 <</if>>
 <<he>>【은는】 팅크처를 당신에게서 멀리 떨어뜨린다. "이건 강력한 환각제이기도 해. 이런 것에 익숙하지 않다면 아주 위험할 수 있어."
 
-<<run statusCheck("Gwylan")>>
 <<if _gwylanStatus.includes("wounded")>>
 	<<He>>【은는】 시험하듯 <<his>> 오른쪽 다리를 뻗는다. <<He>>【은는】 잠시 얼굴을 찡그린다.
-	<<if $brownFoxRevealed>>
+	<<if Memories.Gwylan.has("brownFoxRevealed")>>
 		"안타깝지만, 오늘은 뛸 수 없어. 다리가 아직 낫지 않았거든."
 	<<else>>
 		"지금 다리를 삐어서, 살살 가야 할 것 같아."
@@ -587,7 +587,7 @@
 
 	<<He>>【은는】 숨을 깊게 들이쉰다. "이렇게 조금만 썼으니 시간은 충분할 거야. 경치 좋은 길로 돌아갈 수 있겠어."
 	<<if C.npc.Gwylan.dom gte 15>>
-		<<He>>【은는】 미소 지으며 당신의 손을 잡는다. <<takeHandholdingVirginity "Gwylan" "consensual">>
+		<<He>>【은는】 미소 지으며 당신의 손을 잡는다. <<holdHands "Gwylan" "consensual">>
 	<</if>>
 	두 사람은 먼 길을 택해 숲속 상점으로 다시 걸어가기 시작한다. 편안한 시간이다. <<stress -6>><<lstress>>
 	<br><br>
@@ -608,7 +608,7 @@
 
 	<<He>>【은는】 숨을 깊게 들이쉰다. "이렇게 조금만 썼으니 시간은 충분할 거야. 경치 좋은 길로 돌아갈 수 있겠어."
 	<<if C.npc.Gwylan.dom gte 15>>
-		<<He>>【은는】 미소 지으며 당신의 손을 잡는다. <<takeHandholdingVirginity "Gwylan" "consensual">>
+		<<He>>【은는】 미소 지으며 당신의 손을 잡는다. <<holdHands "Gwylan" "consensual">>
 	<</if>>
 	두 사람은 먼 길을 택해 숲속 상점으로 다시 걸어가기 시작한다. 편안한 시간이다. <<stress -6>><<lstress>>
 	<br><br>
@@ -629,7 +629,7 @@
 
 	<<He>>【은는】 숨을 깊게 들이쉰다. "이렇게 조금만 썼으니 시간은 충분할 거야. 경치 좋은 길로 돌아갈 수 있겠어."
 	<<if C.npc.Gwylan.dom gte 15>>
-		<<He>>【은는】 미소 지으며 당신의 손을 잡는다. <<takeHandholdingVirginity "Gwylan" "consensual">>
+		<<He>>【은는】 미소 지으며 당신의 손을 잡는다. <<holdHands "Gwylan" "consensual">>
 	<</if>>
 	두 사람은 먼 길을 택해 숲속 상점으로 다시 걸어가기 시작한다. 편안한 시간이다. <<stress -6>><<lstress>>
 	<br><br>
@@ -656,7 +656,7 @@
 <</if>>
 
 :: Gwylan Forest Journey 4
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $phase is 1>>
 	<<if currentSkillValue("danceskill") gte 900>>
 		<<set $beastRitual.difficultyMax -= 200>><<set $beastRitual.difficultyMin -= 200>>
@@ -688,7 +688,7 @@
 	<br><br>
 
 	<<his>> 스트레칭 동작 중 하나는 <<him>>【을를】 앞으로 깊이 숙이게 만들었고, <<he>>【은는】 그러면서 당신을 올려다본다.
-	<<if $gwylanSeen.includes("romance")>>
+	<<if Memories.Gwylan.has("romance")>>
 		<<He>>【은는】 앞으로 다가와 몸을 바로 세우고는 당신의 코에 키스한다. "네 시선이 느껴지는 거 좋아, <<pcpetname "Gwylan" "simple">>."
 	<<else>>
 		<<He>>【은는】 갑자기 벌떡 일어나 손가락 하나로 당신의 턱을 들어 올린다. "조심해, 너무 오래 쳐다보면 그 눈이 나한테 붙어버릴 거야." <<he>>【이가】 킥킥거린다.
@@ -763,14 +763,14 @@
 <<link [[준비됐어|Gwylan Forest Journey 5]]>><<set $phase to 1>><</link>>
 <br>
 <<if hasSexStat("deviancy", 3)>>
-	<<link [[대신 미끼를 자신에게 사용하겠다고 제안한다|Gwylan Forest Journey 5]]>><<set $phase to 2>><</link>><<deviant3>>
+	<<link [[대신 미끼를 자신에게 사용하겠다고 제안한다|Gwylan Forest Journey 5]]>><<set $phase to 2>><</link>><<deviancyLabel 3>>
 <<else>>
 	<<insufficientStat "deviancy" "미끼를 대신 자신에게 쓰겠다고 제안하기엔">>
 <</if>>
 <br>
 
 :: Gwylan Forest Journey 5
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $phase is 1>>
 	당신은 고개를 끄덕인다.
 <<else>>
@@ -812,7 +812,7 @@
 		"절대 안 돼! 방금 근육이 놀랐잖아." <<he>>【이가】 꾸짖는다. "발정기 같은 냄새를 풍기면서 뒤처지게 할 순 없어. 다칠 수도 있다고."
 	<<else>>
 		<<set $beastRitual.person to "player">>
-		<<deviancy3>>
+		<<deviancyMessage 3>>
 
 		<<He>>【은는】 약병을 내려다보고는, 다시 당신을 본다. "네가 정말 괜찮다면, 허락하지."
 	<</if>>
@@ -846,7 +846,7 @@
 
 	<<if (effectiveTransformationLevel("fox") gte 6) and $beastRitual.lure is "fox" and [_gwylanTF.ears, _gwylanTF.tail, _gwylanTF.fangs].includes("visible")>>
 		<<if !_gwylanTF.known>>
-			<<set $gwylanSeen.pushUnique("gwylan_ears", "gwylan_tail", "gwylan_fangs")>>
+			<<run Memories.Gwylan.add("gwylanEarsSeen")>><<run Memories.Gwylan.add("gwylanTailSeen")>><<run Memories.Gwylan.add("gwylanFangsSeen")>>
 			당신은 눈을 비빈다. <span class="pink">잠깐, 그윌란에게도 여우 같은 귀가 있는 것처럼 보였다. 어울리는 꼬리도. 그리고 더 날카로운 이빨도.</span> 당신의 심장이 멎을 듯 뛴다. <<arousal 500>><<garousal>>
 		<<else>>
 			그윌란의 여우 같은 특징들이 평소보다 더 뚜렷해 보인다. <<arousal 500>><<garousal>>
@@ -902,7 +902,7 @@
 		<<if _gwylanTF.known>>
 			<<His>> 귀는 쫑긋 세워져 있고, <<his>> 꼬리는 부풀어 있다.
 		<<elseif (effectiveTransformationLevel("fox") gte 6)>>
-			<<set $gwylanSeen.pushUnique("gwylan_ears", "gwylan_tail", "gwylan_fangs")>>
+			<<run Memories.Gwylan.add("gwylanEarsSeen")>><<run Memories.Gwylan.add("gwylanTailSeen")>><<run Memories.Gwylan.add("gwylanFangsSeen")>>
 			<br><br>
 
 			당신은 눈을 비빈다. 이 자세에서 그윌란 자신도 여우처럼 보인다. 시야가 흐려진다.
@@ -947,7 +947,7 @@
 <</if>>
 
 :: Gwylan Forest Run Leashed
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<switch $beastRitual.progress>>
 	<<case 0 1>>
 		당신은 숲속에서 그윌란과 함께 상점으로 경주하고 있다. 나무가 빽빽하다. 아직 깊숙한 곳이다. <<physique 1>>
@@ -1045,7 +1045,7 @@
 <</if>>
 
 :: Gwylan Forest Run Leashed Break
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $physiqueSuccess>>
 	<<set $beastRitual.distance++>>
 	있는 힘껏 앞으로 밀어붙인다. 그윌란은 목줄을 꽉 잡고 있지만 비틀거리기 시작한다. 당신은 돌아서서 양손으로 목줄을 잡고 확 잡아당긴다. <span class="green">목줄이 <<his>> 손에서 날아간다.</span>
@@ -1067,7 +1067,7 @@
 <</if>>
 
 :: Gwylan Forest Run Leashed Stop
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<set $beastRitual.difficultyMin -= 100>><<set $beastRitual.difficultyMax -= 150>>
 <<if $bodysize gte 3>>
 	<<set $beastRitual.distance++>>
@@ -1092,7 +1092,7 @@
 <</if>>
 
 :: Gwylan Forest Run Leashed Trees
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $beastRitual.distance is 1>>
 	당신은 나무의 <<if $phase is "left">>왼쪽<<else>>오른쪽<</if>> 쪽으로 피한다. 그윌란이 뒤따른다.
 	<br><br>
@@ -1129,7 +1129,7 @@
 <<set $phase2 to 0>>
 
 :: Gwylan Forest Run
-<<effects>><<run statusCheck("Gwylan")>><<set $beastRitual.binding to "none">>
+<<effects>><<set $beastRitual.binding to "none">>
 <<switch $beastRitual.progress>>
 	<<case 0 1>>
 		당신은 숲속 상점으로 돌아가기 위해 숲속을 <<if $phase is "walk">>걷고<<else>>그윌란과 경주하고<</if>> 있다. 나무가 빽빽하다. 아직 숲 깊은 곳이다.
@@ -1362,7 +1362,7 @@
 <<gwylanChaseOptions>>
 
 :: Gwylan Forest Run Fox Chase
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<set $beastRitual.foxChase to true>>
 <<set $beastRitual.distance to 0>>
 <<set $beastRitual.difficultyMin -= 50>><<set $beastRitual.difficultyMax -= 50>>
@@ -1561,7 +1561,7 @@
 <</if>>
 
 :: Gwylan Forest Run Clearing
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $phase is "pet" or ($phase is "past" and $hypnosis_traits.devotion gte 1 and $beastRitual.petplay gte 2 and !$willpowerSuccess)>>
 	<<if $phase is "past" and $hypnosis_traits.devotion gte 1 and $beastRitual.petplay gte 2 and !$willpowerSuccess>>
 		당신은 공터 가장자리를 따라 몰래 움직이기 시작한다. 그윌란이 당신의 이름을 한 번 더 부른다.
@@ -1594,10 +1594,10 @@
 		<br>
 	<</if>>
 	<<if $beastRitual.lewdOption>>
-		<<link [[<<his>> 다리에 허리를 비빈다|Gwylan Forest Run Clearing Hump]]>><</link>><<deviant1>>
+		<<link [[<<his>> 다리에 허리를 비빈다|Gwylan Forest Run Clearing Hump]]>><</link>><<deviancyLabel 1>>
 		<br>
 		<<if hasSexStat("deviancy", 3)>>
-			<<link [[<<him>>【을를】 덮친다|Gwylan Forest Run Clearing Mount]]>><</link>><<deviant3>>
+			<<link [[<<him>>【을를】 덮친다|Gwylan Forest Run Clearing Mount]]>><</link>><<deviancyLabel 3>>
 		<<else>>
 			<<insufficientStat "deviancy" "<<him>>에게 올라타기엔">>
 		<</if>>
@@ -1639,7 +1639,7 @@
 <</if>>
 
 :: Gwylan Forest Run Ambush
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<set $beastRitual.ambush to true>>
 <<if $phase is "ambush">>
 	당신은 덤불 속에 숨어 그윌란을 기다린다. <<he>>【이가】 다가올수록 냄새는 더욱 강해지고, <<he>>【이가】 사정거리 안에 들어오자 당신은 덮친다.
@@ -1683,10 +1683,10 @@
 		<br>
 	<</if>>
 	<<if $beastRitual.lewdOption>>
-		<<link [[<<his>> 다리에 허리를 비빈다|Gwylan Forest Run Clearing Hump]]>><</link>><<deviant1>>
+		<<link [[<<his>> 다리에 허리를 비빈다|Gwylan Forest Run Clearing Hump]]>><</link>><<deviancyLabel 1>>
 		<br>
 		<<if hasSexStat("deviancy", 3)>>
-			<<link [[<<him>>【을를】 덮친다|Gwylan Forest Run Clearing Mount]]>><</link>><<deviant3>>
+			<<link [[<<him>>【을를】 덮친다|Gwylan Forest Run Clearing Mount]]>><</link>><<deviancyLabel 3>>
 		<<else>>
 			<<insufficientStat "deviancy" "<<him>>에게 올라타기엔">>
 		<</if>>
@@ -1695,8 +1695,8 @@
 <</if>>
 
 :: Gwylan Forest Run Clearing Hump
-<<effects>><<run statusCheck("Gwylan")>>
-당신은 그윌란의 다리에 골반을 비비기 시작한다. <<him>>에게서 나는 향기가 모든 접촉을 더욱 강렬하게 만든다. <<deviancy1>>
+<<effects>>
+당신은 그윌란의 다리에 골반을 비비기 시작한다. <<him>>에게서 나는 향기가 모든 접촉을 더욱 강렬하게 만든다. <<deviancyMessage 1>>
 
 <<if _gwylanStatus.includes("dom")>>
 	"어라, 우리 <<pcpetname "Gwylan" "my">> 잔뜩 쌓였니?"
@@ -1793,7 +1793,7 @@
 <</if>>
 
 :: Gwylan Forest Run Clearing Mount
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 당신은 <<his>> 팔을 꼼짝 못하게 누르고, <<him>>에게 몸을 비비기 시작한다. 당신의 의도는 명백하다.
 <<outfitChecks>>
 <<if _bottom>>
@@ -1815,7 +1815,7 @@
 
 	<<link [[다음|Gwylan Forest Run Sex]]>><<set $sexstart to 1>><</link>>
 	<br>
-<<elseif _gwylanStatus.includesAny("dom", "lust") and !$beastRitual.disobey and !$gwylan.punishment and !_gwylanStatus.includes("cautious")>>
+<<elseif _gwylanStatus.includesAny("dom", "lust") and !$beastRitual.disobey and !$gwylan.annoyed and !_gwylanStatus.includes("cautious")>>
 	"이런, 대담해졌네." <<he>>【이가】 약간 걱정스러운 투로 말한다. "조금만 천천히. 내가—"
 	당신은 듣지 않는다. <<his>> 벨트를 더듬거리다, 잠시 씨름한 끝에 풀어낸다. 당신은 <<his>> 튜닉을 입에 물고 아래로 잡아당긴다.
 	<br><br>
@@ -1833,7 +1833,7 @@
 	<br><br>
 
 	당신은 눈을 깜빡이며, 어떻게 여기에 왔고 무엇을 하고 있었는지 잠시 기억을 더듬는다. 그러는 동안 그윌란이 당신 밑에서 빠져나온다.
-	<<if $gwylanSeen.includes("ritual_sex") and ($beastRitual.disobey or $gwylan.punishment)>>
+	<<if Memories.Gwylan.has("ritualSex") and ($beastRitual.disobey or $gwylan.annoyed)>>
 		<<if $worn.neck.type.includes("leash")>>
 			목줄이 거칠게 당겨지는 것이 느껴진다.
 		<<else>>
@@ -1850,9 +1850,9 @@
 
 	<<link [[손을 잡는다|Gwylan Forest Run Clearing Up]]>><</link>><<handholdingvirginitywarning>>
 	<br>
-	<<if $gwylanSeen.includes("ritual_sex")>>
+	<<if Memories.Gwylan.has("ritualSex")>>
 		<<if displayDefiantOption(500)>>
-			<<link [[<<him>>에게 다시 올라타려 시도한다|Gwylan Forest Run Clearing Mount Persist]]>><<wolfDefiant 500>><</link>><<defianttext 500>><<gwylanWillpowerDifficulty>>
+			<<link [[<<him>>에게 다시 올라타려 시도한다|Gwylan Forest Run Clearing Mount Persist]]>><<wolfDefiant 500>><</link>><<defiantText 500>><<gwylanWillpowerDifficulty>>
 			<br>
 		<<else>>
 			<<insufficientStat "submissive" "다시 <<him>>에게 올라타려고 하기엔">>
@@ -1862,9 +1862,9 @@
 <</if>>
 
 :: Gwylan Forest Run Clearing Mount Persist
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $hypnosis_traits.devotion gte 1 and !$willpowerSuccess>>
-	근육이 경련한다. <<hypnosisText "하지만 <<if $beastRitual.disobey or $gwylan.punishment>>더 <</if>><<gwylanHypnoName>>【을를】 실망시키는 건 견딜 수 없다.">>
+	근육이 경련한다. <<hypnosisText "하지만 <<if $beastRitual.disobey or $gwylan.annoyed>>더 <</if>><<gwylanHypnoName>>【을를】 실망시키는 건 견딜 수 없다.">>
 	<br><br>
 
 	당신의 불복종에도 불구하고 <<He>>【은는】 참을성 있는 미소를 짓는다.
@@ -1899,7 +1899,6 @@
 <</if>>
 
 :: Gwylan Forest Run Sex
-<<run statusCheck("Gwylan")>>
 <<if $sexstart is 1>>
 	<<set $sexstart to 0>>
 	<<consensual>>
@@ -1933,7 +1932,7 @@
 <</if>>
 
 :: Gwylan Forest Run Sex Finish
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $orgasmcurrent gte $combat_player_orgasm_target>>
 	<<set $enemyarousal += 200>>
 	<<if $enemypleasure gte $enemypleasuremax>>
@@ -1980,7 +1979,7 @@
 
 	<<He>>【이가】 일어나 당신에게 손을 내민다.
 <<elseif $enemyhealth lte 0>>
-	<<set $gwylan.punishment to true>>
+	<<set $gwylan.annoyed to true>>
 	그윌란이 당신 위에서 굴러 내려온다. "아팠잖아, 얘야." <<He>>【이가】 건조하게 킥킥거린다. "나쁜 아이, 나쁜 아이. 기억해 두겠어." <<npcincr Gwylan dom -2>><<lyearning>>
 	<br><br>
 
@@ -2002,8 +2001,8 @@
 <</if>>
 
 :: Gwylan Forest Run Clearing Up
-<<effects>><<run statusCheck("Gwylan")>>
-그윌란이 당신을 일으켜 세운다. "이제 가게까지 얼마 안 남았어. 남은 길은 그냥 걸어가는 게 어때?" <<He>>【이가】 당신의 손을 잡는다. <<takeHandholdingVirginity "Gwylan" "consensual">>
+<<effects>>
+그윌란이 당신을 일으켜 세운다. "이제 가게까지 얼마 안 남았어. 남은 길은 그냥 걸어가는 게 어때?" <<He>>【이가】 당신의 손을 잡는다. <<holdHands "Gwylan" "consensual">>
 <br><br>
 
 <<set _distance to $beastRitual.progress || 1>>
@@ -2015,7 +2014,7 @@
 <br>
 
 :: Gwylan Forest Run Clearing Up Run
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 당신은 네 발로 재빨리 그윌란의 다리 주위를 돌아 <<him>>【을를】 앞지른다. <<He>>【은는】 당신을 뒤쫓을 준비를 하며 신음한다. "아주 영리하군, <<pcpetname "Gwylan" "simple">>."
 <br><br>
 
@@ -2023,7 +2022,7 @@
 <<gwylanChaseOptions>>
 
 :: Gwylan Forest Run End
-<<effects>><<set $location to "forest_shop">><<set $outside to 0>><<run statusCheck("Gwylan")>>
+<<effects>><<set $location to "forest_shop">><<set $outside to 0>>
 
 <<if $phase is "walkWith">>
 	<<set $beastRitual.result to "tie">>
@@ -2116,7 +2115,7 @@
 <br><br>
 
 <<He>>【이가】 당신을 가게 안으로 이끈다.
-<<if !$gwylanSeen.includes("ritual_beast")>>
+<<if !Memories.Gwylan.has("ritualBeast")>>
 	"아직 안 끝났어."
 <</if>>
 <<if $underupperwetstage gte 2 or $upperwetstage gte 2 or $lowerwetstage gte 2 or $underlowerwetstage gte 2>>
@@ -2132,9 +2131,9 @@
 <br>
 
 :: Gwylan Ritual Bait
-<<effects>><<set $location to "forest_shop_garden">><<run statusCheck("Gwylan")>><<hallucinogen 10>>
+<<effects>><<set $location to "forest_shop_garden">><<hallucinogen 10>>
 <<npc Gwylan>><<person1>>
-<<if $gwylanSeen.includes("ritual_beast")>>
+<<if Memories.Gwylan.has("ritualBeast")>>
 	당신은 정원으로 들어가 나무 욕조로 걸어간다. 그윌란이 바로 뒤따라 들어와, 물 두 잔을 들고 와서는 한 잔을 당신에게 건네고 다른 한 잔은 단숨에 들이킨다. <<stress -1>><<tiredness -1>><<lstress>><<ltiredness>>
 	<br><br>
 <<else>>
@@ -2162,7 +2161,7 @@
 	<<default>>"숲의 정령 중 하나가 _scent 냄새를 맡았을 거야. 변덕스러우니, 도착하기 전에 달래줘야 해."
 <</switch>>
 <<He>>【은는】 호스 끝을 나무 통 안으로 떨어뜨린다.
-<<if !$gwylanSeen.includes("ritual_beast")>>
+<<if !Memories.Gwylan.has("ritualBeast")>>
 	"이 혼합물은 단순히 냄새만을 위한 게 아니야. 진정과 암시를 위한 준비 단계이기도 하지. 특히 소리가 가장 효과적이야.
 	<<if $beastRitual.hasScent or $beastRitual.isScent>>
 		<span class="purple">너도 냄새에 노출되었으니, 영향을 받을 수도 있어.</span> 어쨌든 숲은 네 일부니까. 앉는 게 좋을 거야."
@@ -2179,7 +2178,7 @@
 <<He>>【이가】 목을 가다듬고, 두 손을 마주 잡는다.
 <br><br>
 
-<<if $gwylanSeen.includes("ritual_beast")>>
+<<if Memories.Gwylan.has("ritualBeast")>>
 	<<He>>【이가】 천천히 심호흡을 몇 번 하고 노래를 부르기 시작한다
 	<<if $seabird_lullaby gte 2>>
 		<span class="teal">바닷새의 자장가</span>.
@@ -2216,9 +2215,9 @@
 	<<link [[손으로 <<him>>【을를】 도와준다|Gwylan Ritual Bait Heat]]>><<set $phase to 3>><<npcincr Gwylan lust 5>><</link>><<gglust>>
 	<br>
 <<elseif $islander_language gte 100>>
-	<<if $gwylanSeen.includes("lullaby")>>
+	<<if Memories.Gwylan.has("lullaby")>>
 		잠시 곡조를 유지하던 <<he>>【은는】 노래에 가사를 덧붙인다.
-	<<elseif $gwylanSeen.includes("ritual_beast")>>
+	<<elseif Memories.Gwylan.has("ritualBeast")>>
 		잠시 곡조를 유지하던 <<he>>【은는】 노래에 가사를 덧붙인다. <span class="green">이제 그 말을 알아들을 수 있다. 섬 주민의 언어다.</span>
 	<<else>>
 		잠시 곡조를 유지하던 <<he>>【은는】 노래에 가사를 덧붙인다. 다른 언어로 된 가사지만, <span class="green">당신이 아는 언어다. 섬 주민의 언어다.</span>
@@ -2260,7 +2259,7 @@
 	<<he>>【이가】 마지막 절을 시작하며 춤이 서서히 멈춘다. 노래가 시작되었을 때와 같은 멜로디로 돌아간다. <<He>>【은는】 화려하게 마무리한다.
 	<br><br>
 
-	<<if $gwylanSeen.includes("ritual_beast")>>
+	<<if Memories.Gwylan.has("ritualBeast")>>
 		<<He>>【은는】 긴 숨을 내쉬고는, 미소를 지으며 당신을 향해 돌아선다.
 	<<else>>
 		<<He>>【은는】 긴 숨을 내쉬고는, 얼굴을 붉히며 당신을 향해 돌아선다. "관객이 있었던 건 처음인 것 같아.
@@ -2278,7 +2277,7 @@
 <</if>>
 
 :: Gwylan Ritual Bait Song
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <span class="narration">
 <<if $beastRitual.lure is "wolf">>
 	고귀한 사냥개여, 나와 함께 거닐자.<br>
@@ -2389,7 +2388,7 @@
 <<He>>【은는】 화려하게 마무리하며 긴 숨을 내쉰다.
 <br><br>
 
-<<if $gwylanSeen.includes("ritual_beast")>>
+<<if Memories.Gwylan.has("ritualBeast")>>
 	<<He>>【이가】 미소를 지으며 당신을 향해 돌아선다.
 <<else>>
 	<<He>>【이가】 얼굴을 붉히며 당신을 향해 돌아선다. "누가 보는 앞에서 해본 건 처음인 것 같아.
@@ -2404,13 +2403,13 @@
 
 <<link [[기다린다|Gwylan Ritual Bait Wait]]>><<pass 5>><</link>>
 <br>
-<<if ($seabird_lullaby is 1 or $robin_photo_stage is 2) and !$gwylanSeen.includes("lullaby")>>
+<<if ($seabird_lullaby is 1 or Memories.Robin.has("toldOrphanagePhotoDream")) and !Memories.Gwylan.has("lullaby")>>
 	<<link [[그윌란에게 노래에 대해 묻는다|Gwylan Lullaby Ask]]>><</link>>
 	<br>
 <</if>>
 
 :: Gwylan Lullaby Ask
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 
 <<if $avery_fate is "ascended" and $avery_mansion?.fox?.end>>
 	<<speechresolve>>
@@ -2425,7 +2424,7 @@
 	<br><br>
 
 	"그게 꿈이었다고 확신해?" <<He>>【은는】 미소를 지으며 당신을 본다. "꿈은 종종 반쪽짜리 진실이 섞인 기억의 반영이지. 가사는 얼마든지 바뀔 수 있어. 중요한 건 멜로디야."
-<<elseif $avery_fate isnot "ascended" and $avery_mansion?.fox?.end and $brownFoxRevealed>>
+<<elseif $avery_fate isnot "ascended" and $avery_mansion?.fox?.end and Memories.Gwylan.has("brownFoxRevealed")>>
 	<<speechresolve>>
 	<<switch _speechAttitudeResolved>>
 		<<case "meek" "shy">>"목소리가 정말 예쁘세요. 그 노래는 어디서 배우셨어요? 언젠가 더 말해주겠다고 하셨는데, 이제는 더 익숙하게 들려요."
@@ -2438,7 +2437,7 @@
 	<br><br>
 
 	<<His>> 고개가 갸웃거린다. "기억하고 있다니 다행이네. 가사를 이해했다는 게 놀랍긴 하지만."
-<<elseif $jordansong>>
+<<elseif Memories.Jordan.has("pcHeardSingingInShower")>>
 	<<speechresolve>>
 	<<switch _speechAttitudeResolved>>
 		<<case "meek" "shy">>"그 노래 정말 예뻤어요. 어디서 배우셨어요? 최근에 들었는데, 가사가 달랐어요."
@@ -2450,7 +2449,7 @@
 	<br><br>
 
 	<<His>> 고개가 갸웃거린다.
-	<<if $gwylanTalked.includes("islander")>>
+	<<if $gwylan.clothesTalkedAbout.includes("islander")>>
 		"네가 그 노래를 아는 건 놀랍지 않아. 그 언어를 익혔다는 게 놀랍지만. 섬에는 얼마나 있었던 거야?"
 	<<else>>
 		"네가 그 노래를 아는 건 놀랍지 않아. 그걸 이해할 수 있었다는 게 놀랍지만! 네 머릿속엔 또 뭐가 덜그럭거리고 있는 거지?"
@@ -2468,7 +2467,7 @@
 	<br><br>
 
 	<<His>> 고개가 갸웃거린다.
-	<<if $gwylanTalked.includes("islander")>>
+	<<if $gwylan.clothesTalkedAbout.includes("islander")>>
 		"네가 그 노래를 아는 건 놀랍지 않아. 그 언어를 익혔다는 게 놀랍지만. 섬에는 얼마나 있었던 거야?"
 	<<else>>
 		"네가 그 노래를 아는 건 놀랍지 않아. 그걸 이해할 수 있었다는 게 놀랍지만! 네 머릿속엔 또 뭐가 덜그럭거리고 있는 거지?"
@@ -2483,7 +2482,7 @@
 <br><br>
 
 <<He>>【이가】 한숨을 쉰다.
-<<if $gwylanTalked.includes("vintage")>>
+<<if $gwylan.clothesTalkedAbout.includes("vintage")>>
 	"넌 이미 이야기를 알고 있잖아. <span class="teal">윈터가 전부 말해줬지, <<nnpc_he "Winter">>【이가】 그러지 않았어?</span> 나머지 조각은 네가 직접 맞출 수 있을 거라고 확신해.
 <<else>>
 	"다른 사람이 더 이야기를 잘 해줄 수 있을 거야.
@@ -2495,13 +2494,13 @@
 <br><br>
 
 <<set $seabird_lullaby to 2>>
-<<set $gwylanSeen.pushUnique("lullaby")>>
+<<run Memories.Gwylan.add("lullaby")>>
 
 <<link [[기다린다|Gwylan Ritual Bait Wait]]>><<pass 5>><</link>>
 <br>
 
 :: Gwylan Ritual Bait Heat
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $phase is 1>>
 	당신은 가만히 앉아 그윌란이 몸을 비벼대도록 내버려 둔다. 행위는 금세 격렬해져, 마치 <<hes>> 당신 위에 올라탄 것처럼 된다. <<He>>【은는】 <<his>> 머리를 당신의 목덜미에 파묻는다.
 	<br><br>
@@ -2572,7 +2571,7 @@
 <</if>>
 
 :: Gwylan Ritual Bait Kiss
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<speechresolve>>
 <<switch _speechAttitudeResolved>>
 	<<case "meek" "shy">>
@@ -2588,7 +2587,7 @@
 <</switch>>
 <br><br>
 
-<<if $gwylanSeen.includes("romance")>>
+<<if Memories.Gwylan.has("romance")>>
 	<<He>>【은는】 한숨을 쉰다. "욕심 많은 <<girl>> 같으니." <<He>>【은는】 당신의 뒤통수를 잡고 키스한다. <<gwylanKiss>>
 	<<if _pcKissVirginityTaken>>
 		<br><br>
@@ -2609,7 +2608,7 @@
 <br>
 
 :: Gwylan Ritual Bait Wait
-<<effects>><<run statusCheck("Gwylan")>><<hallucinogen 10>>
+<<effects>><<hallucinogen 10>>
 
 <<if $beastRitual.hasScent or $beastRitual.isScent>>
 	움직이기 어렵다. 당신의 머리는 그저 그윌란을 쫓아 움직일 뿐이다. <<He>>【이가】 그걸 알아채고는, 붉은 가루가 든 또 다른 약병을 꺼낸다. <<He>>【이가】 병을 열어 당신의 코밑에 가져다 댄다.
@@ -2635,8 +2634,8 @@
 <</if>>
 <br><br>
 
-<<if !$gwylanSeen.includes("ritual_beast")>>
-	<<if $gwylanSeen.includes("caught_no_lewd")>>
+<<if !Memories.Gwylan.has("ritualBeast")>>
+	<<if Memories.Gwylan.has("ritualCaughtNoLewd")>>
 		당신은 몰래 들어왔을 때 봤던 것처럼, 그윌란이 했던 대로 도착하는 무언가를 그냥 닦아주기만 하면 되는 건지 궁금해한다.
 	<<elseif $awarelevel gte 1>>
 		당신은 그윌란이 늑대에게 했던 짓을 당신에게도 시킬 생각인지 궁금해한다. <<if hasSexStat("deviancy", 3)>><<arousal 500>><<garousal>><</if>>
@@ -2646,7 +2645,7 @@
 	<br><br>
 <</if>>
 
-<<if $gwylanSeen.includes("romance") or _gwylanStatus.includesAny("dom", "lust")>>
+<<if Memories.Gwylan.has("romance") or _gwylanStatus.includesAny("dom", "lust")>>
 	그윌란이 당신의 어깨에 기대 깜빡 잠이 든 것 같다.
 <<else>>
 	그윌란이 흥얼거리며 <<his>> 발을 까딱거린다.
@@ -2657,7 +2656,7 @@
 <br>
 
 :: Gwylan Ritual Bait Arrival
-<<effects>><<run statusCheck("Gwylan")>><<hallucinogen 100>>
+<<effects>><<hallucinogen 100>>
 남은 시간은 침묵 속에서 흘러갔지만, 오래 기다릴 필요는 없었다.
 <br><br>
 
@@ -2692,7 +2691,7 @@
 
 		<<if $monster is 1>>
 			"울음소리." 그들 중 하나가 반복한다.<br>
-			<<if $syndromewolves gte 1>>
+			<<if $wolfPack.standing.stockholm>>
 				"<<pPackbrother>>【이가】 여기 있다, 울음소리 들었다." 다른 녀석이 말한다.<br>
 			<<else>>
 				"짝이 여기 있다, 울음소리 들었다, 나눌 수 있다." 다른 녀석이 말한다.<br>
@@ -2823,15 +2822,15 @@
 <</if>>
 <br><br>
 
-<<if !$gwylanSeen.includes("ritual_beast")>>
-	<<if $gwylanSeen.includes("caught_no_lewd")>>
+<<if !Memories.Gwylan.has("ritualBeast")>>
+	<<if Memories.Gwylan.has("ritualCaughtNoLewd")>>
 		"네가 지난번 의식을 방해했으니," <<nnpc_he "Gwylan">>【이가】 말을 시작한다. "이제 실제 치료가 어떻게 이루어지는지 보게 될 거야. 독은 짝짓기할 때 가장 빨리 퍼지는데, 그 말은 그걸... 추출하는 가장 좋은 방법이기도 하다는 뜻이지.
 		여기, 내 정원에서는 더 이상 퍼지지 않게 하고, 중화시킬 수 있어." <<nnpc_He "Gwylan">>【이가】 <<nnpc_his "Gwylan">> 배를 가리킨다. <span class="lewd">"우리 몸 안에서."</span>
 	<<else>>
 		"네가 지난번 의식을 방해했으니," <<nnpc_he "Gwylan">>【이가】 말을 시작한다. "이번 건 제대로 마칠 수 있도록 네가 도와줘야겠어. 여기, 내 정원은 정화를 거행할 수 있는 몇 안 되는 안전한 장소 중 하나야. 다른 대부분의 장소에서는 그냥 숲으로 다시 새어 나갈 뿐이거든.
 		대신 우리 몸 안에서 정화할 거야."
 	<</if>>
-	<<if $gwylanTalked.includes("temple_confessor")>>
+	<<if $gwylan.clothesTalkedAbout.includes("temple_confessor")>>
 		<br><br>
 		<<nnpc_He "Gwylan">>【이가】 당신을 보며 안심시키듯 미소 짓는다. "네가 신전에서 했던 것과 크게 다르지 않을 거야."
 	<<elseif $temple_confessor_intro>>
@@ -2840,7 +2839,7 @@
 	<</if>>
 	<<nnpc_He "Gwylan">> <<nnpc_his "Gwylan">> 목을 가다듬는다. "그래도 먼저 <<if $beastRitual.lure is "dryad">>저 친구<<else>>저 친구들<</if>>부터 씻길 거야."
 <</if>>
-<<nnpc_He "Gwylan">>【이가】 몸을 숙여<<if $beastRitual.lure is "dryad">> <<personssimple>> 귀에<<else>> 첫 번째 <<beasttype>>의 귀에<</if>> 속삭인다. "목욕 시간이야."
+<<nnpc_He "Gwylan">>【이가】 몸을 숙여<<if $beastRitual.lure is "dryad">> <<personsSimple>> 귀에<<else>> 첫 번째 <<beasttype>>의 귀에<</if>> 속삭인다. "목욕 시간이야."
 <br><br>
 
 <<set _tendingDiffMin to 400>><<set _tendingDiffMax to 800>>
@@ -2853,15 +2852,15 @@
 
 명령에 따라,
 <<if $beastRitual.lure is "dryad">>
-	<<personsimple>>【이가】 <<his>> 덩굴로 땅에서 천천히 몸을 들어 올려 통 안으로 들어간다. 덩굴들은 따뜻한 물속에서 기쁨에 떨며, 통 가장자리에 일정한 간격으로 매달린다.
+	<<personSimple>>【이가】 <<his>> 덩굴로 땅에서 천천히 몸을 들어 올려 통 안으로 들어간다. 덩굴들은 따뜻한 물속에서 기쁨에 떨며, 통 가장자리에 일정한 간격으로 매달린다.
 	<br><br>
 
 	<<link [[씻긴다|Gwylan Ritual Bait Wash Plant]]>><<tiredness 1>><<set $phase to 1>><</link>><<gtiredness>><<tendingdifficulty _tendingDiffMin _tendingDiffMax>>
 	<br>
 	<<if hasSexStat("deviancy", 3)>>
-		<<link [['정화'를 미리 시작한다|Gwylan Ritual Bait Wash Plant]]>><<set $phase to 2>><</link>><<deviant3>>
+		<<link [['정화'를 미리 시작한다|Gwylan Ritual Bait Wash Plant]]>><<set $phase to 2>><</link>><<deviancyLabel 3>>
 	<<else>>
-		<<insufficientStat "deviancy" "<<personsimple>>의 '청소'를 앞장서서 하기에는">>
+		<<insufficientStat "deviancy" "<<personSimple>>의 '청소'를 앞장서서 하기에는">>
 	<</if>>
 	<br>
 	<<if $backgroundTraits.includes("plantlover") and $settings.tentaclesEnabled>>
@@ -2875,13 +2874,13 @@
 	<<link [[씻긴다|Gwylan Ritual Bait Wash Pack]]>><<tiredness 5>><<set $phase to 1>><</link>><<ggtiredness>><<tendingdifficulty _tendingDiffMin _tendingDiffMax>>
 	<br>
 	<<if hasSexStat("deviancy", 3)>>
-		<<link [[남은 <<beastsplural>> '정화'를 미리 시작한다|Gwylan Ritual Bait Wash Pack]]>><<set $phase to 2>><</link>><<deviant3>>
+		<<link [[남은 <<beastsplural>> '정화'를 미리 시작한다|Gwylan Ritual Bait Wash Pack]]>><<set $phase to 2>><</link>><<deviancyLabel 3>>
 	<<else>>
 		<<insufficientStat "deviancy" "남은 <<beastsplural>>의 '청소'를 앞장서서 하기에는">>
 	<</if>>
 	<br>
 	<<if hasSexStat("deviancy", 5)>>
-		<<link [[<<beastsplural>>【을를】 부추긴다|Gwylan Ritual Bait Wash Pack]]>><<set $phase to 3>><</link>><<deviant5>>
+		<<link [[<<beastsplural>>【을를】 부추긴다|Gwylan Ritual Bait Wash Pack]]>><<set $phase to 3>><</link>><<deviancyLabel 5>>
 	<<else>>
 		<<insufficientStat "deviancy" "<<beastsplural>>【을를】 자극하기에는">>
 	<</if>>
@@ -2894,7 +2893,7 @@
 	<<link [[씻긴다|Gwylan Ritual Bait Wash Beast]]>><<tiredness 1>><<set $phase to 1>><</link>><<gtiredness>><<tendingdifficulty _tendingDiffMin _tendingDiffMax>>
 	<br>
 	<<if hasSexStat("deviancy", 3)>>
-		<<link [[두 번째 <<beasttype>>【을를】 먼저 '씻기기' 시작한다|Gwylan Ritual Bait Wash Beast]]>><<set $phase to 2>><</link>><<deviant3>>
+		<<link [[두 번째 <<beasttype>>【을를】 먼저 '씻기기' 시작한다|Gwylan Ritual Bait Wash Beast]]>><<set $phase to 2>><</link>><<deviancyLabel 3>>
 	<<else>>
 		<<insufficientStat "deviancy" "두 번째 <<beasttype>>의 '청소'를 앞장서서 하기에는">>
 	<</if>>
@@ -2902,7 +2901,7 @@
 <</if>>
 
 :: Gwylan Ritual Bait Wash Beast
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 
 그윌란이 톡 쏘는 냄새가 나는 녹색 점액이 든 병을 물에 뒤집어 넣자, 물이 부글거리기 시작한다. <<nnpc_He "Gwylan">>【이가】 당신에게 스펀지를 던져준다.
 "우선 겉부터 깨끗하게 씻겨줘야 해. 녀석들을 위해서도, 우리를 위해서도." <<nnpc_He "Gwylan">>【이가】 재빨리 녀석들 각각의 귀를 들여다본다.
@@ -2945,7 +2944,7 @@
 	<</if>>
 <<else>>
 	<<set $beastRitual.arousal to true>>
-	당신은 몸을 숙여 당신의 <<beasttype>>의 배를 긁어주다가, 손을 더 아래로 내려 <<bhis>> <<npcGenitals>> 쪽으로 움직인다. 그 덕에 <<bhim>>【이가】 잠시 얌전해지지만, 흥분이 금세 <<bhim>>【을를】 덮친다. <<deviancy3>>
+	당신은 몸을 숙여 당신의 <<beasttype>>의 배를 긁어주다가, 손을 더 아래로 내려 <<bhis>> <<npcGenitals>> 쪽으로 움직인다. 그 덕에 <<bhim>>【이가】 잠시 얌전해지지만, 흥분이 금세 <<bhim>>【을를】 덮친다. <<deviancyMessage 3>>
 
 	<<bHis>> 눈에 초점이 돌아오기 시작한다. "시간이 없어." 그윌란이 말한다. "적어도 네 쪽은 절정에 이르게 하기 더 쉬울 거야."
 <</if>>
@@ -2964,7 +2963,7 @@
 <br>
 
 :: Gwylan Ritual Bait Cleanse Beast
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 그윌란이 손가락 하나를 들어 올린다. 그 끝에서 반딧불이처럼 흐릿한 빛이 춤을 춘다. 빛이 <<nnpc_his "Gwylan">> 손가락을 따라가자, <<beastsplural>> 둘 다 머리를 움직여 그것을 쫓는다.
 "엎드려." 그윌란이 다른 쪽 손바닥으로 빛을 잡고 <<nnpc_his "Gwylan">> 손가락을 튕긴다.
 <br><br>
@@ -3027,12 +3026,11 @@
 <</if>>
 
 :: Gwylan Ritual Bait Sex Beast
-<<run statusCheck("Gwylan")>>
 <<if $sexstart is 1>>
 	<<set $sexstart to 0>>
 	<<consensual>>
 	<<set $consensual to 1>>
-	<<neutral 1>><<deviancy3>>
+	<<neutral 1>><<deviancyMessage 3>>
 	<<beastCombatInit>>
 	<<set $enemyanger to 0>><<set $enemytrust += 200>>
 	<<set $beastRitual.stateTimer to 0>>
@@ -3100,7 +3098,7 @@
 		<<case 4>>그윌란의 허밍이 멈춘다. <<nnpc_his "Gwylan">> 머리가 까딱거리는 것이 보인다.
 		<<case 5>>다른 <<beasttype>>【이가】 <<if $beastRitual.lure is "fox">>낑낑거린다<<else>>짖는다<</if>>.
 		<<case 6>>
-			<<if $gwylanSeen.includes("romance") or _gwylanStatus.includesAny("aroused", "lust")>>
+			<<if Memories.Gwylan.has("romance") or _gwylanStatus.includesAny("aroused", "lust")>>
 				그윌란의 손이 잠시 당신의 팔을 잡는 것이 느껴진다. <<nnpc_He "Gwylan">>【이가】 위로하듯 팔을 꽉 쥔다. 당신도 마주 쥐어준다. <<stress -1>><<lstress>>
 			<<else>>
 				그윌란의 손이 잠시 당신의 팔을 잡는 것이 느껴진다. <<nnpc_Hes "Gwylan">> 당신이 여전히 그곳에 괜찮은지 확인하는 것이다. 당신도 마주 쥐어준다.
@@ -3138,14 +3136,14 @@
 <</if>>
 
 :: Gwylan Ritual Bait Sex Beast Finish
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 
 <<if $enemypleasure gte $enemypleasuremax>>
 	<<set $beastRitual.end to "orgasm">>
 	<<beastejaculation>><<set $beastRitual.purge++>><<set $beastRitual.ejac to true>>
 	<<if $NPCList[0].vagina.toString().includes("mouth") or ["mouth", "vagina", "anus"].includes($NPCList[0].penis.toString())>>
 		<<set $beastRitual.purgeDirect++>>
-		<<if $temple_confessor_intro or $gwylanSeen.includes("ritual_beast")>>
+		<<if $temple_confessor_intro or Memories.Gwylan.has("ritualBeast")>>
 			<span class="lewd">당신은 독을 몸 안으로 직접 받아들인다.</span>
 			<<if (effectiveTransformationLevel("angel") gte 6)>>
 				<span class="gold">당신 안의 순결함이 그것과 충돌하여 꺼뜨린다.</span><<trauma 6>><<pain 1>><<gtrauma>><<gpain>>
@@ -3174,14 +3172,14 @@
 
 당신은 몸을 일으켜 그윌란을 쳐다본다.
 <<if V.NPCList[0].penis isnot "none" and (C.npc.Gwylan.vagina isnot "none" or V.settings.analEnabled) and _gwylanStatus.includesAny("dom", "lust") and !$beastRitual.combatChase>>
-	<<set $beastRitual.gwylanKnotted to true>><<set $gwylanSeen.pushUnique("knotted")>>
+	<<set $beastRitual.gwylanKnotted to true>><<run Memories.Gwylan.add("knotted")>>
 	<<nnpc_Hes 'Gwylan'>> 당신 바로 옆에서 <<nnpc_his "Gwylan">> 손과 무릎을 짚고 있다.
 	<<nnpc_His "Gwylan">> 머리는 <<nnpc_his "Gwylan">> 손에 기댄 채, 다른 손으로는 초조하게 바닥을 두드리고 있다.
 	<span class="pink"><<nnpc_Hes "Gwylan">> 다른 <<beasttype>>에게 노팅된 상태다.</span>
 	<br><br>
 
 	노트가 풀리며 <<nnpc_him "Gwylan">>의 몸이 자유로워지자, <<nnpc_He "Gwylan">>【은는】 부드럽게 숨을 내쉬며 당신에게 윙크한다.
-	<<if $gwylanSeen.includes("player_knotted_gwylan")>>"그래도 네 것이 더 좋아." <<nnpc_he "Gwylan">>【이가】 얼굴을 붉히며 말한다. <<npcincr Gwylan lust 1>><<glust>><</if>>
+	<<if Memories.Gwylan.has("playerKnottedGwylan")>>"그래도 네 것이 더 좋아." <<nnpc_he "Gwylan">>【이가】 얼굴을 붉히며 말한다. <<npcincr Gwylan lust 1>><<glust>><</if>>
 <<else>>
 	<<nnpc_Hes "Gwylan">> 이미 다른 <<beasttype>>【와과】의 일을 마쳤다.
 <</if>>
@@ -3219,7 +3217,7 @@
 <br>
 
 :: Gwylan Ritual Bait Wash Pack
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 그윌란은 지체하지 않는다. <<nnpc_He "Gwylan">>【은는】 톡 쏘는 냄새가 나는 녹색 점액 한 병을 통째로 물에 쏟아부었고, 물이 부글거리기 시작한다. <<nnpc_He "Gwylan">>【은는】 당신에게 스펀지를 던져주고는 안절부절못하기 시작한다.
 "이렇게 많을 줄은 몰랐는데. 시약을 나눠 써야겠어. 그럼 황홀경이 오래가지 않을 거고, 정화도 어려워질 거야."
 <br><br>
@@ -3280,7 +3278,7 @@
 		<</if>>
 	<</if>>
 <<elseif $phase is 2>>
-	당신은 욕조 위로 몸을 숙여 다른 두 <<beastsplural>>【을를】 손짓해 부른다. 당신은 손을 뻗어 녀석들의 성기를 애무하기 시작한다. 그윌란이 한 마리에 집중할 수 있도록 한 손에 한 마리씩 맡는다. <<deviancy3>>
+	당신은 욕조 위로 몸을 숙여 다른 두 <<beastsplural>>【을를】 손짓해 부른다. 당신은 손을 뻗어 녀석들의 성기를 애무하기 시작한다. 그윌란이 한 마리에 집중할 수 있도록 한 손에 한 마리씩 맡는다. <<deviancyMessage 3>>
 
 	<<nnpc_He "Gwylan">>【은는】 당신에게 고맙다는 듯 고개를 끄덕이지만, 당신의 음란한 관심은 욕조 밖에 있는 녀석들을 더욱 흥분시킨다. 녀석들이 모두 당신을 건드리기 시작해, 당신을 거의 넘어뜨릴 뻔한다.
 	<<if $beastRitual.tainted>>
@@ -3311,7 +3309,7 @@
 <<else>>
 	<<set $beastRitual.goaded to true>>
 	<<set _goaded to true>>
-	당신은 스펀지를 옆에 두고, 네발로 엎드린다. 당신이 도발적으로 <<bottom>>【을를】 흔들자, 모든 <<beastsplural>>【이가】 이성을 잃는다. 당신은 즉시 올라타진다. <<deviancy5>>
+	당신은 스펀지를 옆에 두고, 네발로 엎드린다. 당신이 도발적으로 <<bottom>>【을를】 흔들자, 모든 <<beastsplural>>【이가】 이성을 잃는다. 당신은 즉시 올라타진다. <<deviancyMessage 5>>
 
 	그윌란의 눈이 커진다. "무슨 짓을—"
 	<br><br>
@@ -3332,7 +3330,7 @@
 <</if>>
 
 :: Gwylan Ritual Bait Cleanse Pack
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 그윌란이 손가락 하나를 들어 올린다. 그 끝에서 반딧불이처럼 흐릿한 빛이 춤을 춘다. 빛은 <<nnpc_his "Gwylan">> 손가락을 따라 움직이고, 모든 <<beastsplural>>【이가】 그것을 쫓아 고개를 움직인다.
 "엎드려." 그윌란은 다른 쪽 손바닥으로 빛을 잡고 <<nnpc_his "Gwylan">> 손가락을 튕긴다.
 <br><br>
@@ -3355,12 +3353,11 @@
 <br>
 
 :: Gwylan Ritual Bait Sex Pack
-<<run statusCheck("Gwylan")>>
 <<if $sexstart is 1>>
 	<<set $sexstart to 0>>
 	<<consensual>>
 	<<set $consensual to 1>>
-	<<neutral 1>><<deviancy4>>
+	<<neutral 1>><<deviancyMessage 4>>
 	<<beastCombatInit>>
 	<<beastTrainGenerate>>
 	<<set $enemyanger to 0>><<set $enemytrust += 200>>
@@ -3404,7 +3401,7 @@
 		<<case 7>>옆에서 질척한 추삽질 소리가 들려온다.
 		<<case 8 9>>그윌란은 말이 없다.
 		<<case 10>>
-			<<if $gwylanSeen.includes("romance") or _gwylanStatus.includesAny("aroused", "lust")>>
+			<<if Memories.Gwylan.has("romance") or _gwylanStatus.includesAny("aroused", "lust")>>
 				그윌란의 손이 잠시 당신의 팔을 잡는 것이 느껴진다. <<nnpc_He "Gwylan">>【이가】 위로하듯 팔을 꽉 쥔다. 당신도 마주 쥐어준다. <<stress -1>><<lstress>>
 			<<else>>
 				그윌란의 손이 당신의 팔을 잠시 잡는 것이 느껴진다. <<nnpc_Hes "Gwylan">> 당신이 아직 거기 있는지 확인하는 것이다. 당신도 손을 꽉 잡아준다.
@@ -3450,7 +3447,7 @@
 		<<case 7>>옆에서 질척한 추삽질 소리가 들려온다.
 		<<case 8 9>>그윌란은 말이 없다.
 		<<case 10>>
-			<<if $gwylanSeen.includes("romance") or _gwylanStatus.includesAny("aroused", "lust")>>
+			<<if Memories.Gwylan.has("romance") or _gwylanStatus.includesAny("aroused", "lust")>>
 				그윌란의 손이 잠시 당신의 팔을 잡는 것이 느껴진다. <<nnpc_He "Gwylan">>【이가】 위로하듯 팔을 꽉 쥔다. 당신도 마주 쥐어준다. <<stress -1>><<lstress>>
 			<<else>>
 				그윌란의 손이 잠시 당신의 팔을 잡는 것이 느껴진다. <<nnpc_Hes "Gwylan">> 당신이 여전히 그곳에 괜찮은지 확인하는 것이다. 당신도 마주 쥐어준다.
@@ -3487,13 +3484,13 @@
 <</if>>
 
 :: Gwylan Ritual Bait Sex Pack Finish
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 
 <<if $enemypleasure gte $enemypleasuremax>>
 	<<beastejaculation>><<set $beastRitual.purge++>><<set $beastRitual.ejac to true>>
 	<<if $NPCList[0].vagina.toString().includes("mouth") or ["mouth", "vagina", "anus"].includes($NPCList[0].penis.toString())>>
 		<<set $beastRitual.purgeDirect++>>
-		<<if $temple_confessor_intro or $gwylanSeen.includes("ritual_beast")>>
+		<<if $temple_confessor_intro or Memories.Gwylan.has("ritualBeast")>>
 			<span class="lewd">당신은 독을 몸 안으로 직접 받아들인다.</span>
 			<<if (effectiveTransformationLevel("angel") gte 6)>>
 				<span class="gold">당신 안의 순결함이 그것과 충돌하여 꺼뜨린다.</span><<trauma 6>><<pain 1>><<gtrauma>><<gpain>>
@@ -3564,7 +3561,7 @@
 
 	<<if V.NPCList.some(wolf => wolf.penis and wolf.penis isnot "none") and (C.npc.Gwylan.vagina isnot "none" or V.settings.analEnabled)>>
 		<<set _theKnottyBoy to V.NPCList.find(wolf => wolf.penis and wolf.penis isnot "none")>>
-		<<set $beastRitual.gwylanKnotted to true>><<set $gwylanSeen.pushUnique("knotted")>>
+		<<set $beastRitual.gwylanKnotted to true>><<run Memories.Gwylan.add("knotted")>>
 		한 놈만 빼고. 당신이 그윌란에게 고개를 돌리자, 바로 옆에서 <<nnpc_his "Gwylan">> 손과 무릎을 짚고 엎드린 <<nnpc_him 'Gwylan'>> 모습이 보인다.
 		<<if $consensual is 1>>
 			<<nnpc_His "Gwylan">> 머리는 <<nnpc_his "Gwylan">> 손에 기댄 채, 다른 손은 초조하게 바닥을 두드리고 있다.
@@ -3616,7 +3613,7 @@
 <</if>>
 
 :: Gwylan Ritual Bait End Pack
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<npc Gwylan>><<person1>>
 그윌란이 해치를 닫고 잠근 뒤, 당신에게 돌아선다.
 <br><br>
@@ -3652,7 +3649,7 @@
 
 	/* When bruises are implemented, have this leave a mark. */
 	<<bruise neck>>
-<<elseif $gwylanSeen.includes("player_knotted_gwylan") and $beastRitual.gwylanKnotted>>
+<<elseif Memories.Gwylan.has("playerKnottedGwylan") and $beastRitual.gwylanKnotted>>
 	"그래도 네 게 더 느낌이 좋아." <<he>>【은는】 얼굴을 붉히며 말한다.
 <<else>>
 	<<He>>【은는】 한숨을 쉰다. "이보다 더 심한 것도 겪어봤어." <<He>>【은는】 농담하는 것 같지 않다.
@@ -3666,21 +3663,21 @@
 <br>
 
 :: Gwylan Ritual Bait Wash Plant
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 그윌란이 당신에게 스펀지와 작은 가위를 건네주고, <<persons>> 잎에 분무기를 뿌리기 시작한다. <<hes>> 뿌린 것은 닿자마자 지글거리며 거품이 되고, <<he>>【은는】 긴장을 풀기 시작한다.
 "드라이어드 넥타르는 결합 물질이야. 독을 흡수하고, 막힌 수도꼭지처럼 나머지가 빠져나가는 걸 막지. 최대한 많이 추출할 거야. 하지만 먼저, <<him>>【을를】 아주 조심스럽게 가지치기를 할 거야."
 <br><br>
 
-그윌란이 아주 천천히 <<his>> 머리카락에서 시든 꽃을 잘라내 양동이에 넣는다. <<personsimple>>【은는】 움찔하지만, 몸을 긴장시키지는 않는다.
+그윌란이 아주 천천히 <<his>> 머리카락에서 시든 꽃을 잘라내 양동이에 넣는다. <<personSimple>>【은는】 움찔하지만, 몸을 긴장시키지는 않는다.
 "드라이어드는 특히 오염에 민감해. 너무 심해지면, 스스로 오염원이 되어버리지. 오염된 식물은 물리적으로 제거하는 게 우선이야."
 <br><br>
 
 <<if $beastRitual.tainted>>
-	<<nnpc_He "Gwylan">>【이가】 <<personssimple>> 덩굴 중 하나를 들어 올린다. 다른 덩굴보다 훨씬 상태가 나빠 보인다. 덩굴 전체에 보라색 핏줄이 뻗어 있고, 가시가 무작위로 돋아나 있다.
+	<<nnpc_He "Gwylan">>【이가】 <<personsSimple>> 덩굴 중 하나를 들어 올린다. 다른 덩굴보다 훨씬 상태가 나빠 보인다. 덩굴 전체에 보라색 핏줄이 뻗어 있고, 가시가 무작위로 돋아나 있다.
 	"이 덩굴은 살릴 수가 없어. <span class="red">절단</span>해야겠어. 그래야 새 덩굴이 자랄 수 있으니까." <<nnpc_He "Gwylan">> 훨씬 더 크고 각진 가위를 꺼내 양동이 위로 덩굴을 잡는다. "가만히 있어, 아무것도 느끼지 못할 거야."
 	<br><br>
 
-	당신은 고개를 돌리고, 싹둑하는 묵직한 소리를 듣는다. <<personsimple>>【은는】 거친 숨을 내쉬지만, 저항하는 것 같지는 않다. 다시 돌아보면, 그윌란이 덩굴의 잘린 부분을 굵은 식물 끈으로 묶어 놓았다.
+	당신은 고개를 돌리고, 싹둑하는 묵직한 소리를 듣는다. <<personSimple>>【은는】 거친 숨을 내쉬지만, 저항하는 것 같지는 않다. 다시 돌아보면, 그윌란이 덩굴의 잘린 부분을 굵은 식물 끈으로 묶어 놓았다.
 	"자, 자. 치유될 준비가 되면 몸이 그걸 흡수할 거야."
 	<br><br>
 <</if>>
@@ -3716,15 +3713,15 @@
 	당신은 가위를 옆에 두고, 대신 <<his>> 몸에 집중한다. 당신이 <<persons>> 가슴을 문질러 닦는 동안 그윌란이 호기심 어린 눈으로 당신을 지켜본다.
 	<br><br>
 
-	당신은 점점 아래로 내려가 <<his>> 식물 치마의 트인 부분을 찾는다. 당신은 <<his>> <<npcGenitals>>【을를】 애무하고 씻기 시작한다. <<deviancy3>>
+	당신은 점점 아래로 내려가 <<his>> 식물 치마의 트인 부분을 찾는다. 당신은 <<his>> <<npcGenitals>>【을를】 애무하고 씻기 시작한다. <<deviancyMessage 3>>
 
-	그윌란이 킥킥 웃는다. "괜찮아, 다음에 올 걸 위해 <<his>> 몸을 덥혀주는 셈이니까." 아니나 다를까, <<personsimple>>【은는】 당신의 손길에 몸을 기대며 흥분한 기색을 보이기 시작한다.
+	그윌란이 킥킥 웃는다. "괜찮아, 다음에 올 걸 위해 <<his>> 몸을 덥혀주는 셈이니까." 아니나 다를까, <<personSimple>>【은는】 당신의 손길에 몸을 기대며 흥분한 기색을 보이기 시작한다.
 <<else>>
 	<<set $beastRitual.purge++>><<set $beastRitual.arousal to true>><<set $beastRitual.milked to true>>
 	당신은 가위를 옆에 두고, 대신 <<his>> 덩굴을 따라 부드럽게 손을 움직인다. 하나를 잡아 끝을 엄지손가락으로 문지른다. 벌써 넥타르 맛이 느껴지는 것 같다.
 	<br><br>
 
-	그윌란이 호기심 어린 눈으로 당신을 본다. 당신은 덩굴을 쓰다듬고 주무르며, 그동안 다른 덩굴도 준비시킨다. <<personsimple>>【은는】 숨을 거칠게 내쉬기 시작한다.
+	그윌란이 호기심 어린 눈으로 당신을 본다. 당신은 덩굴을 쓰다듬고 주무르며, 그동안 다른 덩굴도 준비시킨다. <<personSimple>>【은는】 숨을 거칠게 내쉬기 시작한다.
 	당신은 첫 번째 덩굴을 핥고, 단단히 쥔다. 보상으로 혀 위로 넥타르가 천천히 흘러나온다. <<nectarfed 10>> <<gwylanPurgeEffect>>
 	<br><br>
 
@@ -3741,19 +3738,19 @@
 그윌란이 점점 속도를 내며 마무리한다. "시간이 얼마 없어. 계속 진행해야 해." <<nnpc_He "Gwylan">> <<persons>> 머리 위에서 <<nnpc_his "Gwylan">> 스펀지를 짠다. "날 따라와."
 <br><br>
 
-<<personsimple>>【은는】 즉시 일어나 욕조에서 나와 그를 따른다. 당신도 따라간다.
+<<personSimple>>【은는】 즉시 일어나 욕조에서 나와 그를 따른다. 당신도 따라간다.
 <br><br>
 
 <<link [[다음|Gwylan Ritual Bait Cleanse Plant]]>><</link>>
 <br>
 
 :: Gwylan Ritual Bait Cleanse Plant
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 그윌란이 손가락 하나를 들어 올린다. 반딧불이처럼 흐릿한 빛이 그 끝에서 춤을 춘다. 빛은 <<nnpc_his "Gwylan">> 손가락을 따라가고, <<persons>> 머리는 그 빛을 쫓아 움직인다.
 "피어나라." 그윌란은 다른 쪽 손바닥으로 빛을 잡고 손가락을 튕긴다.
 <br><br>
 
-<<personsimple>> 몸이 떨리더니, <<his>> 나뭇잎 옷이 마치 한 송이 거대한 꽃처럼 벌어지며 <<him>>【을를】 더 드러내기 시작한다.
+<<personSimple>> 몸이 떨리더니, <<his>> 나뭇잎 옷이 마치 한 송이 거대한 꽃처럼 벌어지며 <<him>>【을를】 더 드러내기 시작한다.
 <<if $beastRitual.tainted>>
 	그윌란이 얼굴을 찡그린다. <span class="purple"><<persons>> 피부 곳곳이 썩은 고목 껍질처럼 깊게 갈라져 있다. <<His>> <<print $beastRitual.taintedArm is "right arm" ? "오른팔" : "왼팔">>【은는】 앙상하고 가늘다. 팔꿈치에서 금방이라도 부러질 것처럼 보인다.</span>
 	<br><br>
@@ -3775,11 +3772,10 @@
 <br>
 
 :: Gwylan Ritual Bait Sex Plant
-<<run statusCheck("Gwylan")>>
 <<if $sexstart is 1>>
 	<<set $sexstart to 0>>
 	<<consensual>><<set $consensual to 1>><<set $fightTargets to []>>
-	<<neutral 1>><<deviancy2>>
+	<<neutral 1>><<deviancyMessage 2>>
 	<<maninit "plant">><<npcexpose>>
 	<<set $enemyarousalmax to 800>>
 	<<if $beastRitual.arousal>>
@@ -3824,10 +3820,10 @@
 
 <<if $enemyanger gte 100 and !$beastRitual.forcedCalm and $beastRitual.gwylan.mouth isnot "choking">>
 	<<set $beastRitual.forcedCalm to true>>
-	그윌란이 <<personsimple>>의 턱을 부드럽게 잡는다. <<nnpc_his "Gwylan">> 눈에 녹색 빛이 반사된다. "얌전히 있어, 새싹아."
+	그윌란이 <<personSimple>>의 턱을 부드럽게 잡는다. <<nnpc_his "Gwylan">> 눈에 녹색 빛이 반사된다. "얌전히 있어, 새싹아."
 	<br><br>
 
-	<span class="green"><<personsimple>>의 긴장이 풀리고, 진정하는 것 같다.</span>
+	<span class="green"><<personSimple>>의 긴장이 풀리고, 진정하는 것 같다.</span>
 	<<if $beastRitual.tainted>>
 		"미... 미안해. 아파. 구멍...을 채워줘..."
 	<<else>>
@@ -3861,8 +3857,8 @@
 
 <<if $speechBanish gte 1 and $beastRitual.tainted and $beastRitual.gwylan.mouth isnot "choking">>
 	<<set $speechBanish to 0>>
-	<<if !$gwylanSeen.includes("ritual_banish")>>
-		<<set $gwylanSeen.pushUnique("ritual_banish")>>
+	<<if !Memories.Gwylan.has("ritualBanish")>>
+		<<run Memories.Gwylan.add("ritualBanish")>>
 		그윌란이 밝은 빛에 얼굴을 찡그린다. <<nnpc_He "Gwylan">>【은는】 무언가 깨달은 것 같다.
 		<<if $beastRitual.gwylan.mouth isnot 0>>
 			<<nnpc_He "Gwylan">>【은는】 잠시 <<nnpc_his "Gwylan">> 입에서 덩굴을 떼어낸다.
@@ -4076,7 +4072,7 @@
 <</if>>
 
 :: Gwylan Ritual Bait Sex Plant Finish
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<unset $genitalReactionDisable>>
 <<set $beastRitual.purgeInfo to $combat_tentacle_record>>
 <<set $beastRitual.orgasms to $orgasmcurrent>>
@@ -4085,7 +4081,7 @@
 	<<ejaculation "short">><<set $beastRitual.purge++>><<set $beastRitual.ejac to true>>
 	<<if $NPCList[0].vagina.toString().includes("mouth") or ["mouth", "vagina", "anus"].includes($NPCList[0].penis.toString())>>
 		<<set $beastRitual.purgeDirect++>>
-		<<if $temple_confessor_intro or $gwylanSeen.includes("ritual_beast")>>
+		<<if $temple_confessor_intro or Memories.Gwylan.has("ritualBeast")>>
 			<span class="lewd">당신은 독을 몸 안으로 직접 받아들인다.</span>
 			<<if (effectiveTransformationLevel("angel") gte 6)>>
 				<span class="gold">당신 안의 순결함이 그것과 충돌하여 꺼뜨린다.</span><<trauma 6>><<pain 1>><<gtrauma>><<gpain>>
@@ -4215,7 +4211,7 @@
 <</if>>
 
 :: Gwylan Ritual Bait End Plant
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<npc Gwylan>><<person1>>
 그윌란이 숨을 헐떡인다. <<His>> 뺨은 붉게 상기되었고, 당신과 그 둘 다 넥타르로 뒤덮여 있다.
 <br><br>
@@ -4316,7 +4312,7 @@
 <</if>>
 
 :: Gwylan Ritual Nectar Lick Refuse
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $hypnosis_traits.devotion gte 1 and !$willpowerSuccess>>
 	말을 하려고 입을 열지만, <span class="red">혀가 그저 입 밖으로 튀어나올 뿐이다.</span> 그윌란은 이를 허락의 표시로 받아들이고, <<his>> <<npcGenitals>>【을를】 당신에게 더 가까이 들이민다.
 	<br><br>
@@ -4335,7 +4331,7 @@
 <</if>>
 
 :: Gwylan Ritual Nectar Lick
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $worshipstart is 1>>
 	<<set $worshipstart to 0>>
 	<<set $worship to {
@@ -4351,7 +4347,7 @@
 		arousal: C.npc.Gwylan.lust + Math.floor(C.npc.Gwylan.dom / 3),
 		timer: 30
 	}>>
-	<<set $gwylanSeen.pushUnique("nectar_lick")>>
+	<<run Memories.Gwylan.add("nectarLick")>>
 	<<if $phase is "willing" and $drugged>>
 		<<gwylanHypnosis "devotion" 3>>
 		<br>
@@ -4374,9 +4370,9 @@
 <<gwylanWorshipEffects>>
 
 <<if $worship.end>>
-	<<if ["milk", "genitals", "oral"].includes($worship.end) and $gwylanSeen.includes("partners")>>
+	<<if ["milk", "genitals", "oral"].includes($worship.end) and Memories.Gwylan.has("loveInterest")>>
 		<<link [[기어가서 그윌란에게 키스한다|Gwylan Ritual Nectar Lick End]]>><<set $phase to "kiss">><<npcincr Gwylan lust 5>><<npcincr Gwylan dom 1>><</link>><<gglust>><<gyearning>><<gwylanHypnoNote "kiss">>
-	<<elseif $gwylanSeen.includes("partners")>>
+	<<elseif Memories.Gwylan.has("loveInterest")>>
 		<<link [[그윌란에게 키스한다|Gwylan Ritual Nectar Lick End]]>><<set $phase to "kiss">><<npcincr Gwylan lust 2>><<npcincr Gwylan dom 1>><</link>><<glust>><<gyearning>><<gwylanHypnoNote "kiss">>
 	<</if>>
 	<br>
@@ -4396,7 +4392,7 @@
 <</if>>
 
 :: Gwylan Ritual Nectar Lick End
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $worship.end is "oral">>
 	당신은 천천히 고개를 들어, <<his>> <<npcPenis>>에서 입을 떼고 깊은 숨을 들이쉰다.
 <<elseif $worship.end is "milk">>
@@ -4490,7 +4486,7 @@
 <</if>>
 <br><br>
 
-<<if !$gwylanSeen.includes("cream_lick")>>
+<<if !Memories.Gwylan.has("creamLickRequest")>>
 	"혀를 꽤 잘 쓰네. 다른 생각도 드는데."
 <<else>>
 	"크림이든 넥타르든, 넌 만족을 모르네."
@@ -4502,7 +4498,7 @@
 <br>
 
 :: Gwylan Ritual Bait End
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<npc Gwylan>><<person1>><<outfitChecks>>
 
 욕조의 물은 아직 김이 나고 있으며, 어째서인지 완전히 깨끗해 보인다.
@@ -4523,12 +4519,12 @@
 	그윌란은 망설임 없이 <<his>> 로브를 벗어 던진다. <<He>>【은는】 먼저 욕조에 들어가, 따뜻한 물에 천천히 몸을 담그며 긴 숨을 내쉰다.
 	<br><br>
 
-	<<if !$gwylanSeen.includes("ritual_beast")>>
+	<<if !Memories.Gwylan.has("ritualBeast")>>
 		<<He>>【은는】 <<his>> 눈을 뜨고 무언가 기대하는 듯 당신을 바라본다. "초대장이라도 기다리는 거야? 아주 예의 바르네. 어서 들어와."
 	<<elseif $worn.neck.collared is 1 and $worn.neck.type.includes("leash")>>
 		<<He>>【은는】 <<his>> 눈을 뜨고 당신을 바라본다. <<He>>【은는】 물 밖으로 천천히 <<his>> 손을 들어 올려, 당신의 목줄을 쥐고 있음을 보여준다.
 		<<He>>【은는】 미소 지으며 목줄을 한 번 당긴다. "이리 들어와, <<pcpetname "Gwylan">>."
-	<<elseif $gwylanSeen.includes("romance")>>
+	<<elseif Memories.Gwylan.has("romance")>>
 		<<He>>【은는】 <<his>> 눈을 뜨고 당신을 바라본다. "엉덩이 깔고 들어오기나 해."
 	<</if>>
 	둘이 들어가기에도 충분히 넓다.
@@ -4537,13 +4533,13 @@
 	<<if _fullyNaked>>
 		<<link [[<<him>>【와과】 함께 들어간다|Gwylan Ritual Bait End Wash]]>><<set $phase to "nude">><<pass 10>><</link>>
 	<<elseif hasSexStat("exhibitionism", 3)>>
-		<<link [[옷을 벗고 <<him>>【와과】 함께 들어간다|Gwylan Ritual Bait End Wash]]>><<set $phase to "stripall">><<pass 10>><</link>><<exhibitionist3>>
+		<<link [[옷을 벗고 <<him>>【와과】 함께 들어간다|Gwylan Ritual Bait End Wash]]>><<set $phase to "stripall">><<pass 10>><</link>><<exhibitionismLabel 3>>
 	<<else>>
 		<<insufficientStat "exhibitionism" "벌거벗고 <<him>>에게 합류하기에는">>
 	<</if>>
 	<br>
 	<<if !_underNaked>>
-		<<link [[속옷만 남기고 벗은 뒤 <<him>>【와과】 함께 들어간다|Gwylan Ritual Bait End Wash]]>><<set $phase to "stripunder">><<pass 10>><</link>><<exhibitionist1>>
+		<<link [[속옷만 남기고 벗은 뒤 <<him>>【와과】 함께 들어간다|Gwylan Ritual Bait End Wash]]>><<set $phase to "stripunder">><<pass 10>><</link>><<exhibitionismLabel 1>>
 		<br>
 	<</if>>
 	<<link [[고개를 젓는다|Gwylan Ritual Bait End Wash]]>><<set $phase to "shake">><<pass 10>><</link>>
@@ -4551,7 +4547,7 @@
 <</if>>
 
 :: Gwylan Ritual Bait End Wash Failed
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<set _waterDoesNotAttractAttention to true>>
 <<strip>>
 <<he>>【이가】 당신을 물속으로 내려놓자, 당신은 숨을 헉 들이마신다.
@@ -4572,21 +4568,21 @@
 <</if>>
 
 당신은 그윌란이 몸을 씻겨주도록 내버려 둔다. 얼마 후, <<he>>【은는】 역시 <<his>> 로브를 벗어 던지고 욕조 안으로 들어온다.
-<<if $gwylanSeen.includes("romance")>>
+<<if Memories.Gwylan.has("romance")>>
 	<<He>>【은는】 바로 당신 옆에 앉아 당신의 어깨에 <<his>> 머리를 기댄다. <<His>> 존재가 위안이 된다. <<trauma -2>><<ltrauma>>
-<<elseif $gwylanSeen.includes("yearning")>>
+<<elseif Memories.Gwylan.has("yearning")>>
 	<<He>>【은는】 당신 옆에 앉는다. <<arousal 200>><<garousal>>
 <<else>>
 	<<He>>【은는】 반대편에 앉는다.
 <</if>>
 <br><br>
 
-<<if !$gwylanSeen.includes("ritual_beast")>>
+<<if !Memories.Gwylan.has("ritualBeast")>>
 	<<He>>【은는】 몸이 드러나는 것에 전혀 개의치 않는 것 같다.
 	<br><br>
 <</if>>
 
-<<if !$gwylanSeen.includes("ritual_beast")>>
+<<if !Memories.Gwylan.has("ritualBeast")>>
 	<<link [[다음|Gwylan Ritual Bait End Wash First Time]]>><<set $phase to "failed">><<pass 20>><</link>>
 	<br>
 <<else>>
@@ -4595,20 +4591,20 @@
 <</if>>
 
 :: Gwylan Ritual Bait End Wash
-<<effects>><<run statusCheck("Gwylan")>><<outfitChecks>>
+<<effects>><<outfitChecks>>
 <<set _waterDoesNotAttractAttention to true>>
 
 <<if $phase is "stripall">>
 	<<strip>>
 	당신은 알몸이 되어 <<him>>【와과】 함께 들어간다.
 	<<water>><<effectswater "따뜻한 물">><<wash>>
-	<<exhibitionism3>>
+	<<exhibitionismMessage 3>>
 <<elseif $phase is "stripunder">>
 	<<set _modesty to true>>
 	<<upperstrip>><<lowerstrip>><<headstrip>><<legsstrip>><<feetstrip>><<handsstrip>><<handheldstrip>>
 	당신은 속옷만 남기고 옷을 벗은 뒤 <<him>>【와과】 함께 들어간다.
 	<<water>><<effectswater "따뜻한 물">><<wash>>
-	<<exhibitionism1>>
+	<<exhibitionismMessage 1>>
 <<elseif $phase is "shake">>
 	<<if !_fullyNaked>>
 		<<set _modesty to true>>
@@ -4651,7 +4647,7 @@
 
 
 당신은 그윌란의 맞은편에 앉는다.
-<<if !$gwylanSeen.includes("ritual_beast")>>
+<<if !Memories.Gwylan.has("ritualBeast")>>
 	<<if !_modesty>>
 		<<He>>【은는】 자신이 노출된 것에도, 당신이 노출된 것에도 전혀 신경 쓰지 않는 것 같다.
 	<<else>>
@@ -4665,11 +4661,11 @@
 	<<He>>【이가】 당신의 젖은 옷을 내려다본다.
 	<<if $beastRitual.stalked is "howl">>
 		"자기야, 방금 늑대 무리 전체와 나란히 교미를 했는데, 아직도 부끄러워하는 거야?"
-	<<elseif $gwylanSeen.includes("romance")>>
+	<<elseif Memories.Gwylan.has("romance")>>
 		"우리가 함께 겪은 모든 일 후에도, 아직도 부끄러워?"
-	<<elseif $gwylanSeen.includes("yearning")>>
+	<<elseif Memories.Gwylan.has("yearning")>>
 		"내가 정한 규칙을 어길 때는 이 부끄러움과 망설임이 어디 있었지?"
-	<<elseif $gwylanSeen.includes("ritual_sex")>>
+	<<elseif Memories.Gwylan.has("ritualSex")>>
 		"자기야, 바로 이 정원에서 교미를 했는데, 아직도 부끄러워하는 거야?"
 	<<else>>
 		"부끄러웠어?"
@@ -4691,7 +4687,7 @@
 그윌란이 욕조 밖에 있는 병에 손을 뻗어, 그 내용물을 물에 붓기 시작한다. 거품으로 가득 찬다.
 <br><br>
 
-<<if !$gwylan.punishment and $beastRitual.end isnot "beaten" and $gwylanSeen.includes("ritual_sex") and $beastRitual.petplay gte 3 and !$beastRitual.sex and !_gwylanStatus.includes("cautious")>>
+<<if !$gwylan.annoyed and $beastRitual.end isnot "beaten" and Memories.Gwylan.has("ritualSex") and $beastRitual.petplay gte 3 and !$beastRitual.sex and !_gwylanStatus.includes("cautious")>>
 	<<He>>【이가】 갑자기 일어서서 당신에게 <<himself>>【을를】 완전히 드러낸다. <<He>>【은는】 당신에게 한 걸음 다가와 몸을 돌려, 천천히 당신의 무릎 위에 앉는다. <<arousal 600>><<garousal>>
 	<br><br>
 
@@ -4727,7 +4723,7 @@
 	<br>
 	<<if $settings.footFetishEnabled>>
 		<<if hasSexStat("promiscuity", 2)>>
-			<<link [[물속에서 발을 사용해 그윌란을 즐겁게 해준다|Gwylan Ritual Bait End Wash Foot]]>><<set $phase to "foot">><<npcincr Gwylan lust 1>><</link>><<promiscuous2>><<glust>>
+			<<link [[물속에서 발을 사용해 그윌란을 즐겁게 해준다|Gwylan Ritual Bait End Wash Foot]]>><<set $phase to "foot">><<npcincr Gwylan lust 1>><</link>><<promiscuityLabel 2>><<glust>>
 		<<else>>
 			<<insufficientStat "promiscuity" "물속에서 발을 써서 그윌란을 기분 좋게 해주기에는">>
 		<</if>>
@@ -4735,7 +4731,7 @@
 <</if>>
 
 :: Gwylan Ritual Bait End Wash Help Refuse
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $hypnosis_traits.devotion gte 4 and !$willpowerSuccess>>
 	뒤로 물러나려 했지만, 미끄러진다. <span class="pink">결국 <<his>> 쥐색 머리카락에 얼굴을 파묻게 된다. <<He>>에게서 황홀한 냄새가 난다. 어쩔 수가 없다. <<him>>【을를】 만져야만 한다.</span>
 	<br><br>
@@ -4758,11 +4754,11 @@
 <</if>>
 
 :: Gwylan Ritual Bait End Wash Help
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $phase isnot "helpLewd">>
 	당신은 그윌란에게 다가가 <<him>>의 몸을 씻겨주기 시작한다.
 <</if>>
-<<if $gwylanSeen.includes("romance") or _gwylanStatus.includesAny("aroused", "lust") or $phase is "helpLewd">>
+<<if Memories.Gwylan.has("romance") or _gwylanStatus.includesAny("aroused", "lust") or $phase is "helpLewd">>
 	<<He>>【은는】 몸을 앞으로 숙여 당신이 더 쉽게 다가갈 수 있도록 해준다. 당신은 <<him>>의 몸 구석구석을 문질러 깨끗하게 닦는다.
 	<<if _gwylanTF.known>>
 		당신은 <<his>> 귀와 꼬리에 특히 신경을 쓴다.
@@ -4904,7 +4900,7 @@
 <</if>>
 
 :: Gwylan Ritual Bait End Wash Orgasm
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 당신은 고개를 젓는다. 그윌란이 킥킥 웃는다. "괜찮아. 그래도 난..."
 <br><br>
 
@@ -4925,7 +4921,7 @@
 <br>
 
 :: Gwylan Ritual Bait End Wash Sex
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $sexstart is 1>>
 	<<set $sexstart to 0>>
 	<<consensual>>
@@ -5004,7 +5000,7 @@
 <</if>>
 
 :: Gwylan Ritual Bait End Wash Sex Finish
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $orgasmcurrent gte $combat_player_orgasm_target>>
 	<<set $enemyarousal += 200>>
 	<<if $enemypleasure gte $enemypleasuremax>>
@@ -5046,7 +5042,7 @@
 	<</if>>
 	<<npcincr Gwylan lust -20>><<lllust>>
 <<elseif $enemyhealth lte 0>>
-	<<set $gwylan.punishment to true>>
+	<<set $gwylan.annoyed to true>>
 	그윌란이 당신에게서 굴러 떨어진다. "아팠잖아, 자기." <<He>>【은는】 건조하게 킥킥거린다. "못됐네, 못됐어. 기억해 둘게." <<npcincr Gwylan dom -2>><<lyearning>>
 	<br><br>
 
@@ -5076,10 +5072,10 @@
 <</if>>
 
 :: Gwylan Ritual Bait End Wash Foot
-<<effects>><<run statusCheck("Gwylan")>>
-당신은 천천히 발을 앞으로 뻗어 그윌란의 <<npcGenitals>>에 갖다 댄다. <<promiscuity2>>
+<<effects>>
+당신은 천천히 발을 앞으로 뻗어 그윌란의 <<npcGenitals>>에 갖다 댄다. <<promiscuityMessage 2>>
 
-<<if !$gwylanSeen.includes("ritual_sex")>>
+<<if !Memories.Gwylan.has("ritualSex")>>
 	<<He>>【은는】 재빨리 당신의 발목을 잡고 쳐다본다. "실수였다고 믿어줄게." <<He>>【은는】 당신의 다리를 부드럽게 들어 <<his>> 옆으로 옮긴다.
 	"봐. 우리 둘 다 들어갈 공간은 충분하잖아."
 	<br><br>
@@ -5087,7 +5083,7 @@
 	<<link [[다음|Gwylan Ritual Bait End Wash 2]]>><<pass 5>><</link>>
 	<br>
 <<else>>
-	<<if $gwylanSeen.includes("yearning")>>
+	<<if Memories.Gwylan.has("yearning")>>
 		<<He>>【이가】 킥킥 웃는다. "몸이 달았나?" <span class="pink"><<He>>【은는】 <<genitals>> 다리를 뻗어, 당신의 <<his>> 위에도 <<his>> 발을 올린다.</span> "경쟁이라도 해볼까?"
 		<br><br>
 
@@ -5138,7 +5134,7 @@
 <</if>>
 
 :: Gwylan Ritual Bait End Wash 2
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 
 <<if $phase is "self">>
 	당신은 그윌란의 나체를 무시하려 애쓰며 몸을 씻는 데 집중한다.
@@ -5147,7 +5143,7 @@
 <<elseif $phase is "failed">>
 	그윌란이 잠시 동안 마음을 진정시키는 멜로디를 흥얼거린다.
 <<else>>
-	<<if $gwylanSeen.includes("partners")>>
+	<<if Memories.Gwylan.has("loveInterest")>>
 		그윌란이 욕조 가장자리를 따라 몸을 밀어 당신 바로 옆에 앉고, 당신의 어깨에 <<his>> 머리를 기댄다.
 	<<elseif _gwylanStatus.includesAny("aroused", "lust")>>
 		그윌란이 욕조 가장자리를 따라 몸을 밀어 당신 옆에 앉는다. <<arousal 200>><<garousal>>
@@ -5160,7 +5156,7 @@
 두 사람은 몇 분 동안 말없이 앉아 있다. 정원의 향기와 물의 온기가 당신을 평온함으로 채운다.
 <br><br>
 
-<<if $tiredness gte (C.tiredness.max / 5) * 3 and $hypnosis_traits.slumber gte 1 and $gwylanSeen.includes("yearning")>>
+<<if $tiredness gte (C.tiredness.max / 5) * 3 and $hypnosis_traits.slumber gte 1 and Memories.Gwylan.has("yearning")>>
 	<<hypnosisText "눈꺼풀이 무거워지는 것을 느낀다.">>
 	<br><br>
 
@@ -5169,7 +5165,7 @@
 	<br><br>
 <</if>>
 
-<<if !$gwylanSeen.includes("ritual_beast")>>
+<<if !Memories.Gwylan.has("ritualBeast")>>
 	<<link [[다음|Gwylan Ritual Bait End Wash First Time]]>><<pass 20>><</link>>
 	<br>
 <<else>>
@@ -5182,8 +5178,8 @@
 <</if>>
 
 :: Gwylan Ritual Bait End Wash First Time
-<<effects>><<run statusCheck("Gwylan")>>
-<<set $gwylanSeen.pushUnique("ritual_beast")>>
+<<effects>>
+<<run Memories.Gwylan.add("ritualBeast")>>
 "자. 이제 내가 어떤 사람인지 알았을 거야." <<he>>【이가】 희미하게 미소 지으며 침묵을 깬다. "나는 매주 며칠씩 이 의식에 필요한 재료를 모으는 데 시간을 보내. 그동안 내 몸은 지난주의 오염을 정화하지.
 나는 고통받는, 오염된 숲의 주민을 불러내. 그리고 아무 대답도 없기를 바라지. 하지만 언제나 대답이 돌아와. 엘크의 독의 강이 숲으로 흘러드는 한, 앞으로도 계속 그럴 거야."
 <<He>>【은는】 욕조 가장자리에 <<his>> 팔을 걸치고 저편의 나무들을 응시한다.
@@ -5193,7 +5189,7 @@
 <br><br>
 
 그윌란이 <<his>> 목 근처를 거칠게 문지른다. <<He>>【이가】 컨실러가 씻겨 나갈 때까지 문지르자, <span class="purple">깊은 이빨 자국 흉터가 드러난다</span>.
-<<if $gwylanSeen.includes("neck_bite")>>
+<<if Memories.Gwylan.has("neckBite")>>
 	당신이 움찔하자, 그윌란이 대수롭지 않다는 듯 <<his>> 손을 젓는다. "네가 물었던 자국 아니니까 걱정 마. 이건 오래된 상처야. 이런 거 많아."
 <</if>>
 먹구름처럼 긴 침묵이 당신 위를 지나간다.
@@ -5221,7 +5217,7 @@
 <br>
 
 :: Gwylan Ritual Bait End Wash 3
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 
 /* This needs to be run early so that worn clothing is checked in the following section */
 <<silently>><<clotheson>><</silently>><<dry_full>>
@@ -5255,7 +5251,7 @@
 	<br><br>
 
 	그윌란이 눈을 깜빡이더니 킥킥 웃는다. "정말 원한다면야, 얘야. 잃어버려도 얼마든지 더 있으니까." <<Hes>> 숨기려 하지만, <<he>>【은는】 은근히 기뻐 보인다.
-	<<if !$gwylanSeen.includes("familiar_collar")>>
+	<<if !Memories.Gwylan.has("familiarCollar")>>
 		"어쩌면 조만간 너만을 위한 특별한 걸 만들어 줄지도 모르지."
 	<</if>>
 	<br><br>
@@ -5307,19 +5303,19 @@
 <<He>>【은는】 욕조 가장자리를 손가락으로 톡톡 두드리며 숲을 내다본다.
 <br><br>
 
-<<if $gwylanSeen.includes("struggles") and !$gwylanSeen.includes("ritual_sex_intro") and !_gwylanStatus.includes("cautious")>>
-	<<set $gwylanSeen.pushUnique("ritual_sex_intro")>>
+<<if Memories.Gwylan.has("struggles") and !Memories.Gwylan.has("ritualSexIntro") and !_gwylanStatus.includes("cautious")>>
+	<<run Memories.Gwylan.add("ritualSexIntro")>>
 	"너한테 할 말이 있어." <<he>>【이가】 말을 시작한다. "중요한 얘기야." <<He>>【은는】 당신을 돌아보지 않는다.
 	<br><br>
 
-	<<if $gwylanTalked.includes("temple_confessor")>>
+	<<if $gwylan.clothesTalkedAbout.includes("temple_confessor")>>
 		"수도원이 옳았던 점이 하나 있어. 가장 효과적인 정화 방법은 두 인간 사이에서 이루어진다는 거지.
 	<<else>>
 		"가장 효과적인 정화 방법은 두 인간 사이에서 이루어져.
 	<</if>>
 	하지만 가장 위험하기도 해. 인간 자체가 더 위험해서만이 아니라, 효과가 너무 커서 조심하지 않으면 독을 받는 쪽이 다칠 수 있기 때문이야.
 	"일단 이전이 시작되면... 멈추기 어려울 수도 있어." <<He>>【은는】 한숨을 쉰다.
-	<<if $gwylanTalked.includes("temple_confessor")>>
+	<<if $gwylan.clothesTalkedAbout.includes("temple_confessor")>>
 		"게다가, 난 고해사제들과 같은 방법을 쓸 수 없어. 난... 그들 중 하나가 아니니까.
 	<<else>>
 		"게다가, 준비 과정이 복잡해.
@@ -5332,7 +5328,7 @@
 	<br><br>
 
 	<<He>>【은는】 깊은 숨을 들이쉰다. "쉽게 넘을 수 있는 선이 아니야. 우리 사이가 변하는 걸 원하지 않으니까.
-	<<if $gwylanSeen.includes("ritual_corruption_share_intimate")>>
+	<<if Memories.Gwylan.has("ritualBeastCorruptionShareIntimate")>>
 		우리 사이가 더 가까워질 수 없다고 이미 말했고, 그건 여전히 유효해.
 	<</if>>
 	누군가와 체액을 나누는 사이가 되면 복잡한 감정이 생길 수 있으니, 이게 너와 내가..." <<He>>【은는】 당신과 <<himself>> 사이를 반복해서 가리킨다.
@@ -5378,7 +5374,7 @@
 		"정화는 같은 종 사이에서 가장 효과적이지만, 숲의 자연적인 거주자 중 누구도 인간의 개입 없이는 그렇게 할 능력이 없어.
 		우리가 만든 독이니, 우리가 정화해야만 해." <<He>>【은는】 등을 기대고 하늘을 바라본다.
 	<</if>>
-	<<if $gwylanSeen.includes("ritual_sex")>>
+	<<if Memories.Gwylan.has("ritualSex")>>
 		"이 방법을 계속 사용해도 괜찮아. 더 친밀한 방식의 의식은 부담스러울 수 있다는 걸 알아."
 	<</if>>
 	<br><br>
@@ -5395,7 +5391,7 @@
 	<</if>>
 	<<He>>【은는】 욕조 옆에 있는 무언가를 본다. "말이 나와서 말인데, 우린 겉은 충분히 깨끗해졌어. 이제 내 속을 더럽힐 시간이야." <<He>>【은는】 일어나 허리에 수건을 두르고 욕조에서 나온다.
 
-	<<if $gwylanSeen.includes("yearning")>>
+	<<if Memories.Gwylan.has("yearning")>>
 		"원한다면 가도 좋아. 물론 같이 있어준다면 나야 좋고."
 	<<else>>
 		"네 역할은 끝났어. 가도 좋아. 도와줘서 고마워."
@@ -5420,9 +5416,9 @@
 <br>
 
 :: Gwylan Ritual Bait Corruption
-<<effects>><<run statusCheck("Gwylan")>>
-<<if !$gwylanSeen.includes("ritual_stay")>>
-	<<set $gwylanSeen.pushUnique("ritual_stay")>>
+<<effects>>
+<<if !Memories.Gwylan.has("ritualStay")>>
+	<<run Memories.Gwylan.add("ritualStay")>>
 	<<speechresolve>>
 	<<switch _speechAttitudeResolved>>
 		<<case "meek" "shy">>
@@ -5457,8 +5453,8 @@
 	<</if>>
 
 	<<He>>【은는】 오염된 인간형 식물의 잎사귀로 가득 찬 양동이를 들고 있다.
-	<<if !$gwylanSeen.includes("ritual_corruption_dryad")>>
-		<<set $gwylanSeen.pushUnique("ritual_corruption_dryad")>>
+	<<if !Memories.Gwylan.has("ritualDryadCorruption")>>
+		<<run Memories.Gwylan.add("ritualDryadCorruption")>>
 		"재밌는 부분은 끝났어. 이제 비참한 부분이지." 당신은 <<he>>【이가】 낡은 소금통을 집어 들어 뚜껑을 열고, 내용물 전부를 양동이에 쏟아붓는 것을 지켜본다. 그리고 <<He>>【은는】 양동이를 흔든다.
 		<br><br>
 
@@ -5503,7 +5499,8 @@
 		나는 보통 그걸 잘게 썰어서 일주일 동안 여러 요리에 나눠 써. 한꺼번에 다 하지 않는 편이 나한테 수월하거든." <<He>>【은는】 <<his>> 피부에서 가시를 다시 뽑아낸다. 이제 눈에 띄게 옅은 색이 되었다.
 		"난 꽤 익숙해. 어쨌든 내겐 일과가 있으니까." <<He>>【은는】 잠시 당신에게서 시선을 돌렸다가 다시 돌아본다. "그 일과가 바뀌는 게 특별히 싫은 건 아니야. 네가 여기 있어서 기쁘고, 머물기로 해 줘서 고마워."
 	<<else>>
-		<<if $gwylanSeen.includes("request_gold_accessories") and !$gwylanSeen.includes("ritual_poison_talk")>>
+		<<if Memories.Gwylan.has("requestGoldAccessories") and !Memories.Gwylan.has("ritualPoisonTalk")>>
+			<<run Memories.Gwylan.add("ritualPoisonTalk")>>
 			<<He>>【은는】 발을 흔들며, 독이 빠진 가시를 살펴본다. "사람들이 수명을 늘리려고 독을 마시려 한다는 내 얘기 기억나?"
 			<br><br>
 
@@ -5521,7 +5518,7 @@
 
 	<<link [[그윌란과 편안하게 대화한다|Gwylan Ritual Bait Corruption Relax]]>><<stress -2>><<trauma -2>><</link>><<lstress>><<ltrauma>>
 	<br>
-	<<if !$gwylanSeen.includes("ritual_corruption_share")>>
+	<<if !Memories.Gwylan.has("ritualBeastCorruptionShare")>>
 		<<link [[독을 좀 먹겠다고 제안한다|Gwylan Ritual Bait Corruption Share]]>><<npcincr Gwylan dom 1>><</link>>
 	<<else>>
 		<<link [[독을 좀 먹겠다고 제안한다|Gwylan Ritual Bait Corruption Share]]>><<npcincr Gwylan dom 1>><</link>><<gyearning>>
@@ -5539,8 +5536,8 @@
 	<<else>>
 		안에는 소량의 분홍빛 액체가 들어 있다.
 	<</if>>
-	<<if !$gwylanSeen.includes("ritual_corruption_beast")>>
-		<<set $gwylanSeen.pushUnique("ritual_corruption_beast")>>
+	<<if !Memories.Gwylan.has("ritualBeastCorruption")>>
+		<<run Memories.Gwylan.add("ritualBeastCorruption")>>
 		"세상을 위한 약이지." <<he>>【이가】 그릇을 <<his>> 입술로 가져가며 말한다. <<He>>【은는】 그것을 전부 마신다.
 		<br><br>
 
@@ -5572,7 +5569,7 @@
 
 		<<link [[그윌란과 편안하게 대화한다|Gwylan Ritual Bait Corruption Relax]]>><<stress -2>><<trauma -2>><</link>><<lstress>><<ltrauma>>
 		<br>
-		<<if !$gwylanSeen.includes("ritual_corruption_share")>>
+		<<if !Memories.Gwylan.has("ritualBeastCorruptionShare")>>
 			<<link [[독을 절반 마시겠다고 제안한다|Gwylan Ritual Bait Corruption Share]]>><<npcincr Gwylan dom 1>><</link>>
 		<<else>>
 			<<link [[독을 절반 마시겠다고 제안한다|Gwylan Ritual Bait Corruption Share]]>><<npcincr Gwylan dom 1>><</link>><<gyearning>>
@@ -5581,9 +5578,9 @@
 <</if>>
 
 :: Gwylan Ritual Bait Corruption Share
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<set $beastRitual.sharedBurden to true>>
-<<if !$gwylanSeen.includes("ritual_corruption_share")>>
+<<if !Memories.Gwylan.has("ritualBeastCorruptionShare")>>
 	<<if $temple_confessor_intro>>
 		<<speechresolve>>
 		<<switch _speechAttitudeResolved>>
@@ -5650,8 +5647,8 @@
 <<set _purityFactor to $beastRitual.poisonAmount * -25>>
 
 <<if $beastRitual.lure is "dryad">>
-	<<if !$gwylanSeen.includes("ritual_corruption_share_dryad")>>
-		<<set $gwylanSeen.pushUnique("ritual_corruption_share_dryad")>>
+	<<if !Memories.Gwylan.has("ritualDryadCorruptionShare")>>
+		<<run Memories.Gwylan.add("ritualDryadCorruptionShare")>>
 		<<He>>【은는】 잠시 양동이를 뒤적인다. "바삭한 걸로 찾아줄게." 잠시 후, <<he>>【은는】 작고 검게 변한 잎사귀 하나를 꺼내 당신에게 건넨다.
 		<br><br>
 
@@ -5717,9 +5714,9 @@
 		<</if>>
 	<</if>>
 <<else>>
-	<<if $gwylanSeen.includes("ritual_corruption_share") and _gwylanLovePercent gte 65 and C.npc.Gwylan.dom gte 15 and $beastRitual.poisonAmount gte 2>>
-		<<if !$gwylanSeen.includes("ritual_corruption_share_intimate")>>
-			<<set $gwylanSeen.pushUnique("ritual_corruption_share_intimate")>>
+	<<if Memories.Gwylan.has("ritualBeastCorruptionShare") and _gwylanLovePercent gte 65 and C.npc.Gwylan.dom gte 15 and $beastRitual.poisonAmount gte 2>>
+		<<if !Memories.Gwylan.has("ritualBeastCorruptionShareIntimate")>>
+			<<run Memories.Gwylan.add("ritualBeastCorruptionShareIntimate")>>
 			당신이 그릇에 손을 뻗자, 그윌란이 당신에게서 그릇을 멀리 치운다. "나... 우리 둘 다 이걸 더 견딜 만하게 만들 방법을 알아." <<His>> 얼굴이 조금 더 붉어진다.
 			"독은 성교를 통해 방출되고 퍼지지만, 육욕만이 유일한 전파 경로는 아니야." <<He>>【은는】 다음 말을 신중하게 고르려는 듯 잠시 말을 멈춘다.
 			<br><br>
@@ -5737,13 +5734,13 @@
 			<br><br>
 
 			당신이 모든 것을 나눠 받자 <<His>> 눈이 번쩍 뜨인다. <<His>> 얼굴은 비트처럼 새빨개졌고, <<he>>【은는】 가까움 자체가 델 듯 뜨겁다는 듯 당신에게서 물러선다. "친밀함에는 힘이 있어, 특히 육욕과 함께 사용될 때 말이지.
-			<<if $gwylanSeen.includes("romance")>>
+			<<if Memories.Gwylan.has("romance")>>
 				너는 내가 이런 짓을 견딜 수 있는 유일한 사람이야."
-			<<elseif $gwylanSeen.includes("yearning")>>
+			<<elseif Memories.Gwylan.has("yearning")>>
 				"넌 이미 그 경계를 넘었으니, 안 될 이유도 없지."
 			<<else>>
 				"그래도 오해는 하지 마. 우리 사이가 이 이상으로 발전할 순 없어." <<He>>【은는】 좌우로 몸을 뒤척인다.
-				<<if $gwylanSeen.includes("ritual_sex")>>
+				<<if Memories.Gwylan.has("ritualSex")>>
 					"성교와 친밀함은 달라. 이미 다른 누구와도 하기 불편한 수준 이상이야."
 				<<else>>
 					"우리는 서로 친밀해질 수 없어. 이미 다른 누구와도 하기 불편한 수준 이상이야."
@@ -5753,7 +5750,7 @@
 			<<he>>【이가】 액체를 모두 마시자 그윌란의 얼굴이 약간 붉어지고, <<his>> 얼굴을 당신에게 가까이 가져온다. <<He>>【은는】 당신의 얼굴을 감싸고, 당신은 입을 벌린다.
 			<br><br>
 
-			<<if $gwylanSeen.includes("romance") or _gwylanStatus.includes("lust")>>
+			<<if Memories.Gwylan.has("romance") or _gwylanStatus.includes("lust")>>
 				<<He>>【은는】 액체가 떨어지게 두는 대신, 당신을 바로 끌어당겨 키스한다. <<his>> 혀와 함께 액체가 입안으로 들어오는 것이 느껴진다. <<takeKissVirginity "Gwylan" "romantic">>
 			<<else>>
 				독의 절반이 입안으로 떨어지는 동안 당신의 눈이 저절로 반쯤 감긴다.
@@ -5776,7 +5773,7 @@
 		<</if>>
 		<br><br>
 
-		<<if $gwylanSeen.includes("romance") or _gwylanStatus.includesAny("dom", "lust")>>
+		<<if Memories.Gwylan.has("romance") or _gwylanStatus.includesAny("dom", "lust")>>
 			그윌란이 당신 옆에 앉아, 당신의 머리를 끌어당겨 <<his>> 무릎에 눕힌다. <<He>>【은는】 당신의 머리카락을 쓰다듬는다. "넌 나의 <<pcpetname "Gwylan" "good">>【이】야." <<trauma -1>><<ltrauma>>
 		<<else>>
 			그윌란은 시선을 피하고 다음 몇 분 동안 눈을 마주치지 못한다.
@@ -5801,12 +5798,12 @@
 <</if>>
 <br><br>
 
-<<set $gwylanSeen.pushUnique("ritual_corruption_share")>>
+<<run Memories.Gwylan.add("ritualBeastCorruptionShare")>>
 <<link [[그윌란과 쉬면서 대화한다|Gwylan Ritual Bait Corruption Relax]]>><</link>>
 <br>
 
 :: Gwylan Ritual Bait Corruption Relax
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 
 <<if !$beastRitual.sharedBurden and $beastRitual.lure isnot "dryad" and $phase isnot 1>>
 	그윌란이 빛나는 액체를 마신다.
@@ -5852,19 +5849,19 @@
 <</if>>
 
 :: Gwylan Ritual Bait Exit
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 
 그윌란이 당신을 다시 안으로 들여보낸다. <<He>>【은는】 몇 분 뒤 직접 다시 가게로 들어온다.
 <br><br>
 
 <<if $beastRitual.fallen>>
-	<<set $gwylanSeen.pushUnique("fallen_fault")>>
+	<<run Memories.Gwylan.add("fallenFault")>>
 <</if>>
 <<unset $beastRitual>>
 <<run delete $gwylan.ritualMissed>><<run delete $gwylan.ritualNext>>
 <<set $gwylan.timer.ritual to new DateTime(Time.date).addDays(7).timeStamp>>
-<<set $gwylan.hunting to 0>>
-<<set $gwylan.punishment to false>>
+<<unset $gwylan.hunting>>
+<<set $gwylan.annoyed to false>>
 <<set $daily.gwylan.ritual to true>>
 /* GwylanBeast managed to become NaN during testing, so in case the root cause was not fixed, fix here. */
 <<if !$dateCount.GwylanBeast>>

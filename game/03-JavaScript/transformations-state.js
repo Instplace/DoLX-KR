@@ -329,7 +329,15 @@ class Transformations {
 	}
 
 	static get descriptionSpecialNames() {
-		return { hellhound: "헬하운드", dog: "개", jackalope: "잭얼로프", moonrabbit: "달토끼", kasha: "카샤", catsith: "캣시" };
+		return {
+			hellhound: "헬하운드",
+			dog: "개",
+			jackalope: "잭얼로프",
+			moonrabbit: "달토끼",
+			kasha: "카샤",
+			catsith: "캣시",
+			skogkatt: "스코그캣",
+		};
 	}
 
 	static descriptionAnimalNoun(animal) {

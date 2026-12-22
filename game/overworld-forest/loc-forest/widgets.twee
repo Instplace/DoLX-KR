@@ -1,3 +1,4 @@
+
 :: Widgets Forest [widget]
 <<widget "forestmove">>
 	<<if $possessed>>
@@ -59,7 +60,11 @@
 		<<heelsicon "hobble">><<link [[마을 쪽으로 절뚝이며 간다 (0:30)|Forest]]>><<set $forestmod to 3>><<set $forest -= 5>><<pass 30>><<set $forestmove to "hobble">><<if $foresthunt gte 1>><<set $foresthunt += 2>><</if>><</link>><<gharass>>
 	<<else>>
 		<<travelSpeedInfo>>
-		<<forestTravelIcon "town">><<link `'마을 방향으로 간다 (<span class="travelTime">' + _travelTimeString + '</span>)'` "Forest">><<forestTravel "town">><</link>>
+		<<if $possessed and ["Forest", "Nightingale Street"].includes($nextPassageCheck)>>
+			<span class="nextLink"><<forestTravelIcon "town">><<link [[마을.|Forest]]>><</link>></span>
+		<<else>>
+			<<forestTravelIcon "town">><<link `'마을 방향으로 간다 (<span class="travelTime">' + _travelTimeString + '</span>)'` "Forest">><<forestTravel "town">><</link>>
+		<</if>>
 		<<if $nextPassageCheck is "Forest Blood Less Deep">>
 			<br>
 			<span class="nextLink"><<walkicon>><<link [[호수.|Forest Blood Less Deep]]>><<set $forestmod to 1.5>><<set $forest -= 5>><<set $forestmove to "normally">><</link>></span>
@@ -68,7 +73,7 @@
 <</widget>>
 
 <<widget "eventforestoutskirts">>
-	<<if $foresthunt lte 0 and npcCanHunt("Ivory Wraith") and $wraith.state and ($wraith.hunt or $wraith.timer gte random(0, 40))>>
+	<<if $foresthunt lte 0 and npcCanHunt("Ivory Wraith") and $ivoryWraith.state and ($ivoryWraith.hunt.progress or $ivoryWraith.hunt.chance gte random(0, 40))>>
 		<<wHunt "forest">>
 	<<else>>
 		<<cleareventpool>>
@@ -81,7 +86,7 @@
 				<br><br>
 
 				<<if hasSexStat("promiscuity", 4)>>
-					<<link [[자진해서 복종한다|Forest Slime Pair Submit willingly]]>><<corruption 3>><<pain -8>><<stress -12>><<trauma -24>><<sub 2>><</link>><<promiscuous4>><<ggcorruption>><<llpain>><<llltrauma>><<llstress>><<submissivetext>>
+					<<link [[자진해서 복종한다|Forest Slime Pair Submit willingly]]>><<wolfSubmissive 1900>><<corruption 3>><<pain -8>><<stress -12>><<trauma -24>><<sub 2>><</link>><<submissiveText 1900>><<promiscuityLabel 4>><<ggcorruption>><<llpain>><<llltrauma>><<llstress>>
 					<br>
 				<</if>>
 				<<link [[복종한다|Forest Slime Pair Obey]]>><<corruption 1>><<pain -4>><<stress -6>><<trauma -12>><<sub 2>><</link>><<gcorruption>><<lpain>><<lltrauma>><<lstress>>
@@ -99,10 +104,10 @@
 
 						<<rng>>
 						<<if $rng gte 61>>
-							<<link [[오솔길을 계속 걷는다|Forest Molestation]]>><<set $molestationstart to 1>><</link>><<exhibitionist3>>
+							<<link [[오솔길을 계속 걷는다|Forest Molestation]]>><<set $molestationstart to 1>><</link>><<exhibitionismLabel 3>>
 							<br>
 						<<else>>
-							<<link [[오솔길을 계속 걷는다|Forest Avoid]]>><<set $phase to 2>><</link>><<exhibitionist3>>
+							<<link [[오솔길을 계속 걷는다|Forest Avoid]]>><<set $phase to 2>><</link>><<exhibitionismLabel 3>>
 							<br>
 						<</if>>
 						<<link [[그들을 피한다 (0:20)|Forest Avoid]]>><<set $phase to 0>><<set $eventskip to 1>><<pass 20>><<if $foresthunt gte 1>><<set $foresthunt += 2>><</if>><</link>>
@@ -121,10 +126,10 @@
 						<br><br>
 
 						<<if $rng gte 41>>
-							<<link [[오솔길을 계속 걷는다|Forest Molestation]]>><<set $molestationstart to 1>><</link>><<exhibitionist5>>
+							<<link [[오솔길을 계속 걷는다|Forest Molestation]]>><<set $molestationstart to 1>><</link>><<exhibitionismLabel 5>>
 							<br>
 						<<else>>
-							<<link [[오솔길을 계속 걷는다|Forest Avoid]]>><<set $phase to 3>><</link>><<exhibitionist5>>
+							<<link [[오솔길을 계속 걷는다|Forest Avoid]]>><<set $phase to 3>><</link>><<exhibitionismLabel 5>>
 							<br>
 						<</if>>
 						<<link [[그들을 피한다 (0:20)|Forest Avoid]]>><<set $phase to 0>><<set $eventskip to 1>><<pass 20>><<if $foresthunt gte 1>><<set $foresthunt += 2>><</if>><</link>>
@@ -200,18 +205,18 @@
 			<<addevent "forestcharms" 0.15>>
 		<</if>>
 		<<if $foresthunt lte 0 and npcCanHunt("Gwylan")>>
-			<<set $_gwylanHuntChance to $gwylan?.hunting || 1>>
+			<<set $_gwylanHuntChance to { meetupMissed: 1, ritualMissed: 2, ritualMissedRomanceState: 3 }[$gwylan?.hunting] ?? 1>>
 			<<addinlineevent "forestgwylanhunt" $_gwylanHuntChance>>
 				/* Gwylan uses unique hunt start chance in shallow forest. */
 				<<foresthuntstart "Gwylan">>
 			<</addinlineevent>>
 		<</if>>
-		<<if $foresthunt lte 0 and ($hypnosis_traits.devotion gte 2 or (effectiveTransformationLevel("fox") gte 6) or (effectiveTransformationLevel("wolf") gte 6) or $dryad gte 6) and $gwylan?.ritualMissed and !$weekly.gwylanNoLure>>
+		<<if $foresthunt lte 0 and ($hypnosis_traits.devotion gte 2 or (effectiveTransformationLevel("fox") gte 6) or (effectiveTransformationLevel("wolf") gte 6) or $dryad gte 6) and $gwylan?.ritualMissed and !$weekly.gwylan.noLure>>
 			<<if npcCanHunt("Gwylan") and ["garden", "shop"].includes(gwylanSchedule()) and !Time.isBloodMoon()>>
 				<<set _lureChance to ($hypnosis_traits.devotion / 2) || 0.5>>
 				<<addevent "forestgwylanlure" _lureChance>>
 			<</if>>
-		<<elseif $foresthunt lte 0 and !$weekly.forestLullaby and ["garden", "shop"].includes(gwylanSchedule()) and (!$gwylanSeen?.includes("ritual_beast") or $gwylan?.ritualMissed)>>
+		<<elseif $foresthunt lte 0 and !$weekly.forestLullaby and ["garden", "shop"].includes(gwylanSchedule()) and (!Memories.Gwylan.has("ritualBeast") or $gwylan?.ritualMissed)>>
 			<<addinlineevent "forestlullaby" 0.2>>
 				<<set $weekly.forestLullaby to true>>
 				멀리서 노랫소리가 들린다. 어렴풋하지만,
@@ -222,7 +227,7 @@
 				<</if>>
 				<br><br>
 
-				<<if $gwylanSeen?.includes("ritual_beast")>>
+				<<if Memories.Gwylan.has("ritualBeast")>>
 					잠시 귀를 기울인 후, 그것이 그윌란의 목소리 같다는 것을 깨닫는다.
 				<<else>>
 					그 선율은 마음을 사로잡으며, <span class="teal">어렴풋이 낯이 익다</span>.
@@ -237,23 +242,22 @@
 		<<if !$daily.gwylan.spy and ["garden", "shop"].includes(gwylanSchedule())>>
 			<<addinlineevent "forestgwylanspy" 0.2>>
 				<<set $daily.gwylan.spy to true>>
-				<<run statusCheck("Gwylan")>>
 				당신은 날카로운 시선이 꽂히는 것을 느낀다. 고개를 들어 확인해본다. 어쩌면
-				<<if $syndromeeden gte 1 and $syndromewolves gte 1>>
+				<<if $syndromeeden gte 1 and $wolfPack.standing.stockholm>>
 					에덴이나 검은 늑대,
 				<<elseif $syndromeeden gte 1>>
 					에덴,
-				<<elseif $syndromewolves gte 1>>
+				<<elseif $wolfPack.standing.stockholm>>
 					검은 늑대,
 				<<else>>
 					어떤 동물일 수도 있다고 생각했지만,
 				<</if>>
-				<<if !$gwylanSeen or $hallucinations gte 2 and random(1, 4) is 1 or isGwylanAbsent()>>
+				<<if !$gwylan or $hallucinations gte 2 and random(1, 4) is 1 or isGwylanAbsent()>>
 					그 대신 잎사귀 너머로 세 개의 녹색 눈동자가 당신을 노려보고 있다. 눈이 마주친 순간, 시선 너머의 생물은 재빨리 달아나 버린다. <<stress 12>><<ggstress>>
 				<<else>>
 					<<npc Gwylan>><<person1>>
 					그 대신 그윌란을 보게 된다.
-					<<set _gwylanBeingWeirdChance to 1 + $gwylanSeen.count("ritual_sex") + $gwylanSeen.count("yearning") + $gwylanSeen.count("partners") + $gwylanSeen.count("romance")>>
+					<<set _gwylanBeingWeirdChance to 1 + $npcMemories.Gwylan.count("ritualSex") + $npcMemories.Gwylan.count("yearning") + $npcMemories.Gwylan.count("loveInterest") + $npcMemories.Gwylan.count("romance")>>
 					<<if _gwylanBeingWeirdChance gte random(1, 7) or $forestHunter is "Gwylan">>
 						<<Hes>> 거의 무표정한 얼굴로 당신을 지켜보고 있다. <<He>>【은는】 호기심에 고개를 갸웃거리더니, 뒷걸음질 치며 마치 숲의 일부인 것처럼 나무 사이로 사라진다. <<stress 3>><<gstress>>
 					<<else>>
@@ -277,7 +281,7 @@
 	<<undergroundBrothelHuntRoll>>
 	<<if _brothelHuntCaught>>
 		<<include "Underground Brothel Hunt Forest">>
-	<<elseif $foresthunt lte 0 and npcCanHunt("Ivory Wraith") and $wraith.state and ($wraith.hunt or $wraith.timer gte random(0, 40))>>
+	<<elseif $foresthunt lte 0 and npcCanHunt("Ivory Wraith") and $ivoryWraith.state and ($ivoryWraith.hunt.progress or $ivoryWraith.hunt.chance gte random(0, 40))>>
 		<<wHunt "forest">>
 	<<elseif $foresthunt lte 0 and random(1, 12) is 1 and npcCanHunt("forest trio")>>
 		/* 1 in 12 gives a 5% trigger rate when searching at max allure (given the 60% chance of calling eventforest).
@@ -317,7 +321,7 @@
 		<<if Weather.isSnow>>
 			<<addevent "forestsnow" 0.33>>
 		<</if>>
-		<<if $foresthunt lte 0 and ($hypnosis_traits.devotion gte 2 or (effectiveTransformationLevel("fox") gte 6) or (effectiveTransformationLevel("wolf") gte 6) or $dryad gte 6) and $gwylan?.ritualMissed and !$weekly.gwylanNoLure>>
+		<<if $foresthunt lte 0 and ($hypnosis_traits.devotion gte 2 or (effectiveTransformationLevel("fox") gte 6) or (effectiveTransformationLevel("wolf") gte 6) or $dryad gte 6) and $gwylan?.ritualMissed and !$weekly.gwylan.noLure>>
 			<<if npcCanHunt("Gwylan") and ["garden", "shop"].includes(gwylanSchedule()) and !Time.isBloodMoon()>>
 				<<set _lureChance to ($hypnosis_traits.devotion / 3) || 0.3>>
 				<<addevent "forestgwylanlure" _lureChance>>
@@ -328,7 +332,7 @@
 <</widget>>
 
 <<widget "eventforestdeep">>
-	<<if $foresthunt lte 0 and npcCanHunt("Ivory Wraith") and $wraith.state and ($wraith.hunt or $wraith.timer gte random(0, 20))>>
+	<<if $foresthunt lte 0 and npcCanHunt("Ivory Wraith") and $ivoryWraith.state and ($ivoryWraith.hunt.progress or $ivoryWraith.hunt.chance gte random(0, 20))>>
 		<<wHunt "forest">>
 	<<elseif $foresthunt lte 0 and random(1, 6) is 1 and npcCanHunt("forest trio")>>
 		/* 1 in 6 gives a 10% trigger rate when searching at max allure (given a 60% chance of calling eventforestdeep).
@@ -377,7 +381,7 @@
 					<span class="lewd">당신은 머릿속의 <<slimeWord>>【이가】 특정 방향으로 계속 나아가라고 명령하는 것을 느낀다.</span> 그것은 복종하면 보상을 주겠다고 약속하고, 따르지 않으면 대가를 치를 것이라며 협박한다.
 					<br><br>
 
-					<<link [[복종한다|Forest Pitcher Slime Obey]]>><<corruption 1>><<pain -4>><<stress -6>><<trauma -12>><<sub 1>><<set $slimeObey to true>><</link>><<gcorruption>><<lpain>><<lltrauma>><<lstress>>
+					<<link [[복종한다|Forest Pitcher Slime Obey]]>><<corruption 1>><<pain -4>><<stress -6>><<trauma -12>><<sub 1>><<set $earSlime.obey to true>><</link>><<gcorruption>><<lpain>><<lltrauma>><<lstress>>
 					<br>
 					<<link [[저항한다|Forest Pitcher Slime Defy]]>><<corruption -1>><<pain 8>><<stress 6>><<trauma 6>><<def 1>><</link>><<lcorruption>><<ggpain>><<ggtrauma>><<ggstress>>
 					<br>
@@ -402,7 +406,7 @@
 				<<link [[발버둥친다|Forest Tentacles]]>><<set $molestationstart to 1>><</link>>
 				<br>
 				<<if hasSexStat("deviancy", 5)>>
-					<<link [[그들이 당신을 감싸게 둔다|Forest Tentacles]]>><<set $molestationstart to 2>><</link>><<deviant5>>
+					<<link [[그들이 당신을 감싸게 둔다|Forest Tentacles]]>><<set $molestationstart to 2>><</link>><<deviancyLabel 5>>
 				<</if>>
 			<</addinlineevent>>
 		<</if>>
@@ -633,7 +637,7 @@
 		<br><br>
 
 		<<if hasSexStat("deviancy", 4)>>
-			<<link [[자진해서 복종한다|Forest Slime Wolf Submit willingly]]>><<corruption 3>><<pain -8>><<stress -12>><<trauma -24>><<sub 2>><</link>><<deviant4>><<ggcorruption>><<llpain>><<llltrauma>><<llstress>><<submissivetext>>
+			<<link [[자진해서 복종한다|Forest Slime Wolf Submit willingly]]>><<wolfSubmissive 1900>><<corruption 3>><<pain -8>><<stress -12>><<trauma -24>><<sub 2>><</link>><<submissiveText 1900>><<deviancyLabel 4>><<ggcorruption>><<llpain>><<llltrauma>><<llstress>>
 			<br>
 		<</if>>
 		<<link [[순종한다|Forest Slime Wolf Obey]]>><<corruption 1>><<pain -4>><<stress -6>><<trauma -12>><<sub 1>><</link>><<gcorruption>><<lpain>><<lltrauma>><<lstress>>
@@ -643,7 +647,7 @@
 
 	<<else>>
 		<<if hasSexStat("deviancy", 2) and beastSexEnabledForType("wolf", $monster is 1)>>
-			<<link [[교미 자세를 취한다|Forest Wolf Mate]]>><</link>><<deviant2>>
+			<<link [[교미 자세를 취한다|Forest Wolf Mate]]>><</link>><<deviancyLabel 2>>
 			<br>
 		<</if>>
 		<<if (effectiveTransformationLevel("wolf") gte 6)>>
@@ -662,7 +666,7 @@
 
 	<<beastNEWinit 2 wolf>>
 	<<if hasSexStat("deviancy", 3) and beastSexEnabledForType("wolf", $monster is 1)>>
-		<<link [[교미 자세를 취한다|Forest Wolf Mate2]]>><</link>><<deviant3>>
+		<<link [[교미 자세를 취한다|Forest Wolf Mate2]]>><</link>><<deviancyLabel 3>>
 		<br>
 	<</if>>
 	<<if (effectiveTransformationLevel("wolf") gte 6)>>
@@ -682,12 +686,12 @@
 
 		<<if $exposed gte 2>>
 			<<if hasSexStat("exhibitionism", 5)>>
-				<<link [[<<him>>에게 모습을 보여준다|Forest Cutter Exhibitionism]]>><<set $phase to 2>><</link>><<exhibitionist5>>
+				<<link [[<<him>>에게 모습을 보여준다|Forest Cutter Exhibitionism]]>><<set $phase to 2>><</link>><<exhibitionismLabel 5>>
 				<br>
 			<</if>>
 		<<else>>
 			<<if hasSexStat("exhibitionism", 3)>>
-				<<link [[<<him>>에게 모습을 보여준다|Forest Cutter Exhibitionism]]>><<set $phase to 1>><</link>><<exhibitionist3>>
+				<<link [[<<him>>에게 모습을 보여준다|Forest Cutter Exhibitionism]]>><<set $phase to 1>><</link>><<exhibitionismLabel 3>>
 				<br>
 			<</if>>
 		<</if>>
@@ -770,7 +774,7 @@
 		<br>
 	<</if>>
 	<<if hasSexStat("deviancy", 4) and (isBestialityOnForAnyCreature() or $monster is 1) and not ($NPCList[0] and $NPCList[0].lewdBlocked)>>
-		<<link [[발자국을 따라간다|Forest Bear Follow]]>><</link>><<deviant4>>
+		<<link [[발자국을 따라간다|Forest Bear Follow]]>><</link>><<deviancyLabel 4>>
 		<<if effectiveTransformationLevel("bear") gte 4>>
 			| <span class="green">곰</span>
 		<<else>>
@@ -852,7 +856,7 @@
 	<br><br>
 
 	<<if hasSexStat("deviancy", 4) and $exposed lt 2>>
-		<<link [[옷을 벗는다|Forest Wasps Strip]]>><</link>><<deviant4>>
+		<<link [[옷을 벗는다|Forest Wasps Strip]]>><</link>><<deviancyLabel 4>>
 		<br>
 	<</if>>
 	<<link [[얼어붙는다|Forest Wasps]]>><<set $struggle_start to 1>><</link>>
@@ -877,14 +881,14 @@
 	<br><br>
 
 	<<if $backgroundTraits.includes("plantlover") and $nectar_timer lte 14>>
-		<span class="pink"><<he>>【이가】 <<personsimple>>【이】라는 것을 알고 있다. 여기서도 <<his>> 입술에 밴 넥타르 향기를 맡을 수 있다.</span> 심장이 미친 듯이 뛰고, 도무지 생각을 할 수가 없다. <<his>> 넥타르가 필요하다. 그 달콤하고 취할 듯한 넥타르가, 더 많이 필요하다.
+		<span class="pink"><<he>>【이가】 <<personSimple>>【이】라는 것을 알고 있다. 여기서도 <<his>> 입술에 밴 넥타르 향기를 맡을 수 있다.</span> 심장이 미친 듯이 뛰고, 도무지 생각을 할 수가 없다. <<his>> 넥타르가 필요하다. 그 달콤하고 취할 듯한 넥타르가, 더 많이 필요하다.
 		<br><br>
 
-		<<link [[<<him>>에게 키스한다|Forest Plant Kiss]]>><</link>><<promiscuous1>><<kissvirginitywarning>>
+		<<link [[<<him>>에게 키스한다|Forest Plant Kiss]]>><</link>><<promiscuityLabel 1>><<kissvirginitywarning>>
 		<br>
 		<<link [[거절한다|Forest Plant Kiss Refuse]]>><<stress 12>><</link>><<ggstress>>
 	<<else>>
-		<<link [[<<him>>에게 키스한다|Forest Plant Kiss]]>><</link>><<promiscuous1>><<kissvirginitywarning>>
+		<<link [[<<him>>에게 키스한다|Forest Plant Kiss]]>><</link>><<promiscuityLabel 1>><<kissvirginitywarning>>
 		<br>
 		<<link [[거절한다|Forest Plant Kiss Refuse]]>><</link>>
 	<</if>>
@@ -899,7 +903,7 @@
 		<<link [[그 위를 넘어간다|Forest Plant Snare]]>><<set $phase to 0>><</link>>
 		<br>
 		<<if hasSexStat("deviancy", 3) or $backgroundTraits.includes("plantlover")>>
-			<<link [[일부러 그 안에 발을 들인다|Forest Plant Snare]]>><<set $phase to 1>><<control 35>><</link>><<gcontrol>><<deviant3>>
+			<<link [[일부러 그 안에 발을 들인다|Forest Plant Snare]]>><<set $phase to 1>><<control 35>><</link>><<gcontrol>><<deviancyLabel 3>>
 		<<else>>
 			<<insufficientStat "deviancy" "함정에 일부러 발을 들이기에는">>
 		<</if>>
@@ -919,7 +923,7 @@
 	단단한 무언가를 밟았다. 무릎을 꿇고 숲의 잔해 속에서 그것을 꺼낸다. 고대의 단검이다, 닳을 대로 닳아 쓸 수는 없다. 수집가가 돈을 주고 살지도 모른다.
 	<br><br>
 
-	<<set $antiquemoney += 40>><<museumAntiqueStatus "antiqueforestdagger" "found">>
+	<<set $antiqueMoney += 40>><<museumAntiqueStatus "antiqueforestdagger" "found">>
 	<<link [[다음|Forest]]>><<handheldon>><<set $eventskip to 1>><</link>>
 	<br>
 <</widget>>
@@ -933,7 +937,7 @@
 	반투명한 녹색 보석이다. 수집가가 돈을 주고 살지도 모른다.
 	<br><br>
 
-	<<set $antiquemoney += 100>><<museumAntiqueStatus "antiqueforestgem" "found">>
+	<<set $antiqueMoney += 100>><<museumAntiqueStatus "antiqueforestgem" "found">>
 	<<link [[다음|Forest]]>><<handheldon>><<set $eventskip to 1>><</link>>
 	<br>
 <</widget>>
@@ -943,7 +947,7 @@
 	당신은 발밑의 떨어진 나무껍질 사이에서 녹슨 금속 조각을 발견한다. 화살촉이다. 수집가가 돈을 주고 살지도 모른다.
 	<br><br>
 
-	<<set $antiquemoney += 20>><<museumAntiqueStatus "antiqueforestarrow" "found">>
+	<<set $antiqueMoney += 20>><<museumAntiqueStatus "antiqueforestarrow" "found">>
 	<<link [[다음|Forest]]>><<handheldon>><<set $eventskip to 1>><</link>>
 	<br>
 <</widget>>
@@ -1001,11 +1005,10 @@
 				<<set $foresthunt += 2>>
 			<</if>>
 			<<if $forestHunter is "Gwylan">>
-				<<run statusCheck("Gwylan")>>
-				<<if $gwylan and isGwylanAbsent() isnot "nobody" and $gwylan?.hunting gte 2 and ($islander_language gte 100 or hasSharpSenses())>>
-					<<set $gwylan.lureSong to 1>>
+				<<if $gwylan and isGwylanAbsent() isnot "nobody" and ["ritualMissed", "ritualMissedRomanceState"].includes($gwylan?.hunting) and ($islander_language gte 100 or hasSharpSenses())>>
+					<<set $gwylan.lureSongVerse to 1>>
 				<<elseif $gwylan>>
-					<<set $gwylan.lureSong to 0>>
+					<<run delete $gwylan.lureSongVerse>>
 				<</if>>
 				<<if $forest lte 25>>
 					/* If hunt starts in forest outskirts, Gwylan starts much closer to the player */
@@ -1026,14 +1029,14 @@
 
 <<widget "foresthunt">>
 	<<set $foresthunt to 0>>
-	<<if $wraith.hunt>>
-		<<set $wraith.hunt to 0>>
+	<<if $ivoryWraith.hunt.progress>>
+		<<set $ivoryWraith.hunt.progress to 0>>
 		<<if $location is "forest">>
-			<<set $wraith.exit to "forest">>
+			<<set $ivoryWraith.hunt.exitTo to "forest">>
 		<<elseif $location is "lake_ruin">>
-			<<set $wraith.exit to "lake_ruin">>
+			<<set $ivoryWraith.hunt.exitTo to "lake_ruin">>
 		<<else>>
-			<<set $wraith.exit to "lake">>
+			<<set $ivoryWraith.hunt.exitTo to "lake">>
 		<</if>>
 		<<wraithCaught>>
 	<<elseif $forestHunter is "Black Wolf">>
@@ -1050,10 +1053,10 @@
 
 			<<link [[다음|Pregnancy Birth Black Wolf Hospital 1]]>><</link>>
 			<br>
-		<<elseif $syndromewolves is 1>>
+		<<elseif $wolfPack.standing.stockholm>>
 			<<if $caveHumanPregnancyDiscovered is 1>>
 				검은 늑대가 당신을 향해 달려온다!
-				<<if $wolfpackharmony gte 12>>
+				<<if $wolfPack.mood.harmony gte 12>>
 					<<bHe>>【은는】 너무 흥분한 나머지 당신 위로 올라타 당신의 얼굴을 핥고는, 몸을 돌려 몇 걸음 걸어간다.<<stress -1>><<lstress>>
 					<br><br>
 					<<bHe>>【은는】 <<bhis>> 어깨 너머로 늑대 동굴 방향을 되돌아본다.
@@ -1072,7 +1075,7 @@
 				<</if>>
 				<br><br>
 				<<link [[계속한다|Forest]]>><<endevent>><<set $eventskip to 1>><</link>>
-			<<elseif $wolfpacktrust gte 24>>
+			<<elseif $wolfPack.standing.trust gte 24>>
 				검은 늑대가 당신을 향해 달려온다! <<bHe>>【은는】 너무 흥분한 나머지 당신 위로 올라타 당신의 얼굴을 핥고는, 몸을 돌려 몇 걸음 걸어간다.<<stress -1>><<lstress>>
 				<br><br>
 				<<bHe>>【은는】 <<bhis>> 어깨 너머로 늑대 동굴 방향을 되돌아본다.
@@ -1119,21 +1122,20 @@
 		<</if>>
 	<<elseif $forestHunter is "Gwylan">>
 		<<set $daily.gwylan.noHunt to true>>
-		<<run statusCheck("Gwylan")>>
 		<<if !_gwylanStatus?.includes("met")>>
 			<<npc Gwylan>><<person1>>
-			<<set $gwylan_hunt_intro to true>><<set $daily.gwylan.firstMet to true>>
+			<<run Memories.Gwylan.add("caughtDuringSafeHunt")>><<set $daily.gwylan.firstMet to true>>
 			등 뒤의 수풀에서 바스락거리는 소리가 들린다. 날카로운 초록색 눈 한 쌍이 어둠 속에서 당신을 지켜본다.
 			<br><br>
 
 			당신은 본능적으로 물러서다가 넘어지고 만다. <<bottom>>【으로로】 착지한다. <<pain 2>><<gpain>>
 			<br><br>
 
-			약초가 가득 담긴 바구니를 든 칙칙한 머리카락의 <<personsimple>>【이가】 어둠 속에서 걸어 나온다. <<his>> 얼굴에는 걱정스러운 표정이 역력하다. "괜찮니? 숲속을 한참 뛰어다니는 걸 봤어. 길을 잃었니?" <<His>> 목소리는 부드럽고 조심스럽다.
+			약초가 가득 담긴 바구니를 든 칙칙한 머리카락의 <<personSimple>>【이가】 어둠 속에서 걸어 나온다. <<his>> 얼굴에는 걱정스러운 표정이 역력하다. "괜찮니? 숲속을 한참 뛰어다니는 걸 봤어. 길을 잃었니?" <<His>> 목소리는 부드럽고 조심스럽다.
 			<<He>>【은는】 초록색 <<if $pronoun is "m">>로브<<else>>드레스<</if>>【와과】 <<witch>>【을를】 연상케 하는 뾰족한 모자를 쓰고 있다.
 			<br><br>
 
-			<<He>>【은는】 당신과 또래로 보이고 칙칙한 머리카락에 주근깨가 있다. "내가 보기보단 나이가 많아." 마치 마음을 읽은 것처럼 <<he>>【이가】 말한다. <<He>>【은는】 웅크리고 앉아 당신에게 손을 내민다. "<span class="green">나는 그윌란이야.</span> 만나서 반가워." <<He>>【이가】 당신이 일어나는 것을 도와주면서, <<his>> 양손으로 당신의 손을 잡고 악수한다.<<takeHandholdingVirginity "Gwylan">>
+			<<He>>【은는】 당신과 또래로 보이고 칙칙한 머리카락에 주근깨가 있다. "내가 보기보단 나이가 많아." 마치 마음을 읽은 것처럼 <<he>>【이가】 말한다. <<He>>【은는】 웅크리고 앉아 당신에게 손을 내민다. "<span class="green">나는 그윌란이야.</span> 만나서 반가워." <<He>>【이가】 당신이 일어나는 것을 도와주면서, <<his>> 양손으로 당신의 손을 잡고 악수한다.<<holdHands "Gwylan">>
 			<br><br>
 
 			<<if ($worn.upper.exposed gte 2 or $upperwetstage gte 3) and ($worn.under_upper.exposed gte 1 or $underupperwetstage gte 3)>>
@@ -1172,7 +1174,7 @@
 			<<link [[다음|Forest]]>><<endevent>><<set $eventskip to 1>><<set $gwylan.timer.lastSeen to Time.date.timeStamp>><</link>>
 			<br>
 		<<elseif isGwylanAbsent() is "nobody">>
-			<<set $weekly.gwylanNoHunt to true>>
+			<<set $weekly.gwylan.noHunt to true>>
 			<span class="red">아무도 당신을 발견하지 못했다.</span>
 			<br><br>
 
@@ -1204,9 +1206,9 @@
 			<br>
 		<<else>>
 			<<npc Gwylan>><<person1>>
-			<<if $gwylan?.lureSong>>
+			<<if $gwylan?.lureSongVerse>>
 				<<if $islander_language gte 100>>
-					<<for $_s to $gwylan.lureSong; $_s lt 6; $_s++>>
+					<<for $_s to $gwylan.lureSongVerse; $_s lt 6; $_s++>>
 						<<gwylanSong>>
 						<br><br>
 					<</for>>
@@ -1214,7 +1216,7 @@
 				<<gwylanSong "end">>
 				<br><br>
 			<</if>>
-			<<run delete $gwylan.lureSong>>
+			<<run delete $gwylan.lureSongVerse>>
 			<<if hasSharpSenses("instincts")>>
 				당신은 근처에 뭔가 있다는 것을 알아차린다. 소리 없는 움직임. 당신의 <span class="green"><<= hasSharpSenses("instincts")>></span>【이가】 비명을 지른다. 숲 자체가 무언가를 위해 길을 열어주고 있으며, 그 무언가는 지금 당신을 향해 똑바로 다가오고 있다.
 			<<else>>
@@ -1230,11 +1232,11 @@
 		<</if>>
 	<<else>>
 		<<rngWraith 2 "night">>
-		<<if _wraithEvent and (["haunt", "despair"].includes($wraith.state) or $wraith.offspring is "dead") and $syndromeeden is 1>>
-			<<set $wraith.mimic to "Eden">><<npc Eden>><<person1>>무언가 당신 앞을 휙 지나가더니 앞의 나무를 명중시킨다. 당신은 양팔로 얼굴을 가린 채 뒤로 휘청거린다. 무언가 당신의 등을 누르고, <<personssimple>> 목소리가 들린다. "잡았다. 반항하지 마."
+		<<if _wraithEvent and (["haunt", "despair"].includes($ivoryWraith.state) or $ivoryWraith.offspring.status is "dead") and $syndromeeden is 1>>
+			<<set $ivoryWraith.mimic.npc to "Eden">><<npc Eden>><<person1>>무언가 당신 앞을 휙 지나가더니 앞의 나무를 명중시킨다. 당신은 양팔로 얼굴을 가린 채 뒤로 휘청거린다. 무언가 당신의 등을 누르고, <<personsSimple>> 목소리가 들린다. "잡았다. 반항하지 마."
 			<br><br>
 
-			<<link [[다음|Wraith Mimic Fight]]>><<set $wraith.exit to "forest">><<set $molestationstart to 1>><</link>>
+			<<link [[다음|Wraith Mimic Fight]]>><<set $ivoryWraith.hunt.exitTo to "forest">><<set $molestationstart to 1>><</link>>
 			<br>
 		<<elseif $edenCagedEscape>>
 			<<npc Eden>><<person1>>
@@ -1252,7 +1254,7 @@
 			<br>
 		<<elseif edenFreedomStatus() gte 2>>
 			<<npc Eden>><<person1>>
-			숲속을 들여다보던 당신의 목덜미를 누군가의 손이 낚아챈다. "씨발 대체 어디 있었던 거야?" <<personsimple>>【이가】 으르렁거린다. 에덴이다. "진짜 걱정해 죽는 줄 알았잖아!"
+			숲속을 들여다보던 당신의 목덜미를 누군가의 손이 낚아챈다. "씨발 대체 어디 있었던 거야?" <<personSimple>>【이가】 으르렁거린다. 에덴이다. "진짜 걱정해 죽는 줄 알았잖아!"
 			<br><br>
 
 			당신이 채 입을 떼기도 전에, 에덴은 당신을 끌고 가기 시작한다. "네 핑계 같은 건 듣고 싶지도 않아." <<He>>【은는】 경멸 어린 시선으로 마을 쪽을 흘겨본다. "말 안 해도 네가 무슨 짓 하고 다녔는지 뻔해. 집에 돌아가면 곱게 안 넘어갈 거다."
@@ -1266,7 +1268,7 @@
 			<br>
 		<<elseif edenFreedomStatus() is 1>>
 			<<npc Eden>><<person1>>
-			등 뒤에서 팔이 당신의 목을 감싸고, 한 손이 당신의 뒤통수를 누른다. 당신은 <<personssimple>> 목소리를 듣는다. "너 찾으려고 온 사방을 다 뒤졌어." 에덴이다. "따라와, 집으로 가자."
+			등 뒤에서 팔이 당신의 목을 감싸고, 한 손이 당신의 뒤통수를 누른다. 당신은 <<personsSimple>> 목소리를 듣는다. "너 찾으려고 온 사방을 다 뒤졌어." 에덴이다. "따라와, 집으로 가자."
 			<br><br>
 
 			<<if $edenfreedom is 1 or ($edenfreedom gte 2 and $settings.asphyxiaLevel gte 3)>>
@@ -1339,7 +1341,7 @@
 			<br>
 		<<else>>
 			<<npc Eden>><<person1>>
-			총알 하나가 앞의 나무를 명중시킨다. 당신은 양팔로 얼굴을 가린 채 뒤로 휘청거린다. 차갑고 단단한 물체가 당신의 등을 누르고, <<personssimple>> 목소리가 들린다. "잡았다. 반항하지 마."
+			총알 하나가 앞의 나무를 명중시킨다. 당신은 양팔로 얼굴을 가린 채 뒤로 휘청거린다. 차갑고 단단한 물체가 당신의 등을 누르고, <<personsSimple>> 목소리가 들린다. "잡았다. 반항하지 마."
 			<br><br>
 
 			<<link [[다음|Forest Hunter Molestation]]>><<set $molestationstart to 1>><</link>>
@@ -1348,24 +1350,24 @@
 <</widget>>
 
 <<widget "eventwolfcave">>
-	<<if $wolfpacktrust gte 12>>
+	<<if $wolfPack.standing.trust gte 12>>
 		<<npc "Black Wolf">>/*<<beastNNPCinit>>*/
 		검은 늑대가 당신에게 걸어오더니 <<bhis>> <<if C.npc["Black Wolf"].gender is "m">>발기한 <<= window.KR.getPenisDescKr($NPCList[0].penisdesc)>>【이가】<<else>>젖은 보지가<</if>> 당신의 몇 인치 앞까지 다가오도록 <<if $monster is 1>>무릎을 꿇는다<<else>>몸을 돌린다<</if>>. <<bHe>>【은는】 기다린다. 다른 <<wolf_cave_plural>>【이가】 지켜보고 있다. <<if $monster is 1>>"받아들여라, 그리고 <<ppackbrother>>【이가】 돼라.<<print ((playerHeatMinArousal() and (V.player.vaginaExist or playerCanCarryAnally()) and V.NPCList[0].penis !== "none") ? ' 너는 준비됐다.' : '')>><<print ((playerRutMinArousal() and $NPCList[0].vagina isnot "none") ? " 너는 준비됐다." : '')>>"<</if>>
 		<br><br>
 
-		<<link [[손으로 쥔다|Wolf Cave Accept]]>><<set $sexstart to 1>><</link>><<deviant1>>
+		<<link [[손으로 쥔다|Wolf Cave Accept]]>><<set $sexstart to 1>><</link>><<deviancyLabel 1>>
 		<br>
 		<<if hasSexStat("deviancy", 4)>>
-			<<link [[입에 담는다|Wolf Cave Accept]]>><<set $phase to 1>><<set $sexstart to 1>><</link>><<deviant4>>
+			<<link [[입에 담는다|Wolf Cave Accept]]>><<set $phase to 1>><<set $sexstart to 1>><</link>><<deviancyLabel 4>>
 			<br>
 		<</if>>
 		<<if (effectiveTransformationLevel("wolf") gte 6) and hasSexStat("deviancy", 5)>>
 			<<if playerAwareTheyAreInHeat() and $NPCList[0].penis isnot "none" and (($player.vaginaExist and !playerChastity("vagina")) or (playerCanCarryAnally() and !playerChastity("anus")))>>
-				<<link [[엉덩이를 내민다|Wolf Cave Accept]]>><<set $phase to 2>><<set $sexstart to 1>><</link>><<deviant5>><<wolfgirl>><<heat>>
+				<<link [[엉덩이를 내민다|Wolf Cave Accept]]>><<set $phase to 2>><<set $sexstart to 1>><</link>><<deviancyLabel 5>><<wolfgirl>><<heat>>
 				<br>
 			<</if>>
 			<<if playerRutMinArousal() and $NPCList[0].vagina isnot "none" and !playerChastity("penis")>>
-				<<link [[장난스럽게 깨문다|Wolf Cave Accept]]>><<set $phase to 3>><<set $sexstart to 1>><</link>><<deviant5>><<wolfgirl>><<rut>>
+				<<link [[장난스럽게 깨문다|Wolf Cave Accept]]>><<set $phase to 3>><<set $sexstart to 1>><</link>><<deviancyLabel 5>><<wolfgirl>><<rut>>
 				<br>
 			<</if>>
 		<</if>>
@@ -1540,7 +1542,7 @@
 					<<foodstufficon "wolfshroom">><<link [[과학 과제용으로 가져간다 (0:02)|Forest Science Shroom]]>><<pass 2>><<set $phase to 1>><</link>>
 					<br>
 				<</if>>
-				<<if currentSkillValue('tending') lt 300 and $gwylan?.request.special is "tutorial" and $gwylanTutorialShrooms lt 3>>
+				<<if currentSkillValue('tending') lt 300 and $gwylan?.request.special is "tutorial" and $gwylan.tutorialShrooms lt 3>>
 					<<foodstufficon "wolfshroom">><<link [[그윌란을 위해 딴다 (0:20)|Forest Mushrooms Gwylan Pick]]>><<pass 20>><</link>>
 				<</if>>
 				<<if currentSkillValue('tending') gte 300>>
@@ -1956,7 +1958,7 @@
 			<<link [[둥지를 뒤져본다|Forest Nest Snake]]>><</link>>
 			<br>
 		<<elseif _snakeKnown and hasSexStat("deviancy", 4) and $settings.voreEnabled and animalSexEnabledForType("snake")>>
-			<<link [[스스로를 먹잇감으로 바친다|Forest Nest Snake Vore 1]]>><</link>><<deviant4>>
+			<<link [[스스로를 먹잇감으로 바친다|Forest Nest Snake Vore 1]]>><</link>><<deviancyLabel 4>>
 			<br>
 		<</if>>
 		<<if $forest_nest.fox is 3>>
@@ -2020,7 +2022,7 @@
 <</widget>>
 
 <<widget "forestgwylanlure">>
-	<<set $weekly.gwylanNoLure to true>>
+	<<set $weekly.gwylan.noLure to true>>
 	<<if $forest lte 15>>가까운 곳에서<<else>>저 멀리서<</if>> 노랫소리가 들린다.
 	<br><br>
 
@@ -2029,7 +2031,7 @@
 
 	<<set $gwylan.lureDistance to Math.clamp($forest, 15, 100)>>
 	<<set $gwylan.lureWill to 0>>
-	<<set $gwylan.lureSong to 1>>
+	<<set $gwylan.lureSongVerse to 1>>
 	<<hypnosisText "노랫소리가 머릿속을 파고들며,">> 따스한 기분을 느끼게 한다.
 	<<if hasSharpSenses("instincts")>>
 		<span class='red'>당신의 <<= hasSharpSenses("instincts")>>【이가】 굴복하여 즉시 기능을 멈춘다.</span>
@@ -2372,7 +2374,6 @@
 		Gwylan is available based on how deep in the forest the player is, with conditions changing how deep they can rescue from
 		If Gwylan is Nobody, they're available as Nobody regardless of where in the forest the player is */
 	<<set $canRescue to []>>
-	<<run statusCheck("Gwylan")>>
 	<<if isGwylanAbsent() is "nobody">>
 		<<set $canRescue.push("Nobody")>>
 	<<elseif $forest lte gwylanForestRescueRange() and (!C.npc.Gwylan.init or C.npc.Gwylan.state is "active") and !_gwylanStatus?.includes("wounded") and !$npc.includes("Gwylan") and ["shop","garden","sleep"].includes(gwylanSchedule())>>
@@ -2395,7 +2396,7 @@
 			<<if $canRescue.length gt 1>>
 				<<set $_noText to true>>
 			<<elseif $canRescue.includes("Gwylan") and ["Eden","Black Wolf","bear"].includes(_args[0]) and !(isGwylanAbsent() is "nobody")>>
-				<<if $gwylanSeen?.includes("ritual_sex")>>
+				<<if Memories.Gwylan.has("ritualSex")>>
 					<span class="forest-green">근처 나무들이 바스락거리는 소리가 들린다.</span>
 				<<else>>
 					<<gwylanRescueStats false _args[0]>><<set $rescue to 0>>
@@ -2416,7 +2417,7 @@
 				<<set $_noText to true>>
 			<</if>>
 		<<else>>
-			<<if $gwylan_rescue is 1>>
+			<<if Memories.Gwylan.has("forestRescue")>>
 				<span class="red">그윌란은 당신을 도우러 나타나지 않는다<<if _args[0] isnot "Eden" and $syndromeeden is 1>>. 에덴도 근처에 없는 모양이다<</if>>.</span>
 			<<else>>
 				<span class="red">비명을 듣고 누군가 찾아오기엔 마을에서 너무 멀다<<if _args[0] isnot "Eden" and $syndromeeden is 1>>. 게다가 에덴도 근처에 없는 것 같다<</if>>.</span>
@@ -2449,7 +2450,7 @@
 	<<set $_forest to _args.includes("river") ? "물" : "숲">>
 	<<set $_backsOffAnd to _args.includes("snow") ? "눈을 한 움큼씩 걷어차며" : "겁에 질려 물러서더니">>
 	<<if $canRescue.includesAll("Eden","Gwylan")>> <!-- co-op rescue -->
-		<<gwylanRescueStats true $_type "Eden">><<run statusCheck("Gwylan")>>
+		<<gwylanRescueStats true $_type "Eden">>
 
 		<<if $_type is "plant">>
 			가까운 곳에서 총소리가 들리고, <<person1>><<person>>【이가】 서 있는 땅에 총알이 박힌다. 동시에 ?gwylanItem【이가】 <<persons>> 얼굴에 날아와 부딪힌다. <<He>>【은는】 비명을 지르며 <<his>> 덩굴을 거두어들이고 땅속으로 파고든다.
@@ -2471,7 +2472,7 @@
 			<<bHe>>【은는】 다시 으르렁거리며 <<bhis>> 코를 문지르다가 두려움에 굳어버린다. <<bHis>> 시선은 당신 뒤에 있는 무언가에 고정되어 있다. 당신은 어깨 너머로 돌아본다.
 			<br><br>
 
-			<<if $edenCagedEscape or edenFreedomStatus() gte 2 or !$gwylanRescue.eden>>
+			<<if $edenCagedEscape or edenFreedomStatus() gte 2 or !$gwylan.rescue.eden>>
 				<span @class="_gwylanFirstRescue is 'bear'?'red':''">당신을 향해 커다랗고 비인간적인 괴물이 다가온다. 그 덩치는 당신의 두 배이며 긴 목 두 개가 뾰족하고 얼굴 없는 머리를 받치고 있다.</span>
 				<<if _gwylanFirstRescue is "bear">>
 					<span class="red">주변의 나무들조차 키가 커진 것 같다.</span> <<stress 12>><<trauma 6>><<ggstress>><<gtrauma>>
@@ -2591,11 +2592,11 @@
 		<<endcombat>>
 
 		<<npc Eden 1>><<person1>>
-		<<if ($edenCagedEscape or edenFreedomStatus() gte 2) and $gwylanSeen.includes("partners")>>
+		<<if ($edenCagedEscape or edenFreedomStatus() gte 2) and Memories.Gwylan.has("loveInterest")>>
 			<<npc Gwylan 2>><<person1>>
 			<<if !$_close>>
 				<<gwylanDesc "cap">>【이가】 나무 사이로 나와 당신 곁으로 달려온다.
-				<<if $gwylanSeen?.includes("ritual_beast")>>
+				<<if Memories.Gwylan.has("ritualBeast")>>
 					"괜찮아, <<pcpetname "Gwylan" "name">>?"
 				<<else>>
 					"괜찮니, 얘야?"
@@ -2605,7 +2606,7 @@
 				부스럭거리는 소리가 더 들린다. <span class="red">에덴</span>이 나타나 당신을 향해 걸어온다. <<He>>【은는】 당신을 보고 기뻐하는 눈치가 아니다.
 			<</if>>
 
-			<<if $gwylanRescue.eden gte 4>>
+			<<if $gwylan.rescue.eden gte 4>>
 				<<He>>【은는】 그윌란의 팔을 잡고 <<person2>><<him>>【을를】 옆으로 끌어당기지만, <<person1>><<his>> 시선은 당신에게 고정되어 있다.
 				<br>
 				"간덩이도 크지." 에덴이 으르렁거린다. "날 버리고, 망할 꼬맹이처럼 굴더니, 내가 무력한 널 구해줄 거라고 생각하다니."
@@ -2615,7 +2616,7 @@
 				<br><br>
 
 				에덴이 돌아서서 그윌란의 턱을 정통으로 때린다. 당신은 눈을 깜빡인다. 그윌란의 뺨에는 아무런 자국도 없다. 사실, <<person2>><<he>>【은는】 미동도 하지 않았다. 에덴은 허공을 때린 것처럼 균형을 잃는다.
-			<<elseif $gwylanRescue.eden gte 1>>
+			<<elseif $gwylan.rescue.eden gte 1>>
 				<<He>>【은는】 분노에 찬 눈으로 그윌란을 밀쳐낸다. 그윌란은 흙바닥에 넘어지며 비명을 지른다.
 				<br>
 				"간덩이도 크지." 에덴이 으르렁거린다. "날 버리고, 망할 꼬맹이처럼 굴더니, 내가 무력한 널 구해줄 거라고 생각하다니."
@@ -2667,11 +2668,11 @@
 			<<link [[에덴과 함께 가고 싶다고 말한다|Forest Gwylan Eden Confrontation]]>><<sub 1>><<set $phase to "Eden">><<npcincr Gwylan dom -10>><<npcincr Eden dom 3>><</link>><<lllyearning>><<ggdom "Eden">>
 			<br>
 		<<elseif $edenCagedEscape or edenFreedomStatus() gte 2>>
-			<<set $gwylanRescue.seen.pushUnique("EdenFailed")>><<set $daily.gwylan.edenRescueFailed to true>>
+			<<set $gwylan.rescue.seen.pushUnique("EdenFailed")>><<set $daily.gwylan.edenRescueFailed to true>>
 			/* Gwylan not generated here as it leads to combat or the cabin */
 			<<if !$_close>>
 				<<gwylanDesc "cap">>【이가】 나무 사이로 나와 당신 곁으로 달려온다.
-				<<if $gwylanSeen?.includes("ritual_beast")>>
+				<<if Memories.Gwylan.has("ritualBeast")>>
 					"괜찮아, <<pcpetname "Gwylan" "name">>?"
 				<<else>>
 					"괜찮니, 얘야?"
@@ -2681,8 +2682,8 @@
 				부스럭거리는 소리가 더 들린다. <span class="red">에덴</span>이 나타나 당신을 향해 걸어온다. <<He>>【은는】 당신을 보고 기뻐하는 눈치가 아니다.
 			<</if>>
 
-			<<if $gwylanRescue.eden gte 4>>
-				<<set $gwylanRescue.failed to "EdenAttack">>
+			<<if $gwylan.rescue.eden gte 4>>
+				<<set $gwylan.rescue.failed to "EdenAttack">>
 				<<He>>【은는】 그윌란의 팔을 잡고 <<nnpc_him "Gwylan">>【을를】 옆으로 끌어당기지만, <<his>> 시선은 당신에게 고정되어 있다.
 				<br>
 				"간덩이도 크지." 에덴이 으르렁거린다. "날 버리고, 망할 꼬맹이처럼 굴더니, 내가 무력한 널 구해줄 거라고 생각하다니."
@@ -2697,8 +2698,8 @@
 				<br><br>
 
 				<<He>>【은는】 당신의 손목을 잡고 그윌란을 남겨둔 채 숲으로 끌고 가기 시작한다.
-			<<elseif $gwylanRescue.eden gte 1>>
-				<<set $gwylanRescue.failed to "Eden">>
+			<<elseif $gwylan.rescue.eden gte 1>>
+				<<set $gwylan.rescue.failed to "Eden">>
 				<<He>>【은는】 분노로 가득 찬 눈으로 그윌란을 밀쳐낸다. 그윌란이 흙바닥에 떨어지면서 비명을 지른다.
 				<br>
 				"간덩이도 크지." 에덴이 으르렁거린다. "날 버리고, 망할 꼬맹이처럼 굴더니, 내가 무력한 널 구해줄 거라고 생각하다니."
@@ -2712,7 +2713,7 @@
 
 				에덴이 당신을 돌아본다. "내가 다시 널 찾을 거라고 말했지." <<he>>【이가】 침을 뱉듯 말한다. "그리고 누구도 날 막을 수 없어." <<He>>【은는】 당신을 숲속으로 끌고 가기 시작한다.
 			<<else>>
-				<<set $gwylanRescue.failed to "EdenAttack">>
+				<<set $gwylan.rescue.failed to "EdenAttack">>
 				<<He>>【은는】 <<gwylanDesc "the">>의 뒤통수에 소총을 들이댄다. <<nnpc_He "Gwylan">>【은는】 얼어붙어, 천천히 <<nnpc_his 'Gwylan'>> 손을 들어 올린다. <<stress 12>><<ggstress>>
 				<br><br>
 
@@ -2732,7 +2733,7 @@
 			<br>
 			<<link [[복종한다 (0:30)|Eden Caged Caught]]>><<set $phase to 1>><<pass 30>><<sub 1>><<npcincr Eden dom 1>><</link>><<gdom>>
 			<br>
-		<<elseif $gwylanRescue.eden gte 3>>
+		<<elseif $gwylan.rescue.eden gte 3>>
 			"조준 실력이 훌륭한데," 에덴이 말한다.
 			<<if $_close>>
 				<<nnpc_He "Eden">>【은는】 다가오며 <<nnpc_his "Eden">> 어깨에 소총을 다시 멘다.
@@ -2755,13 +2756,13 @@
 			<</if>>
 			<br><br>
 
-			<<if $gwylanRescue.eden gte 4 and !$gwylanSeen?.includes("eden_frenemies")>>
-				<<set $gwylanSeen.pushUnique("eden_frenemies")>>
+			<<if $gwylan.rescue.eden gte 4 and !Memories.Gwylan.has("edenFrenemies")>>
+				<<run Memories.Gwylan.add("edenFrenemies")>>
 				당신은 미소를 짓는다. 그들은 서로를 그렇게 의심하곤 했다. 그들이 잘 지내는 것을 보니 좋다.
 				<<trauma -6>><<ltrauma>>
 				<br><br>
-			<<elseif !$gwylanSeen?.includes("edenBulletNecklace") and $gwylanSeen?.includes("ritual_beast")>>
-				<<set $gwylanSeen.pushUnique("edenBulletNecklace")>>
+			<<elseif !Memories.Gwylan.has("edenBulletNecklace") and Memories.Gwylan.has("ritualBeast")>>
+				<<run Memories.Gwylan.add("edenBulletNecklace")>>
 				그윌란이 무릎을 꿇고 흙 속에서 에덴의 총알을 파낸다. <<nnpc_He "Gwylan">>【은는】 한숨을 내쉬며 벨트에 찬 작은 가방을 연다. "에덴." <<nnpc_He "Gwylan">>【은는】 무언가를 던진다.
 				<br><br>
 
@@ -2789,12 +2790,12 @@
 			<<clotheson>>
 			<<endcombat>>
 
-			<<if $forest_shop_intro>>
+			<<if Memories.Gwylan.has("forestShopIntro")>>
 				<<link [[숲속 상점으로 돌아간다 (0:30)|Forest Shop Entrance]]>><<pass 30>><<endevent>><</link>>
 				<br>
 			<</if>>
 			<<forestCabinReturnLinks>>
-		<<elseif $gwylanRescue.eden gte 1>>
+		<<elseif $gwylan.rescue.eden gte 1>>
 			<<if $_close>>
 				에덴이 조심스럽게 그윌란의 곁을 걷지만, 당신에게 더 관심이 있는 듯 그윌란을 위협적인 존재로 여기지 않는 눈치다.
 			<<else>>
@@ -2818,7 +2819,7 @@
 
 			<<forestCabinReturnLinks>>
 		<<else>>
-			<<set $gwylanRescue.failed to "">>
+			<<set $gwylan.rescue.failed to "">>
 			에덴이 나무 사이에서 나타난다. "괜찮아?" <<nnpc_he "Eden">>【이가】 묻는다. "다행히 내가 여기에..."
 			<br><br>
 
@@ -2836,11 +2837,11 @@
 			<br><br>
 
 			"사실이야, 정말로!" <<gwylanDesc "the" "cap">>【이가】 당신 쪽을 흘끗 보더니 다시 에덴을 바라본다. "가게에서 재고 정리를 하다가 <<phim "Gwylan">>의 비명을 들었어.
-			<<if $gwylan_rescue is 1>>내가 예전에 구해준 적이 있어. 내 친구라고.<<else>><<if $forest_shop_intro is 1>><<pShe>>【은는】 우리 손님 중 하나야.<</if>> 나도 <<phim>>【을를】 구하고 싶었어.<</if>>"
+			<<if Memories.Gwylan.has("forestRescue")>>내가 예전에 구해준 적이 있어. 내 친구라고.<<else>><<if Memories.Gwylan.has("forestShopIntro")>><<pShe>>【은는】 우리 손님 중 하나야.<</if>> 나도 <<phim>>【을를】 구하고 싶었어.<</if>>"
 			<br><br>
 
 			<<if hasSharpSenses("instincts")>>
-				<<set $gwylanSeen.pushUnique("edenFearFake")>>
+				<<run Memories.Gwylan.add("edenFearFake")>>
 				<<gwylanDesc "the" "cap">>【은는】 <<his>> 두려움을 숨기기 위해 용감한 척하고 있는 것처럼 보인다. 하지만 더 자세히 관찰해보니 완전히 반대라는 것을 깨닫게 된다. <<He>>【은는】 <span class="blue">전혀 겁을 먹지 않았다는 사실</span>을 숨기기 위해 긴장한 척하고 있다.
 				<br><br>
 			<</if>>
@@ -2886,7 +2887,7 @@
 			<<forestCabinReturnLinks>>
 		<</if>>
 	<<elseif $canRescue.includes("Gwylan")>>
-		<<gwylanRescueStats true $_type>><<run statusCheck("Gwylan")>>
+		<<gwylanRescueStats true $_type>>
 		<<if $_type is "plant">>
 			<<set $_gwylanThrow to "item">>
 			<<person1>><<person>>【이가】 가까이 다가오지만, 날아온 ?gwylanItem【이가】 <<him>>의 얼굴을 때리자 방해를 받는다. <<He>>【은는】 소리를 지르며 방어 자세로 덩굴을 거둔다.
@@ -3020,7 +3021,7 @@
 				<br><br>
 
 				<<person2>>그윌란은 멈추지 않고 계속해서 다가온다.
-				<<if $gwylanSeen.includes("partners") and $worn.neck.name is "familiar collar" and $worn.neck.cursed is 1 or $gwylanSeen.includes("romance")>>
+				<<if Memories.Gwylan.has("loveInterest") and $worn.neck.name is "familiar collar" and $worn.neck.cursed is 1 or Memories.Gwylan.has("romance")>>
 					"맞아, <<pshe "Gwylan">>【은는】<<pverb "is" "are" "Gwylan">> 집으로 돌아가는 거야. 하지만 네가 생각하는 그 집은 아니야. <<gwylanCommand "따라와, <<pcpetname 'Gwylan'>>【아야】.">>" 그윌란이 당신에게 <<his>> 손을 내민다.
 					<br><br>
 
@@ -3052,7 +3053,7 @@
 				<<exit>>
 			<</if>>
 		<<else>> /* beast */
-			<<if $gwylanSeen?.includes("ritual_beast") and $rng gte 51>>
+			<<if Memories.Gwylan.has("ritualBeast") and $rng gte 51>>
 				<<beasttype>>【이가】 <<beast_growls_text $_type>>. 하지만 당신에게 다른 소리가 들려오자 <<bhe>>【은는】 조용해진다. 누군가 노래하는 소리다.
 				<<if $_type.includes("boar")>>
 					<<bHe>>【은는】 툴툴거리며 주변을 둘러보더니, 서서히 <<bhis>> 머리를 숙인다.
@@ -3129,7 +3130,7 @@
 			<<nnpc_He "Gwylan">>【은는】 당신에게 낡은 수건 몇 장을 건네며, <<if _args.includesAny("river","snow")>>몸을 닦고 <</if>>덮으라고 말한다.<<dry_towel>>
 		<</if>>
 		<<if $pain gte 50>>
-			<<if $gwylanSeen?.includes("partners")>>
+			<<if Memories.Gwylan.has("loveInterest")>>
 				<<nnpc_He "Gwylan">>【은는】 당신의 뺨에 입을 맞춘 뒤 상처 몇 군데를 치료해 준다.
 			<<else>>
 				<<nnpc_He "Gwylan">>【은는】 멍든 곳을 쓰다듬어 주며 잠시 시간을 보낸다.
@@ -3154,7 +3155,7 @@
 
 		<<if _gwylanStatus?.includes("reunion")>>
 			<<He>>【은는】 당신을 꼭 껴안아 준다.
-			<<if $gwylanSeen.includes("partners")>>
+			<<if Memories.Gwylan.has("loveInterest")>>
 				"대체 어디 있었던 거야? 내가 얼마나 걱정했는지 알아?" <<if _gwylanTF.revealed>><<His>> 꼬리가 바닥을 통통 친다.<</if>>
 			<<else>>
 				"널 찾아서 다행이야. 그동안 어디 있었어? 정말 다신 못 보는 줄 알았는데. 그동안 어떻게 지낸 거야?"
@@ -3197,12 +3198,12 @@
 
 			"숲 언저리에 내 상점이 있어." <<he>>【이가】 말한다. "찾기 쉬울 거야. 거기가 내..." <<He>>【은는】 뜸을 들인다. "아니, 우리 할아버지 가게인데..." 또 다시 뜸을 들인다. "난 거기서 옷이나 잡동사니들을 팔아. <span class="blue">일반 가게에선 구하기 힘든 것들이지.</span> 어떤 물건이 튀어나올지 나도 몰라!" <<He>>【은는】 제법 자랑스러워한다.
 			<br><br>
-		<<elseif $gwylanRescue.failed>>
+		<<elseif $gwylan.rescue.failed>>
 			<<gwylanRescueApology>>
 			<br><br>
 		<</if>>
 
-		<<if $gwylanRescue.eden gte 1 and !$gwylanRescue.failed and $_type isnot "Eden">>
+		<<if $gwylan.rescue.eden gte 1 and !$gwylan.rescue.failed and $_type isnot "Eden">>
 			<<He>>【은는】 누군가를 기다리는 듯 잠시 두리번거린다. "이상하네," <<he>>【이가】 혼잣말을 한다. "<<nnpc_title "Eden">>도 여기에 있을 줄 알았는데."
 			<br><br>
 		<</if>>
@@ -3210,13 +3211,7 @@
 		<<gwylanRescueNotice>>
 
 		<<if _gwylanStatus?.includes("reunion") or Time.dayState is "night">>
-			<<He>>【은는】 마지막으로 숲속을 바라보며 말한다. "가게로 같이 갈래? 혼자보단 둘이 낫잖아."
-			<br><br>
-
-			<<link [[그래|Forest Gwylan Walk Shop]]>><<set $phase to 1>><<set $phase2 to "combatEnded">><<npcincr Gwylan dom 1>><</link>><<handholdingvirginitywarning>><<gyearning>>
-			<br>
-			<<link [[아니|Forest Gwylan Walk Shop]]>><<set $phase to 2>><<set $phase2 to "combatEnded">><</link>>
-			<br>
+			<<gwylanForestShopReturnRequest true>>
 		<<else>>
 			<<if $_gwylanThrow is "item">>
 				<<He>>【은는】 짐을 챙겨 <<his>> 상점이 있는 쪽으로 걸어간다.
@@ -3319,15 +3314,15 @@
 		<br><br>
 
 		<<clotheson>>
-		<<if $gwylanRescue is undefined>>
-			<<set $gwylanRescue to {
+		<<if $gwylan.rescue is undefined>>
+			<<set $gwylan.rescue to {
 				seen: [],
 				failed: "",
 				count: 0,
 				eden: 0,
 			}>>
 		<</if>>
-		<<set $gwylanRescue.failed to "">>
+		<<set $gwylan.rescue.failed to "">>
 		<<endcombat>>
 
 		<<if _args.includes("slime")>>
@@ -3404,7 +3399,7 @@
 
 			<<clotheson>>
 			<<endcombat>>
-			<<if $gwylanRescue?.eden gte 1>>
+			<<if $gwylan.rescue?.eden gte 1>>
 				<<if $worn.neck.name is "familiar collar">>
 					에덴은 무언가 생각에 잠긴 얼굴로 당신의 목줄을 흘끗 쳐다본다. 그러나 무슨 생각을 하고 있는지 말로 꺼내진 않는다.
 				<<else>>
@@ -3430,9 +3425,9 @@
 <</widget>>
 
 <<widget "gwylanRescueApology">>
-	<<if $gwylanRescue.failed is "WraithFight">>
+	<<if $gwylan.rescue.failed is "WraithFight">>
 		당신이 들어가자 그윌란이 다급하게 당신을 끌어안는다. "정말 미안해.
-	<<elseif $gwylanRescue.failed is "Wraith">>
+	<<elseif $gwylan.rescue.failed is "Wraith">>
 		<<set $_noFollowUp to true>>
 		<<if _args.includes("shop") and !_args.includes("intro")>>
 			<<nnpc_He "Gwylan">>【은는】 걱정스러운 얼굴로 당신을 살펴본다.
@@ -3455,24 +3450,24 @@
 	<<if $_noFollowUp>>
 		/* Nothing */
 	<<else>>
-		<<if $gwylanRescue.failed is "WraithFight">>
+		<<if $gwylan.rescue.failed is "WraithFight">>
 			"상아의 원혼에게서 무사히 빠져나왔다니 다행이야." <<He>>【은는】 한 걸음 뒤로 물러서서 <<his>> 목을 문지른다. "원한 하나는 끈질기게 품는 녀석이지."
-		<<elseif $gwylanRescue.failed is "EdenAttack">>
-			<<= $gwylanRescue.eden gte 1 ? "에덴" : "<<nnpc_title 'Eden'>>">>【으로로】부터 널 구해주지 못해서. <<nnpc_him "Eden">>【이가】 그렇게 무식한 녀석일 줄은 몰랐거든."
-		<<elseif $gwylanRescue.failed is "EdenShop">>
-			<<= $gwylanRescue.eden gte 1 ? "에덴" : "<<nnpc_title 'Eden'>>">>【이가】 널 데려가는 걸 막지 못해서. 나한테도 다 계획이 있었는데... <<nnpc_he "Eden">>【이가】 손을 쓰기도 전에 너무 빨리 움직였어."
+		<<elseif $gwylan.rescue.failed is "EdenAttack">>
+			<<= $gwylan.rescue.eden gte 1 ? "에덴" : "<<nnpc_title 'Eden'>>">>【으로로】부터 널 구해주지 못해서. <<nnpc_him "Eden">>【이가】 그렇게 무식한 녀석일 줄은 몰랐거든."
+		<<elseif $gwylan.rescue.failed is "EdenShop">>
+			<<= $gwylan.rescue.eden gte 1 ? "에덴" : "<<nnpc_title 'Eden'>>">>【이가】 널 데려가는 걸 막지 못해서. 나한테도 다 계획이 있었는데... <<nnpc_he "Eden">>【이가】 손을 쓰기도 전에 너무 빨리 움직였어."
 		<<else>>
 			아까는 구해주지 못해서 미안해. 하지만 나도 어쩔 도리가 없는
-			<<if $gwylanRescue.failed is "Eden" and $gwylanRescue.eden gte 1>>
+			<<if $gwylan.rescue.failed is "Eden" and $gwylan.rescue.eden gte 1>>
 				"에덴이잖아. 총알을 튕겨낼 수 있는 사람은 없다고."
-			<<elseif $gwylanRescue.failed is "Eden">>
+			<<elseif $gwylan.rescue.failed is "Eden">>
 				<<nnpc_title "Eden">> 말이야. <<nnpc_He "Eden">>【은는】 이 숲에서 두 번째로 무서운 녀석이거든."
-			<<elseif $gwylanRescue.failed is "Black Wolf">>
+			<<elseif $gwylan.rescue.failed is "Black Wolf">>
 				알파 말이야. 늑대 무리 전체가 내 문을 부수고 쳐들어오는 건 사양하고 싶어."
-			<<elseif $gwylanRescue.failed is "bear">>
+			<<elseif $gwylan.rescue.failed is "bear">>
 				"곰 말이야. 놈들 앞에서는 우린 그저 맛있고 연한 한 입 거리에 불과하다고."
 			<<else>>
-				...어... $gwylanRescue.failed? 잠깐, 너 다시 싸우고 있었던 거 맞지? 누구랑?" 그윌란은 <<nnpc_his "Gwylan">> 뒷목을 문지른다. "<span class="red">에휴. 여기 버그가 난 것 같은데.</span>"
+				...어... $gwylan.rescue.failed? 잠깐, 너 다시 싸우고 있었던 거 맞지? 누구랑?" 그윌란은 <<nnpc_his "Gwylan">> 뒷목을 문지른다. "<span class="red">에휴. 여기 버그가 난 것 같은데.</span>"
 				<<nnpc_He "Gwylan">>【은는】 <<nnpc_his "Gwylan">> 고개를 젓는다. "<<gwylanCommand "개발자에게 이걸 제보해 줘">>, 시간 날 때 말이야. 알겠지, 얘야?"
 			<</if>>
 		<</if>>
@@ -3483,23 +3478,23 @@
 		로빈은 눈을 깜빡이지만, 더 캐묻지는 않는다.
 	<</if>>
 
-	<<set $gwylanRescue.failed to "">>
+	<<set $gwylan.rescue.failed to "">>
 <</widget>>
 
 <<widget "gwylanRescueApologyEden">>
-	<<if $gwylanRescue.failed is "WraithFight">>
+	<<if $gwylan.rescue.failed is "WraithFight">>
 		그윌란이 당신을 끌어안는다. "상아의 원혼에게서 구해주지 못해 정말 미안해." <<nnpc_He "Gwylan">>【은는】 <<nnpc_his "Gwylan">> 뒷목을 문지른다. "원한 하나는 끈질기게 품는 녀석이지."
 		<br><br>
 
 		에덴은 어리둥절한 표정이다. "상아 어쩌고? 귀신 씻나락 까먹는 소리 하네."
-	<<elseif $gwylanRescue.failed is "Wraith">>
+	<<elseif $gwylan.rescue.failed is "Wraith">>
 		그윌란은 걱정스러운 눈빛으로 당신을 바라본다. "이번엔 널 찾아서 다행이야. 요전날 밤에 네 비명을 들은 것 같았는데, 찾을 수가 없었거든."
 		<br><br>
 
 		에덴은 당신을 의심스럽게 쳐다본다.
-	<<elseif $gwylanRescue.failed is "Eden" or $gwylanRescue.failed is "EdenAttack" or $gwylanRescue.failed is "EdenShop">>
+	<<elseif $gwylan.rescue.failed is "Eden" or $gwylan.rescue.failed is "EdenAttack" or $gwylan.rescue.failed is "EdenShop">>
 		그윌란이 잠시 눈살을 찌푸린다.
-		<<if $gwylanRescue.failed is "EdenAttack">>
+		<<if $gwylan.rescue.failed is "EdenAttack">>
 			"악감정은 없지만, 이번에는 네 손을 얌전히 두는 게 좋을 거야. 서로 좋게좋게 가자고."
 		<<else>>
 			"이번에는 좀 얌전히 굴길 바랄게."
@@ -3507,7 +3502,7 @@
 		<br><br>
 
 		에덴은 <<nnpc_his "Eden">> 팔짱을 끼며 한숨을 쉰다. "<<pShe "Eden">>【은는】<<pverb "needs" "need" "Eden">> 내게 복종하는 법을 배워야 해."
-		<<if $gwylanSeen.includes("petplay") and $gwylanRescue.eden gte 4>>
+		<<if Memories.Gwylan.has("petplay") and $gwylan.rescue.eden gte 4>>
 			<br>
 			그윌란이 키득거린다. "<<pShe "Gwylan">>【은는】<<pverb "obeys" "obey" "Gwylan">> 나한테는 아주 순종적인데. 네가 가르침이 좀 필요한 것 같네."
 			<br>
@@ -3521,25 +3516,25 @@
 		<</if>>
 		<br><br>
 
-	<<elseif $gwylanRescue.failed is "Black Wolf">>
+	<<elseif $gwylan.rescue.failed is "Black Wolf">>
 		<<nnpc_He "Gwylan">>【은는】 당신의 시선을 피한다. "아까는 구해주지 못해서 미안해, 하지만 알파에게 덤빌 수는 없었어. 늑대 무리 전체가 내 문을 부수고 들어오는 건 사양하고 싶거든."
 		<br><br>
 
 		"알파에게 공격당했다고? 그 검은 놈 말이야?" 에덴이 으르렁거린다. "그 잡것이 네게 그 더러운 발 하나라도 얹는다면, 내가 쓸 근사한 까만 양탄자를 사냥하러 갈 거다."
 		<br><br>
 
-		<<if $gwylanRescue.eden gte 4>>
+		<<if $gwylan.rescue.eden gte 4>>
 			"그래, 다음번엔 꼭 이기겠지." 그윌란이 웃으며 말한다. "지난번 아홉 번의 대결 때처럼 말이야."
 			<br><br>
 		<</if>>
-	<<elseif $gwylanRescue.failed is "bear">>
+	<<elseif $gwylan.rescue.failed is "bear">>
 		<<nnpc_He "Gwylan">>【은는】 당신의 시선을 피한다. "아까는 구해주지 못해서 미안해, 나 혼자 곰이랑 맞설 순 없었거든. 놈들 앞에서는 우린 그저 맛있고 연한 한 입 거리에 불과하다고."
 		<br><br>
 
 		에덴이 고개를 끄덕인다.
 		<br><br>
 	<</if>>
-	<<set $gwylanRescue.failed to "">>
+	<<set $gwylan.rescue.failed to "">>
 <</widget>>
 
 <<widget "forestCabinReturnLinks">>
@@ -3592,33 +3587,33 @@
 <</widget>>
 
 <<widget "gwylanRescueNotice">>
-	<<if $gwylan_rescue isnot 1 or $gwylanSeen?.includes("ritual_sex") and ($worn.neck.name is "familiar collar" and !$gwylanRescue.seen.includes("collarScream") or (effectiveTransformationLevel("fox") gte 6) and !$gwylanRescue.seen.includes("foxScream"))>>
+	<<if !Memories.Gwylan.has("forestRescue") or Memories.Gwylan.has("ritualSex") and ($worn.neck.name is "familiar collar" and !$gwylan.rescue.seen.includes("collarScream") or (effectiveTransformationLevel("fox") gte 6) and !$gwylan.rescue.seen.includes("foxScream"))>>
 		<<set _gwylanRescueNotice to true>>
 		<<nnpc_He "Gwylan">>【은는】 걸어가려다 말고, 우뚝 서서 몸을 돌린다. "그나저나." <<nnpc_he "Gwylan">>【이가】 말한다.
-		<<if $gwylan_rescue isnot 1>>
-			<<set $gwylan_rescue to 1>>
+		<<if !Memories.Gwylan.has("forestRescue")>>
+			<<run Memories.Gwylan.add("forestRescue")>>
 			"네가 내 상점 근처에 있었기 때문에 네 목소리를 들을 수 있었어.
-			<<if $gwylanSeen?.includes("ritual_sex")>>
+			<<if Memories.Gwylan.has("ritualSex")>>
 				<<if $worn.neck.name is "familiar collar">>
-					<<set $gwylanRescue.seen.pushUnique("collarScream")>>
+					<<set $gwylan.rescue.seen.pushUnique("collarScream")>>
 					이걸 차고 있는 동안엔..." <<nnpc_He "Gwylan">>【은는】 당신의 목걸이를 애정 어린 손길로 쓸어내린다. "<span class="forest-green">숲 전체에서 네 목소리를 들을 수 있을 거야.</span> 그게 아니라면...
 				<</if>>
 				<<if (effectiveTransformationLevel("fox") gte 6)>>
-					<<set $gwylanRescue.seen.pushUnique("foxScream")>>
+					<<set $gwylan.rescue.seen.pushUnique("foxScream")>>
 					숲 깊은 곳의 경계선까진 네 목소리를 들을 수 있겠지, 하지만 그건 네게 그 <span class="orange">여우스러움</span>이 남아있을 때 얘기야. 만약 그걸 잃어버린다면...
 				<</if>>
 			<</if>>
 			<span class="gold">호수 초입 너머로 더 멀리 가면, 네 목소리를 들을 수 없게 돼.</span> 명심해 둬."
-		<<elseif !$gwylanSeen?.includes("ritual_sex")>>
+		<<elseif !Memories.Gwylan.has("ritualSex")>>
 			<!-- Do nothing -->
-		<<elseif $worn.neck.name is "familiar collar" and (effectiveTransformationLevel("fox") gte 6) and !$gwylanRescue.seen.includesAny("collarScream","foxScream")>>
-			<<set $gwylanRescue.seen.pushUnique("collarScream","foxScream")>>
+		<<elseif $worn.neck.name is "familiar collar" and (effectiveTransformationLevel("fox") gte 6) and !$gwylan.rescue.seen.includesAny("collarScream","foxScream")>>
+			<<set $gwylan.rescue.seen.pushUnique("collarScream","foxScream")>>
 			<<nnpc_He "Gwylan">>【은는】 애정 어린 손길로 당신의 목걸이를 쓸어내린다. "이걸 차고 있는 한, <span class="forest-green">숲 전체에서 네 목소리를 들을 수 있을 거야.</span> 그리고 목걸이가 없더라도 지금처럼 <span class="orange">여우스러움</span>을 지니고 있다면, 숲 깊은 곳의 경계선까지는 네 목소리를 들을 수 있어. 명심해 둬."
-		<<elseif $worn.neck.name is "familiar collar" and !$gwylanRescue.seen.includes("collarScream")>>
-			<<set $gwylanRescue.seen.pushUnique("collarScream")>>
+		<<elseif $worn.neck.name is "familiar collar" and !$gwylan.rescue.seen.includes("collarScream")>>
+			<<set $gwylan.rescue.seen.pushUnique("collarScream")>>
 			<<nnpc_He "Gwylan">>【은는】 애정 어린 손길로 당신의 목걸이를 쓸어내린다. "이걸 차고 있는 한, <span class="forest-green">숲 전체에서 네 목소리를 들을 수 있을 거야.</span> 명심해 둬."
-		<<elseif (effectiveTransformationLevel("fox") gte 6) and !$gwylanRescue.seen.includes("foxScream")>>
-			<<set $gwylanRescue.seen.pushUnique("foxScream")>>
+		<<elseif (effectiveTransformationLevel("fox") gte 6) and !$gwylan.rescue.seen.includes("foxScream")>>
+			<<set $gwylan.rescue.seen.pushUnique("foxScream")>>
 			"지금처럼 <span class="orange">여우스러움</span>을 지니고 있다면, 숲 깊은 곳의 경계선까지는 네 목소리를 들을 수 있어. 명심해 둬."
 		<</if>>
 		<br><br>
@@ -3670,6 +3665,7 @@
 	<<set _pathOut to _args[0] is "out" and $historytrait gte 3>>
 
 	<<if _roadDeep or _roadTown or _tunnel or _pathIn or _pathOut>>
+		<br><br>
 		지름길
 		<br>
 		<<if _roadDeep>>
@@ -3702,7 +3698,6 @@
 			<</link>>
 			<br>
 		<</if>>
-		<br>
 	<</if>>
 <</widget>>
 

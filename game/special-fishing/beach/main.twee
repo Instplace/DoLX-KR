@@ -1,3 +1,4 @@
+
 :: Fishing Beach Wait
 <<effects>>
 <<run initFishingBeach()>>
@@ -7,6 +8,7 @@
 <<fishingLocationDescription $bus>>
 <<fishingLocationPopulation $bus>>
 <<fishingBeachAmbient>>
+<<fishingTownWraithHuntStep>>
 <br><br>
 
 <<set _exhibitionismCheck to Weather.dayState is "night" or (($exposed isnot 1 or hasSexStat("exhibitionism", 3)) and ($exposed lt 2 or hasSexStat("exhibitionism", 5)))>>
@@ -19,7 +21,7 @@
 	<</if>>
 <<else>>
 	<<if $exposed gte 1>>
-		<<exhibitionism "beachFishing">>
+		<<exhibitionismLocation "beachFishing">>
 		<br><br>
 	<</if>>
 	<<if $pleasure gte $pleasuremax>>
@@ -87,6 +89,15 @@
 	<<set $clothingItem to rollFishingClothing("fishingBeach")>>
 	<<include "Fishing Beach Clothing Catch">>
 <</addinlineevent>>
+
+/* Ivory Wraith hunt start */
+<<if npcCanHunt("Ivory Wraith") and $ivoryWraith.state and $ivoryWraith.hunt.progress is 0 and isPlayerFishingAlone()>>
+	<<addinlineevent "wraithHuntStart" `fishingDangerEventWeight(2 * Math.clamp($ivoryWraith.hunt.chance / 60, 0, 1))`>>
+		<<set $fishingAmbientOverride to "wraithHuntStart">>
+		<<include "Fishing Beach Wait">>
+		<<set $ivoryWraith.hunt.progress to 1>>
+	<</addinlineevent>>
+<</if>>
 
 /* Fisher event start */
 <<if $daily.fishing.fishingBeach.fisher.phase is undefined and fishingMinutesIntoSession(30) and Time.hour gte 6 and Time.hour lt 20 and !["heavyPrecipitation", "storm", "thunderstorm"].includes(Weather.name)>>
@@ -231,6 +242,17 @@
 		당신은 흠뻑 젖은 <<= $clothingItem.item.name>>【을를】 쓰레기통까지 들고 가서 <<= $clothingItem.item.word is "n" ? "그것들을" : "그것을">> 버린다.
 	<<elseif $fishingAmbientOverride is "castOut">>
 		당신은 물을 향해 낚싯줄을 던진다.
+	<<elseif $fishingAmbientOverride is "wraithHuntStart">>
+		어지러움과 혼란이 파도처럼 밀려든다. 눈을 깜박일 때마다 흐릿한 형상이 보인다.
+		<br><br>
+		눈을 꼭 감고 있으니 형상이 점점 또렷해진다. 붉은 달빛에 잠긴 키 큰 로브 차림의 형체가 보인다. 피부는 상아처럼 창백하다. 그것을 본 순간, 그것도 당신을 보고 있다는 생각을 떨칠 수 없다.
+		사슬이 끊어지는 소리가 귓가에 울린다. <<stress 6>><<gstress>><<trauma 6>><<gtrauma>>
+		<br><br>
+		<<if $ivoryWraith.state is "haunt">>
+			<span class="red">당신은 사냥당하고 있다.</span>
+		<<else>>
+			<span class="red">불길한 기운이 공기 중에 감돈다.</span>
+		<</if>>
 	<<else>>
 		<<cleareventpool>>
 		<<fishingWaitAmbient $bus>>

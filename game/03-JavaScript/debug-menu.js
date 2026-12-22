@@ -1,6 +1,3 @@
-/* eslint-disable eqeqeq */
-/* eslint-disable no-eval */
-/* eslint-disable no-undef */
 /* A standard function to reference to avoid declaring an anonymous function repeatedly. */
 const stayOnPassageFn = function () {
 	return V.passage;
@@ -119,11 +116,11 @@ setup.debugMenu.eventList = {
 		},
 		{
 			link: [`상납금 납부일로 만들기`, stayOnPassageFn],
-			widgets: [`<<set $rentTime to -1>>`],
+			widgets: [`<<set $bailey.rent.daysUntilDue to -1>>`],
 		},
 		{
 			link: [`불량배 분노 최대`, stayOnPassageFn],
-			widgets: [`<<set $rentThug to { anger: 5, angerCountdown: 0, traps: [] }>>`],
+			widgets: [`<<set $bailey.thugs to { anger: 5, angerCountdown: 0, traps: [] }>>`],
 		},
 		{
 			link: [`적 신뢰도 +++`, stayOnPassageFn],
@@ -427,7 +424,7 @@ setup.debugMenu.eventList = {
 			link: [`인간 아이 임신`, stayOnPassageFn],
 			widgets: [
 				() => {
-					return `<<playerPregnancy "Debug Man" "human" true "vagina" undefined true>>`;
+					return `<<playerPregnancy "Debug Man" "human" true "vagina" true>>`;
 				},
 			],
 			condition() {
@@ -438,7 +435,7 @@ setup.debugMenu.eventList = {
 			link: [`늑대 새끼 임신`, stayOnPassageFn],
 			widgets: [
 				() => {
-					return `<<playerPregnancy "Debug Wolf" "wolf" true "vagina" undefined true>>`;
+					return `<<playerPregnancy "Debug Wolf" "wolf" true "vagina" true>>`;
 				},
 			],
 			condition() {
@@ -513,8 +510,8 @@ setup.debugMenu.eventList = {
 						}
 					}
 
-					if (Object.keys(testList).length != 0) compressionVerifier(testList, false, true);
-					if (Object.keys(invalidList).length != 0) console.log("The following NPC(s) in $NPCList could not be tested: " + invalidList.join(", "));
+					if (Object.keys(testList).length !== 0) compressionVerifier(testList, false, true);
+					if (Object.keys(invalidList).length !== 0) console.log("The following NPC(s) in $NPCList could not be tested: " + invalidList.join(", "));
 					else if (Object.keys(testList).length === 0 && Object.keys(invalidList).length === 0) console.log("There are no NPCs in the NPCList to test.");
 
 					return "";
@@ -548,7 +545,7 @@ setup.debugMenu.eventList = {
 		},
 		{
 			link: [`로빈 이벤트 시작`, stayOnPassageFn],
-			widgets: [`<<set $robindebt to 9>>`],
+			widgets: [`<<set $robin.rent.missedPayments to 9>>`],
 		},
 		{
 			link: [`학교 시작`, `Oxford Street`],
@@ -724,13 +721,13 @@ setup.debugMenu.eventList = {
 		},
 		{
 			link: [`로빈 형틀 관람`, `Robin Pillory Watch`],
-			widgets: [`<<robinPunishment "pillory">>`, `<<set $robinmissing to "pillory">>`, `<<set $robinPillory.known to 1>>`],
+			widgets: [`<<robinPunishment "pillory">>`, `<<set $robin.punishment.current to "pillory">>`, `<<set $robin.punishment.pillory.known to true>>`],
 		},
 		{
 			link: [`로빈 군중 주의 돌리기`, stayOnPassageFn],
-			widgets: [`<<set $robinPillory.distracted to 1>>`],
+			widgets: [`<<set $robin.punishment.pillory.distracted to true>>`],
 			condition() {
-				return V.robinPillory != null;
+				return V.robin?.punishment?.pillory != null;
 			},
 		},
 		{
@@ -763,7 +760,6 @@ setup.debugMenu.eventList = {
 				`<<set $outside to 0>>`,
 				`<<set $location to "hotel">>`,
 				`<<undressSleep "averyhotel">>`,
-				`<<set $uppertemp to "init">>`,
 				`<<upperwear "babydoll lingerie">>`,
 				`<<set $worn.upper.colour to either("black", "blue", "brown", "green", "pink", "purple", "red", "tangerine")>>`,
 				`<<set $phase to 1>>`,
@@ -836,7 +832,7 @@ setup.debugMenu.eventList = {
 		},
 		{
 			link: [`늑대 무리`, `Forest Wolf Cave`],
-			widgets: [`<<set $wolfpacktrust to 12>>`],
+			widgets: [`<<set $wolfPack.standing.trust to 12>>`],
 		},
 		{
 			link: [`할로윈`, stayOnPassageFn],
@@ -978,10 +974,10 @@ setup.debugMenu.eventList = {
 		{
 			link: [`베일리가 로빈을 팔다`, `Orphanage`],
 			widgets: [
-				`<<set $rentTime to 0>>`,
-				`<<set $baileydefeatedchain to 3>>`,
-				`<<set $robinpaid to 1>>`,
-				`<<set $robinromance to 1>>`,
+				`<<set $bailey.rent.daysUntilDue to 0>>`,
+				`<<set $bailey.fights.pcWinsSinceLastPaid to 3>>`,
+				`<<set $robin.rent.pcPaysForRobin to true>>`,
+				`<<set $robin.romance to true>>`,
 				`<<set $bus to "home">>`,
 				`<<set $location to "home">>`,
 			],
@@ -1127,8 +1123,19 @@ setup.debugMenu.eventList = {
 			widgets: [
 				`<<set $outside to 0>>`,
 				`<<set $location to 'lake_ruin'>>`,
-				`<<set $wraithPrison to {timer: 0, timePassed: 0, search: 0, state: "present", possession: false, masturbation: false}>>`,
+				`<<run Memories.IvoryWraith.add("foundUnderwaterPrison")>>`,
+				`<<set $ivoryWraith.prison to {minutesUntilReturn: 0, minutesSpent: 0, searchProgress: 0, presence: "present", possessedPc: false, madePcMasturbate: false}>>`,
 				`<<set $lakeRuin ??= {}>><<set $lakeRuin.rune to true>>`,
+			],
+		},
+		{
+			link: [`콰이어터스 목격`, `Quietus Arrival`],
+			widgets: [
+				`<<run Time.timeTravel(new DateTime(Time.year, Time.month, Time.lastDayOfMonth, 21, 0))>>`,
+				`<<set $moonstate to "evening">>`,
+				`<<set $outside to 0>>`,
+				`<<set $location to 'home'>>`,
+				`<<wraithPossess "home">>`,
 			],
 		},
 		{
@@ -1179,6 +1186,24 @@ setup.debugMenu.eventList = {
 		{
 			link: [`에덴에게 붙잡힘`, `Forest Hunter Intro`],
 			widgets: [`<<endcombat>>`, `<<set $location to "forest">>`, `<<badEndTracking "Eden" { reason: "edenHuntedSubmitted" }>>`],
+		},
+		{
+			link: [`숲으로 이동해 상아의 원혼 사냥 시작`, `Forest`],
+			widgets: [
+				`<<run Time.timeTravel(new DateTime(Time.year, Time.month, Time.lastDayOfMonth, 21, 0))>>`,
+				`<<set $moonstate to "evening">>`,
+				`<<checkWraith>>`,
+				`<<set $ivoryWraith.state ||= "active">>`,
+				`<<set $forest to 50>>`,
+				`<<set $forestHunter to "Ivory Wraith">>`,
+				`<<set $ivoryWraith.hunt.progress to 1>>`,
+				`<<set $foresthunt to $ivoryWraith.hunt.progress>>`,
+				`<<set $eventskip to 1>>`,
+			],
+		},
+		{
+			link: [`숲으로 이동해 에덴 사냥 시작`, `Forest`],
+			widgets: [`<<set $forest to 50>>`, `<<set $forestHunter to "Eden">>`, `<<set $foresthunt to 1>>`, `<<set $eventskip to 1>>`],
 		},
 		{
 			link: [`거대 매에게 붙잡힘`, `Moor`],
@@ -1290,23 +1315,22 @@ setup.debugMenu.eventList = {
 		{
 			link: [`모든 명성 증가`, stayOnPassageFn],
 			widgets: [
-				`<<fameexhibitionism 1000 "none" true>>`,
-				`<<fameprostitution 1000 "none" true>>`,
-				`<<famebestiality 1000 "none" true>>`,
-				`<<famerape 1000 "none" true>>`,
-				`<<famesex 1000 "none" true>>`,
-				`<<famepregnancy 1000 "none" true>>`,
-				`<<famegood 1000 "none" true>>`,
-				`<<famebusiness 1000 "none" true>>`,
-				`<<famepimp 1000 "none" true>>`,
-				`<<famescrap 1000 "none" true>>`,
-				`<<famesocial 1000 "none" true>>`,
-				`<<famemodel 1000 "none" true>>`,
+				`<<fameexhibitionism 1000 true>>`,
+				`<<fameprostitution 1000 true>>`,
+				`<<famebestiality 1000 true>>`,
+				`<<famerape 1000 true>>`,
+				`<<famesex 1000 true>>`,
+				`<<famepregnancy 1000 true>>`,
+				`<<famegood 1000 true>>`,
+				`<<famebusiness 1000 true>>`,
+				`<<famescrap 1000 true>>`,
+				`<<famesocial 1000 true>>`,
+				`<<famemodel 1000 true>>`,
 			],
 		},
 		{
 			link: [`섹스 명성 증가`, stayOnPassageFn],
-			widgets: [`<<famesex 2000 "none" true>>`],
+			widgets: [`<<famesex 2000 true>>`],
 		},
 		{
 			link: [`타이머 감소`, stayOnPassageFn],
@@ -1664,11 +1688,11 @@ setup.debugMenu.eventList = {
 		},
 		{
 			link: [`로빈 쪽지`, stayOnPassageFn],
-			widgets: [`<<set $robinnote to 1>>`],
+			widgets: [`<<run Memories.Robin.add("confessionNoteRead")>>`],
 		},
 		{
 			link: [`로빈 로맨스`, stayOnPassageFn],
-			widgets: [`<<set $robinromance to 1>>`],
+			widgets: [`<<set $robin.romance to true>>`],
 		},
 		{
 			link: [`Robin Cafe Job Offered`, stayOnPassageFn],
@@ -1814,10 +1838,6 @@ setup.debugMenu.eventList = {
 		{
 			link: [`악마 변이 감소`, stayOnPassageFn],
 			widgets: [`<<set $demonbuild -= 40>>`],
-		},
-		{
-			link: [`저체온 끄기`, stayOnPassageFn],
-			widgets: [`<<set $undertemp to 0>>`],
 		},
 		{
 			link: [`끈적임 묻히기`, stayOnPassageFn],
@@ -2188,10 +2208,10 @@ function checkEventCondition() {
 				if (Object.hasOwn(ev[i], "condition") && ev[i].condition != null) {
 					if ((typeof ev[i].condition === "function" && ev[i].condition()) || (typeof ev[i].condition !== "function" && ev[i].condition)) {
 						if (document.getElementById(section + "-" + i) == null) continue;
-						document.getElementById(section + "-" + i).classList.remove("condhide");
+						document.getElementById(section + "-" + i).classList.remove("hidden");
 					} else {
 						if (document.getElementById(section + "-" + i) == null) continue;
-						document.getElementById(section + "-" + i).classList.add("condhide");
+						document.getElementById(section + "-" + i).classList.add("hidden");
 					}
 				}
 			}
@@ -2286,7 +2306,7 @@ function submitNewDebugPassage() {
 		const eventTitle = inputList[0].value;
 		const passageName =
 			inputList[1].value.match(/function{1}[ \t]{0,1}\(\)[ \t]{0,2}{.*return.*}[;]{0,1}/g) == null
-				? inputList[1].value
+				? inputList[1].value // eslint-disable-next-line no-eval
 				: eval("(" + inputList[1].value.match(/function{1}[ \t]{0,1}\(\)[ \t]{0,2}{.*return.*}[;]{0,1}/g)[0] + ")");
 		const newObj = {
 			link: [eventTitle, passageName],

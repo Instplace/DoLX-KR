@@ -42,19 +42,19 @@ setup.pills = [
 		onTakeMessage: "엉덩이 크기를 줄이기 위한 알약을 삼킨다. 광고만큼 효과가 있기를 바란다.",
 		warning_label: "경고: 하루 처방 최대 용량을 초과하면 심각한 부작용이 발생할 수 있습니다. 다른 호르몬 치료와 병용하지 마십시오.",
 		autoTake() {
-			return V.sexStats.pills["pills"][this.name].autoTake;
+			return V.sexStats.pills.pills[this.name].autoTake;
 		},
 		doseTaken() {
-			return V.sexStats.pills["pills"][this.name].doseTaken;
+			return V.sexStats.pills.pills[this.name].doseTaken;
 		},
 		owned() {
-			return V.sexStats.pills["pills"][this.name].owned;
+			return V.sexStats.pills.pills[this.name].owned;
 		},
 		type: "bottom",
 		subtype: "reduction",
 		shape: "pill",
 		overdose() {
-			return V.sexStats.pills["pills"][this.name].overdose;
+			return V.sexStats.pills.pills[this.name].overdose;
 		},
 		icon: "img/misc/icon/pill-bottom.png",
 		frontIcon: "img/misc/icon/small-down-arrow.png",
@@ -62,7 +62,7 @@ setup.pills = [
 			return this.owned() > 0 ? 1 : 0;
 		},
 		take_condition() {
-			return this.doseTaken() < 2 && V.sexStats.pills["pills"]["bottom growth"].doseTaken === 0 && V.sexStats.pills["pills"]["bottom blocker"].doseTaken === 0
+			return this.doseTaken() < 2 && V.sexStats.pills.pills["bottom growth"].doseTaken === 0 && V.sexStats.pills.pills["bottom blocker"].doseTaken === 0
 				? 1
 				: 0;
 		},
@@ -76,19 +76,19 @@ setup.pills = [
 		warning_label:
 			"경고: 하루 최대 복용량을 초과하면 심각한 부작용이 발생할 수 있습니다. 의문이 있는 경우 의사와 상담하십시오. 다른 호르몬 치료와 병용하지 마십시오.",
 		autoTake() {
-			return V.sexStats.pills["pills"][this.name].autoTake;
+			return V.sexStats.pills.pills[this.name].autoTake;
 		},
 		doseTaken() {
-			return V.sexStats.pills["pills"][this.name].doseTaken;
+			return V.sexStats.pills.pills[this.name].doseTaken;
 		},
 		owned() {
-			return V.sexStats.pills["pills"][this.name].owned;
+			return V.sexStats.pills.pills[this.name].owned;
 		},
 		type: "bottom",
 		subtype: "growth",
 		shape: "pill",
 		overdose() {
-			return V.sexStats.pills["pills"][this.name].overdose;
+			return V.sexStats.pills.pills[this.name].overdose;
 		},
 		icon: "img/misc/icon/pill-bottom.png",
 		frontIcon: "img/misc/icon/small-up-arrow.png",
@@ -96,9 +96,7 @@ setup.pills = [
 			return this.owned() > 0 ? 1 : 0;
 		},
 		take_condition() {
-			return this.doseTaken() < 2 &&
-				V.sexStats.pills["pills"]["bottom reduction"].doseTaken === 0 &&
-				V.sexStats.pills["pills"]["bottom blocker"].doseTaken === 0
+			return this.doseTaken() < 2 && V.sexStats.pills.pills["bottom reduction"].doseTaken === 0 && V.sexStats.pills.pills["bottom blocker"].doseTaken === 0
 				? 1
 				: 0;
 		},
@@ -112,19 +110,19 @@ setup.pills = [
 		warning_label:
 			"<span class='hpi_notice_label'>알림: 이 약의 임상시험에서 확인된 부작용은 없습니다. 24시간 내에 1알을 초과해 복용해도 효과가 없습니다.</span>",
 		autoTake() {
-			return V.sexStats.pills["pills"][this.name].autoTake;
+			return V.sexStats.pills.pills[this.name].autoTake;
 		},
 		doseTaken() {
-			return V.sexStats.pills["pills"][this.name].doseTaken;
+			return V.sexStats.pills.pills[this.name].doseTaken;
 		},
 		owned() {
-			return V.sexStats.pills["pills"][this.name].owned;
+			return V.sexStats.pills.pills[this.name].owned;
 		},
 		type: "bottom",
 		subtype: "blocker",
 		shape: "pill",
 		overdose() {
-			return V.sexStats.pills["pills"][this.name].overdose;
+			return V.sexStats.pills.pills[this.name].overdose;
 		},
 		icon: "img/misc/icon/pill-bottom.png",
 		frontIcon: "img/misc/icon/small-cross.png",
@@ -132,9 +130,7 @@ setup.pills = [
 			return this.owned() > 0 ? 1 : 0;
 		},
 		take_condition() {
-			return this.doseTaken() === 0 &&
-				V.sexStats.pills["pills"]["bottom growth"].doseTaken === 0 &&
-				V.sexStats.pills["pills"]["bottom reduction"].doseTaken === 0
+			return this.doseTaken() === 0 && V.sexStats.pills.pills["bottom growth"].doseTaken === 0 && V.sexStats.pills.pills["bottom reduction"].doseTaken === 0
 				? 1
 				: 0;
 		},
@@ -148,19 +144,19 @@ setup.pills = [
 		warning_label:
 			"경고: 하루 최대 복용량을 초과하면 심각한 부작용이 발생할 수 있습니다. 의문이 있는 경우 의사와 상담하십시오. 다른 호르몬 치료와 병용하지 마십시오.",
 		autoTake() {
-			return V.sexStats.pills["pills"][this.name].autoTake;
+			return V.sexStats.pills.pills[this.name].autoTake;
 		},
 		doseTaken() {
-			return V.sexStats.pills["pills"][this.name].doseTaken;
+			return V.sexStats.pills.pills[this.name].doseTaken;
 		},
 		owned() {
-			return V.sexStats.pills["pills"][this.name].owned;
+			return V.sexStats.pills.pills[this.name].owned;
 		},
 		type: "breast",
 		subtype: "reduction",
 		shape: "pill",
 		overdose() {
-			return V.sexStats.pills["pills"][this.name].overdose;
+			return V.sexStats.pills.pills[this.name].overdose;
 		},
 		icon: "img/misc/icon/pill-breast.png",
 		frontIcon: "img/misc/icon/small-down-arrow.png",
@@ -168,7 +164,7 @@ setup.pills = [
 			return this.owned() > 0 ? 1 : 0;
 		},
 		take_condition() {
-			return this.doseTaken() < 2 && V.sexStats.pills["pills"]["breast growth"].doseTaken === 0 && V.sexStats.pills["pills"]["breast blocker"].doseTaken === 0
+			return this.doseTaken() < 2 && V.sexStats.pills.pills["breast growth"].doseTaken === 0 && V.sexStats.pills.pills["breast blocker"].doseTaken === 0
 				? 1
 				: 0;
 		},
@@ -182,19 +178,19 @@ setup.pills = [
 		warning_label:
 			"경고: 하루 최대 복용량을 초과하면 심각한 부작용이 발생할 수 있습니다. 의문이 있는 경우 의사와 상담하십시오. 다른 호르몬 치료와 병용하지 마십시오.",
 		autoTake() {
-			return V.sexStats.pills["pills"][this.name].autoTake;
+			return V.sexStats.pills.pills[this.name].autoTake;
 		},
 		doseTaken() {
-			return V.sexStats.pills["pills"][this.name].doseTaken;
+			return V.sexStats.pills.pills[this.name].doseTaken;
 		},
 		owned() {
-			return V.sexStats.pills["pills"][this.name].owned;
+			return V.sexStats.pills.pills[this.name].owned;
 		},
 		type: "breast",
 		subtype: "growth",
 		shape: "pill",
 		overdose() {
-			return V.sexStats.pills["pills"][this.name].overdose;
+			return V.sexStats.pills.pills[this.name].overdose;
 		},
 		icon: "img/misc/icon/pill-breast.png",
 		frontIcon: "img/misc/icon/small-up-arrow.png",
@@ -202,9 +198,7 @@ setup.pills = [
 			return this.owned() > 0 ? 1 : 0;
 		},
 		take_condition() {
-			return this.doseTaken() < 2 &&
-				V.sexStats.pills["pills"]["breast reduction"].doseTaken === 0 &&
-				V.sexStats.pills["pills"]["breast blocker"].doseTaken === 0
+			return this.doseTaken() < 2 && V.sexStats.pills.pills["breast reduction"].doseTaken === 0 && V.sexStats.pills.pills["breast blocker"].doseTaken === 0
 				? 1
 				: 0;
 		},
@@ -218,19 +212,19 @@ setup.pills = [
 		warning_label:
 			'<span class="hpi_notice_label">알림: 이 약의 임상시험에서 확인된 부작용은 없습니다. 24시간 내에 1알을 초과해 복용해도 효과가 없습니다.</span>',
 		autoTake() {
-			return V.sexStats.pills["pills"][this.name].autoTake;
+			return V.sexStats.pills.pills[this.name].autoTake;
 		},
 		doseTaken() {
-			return V.sexStats.pills["pills"][this.name].doseTaken;
+			return V.sexStats.pills.pills[this.name].doseTaken;
 		},
 		owned() {
-			return V.sexStats.pills["pills"][this.name].owned;
+			return V.sexStats.pills.pills[this.name].owned;
 		},
 		type: "breast",
 		subtype: "blocker",
 		shape: "pill",
 		overdose() {
-			return V.sexStats.pills["pills"][this.name].overdose;
+			return V.sexStats.pills.pills[this.name].overdose;
 		},
 		icon: "img/misc/icon/pill-breast.png",
 		frontIcon: "img/misc/icon/small-cross.png",
@@ -238,9 +232,7 @@ setup.pills = [
 			return this.owned() > 0 ? 1 : 0;
 		},
 		take_condition() {
-			return this.doseTaken() === 0 &&
-				V.sexStats.pills["pills"]["breast growth"].doseTaken === 0 &&
-				V.sexStats.pills["pills"]["breast reduction"].doseTaken === 0
+			return this.doseTaken() === 0 && V.sexStats.pills.pills["breast growth"].doseTaken === 0 && V.sexStats.pills.pills["breast reduction"].doseTaken === 0
 				? 1
 				: 0;
 		},
@@ -254,19 +246,19 @@ setup.pills = [
 		warning_label:
 			"경고: 하루 최대 복용량을 초과하면 심각한 부작용이 발생할 수 있습니다. 의문이 있는 경우 의사와 상담하십시오. 다른 호르몬 치료와 병용하지 마십시오.",
 		autoTake() {
-			return V.sexStats.pills["pills"][this.name].autoTake;
+			return V.sexStats.pills.pills[this.name].autoTake;
 		},
 		doseTaken() {
-			return V.sexStats.pills["pills"][this.name].doseTaken;
+			return V.sexStats.pills.pills[this.name].doseTaken;
 		},
 		owned() {
-			return V.sexStats.pills["pills"][this.name].owned;
+			return V.sexStats.pills.pills[this.name].owned;
 		},
 		type: "penis",
 		subtype: "reduction",
 		shape: "pill",
 		overdose() {
-			return V.sexStats.pills["pills"][this.name].overdose;
+			return V.sexStats.pills.pills[this.name].overdose;
 		},
 		icon: "img/misc/icon/pill-penis.png",
 		frontIcon: "img/misc/icon/small-down-arrow.png",
@@ -274,9 +266,7 @@ setup.pills = [
 			return V.player.penisExist && this.owned() > 0 ? 1 : 0;
 		},
 		take_condition() {
-			return this.doseTaken() < 2 && V.sexStats.pills["pills"]["penis growth"].doseTaken === 0 && V.sexStats.pills["pills"]["penis blocker"].doseTaken === 0
-				? 1
-				: 0;
+			return this.doseTaken() < 2 && V.sexStats.pills.pills["penis growth"].doseTaken === 0 && V.sexStats.pills.pills["penis blocker"].doseTaken === 0 ? 1 : 0;
 		},
 		effects: [],
 	},
@@ -288,19 +278,19 @@ setup.pills = [
 		warning_label:
 			"경고: 하루 최대 복용량을 초과하면 심각한 부작용이 발생할 수 있습니다. 의문이 있는 경우 의사와 상담하십시오. 다른 호르몬 치료와 병용하지 마십시오.",
 		autoTake() {
-			return V.sexStats.pills["pills"][this.name].autoTake;
+			return V.sexStats.pills.pills[this.name].autoTake;
 		},
 		doseTaken() {
-			return V.sexStats.pills["pills"][this.name].doseTaken;
+			return V.sexStats.pills.pills[this.name].doseTaken;
 		},
 		owned() {
-			return V.sexStats.pills["pills"][this.name].owned;
+			return V.sexStats.pills.pills[this.name].owned;
 		},
 		type: "penis",
 		subtype: "growth",
 		shape: "pill",
 		overdose() {
-			return V.sexStats.pills["pills"][this.name].overdose;
+			return V.sexStats.pills.pills[this.name].overdose;
 		},
 		icon: "img/misc/icon/pill-penis.png",
 		frontIcon: "img/misc/icon/small-up-arrow.png",
@@ -308,7 +298,7 @@ setup.pills = [
 			return V.player.penisExist && this.owned() > 0 ? 1 : 0;
 		},
 		take_condition() {
-			return this.doseTaken() < 2 && V.sexStats.pills["pills"]["penis reduction"].doseTaken === 0 && V.sexStats.pills["pills"]["penis blocker"].doseTaken === 0
+			return this.doseTaken() < 2 && V.sexStats.pills.pills["penis reduction"].doseTaken === 0 && V.sexStats.pills.pills["penis blocker"].doseTaken === 0
 				? 1
 				: 0;
 		},
@@ -322,19 +312,19 @@ setup.pills = [
 		warning_label:
 			'<span class="hpi_notice_label">알림: 이 약의 임상시험에서 확인된 부작용은 없습니다. 24시간 내에 1알을 초과해 복용해도 효과가 없습니다.</span>',
 		autoTake() {
-			return V.sexStats.pills["pills"][this.name].autoTake;
+			return V.sexStats.pills.pills[this.name].autoTake;
 		},
 		doseTaken() {
-			return V.sexStats.pills["pills"][this.name].doseTaken;
+			return V.sexStats.pills.pills[this.name].doseTaken;
 		},
 		owned() {
-			return V.sexStats.pills["pills"][this.name].owned;
+			return V.sexStats.pills.pills[this.name].owned;
 		},
 		type: "penis",
 		subtype: "blocker",
 		shape: "pill",
 		overdose() {
-			return V.sexStats.pills["pills"][this.name].overdose;
+			return V.sexStats.pills.pills[this.name].overdose;
 		},
 		icon: "img/misc/icon/pill-penis.png",
 		frontIcon: "img/misc/icon/small-cross.png",
@@ -342,7 +332,7 @@ setup.pills = [
 			return V.player.penisExist && this.owned() > 0 ? 1 : 0;
 		},
 		take_condition() {
-			return this.doseTaken() === 0 && V.sexStats.pills["pills"]["penis growth"].doseTaken === 0 && V.sexStats.pills["pills"]["penis reduction"].doseTaken === 0
+			return this.doseTaken() === 0 && V.sexStats.pills.pills["penis growth"].doseTaken === 0 && V.sexStats.pills.pills["penis reduction"].doseTaken === 0
 				? 1
 				: 0;
 		},
@@ -356,17 +346,17 @@ setup.pills = [
 		warning_label:
 			"경고: 처방 용량으로도 가벼운 부작용이 발생할 수 있으며, 초기 임신 징후와 비슷한 증상이 나타날 수 있습니다. 하루 최대 복용량을 초과하면 심각한 합병증이 발생할 수 있습니다. 의심스러운 경우 의사와 상담하십시오.",
 		autoTake() {
-			return V.sexStats.pills["pills"][this.name].autoTake;
+			return V.sexStats.pills.pills[this.name].autoTake;
 		},
 		doseTaken() {
-			return V.sexStats.pills["pills"][this.name].doseTaken;
+			return V.sexStats.pills.pills[this.name].doseTaken;
 		},
 		owned() {
-			return V.sexStats.pills["pills"][this.name].owned;
+			return V.sexStats.pills.pills[this.name].owned;
 		},
 		hpi_doseTaken() {
-			if (V.sexStats.pills["pills"][this.name].doseTaken) {
-				return "효과 지속: " + V.sexStats.pills["pills"][this.name].doseTaken + "일";
+			if (V.sexStats.pills.pills[this.name].doseTaken) {
+				return "효과 지속: " + V.sexStats.pills.pills[this.name].doseTaken + "일";
 			} else {
 				return "사용하지 않음";
 			}
@@ -378,14 +368,14 @@ setup.pills = [
 		subtype: "fertility booster",
 		shape: "pill",
 		overdose() {
-			return V.sexStats.pills["pills"][this.name].overdose;
+			return V.sexStats.pills.pills[this.name].overdose;
 		},
 		icon: "img/misc/icon/pill-fertility.png",
 		display_condition() {
 			return this.owned() > 0 ? 1 : 0;
 		},
 		take_condition() {
-			return this.doseTaken() < 2 && V.sexStats.pills["pills"]["contraceptive"].doseTaken === 0 ? 1 : 0;
+			return this.doseTaken() < 2 && V.sexStats.pills.pills.contraceptive.doseTaken === 0 ? 1 : 0;
 		},
 		effects: [],
 	},
@@ -397,17 +387,17 @@ setup.pills = [
 		warning_label:
 			"경고: 처방 용량으로도 가벼운 부작용이 발생할 수 있습니다. 하루 최대 복용량을 초과하면 심각한 합병증이 발생할 수 있습니다. 의심스러운 경우 의사와 상담하십시오.",
 		autoTake() {
-			return V.sexStats.pills["pills"][this.name].autoTake;
+			return V.sexStats.pills.pills[this.name].autoTake;
 		},
 		doseTaken() {
-			return V.sexStats.pills["pills"][this.name].doseTaken;
+			return V.sexStats.pills.pills[this.name].doseTaken;
 		},
 		owned() {
-			return V.sexStats.pills["pills"][this.name].owned;
+			return V.sexStats.pills.pills[this.name].owned;
 		},
 		hpi_doseTaken() {
-			if (V.sexStats.pills["pills"][this.name].doseTaken) {
-				return "효과 지속: " + V.sexStats.pills["pills"][this.name].doseTaken + "일";
+			if (V.sexStats.pills.pills[this.name].doseTaken) {
+				return "효과 지속: " + V.sexStats.pills.pills[this.name].doseTaken + "일";
 			} else {
 				return "사용하지 않음";
 			}
@@ -419,14 +409,14 @@ setup.pills = [
 		subtype: "contraceptive",
 		shape: "galenic",
 		overdose() {
-			return V.sexStats.pills["pills"][this.name].overdose;
+			return V.sexStats.pills.pills[this.name].overdose;
 		},
 		icon: "img/misc/icon/pill-contraceptive.png",
 		display_condition() {
 			return this.owned() > 0 ? 1 : 0;
 		},
 		take_condition() {
-			return this.doseTaken() < 2 && V.sexStats.pills["pills"]["fertility booster"].doseTaken === 0 ? 1 : 0;
+			return this.doseTaken() < 2 && V.sexStats.pills.pills["fertility booster"].doseTaken === 0 ? 1 : 0;
 		},
 		effects: [],
 	},
@@ -441,17 +431,17 @@ setup.pills = [
 			return false;
 		},
 		doseTaken() {
-			return V.sexStats.pills["pills"][this.name].doseTaken;
+			return V.sexStats.pills.pills[this.name].doseTaken;
 		},
 		owned() {
-			return V.sexStats.pills["pills"][this.name].owned;
+			return V.sexStats.pills.pills[this.name].owned;
 		},
 		hpi_take_pills() {
 			return "피부에 바르기";
 		},
 		hpi_doseTaken() {
-			if (V.sexStats.pills["pills"][this.name].doseTaken) {
-				return "효과 지속: " + V.sexStats.pills["pills"][this.name].doseTaken + "일";
+			if (V.sexStats.pills.pills[this.name].doseTaken) {
+				return "효과 지속: " + V.sexStats.pills.pills[this.name].doseTaken + "일";
 			} else {
 				return "사용하지 않음";
 			}
@@ -463,7 +453,7 @@ setup.pills = [
 		subtype: "Anti-Parasite Cream",
 		shape: "cream",
 		overdose() {
-			return V.sexStats.pills["pills"][this.name].overdose;
+			return V.sexStats.pills.pills[this.name].overdose;
 		},
 		icon: "img/misc/icon/anti-parasite-cream.png",
 		display_condition() {
@@ -655,18 +645,18 @@ setup.pills = [
 			"<span class='hpi_notice_label'>알림: 이 약의 실험 단계에서 확인된 부작용은 없었으며, 모든 안전 규정을 통과했습니다. <span class='hpi_blur unselectable'>이 제약회사 때문에 내가 끝장날 것 같군. 부작용이 없다고? 대체 누굴 속이려는 거야?!</span></span>",
 		indicators: ["<span class='hpi_indic_green'>++ 통제력</span>", "<span class='hpi_indic_blue'>- 성지식</span>"],
 		autoTake() {
-			return V.sexStats.pills["pills"][this.name].autoTake;
+			return V.sexStats.pills.pills[this.name].autoTake;
 		},
 		doseTaken() {
-			return V.sexStats.pills["pills"][this.name].doseTaken;
+			return V.sexStats.pills.pills[this.name].doseTaken;
 		},
 		owned() {
-			return V.sexStats.pills["pills"][this.name].owned;
+			return V.sexStats.pills.pills[this.name].owned;
 		},
 		type: "asylum",
 		shape: "galenic",
 		overdose() {
-			return V.sexStats.pills["pills"][this.name].overdose;
+			return V.sexStats.pills.pills[this.name].overdose;
 		},
 		icon: "img/misc/icon/pill-strong.png",
 		display_condition() {
@@ -700,18 +690,18 @@ setup.pills = [
 			return base;
 		},
 		autoTake() {
-			return V.sexStats.pills["pills"][this.name].autoTake;
+			return V.sexStats.pills.pills[this.name].autoTake;
 		},
 		doseTaken() {
-			return V.sexStats.pills["pills"][this.name].doseTaken;
+			return V.sexStats.pills.pills[this.name].doseTaken;
 		},
 		owned() {
-			return V.sexStats.pills["pills"][this.name].owned;
+			return V.sexStats.pills.pills[this.name].owned;
 		},
 		type: "harper",
 		shape: "galenic",
 		overdose() {
-			return V.sexStats.pills["pills"][this.name].overdose;
+			return V.sexStats.pills.pills[this.name].overdose;
 		},
 		icon: "img/misc/icon/pill-collection.png",
 		display_condition() {
@@ -813,20 +803,20 @@ setup.pills = [
 		warning_label:
 			"경고: 사용 직후 알레르기 반응이 나타나면 의사와 상담하십시오. 스프레이가 입이나 눈에 들어간 경우 즉시 의사에게 연락하십시오.",
 		autoTake() {
-			return V.sexStats.pills["pills"][this.name].autoTake;
+			return V.sexStats.pills.pills[this.name].autoTake;
 		},
 		doseTaken() {
-			return V.sexStats.pills["pills"][this.name].doseTaken;
+			return V.sexStats.pills.pills[this.name].doseTaken;
 		},
 		owned() {
-			return V.sexStats.pills["pills"][this.name].owned;
+			return V.sexStats.pills.pills[this.name].owned;
 		},
 		hpi_take_pills() {
 			return "머리카락에 바르기";
 		},
 		hpi_doseTaken() {
-			if (V.sexStats.pills["pills"][this.name].doseTaken) {
-				return "효과 지속: " + V.sexStats.pills["pills"][this.name].doseTaken + "일";
+			if (V.sexStats.pills.pills[this.name].doseTaken) {
+				return "효과 지속: " + V.sexStats.pills.pills[this.name].doseTaken + "일";
 			} else {
 				return "사용하지 않음";
 			}
@@ -838,7 +828,7 @@ setup.pills = [
 		subtype: "Hair Growth Formula",
 		shape: "spray",
 		overdose() {
-			return V.sexStats.pills["pills"][this.name].overdose;
+			return V.sexStats.pills.pills[this.name].overdose;
 		},
 		icon: "img/misc/icon/hairspray.png",
 		display_condition() {
@@ -965,6 +955,9 @@ function onHomePillItemClick(itemName) {
 							<a id="hpi_take_every_morning" onclick="window.onAutoTakeClick(${itemName}, ${itemType})">매일 아침 복용</a>
 						</div>
 						${pillBagActionCell(item)}
+						<div class="hpi_action_cell">
+							<a id="hpi_discard" onclick="window.onPillDiscardClick(${itemName})">${["cream", "spray"].includes(item.shape) ? "버린다" : "변기에 흘려보낸다"}</a>
+						</div>
 					</div>
 				</div>`;
 				window.initPillContextButtons(item);
@@ -1094,15 +1087,15 @@ function redetermineMostTaken(type, subtype, fullname = null) {
 window.redetermineMostTaken = redetermineMostTaken;
 
 function onTakeClick(itemName) {
-	V.sexStats.pills["pills"][itemName].owned -= 1;
+	V.sexStats.pills.pills[itemName].owned -= 1;
 	AmbienceAudio.effect("meds");
 
 	switch (itemName) {
 		case "Anti-Parasite Cream":
-			V.sexStats.pills["pills"][itemName].doseTaken += 14;
+			V.sexStats.pills.pills[itemName].doseTaken += 14;
 			break;
 		case "Hair Growth Formula":
-			V.sexStats.pills["pills"][itemName].doseTaken += 3;
+			V.sexStats.pills.pills[itemName].doseTaken += 3;
 			break;
 		case "sensitivity-decreasing cream":
 		case "sensitivity-increasing cream":
@@ -1111,7 +1104,7 @@ function onTakeClick(itemName) {
 		default:
 			// Stat for total pills consumption
 			V.pillsConsumed = (V.pillsConsumed || 0) + 1;
-			V.sexStats.pills["pills"][itemName].doseTaken += 1;
+			V.sexStats.pills.pills[itemName].doseTaken += 1;
 			break; // Stat for specific pill consumptionbreak;
 	}
 
@@ -1365,10 +1358,10 @@ function onAutoTakeClick(itemName, itemType) {
 
 	for (const item in setup.pills) {
 		if (setup.pills[item].name === itemName) {
-			V.sexStats.pills["pills"][itemName].autoTake = !V.sexStats.pills["pills"][itemName].autoTake; // toggle auto take
+			V.sexStats.pills.pills[itemName].autoTake = !V.sexStats.pills.pills[itemName].autoTake; // toggle auto take
 			window.initPillContextButtons(setup.pills[item]); // change "Take every morning" button to "Stop taking them"
 		} else if (["breast", "penis", "bottom", "pregnancy"].includes(itemType) && setup.pills[item].type === itemType)
-			V.sexStats.pills["pills"][setup.pills[item].name].autoTake = false; // disable auto takes for other similar pills(bottom/penis/breast etc)
+			V.sexStats.pills.pills[setup.pills[item].name].autoTake = false; // disable auto takes for other similar pills(bottom/penis/breast etc)
 	}
 	window.syncAutoTakeDisplayedState();
 }
@@ -1403,9 +1396,9 @@ function onSecondDoseTakenSetVars() {
 		// for each dose count, increase the overall risk.
 		T.risk += random(3, 10); // For each dose found, add 3-10 risk points.
 	doseTaken = [
-		["bottom", doseTaken["bottom"]],
-		["penis", doseTaken["penis"]],
-		["breast", doseTaken["breast"]],
+		["bottom", doseTaken.bottom],
+		["penis", doseTaken.penis],
+		["breast", doseTaken.breast],
 	]; // Changed object to array as it's easier to sort.
 	for (const array of doseTaken) {
 		if (array[1] > 0) T.pillAmountOfCategoriesUsed += 1; // How many different categories of pills we took ?
@@ -1554,18 +1547,18 @@ function determineAutoTakePill(category) {
 window.determineAutoTakePill = determineAutoTakePill;
 
 function resetAllDoseTaken() {
-	for (const pill in V.sexStats.pills["pills"]) {
+	for (const pill in V.sexStats.pills.pills) {
 		switch (pill) {
 			case "Anti-Parasite Cream":
 			case "fertility booster":
 			case "contraceptive":
 			case "Hair Growth Formula":
-				if (V.sexStats.pills["pills"][pill].doseTaken > 0) {
-					V.sexStats.pills["pills"][pill].doseTaken--;
+				if (V.sexStats.pills.pills[pill].doseTaken > 0) {
+					V.sexStats.pills.pills[pill].doseTaken--;
 				}
 				break;
 			default:
-				V.sexStats.pills["pills"][pill].doseTaken = 0;
+				V.sexStats.pills.pills[pill].doseTaken = 0;
 				break;
 		}
 	}

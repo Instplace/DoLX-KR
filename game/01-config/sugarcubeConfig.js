@@ -1,4 +1,3 @@
-/* eslint-disable prefer-const */
 Config.saves.id = "degrees-of-lewdity";
 Config.history.controls = false;
 Config.saves.slots = 9;
@@ -12,8 +11,8 @@ const StartConfig = {
 	debug: false,
 	enableImages: true,
 	enableLinkNumberify: true,
-	version: "0.5.13.8 DoLP v0.778 DoLX 0.22.6",
-	versionName: `"Dark History" 에디션`,
+	version: "0.5.14.4 DoLP v0.778 DoLX 0.22.7",
+	versionName: `"Quietus" 에디션`,
 	sneaky: false,
 	socialMediaEnabled: true,
 	sourceLinkEnabled: false,
@@ -159,27 +158,29 @@ Wikifier.Parser.delete("emdash");
 
 // Runs before a passage load, returning a string redirects to the new passage name.
 Config.navigation.override = function (dest) {
-	const checkPassages = dest => {
-		const lastVersion = DoLSave.Utils.parseVer(V.saveVersions.last());
-		const currVersion = DoLSave.Utils.parseVer(StartConfig.version);
-		V.passagePrevv = V.passagePrev;
-		if (!V.saveVersion.includes("DoLP") && StartConfig.version.includes("DoLP")) {
-			V.bypassHeader = true;
-			return "Vanilla Waiting Room";
-		}
-		if (V.saveVersion.includes("DoLP") && !StartConfig.version.includes("DoLP")) {
-			V.bypassHeader = true;
-			return "Modded Waiting Room";
-		}
-		if (lastVersion > currVersion) {
-			V.bypassHeader = true;
-			return "Downgrade Waiting Room";
+	const checkPassages = (dest, loadingSave) => {
+		if (loadingSave) {
+			const lastVersion = DoLSave.Utils.parseVer(V.saveVersions.last());
+			const currVersion = DoLSave.Utils.parseVer(StartConfig.version);
+			V.passagePrevv = V.passagePrev;
+			if (!V.saveVersion.includes("DoLP") && StartConfig.version.includes("DoLP")) {
+				V.bypassHeader = true;
+				return "Vanilla Waiting Room";
+			}
+			if (V.saveVersion.includes("DoLP") && !StartConfig.version.includes("DoLP")) {
+				V.bypassHeader = true;
+				return "Modded Waiting Room";
+			}
+			if (lastVersion > currVersion) {
+				V.bypassHeader = true;
+				return "Downgrade Waiting Room";
+			}
 		}
 		if (dest.includes("Playground")) {
 			return dest.replace("Playground", "Courtyard");
 			/* Try not to include "Playground" in any passage names after this. */
 		}
-		if (V.nightMonsterNNPCUpdate === 1) {
+		if (loadingSave && V.nightMonsterNNPCUpdate === 1) {
 			/* Teleports the player out after Night Monster NNPC update to avoid error cases, particularly when importing mid-combat */
 			V.nightMonsterNNPCUpdate = 2;
 			if (dest.includes("Street Monster") || dest.includes("Monster Tower")) {
@@ -827,6 +828,19 @@ Config.navigation.override = function (dest) {
 			case "Mines Escape":
 				return "Mine Intro";
 
+			case "Simple Mirror":
+				return V.previousPassage ?? "Bedroom";
+
+			case "Mirror Locket":
+			case "Mirror Locket 2":
+				V.mirrorMenu = "locket";
+				return V.passage_mirror ?? "Mirror";
+
+			case "Gwylan Romance Aversion":
+			case "Gwylan Romance":
+			case "Gwylan Romance 2":
+				return "Forest Shop Entrance";
+
 			default:
 				return false;
 		}
@@ -854,10 +868,25 @@ Config.navigation.override = function (dest) {
 		}
 	}
 
-	if (pageLoading) {
+	const restoringMissingPassage = dest === State.passage && !Story.has(dest);
+	if (pageLoading || restoringMissingPassage) {
+		const loadingSave = pageLoading;
 		pageLoading = false;
-		const passageOverride = checkPassages(dest);
-		if (passageOverride) V.passageOverride = passageOverride;
+		let passageOverride = checkPassages(dest, loadingSave);
+		if (passageOverride && !Story.has(passageOverride)) {
+			const chained = checkPassages(passageOverride, false);
+			if (chained) passageOverride = chained;
+			if (!Story.has(passageOverride)) {
+				passageOverride = dest.startsWith("Mirror Locket") ? "Mirror" : "Bedroom";
+			}
+		}
+		if (passageOverride) {
+			V.passageOverride = passageOverride;
+			if (restoringMissingPassage && Story.has(passageOverride)) {
+				// Keep the stored title so the redirect can restore this moment's screen again.
+				State.active.title = passageOverride;
+			}
+		}
 
 		return passageOverride;
 	}

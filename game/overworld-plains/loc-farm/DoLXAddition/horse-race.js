@@ -49,7 +49,7 @@ setup.horserace = setup.horserace || {};
 	/* The runners are the farm's horses, so they follow the farm's daily horse/centaur roll (see the farm_text widget).
 	   A 100% beastfolk chance always shows centaurs, even on a day the farm rolled before the setting changed. */
 	HR.centaurs = function () {
-		return isMonsterHallucinationAllowed(State.variables.farm_work?.horse?.monster_roll === true ? 1 : 100);
+		return isMonsterHallucinationAllowed(State.variables.alexFarm?.workday?.horse?.monsterRoll === true ? 1 : 100);
 	};
 
 	HR.kind = function (plural, capital) {

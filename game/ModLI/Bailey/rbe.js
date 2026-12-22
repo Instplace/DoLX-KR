@@ -1,7 +1,7 @@
-const BAILEY_EXPANSION_VERSION = "0.6.3.3";
+const BAILEY_EXPANSION_VERSION = "0.7.0";
 
 function baileyRevealed() {
-	return V.syndromeBailey === true;
+	return V.bailey.syndrome.active === true;
 }
 
 function baileyLog(message, vars = V) {
@@ -11,7 +11,7 @@ function baileyLog(message, vars = V) {
 const BAILEY_STOCKHOLM_SCENES = ["temple", "kylar", "cafe", "whitney", "gwylan", "kick", "avery", "halloween", "eden"];
 
 window.baileyStockholmFloor = function () {
-	const pts = V.baileyStockholmPoints;
+	const pts = V.bailey.syndrome.sources;
 	let floor = pts.offerDefeat === true ? 3 : pts.offer === true ? 1 : 0;
 	BAILEY_STOCKHOLM_SCENES.forEach(function (k) {
 		if (pts[k] === true) floor += 1;
@@ -35,10 +35,10 @@ window.baileyPrice = function (kind) {
 
 window.baileyFlatState = function () {
 	const t = Time.hour * 60 + Time.minute;
-	if (t >= 330 && t < 390) return "leaving"; // 05:30 to 06:30, heading out
-	if (t >= 390 && t < 1140) return "away"; // 06:30 to 19:00, at the orphanage
-	if (t >= 120 && t < 330) return "asleep"; // 02:00 to 05:30, there but won't come to the door
-	return "home"; // 19:00 to 02:00, active
+	if (t >= 330 && t < 390) return "leaving"; // 05:30 to 06:30
+	if (t >= 390 && t < 1140) return "away"; // 06:30 to 19:00
+	if (t >= 120 && t < 330) return "asleep"; // 02:00 to 05:30
+	return "home"; // 19:00 to 02:00
 };
 
 function baileyDayToDate(day) {
@@ -55,19 +55,22 @@ window.baileyWeekendClose = function (day) {
 };
 
 window.baileyWeeksMissed = function () {
-	if (!V.baileyMonogamous || V.baileyWeekendClosed === undefined) return 0;
-	return Math.max(0, (baileyDateToDay(Time.getPreviousWeekdayDate(1)) - V.baileyWeekendClosed) / 7);
+	if (!V.bailey.mod.monogamous || V.bailey.mod.flat.weekendClosed === undefined) return 0;
+	return Math.max(0, (baileyDateToDay(Time.getPreviousWeekdayDate(1)) - V.bailey.mod.flat.weekendClosed) / 7);
 };
 
 window.baileyStraying = function () {
 	return window.baileyWeeksMissed() >= 2;
 };
 
+window.baileyHandsHeld = function () {
+	return V.player.heldHandsWith?.some(entry => entry[0] === "Bailey") === true;
+};
+
 window.baileySafeWordIsName = function (word) {
 	return V.NPCNameList.some(name => name.toLowerCase() === word.toLowerCase());
 };
 
-/* Each key -> img/clothes/neck/baileys_collar_<key>/full.png */
 window.baileyCollarRegistry = [
 	{ key: "reiyu_goose", pack: "Goose", label: "Goose (Reiyu 제작)" },
 	{ key: "en_goose_colored", pack: "Goose", label: "Goose - 컬러 연꽃 (En 제작)" },
@@ -134,7 +137,6 @@ window.baileyCollarRegistry = [
 	{ key: "mj_beeesss_silver", pack: "Beeesss", label: "Beeesss 실버 (MJ 제작)" },
 ];
 
-/* Once per loaded state: one-off repairs. */
 function syncBaileyDom() {
 	const bailey = C.npc.Bailey;
 
@@ -148,25 +150,16 @@ function syncBaileyDom() {
 		delete V["bailey_" + stat];
 	});
 
-	/* Pre-0.6 saves stored these with no ceiling. */
-	["dom", "love"].forEach(function (stat) {
-		if (bailey[stat] > 100) {
-			baileyLog("Clamped C.npc.Bailey." + stat + " " + bailey[stat] + " -> 100");
-			bailey[stat] = 100;
-		}
-	});
-
 	if (!Number.isFinite(bailey.dom)) bailey.dom = baileyRevealed() ? 100 : 50;
 	if (!Number.isFinite(bailey.love)) bailey.love = 0;
-	if (!Number.isFinite(V.syndromeBaileyBuild)) V.syndromeBaileyBuild = 0;
+	if (!Number.isFinite(V.bailey.syndrome.build)) V.bailey.syndrome.build = 0;
 
-	/* A save that predates RBE has the baseNNPC dom of 0 and the vanilla outfit list. */
-	if (V.baileyRbeInit !== true) {
+	if (V.bailey.mod.initialised !== true) {
 		if (bailey.dom === 0) {
 			bailey.dom = baileyRevealed() ? 100 : 50;
 			baileyLog("Initialized C.npc.Bailey.dom -> " + bailey.dom);
 		}
-		V.baileyRbeInit = true;
+		V.bailey.mod.initialised = true;
 	}
 	if (bailey.outfits) {
 		const retired = ["business", "maleFormal1", "femaleFormal1", "townBlazer", "townCoat"];
@@ -177,12 +170,10 @@ function syncBaileyDom() {
 		}
 	}
 
-	if (bailey.sextoys == null) bailey.sextoys = {};
-
 	const floor = window.baileyStockholmFloor();
-	if (V.syndromeBaileyBuild < floor) {
-		baileyLog("Raised $syndromeBaileyBuild " + V.syndromeBaileyBuild + " -> " + floor);
-		V.syndromeBaileyBuild = floor;
+	if (V.bailey.syndrome.build < floor) {
+		baileyLog("Raised $bailey.syndrome.build " + V.bailey.syndrome.build + " -> " + floor);
+		V.bailey.syndrome.build = floor;
 	}
 
 	enforceBaileyState();
@@ -191,65 +182,36 @@ function syncBaileyDom() {
 function enforceBaileyState() {
 	const bailey = C.npc.Bailey;
 	if (baileyRevealed() && bailey.dom !== 100) bailey.dom = 100;
-	/* 0 = never uses condoms; nothing in vanilla resets it. */
-	if (V.baileyMonogamous === true && bailey.pregnancyAvoidance !== 0) {
+	if (V.bailey.mod.monogamous === true && bailey.pregnancyAvoidance !== 0) {
 		baileyLog("Monogamous Bailey pregnancyAvoidance " + bailey.pregnancyAvoidance + " -> 0");
 		bailey.pregnancyAvoidance = 0;
 	}
 }
 
 function markStoodUp() {
-	V.baileyDateMissed = true;
-	V.baileyBrat.points = Math.clamp(V.baileyBrat.points + 2, 0, 20);
-	if (!V.baileyBrat.reasons.includes("stoodup")) V.baileyBrat.reasons.push("stoodup");
+	V.bailey.mod.dates.pcStoodUp = true;
+	V.bailey.mod.brat.points = Math.clamp(V.bailey.mod.brat.points + 2, 0, 20);
+	if (!V.bailey.mod.brat.reasons.includes("stoodup")) V.bailey.mod.brat.reasons.push("stoodup");
 }
 
-/* Date booked but not attended by midnight. */
 function checkStoodUp() {
-	if (V.baileyDateSchedDay !== undefined && Time.days <= V.baileyDateSchedDay) return;
-	if (V.baileyDateScheduled) {
-		if (!V.baileyDateAttended) markStoodUp();
-		V.baileyDateScheduled = false;
-		V.baileyDateAttended = false;
+	if (V.bailey.mod.dates.scheduled) {
+		if (!V.bailey.mod.dates.attended) markStoodUp();
+		V.bailey.mod.dates.scheduled = false;
+		V.bailey.mod.dates.attended = false;
 	}
-	if (V.baileyDateAllNightScheduled) {
-		if (!V.baileyDateAttended) markStoodUp();
-		V.baileyDateAllNightScheduled = false;
-		V.baileyDateAttended = false;
-	}
-}
-
-/* +1 lust/day once Stockholm's active, +2 while monogamous. */
-function dailyLust() {
-	if (V.baileyLustLastDay === undefined) {
-		V.baileyLustLastDay = Time.days;
-		return;
-	}
-	const delta = Time.days - V.baileyLustLastDay;
-	if (delta <= 0) {
-		if (delta < 0) V.baileyLustLastDay = Time.days;
-		return;
-	}
-	V.baileyLustLastDay = Time.days;
-	if (V.syndromeBailey === true) {
-		const perDay = V.baileyMonogamous ? 2 : 1;
-		C.npc.Bailey.lust = Math.clamp(C.npc.Bailey.lust + delta * perDay, 0, 100);
+	if (V.bailey.mod.dates.allNightScheduled) {
+		if (!V.bailey.mod.dates.attended) markStoodUp();
+		V.bailey.mod.dates.allNightScheduled = false;
+		V.bailey.mod.dates.attended = false;
 	}
 }
 
-function resetChristmasGift() {
-	if (V.christmas) return;
-	delete V.christmasGiftBailey;
-	delete V.christmasGiftBaileyWrapped;
-	delete V.christmasGiftBaileyGiven;
-}
+window.baileyDailyEffects = function () {
+	checkStoodUp();
+	if (V.bailey.syndrome.active === true) C.npc.Bailey.lust += V.bailey.mod.monogamous ? 2 : 1;
+};
 
-function keepLure() {
-	if (V.baileyOfficeGift === "lure") V.baileySeen.pushUnique("lure");
-}
-
-/* Collar art. The uploaded image has no file on disk, so it is seeded into
-Renderer.ImageCaches, which the renderer checks before it loads anything. */
 window.baileyCollarImages = {};
 window.baileyCollarImages.custom = (function () {
 	try {
@@ -289,7 +251,6 @@ function customCollarSeeded() {
 	});
 }
 
-/* Same rescale as renderer.js rescaleImageToCanvasHeight, which is not exported. */
 function decodeCustomCollar(dataUri, done) {
 	const img = new Image();
 	img.onload = function () {
@@ -322,7 +283,7 @@ function clearCustomCollar() {
 }
 
 function collarArtKey() {
-	let key = V.baileyCollarArt || "reiyu_goose";
+	let key = V.bailey.mod.collar.art || "reiyu_goose";
 	if (key === "custom" && !window.baileyCollarImages.custom) key = "reiyu_goose";
 	if (
 		key !== "custom" &&
@@ -334,7 +295,6 @@ function collarArtKey() {
 	return key;
 }
 
-/* setup is rebuilt on page load and the sidebar keeps its own copy of the worn item. */
 function applyCollarArt(key) {
 	const target = "baileys_collar_" + key;
 	let changed = false;
@@ -362,11 +322,10 @@ function applyCollarArt(key) {
 }
 
 function selectCollarArt(key) {
-	V.baileyCollarArt = key;
+	V.bailey.mod.collar.art = key;
 	applyCollarArt(collarArtKey());
 }
 
-/* File picker -> base64 in localStorage -> $baileyCollarArt = "custom". 2 MB cap. */
 window.baileyCollarUpload = function () {
 	const input = document.createElement("input");
 	input.type = "file";
@@ -412,7 +371,7 @@ window.baileyCollarRemoveCustom = function () {
 	} catch (e) {}
 	window.baileyCollarImages.custom = null;
 	clearCustomCollar();
-	if (V.baileyCollarArt === "custom") selectCollarArt("reiyu_goose");
+	if (V.bailey.mod.collar.art === "custom") selectCollarArt("reiyu_goose");
 	refreshCollarListbox();
 };
 
@@ -428,58 +387,40 @@ $(document).on("change", "#collar-listbox select", function () {
 	selectCollarArt(this.value);
 });
 
-let prepared = false;
 let synced = false;
-/* Every moment in the save, not just the current one. */
 $(document).on(":onloadsave", function (event, { save }) {
 	save.state.history.forEach(function (moment, index) {
 		const moved = prepareBaileyVars(moment.variables);
 		if (moved && index === save.state.index) baileyLog("Migrated " + moved + " old variables", moment.variables);
 	});
-	prepared = true;
 	synced = false;
 });
 
-/* $NPCName is created by the Start passage; init flips to 1 in Orphanage Intro. */
 function baileyInGame() {
-	return V.NPCName !== undefined && C.npc.Bailey.init === 1;
+	return V.NPCName !== undefined && C.npc.Bailey.init === 1 && V.bailey?.mod !== undefined;
 }
 
 $(document).on(":passagestart", function () {
 	if (V.NPCName === undefined) return;
-	if (!prepared) {
-		prepared = true;
-		prepareBaileyVars(V);
-	}
+	if (V.bailey && !V.bailey.mod) prepareBaileyVars(V);
 	if (!baileyInGame()) return;
 	if (!synced) {
 		synced = true;
 		syncBaileyDom();
 		const key = collarArtKey();
-		if (key !== V.baileyCollarArt && V.baileyCollarArt !== undefined) V.baileyCollarArt = key;
+		if (key !== V.bailey.mod.collar.art && V.bailey.mod.collar.art !== undefined) V.bailey.mod.collar.art = key;
 		applyCollarArt(key);
-	} else if (V.baileyCollarArt === "custom" && !customCollarSeeded()) {
+	} else if (V.bailey.mod.collar.art === "custom" && !customCollarSeeded()) {
 		seedCustomCollar();
 		redrawCollar();
 	}
-	/* Flashbacks, visions, replays and the Hopeless Cycle are frozen; lust catches up by days once they end. */
-	if (V.statFreeze || V.frozenValues || V.replayScene || V.hc) return;
-	checkStoodUp();
-	dailyLust();
-	resetChristmasGift();
-	keepLure();
-});
-$(document).on(":passageend", function () {
-	if (baileyInGame()) enforceBaileyState();
 });
 
 $(document).one(":storyready", function () {
-	/* text.js loads after this file, so these can't be registered at script load. */
 	statDisplay.create("gbaileystock", () => statDisplay.statChange(baileyRevealed() ? "스톡홀름 증후군" : "???", 1, "bailey-stockholm"));
 	statDisplay.create("gbrattax", pennies => (pennies > 0 ? statDisplay.statChange(window.formatMoney(pennies) + " 말썽 세금", 1, "pink") : ""));
 	statDisplay.create("gbaileyMood", amount => statDisplay.statChange("기분", amount, amount > 0 ? "green" : "red"));
 
-	/* Start screen stamp. Start has already rendered by the time this runs. */
 	const passage = document.querySelector(".passage");
 	if (passage && State.passage === "Start") {
 		const el = document.createElement("div");
@@ -498,7 +439,6 @@ $(document).one(":storyready", function () {
 	}
 });
 
-/* Pre-0.6.3 name -> current name */
 const BAILEY_RENAMED_VARS = {
 	syndromebailey: "syndromeBailey",
 	syndromebaileybuild: "syndromeBaileyBuild",
@@ -516,7 +456,6 @@ const BAILEY_RENAMED_VARS = {
 	bailey_date_medium: "baileyDateMedium",
 	bailey_date_missed: "baileyDateMissed",
 	bailey_date_pc_paid: "baileyDatePcPaid",
-	bailey_date_sched_day: "baileyDateSchedDay",
 	bailey_date_scheduled: "baileyDateScheduled",
 	bailey_date_short: "baileyDateShort",
 	bailey_desk_offered: "baileyDeskOffered",
@@ -527,9 +466,7 @@ const BAILEY_RENAMED_VARS = {
 	bailey_halloween_asked: "baileyHalloweenAsked",
 	bailey_halloween_attended: "baileyHalloweenAttended",
 	bailey_halloween_scheduled: "baileyHalloweenScheduled",
-	bailey_handhold_weapon: "baileyHandholdWeapon",
 	bailey_kick_returning: "baileyKickReturning",
-	bailey_lust_lastday: "baileyLustLastDay",
 	bailey_mathsphoto: "baileyMathsPhoto",
 	bailey_monogamous: "baileyMonogamous",
 	bailey_nightmare_restless: "baileyNightmareRestless",
@@ -568,6 +505,8 @@ const BAILEY_RENAMED_VARS = {
 	wraithResisted: "baileyWraithResisted",
 };
 const BAILEY_RETIRED_VARS = [
+	"bailey_handhold_weapon",
+	"baileyHandholdWeapon",
 	"date_short_npc",
 	"date_medium_goon1",
 	"date_medium_goon2",
@@ -594,8 +533,11 @@ const BAILEY_RETIRED_VARS = [
 	"bailey_halloween_cycle",
 	"bailey_halloween_guests_met",
 	"bailey_halloween_steal_caught",
+	"bailey_lust_lastday",
+	"baileyLustLastDay",
+	"bailey_date_sched_day",
+	"baileyDateSchedDay",
 ];
-/* Old flags -> $baileySeen entry */
 const BAILEY_SEEN_FLAGS = {
 	bailey_wolfsuit_seen: "wolfsuit",
 	bailey_lure_received: "lure",
@@ -603,59 +545,154 @@ const BAILEY_SEEN_FLAGS = {
 	bailey_lotus_seen: "lotus",
 	bailey_papers_caught: "papersCaught",
 };
-/* Old flag objects -> $baileySeen, prefix + Key */
 const BAILEY_SEEN_OBJECTS = {
 	bailey_rent_seen: "rent",
 	bailey_town: "town",
 	bailey_gossip_seen: "gossip",
 	bailey_offered_seen: "offer",
 };
-/* Were 1/0 before 0.6.3 */
+const BAILEY_MOVED_VARS = {
+	baileyAmbushAdvantage: "bailey.mod.ambushAdvantage",
+	baileyAveryRescueActive: "bailey.mod.avery.rescueActive",
+	baileyAveryResumeCombat: "bailey.mod.avery.resumeCombat",
+	baileyBrat: "bailey.mod.brat",
+	baileyBratTax: "bailey.mod.brat.tax",
+	baileyCardWins: "bailey.mod.avery.cardWins",
+	baileyCatEars: "bailey.mod.catEars",
+	baileyCatchCounter: "bailey.mod.catchCounter",
+	baileyCoffee: "bailey.mod.coffee",
+	baileyCollarArt: "bailey.mod.collar.art",
+	baileyCollarTaken: "bailey.mod.collar.taken",
+	baileyDateAllNight: "bailey.mod.dates.timesAllNight",
+	baileyDateAllNightScheduled: "bailey.mod.dates.allNightScheduled",
+	baileyDateAttended: "bailey.mod.dates.attended",
+	baileyDateBill: "bailey.mod.dates.bill",
+	baileyDateMedium: "bailey.mod.dates.timesMedium",
+	baileyDateMissed: "bailey.mod.dates.pcStoodUp",
+	baileyDatePcPaid: "bailey.mod.dates.pcPaid",
+	baileyDateScheduled: "bailey.mod.dates.scheduled",
+	baileyDateShort: "bailey.mod.dates.timesShort",
+	baileyDateShortIntimidated: "bailey.mod.dates.short.intimidated",
+	baileyDateShortLeaned: "bailey.mod.dates.short.leaned",
+	baileyDateShortListened: "bailey.mod.dates.short.listened",
+	baileyDateShortStole: "bailey.mod.dates.short.stole",
+	baileyDeskOffered: "bailey.mod.office.pcOfferedUnderDesk",
+	baileyFightSex: "bailey.mod.flat.fightSex",
+	baileyFlatDragged: "bailey.mod.flat.pcDraggedHome",
+	baileyGala: "bailey.mod.halloween.gala",
+	baileyGiftToy: "bailey.mod.giftToy",
+	baileyHalloweenAsked: "bailey.mod.halloween.asked",
+	baileyHalloweenAttended: "bailey.mod.halloween.attended",
+	baileyHalloweenScheduled: "bailey.mod.halloween.scheduled",
+	baileyKickReturning: "bailey.mod.kickReturning",
+	baileyMathsPhoto: "bailey.mod.mathsPhoto",
+	baileyMonogamous: "bailey.mod.monogamous",
+	baileyNightmareRestless: "bailey.mod.nightmareRestless",
+	baileyOffered: "bailey.mod.timesPcOfferedSelf",
+	baileyOfficeGift: "bailey.mod.office.giftOnDesk",
+	baileyOfficeMastCatch: "bailey.mod.office.mastCatch",
+	baileyOfficeMastCatcher: "bailey.mod.office.mastCatcher",
+	baileyOfficeSeduced: "bailey.mod.office.seduced",
+	baileyOfficeSeducedThisCycle: "bailey.mod.office.seducedThisCycle",
+	baileyRbeInit: "bailey.mod.initialised",
+	baileySafeWord: "bailey.mod.safeWord.word",
+	baileySafeWordEncounter: "bailey.mod.safeWord.encounter",
+	baileySafeWordEntry: "bailey.mod.safeWord.entry",
+	baileySeen: "bailey.mod.seen",
+	baileySleepConfig: "bailey.mod.flat.sleepArrangement",
+	baileySpankChoice: "bailey.mod.office.spank.choice",
+	baileySpankClean: "bailey.mod.office.spank.clean",
+	baileySpankCount: "bailey.mod.office.spank.count",
+	baileyStockholmPoints: "bailey.syndrome.sources",
+	baileyTitle: "bailey.mod.title",
+	baileyTitleFrom: "bailey.mod.titleChosenFrom",
+	baileyUniqueComments: "bailey.mod.sex.encounterLinesSaid",
+	baileyVentFight: "bailey.mod.flat.ventFight",
+	baileyVentSeen: "bailey.mod.flat.ventSeen",
+	baileyWarming: "bailey.mod.office.warming",
+	baileyWatchingMasturbation: "bailey.mod.sex.watchingPcMasturbate",
+	baileyWeekendClosed: "bailey.mod.flat.weekendClosed",
+	baileyWeekendRound: "bailey.mod.flat.weekendRound",
+	baileyWeekendVisits: "bailey.mod.flat.weekendVisits",
+	baileyWhitneyDomEntry: "bailey.mod.whitney.domEntry",
+	baileyWhitneyOutcome: "bailey.mod.whitney.outcome",
+	baileyWraithPool: "bailey.mod.wraith.linePool",
+	baileyWraithResisted: "bailey.mod.wraith.resisted",
+	baileyWraithSeen: "bailey.mod.wraith.timesSeen",
+	christmasBaileyLotusDay: "bailey.mod.christmas.lotusDay",
+	christmasGiftBailey: "bailey.mod.christmas.gift",
+	christmasGiftBaileyGiven: "bailey.mod.christmas.given",
+	christmasGiftBaileyWrapped: "bailey.mod.christmas.wrapped",
+	syndromeBailey: "bailey.syndrome.active",
+	syndromeBaileyBuild: "bailey.syndrome.build",
+};
+const BAILEY_MOVED_DAILY = {
+	baileyDate: "date",
+	baileyFlatKnocked: "flatKnocked",
+	baileyFlatVent: "flatVent",
+	baileyFlirt: "flirt",
+	baileyOfficeMast: "officeMast",
+	baileyOfficeSex: "officeSex",
+	baileySpankingProper: "spankingProper",
+	baileyStripClub: "stripClub",
+};
+const BAILEY_MOVED_WEEKLY = {
+	baileyDanceSeen: "danceSeen",
+	baileyEdenLake: "edenLake",
+	baileyMonogamyWarning: "monogamyWarning",
+	baileyOfficeMastCaught: "officeMastCaught",
+	baileyOrphanGossip: "orphanGossip",
+	baileyTfSeen: "tfSeen",
+	gardenBaileyLotus: "lotusGarden",
+	streetBailey: "street",
+};
 const BAILEY_BOOLEAN_VARS = [
-	"baileyAveryRescueActive",
-	"baileyAveryResumeCombat",
-	"baileyDateScheduled",
-	"baileyDateAllNightScheduled",
-	"baileyDateAttended",
-	"baileyDateMissed",
-	"baileyWatchingMasturbation",
-	"christmasGiftBaileyGiven",
-	"christmasGiftBaileyWrapped",
+	"bailey.mod.avery.rescueActive",
+	"bailey.mod.avery.resumeCombat",
+	"bailey.mod.dates.scheduled",
+	"bailey.mod.dates.allNightScheduled",
+	"bailey.mod.dates.attended",
+	"bailey.mod.dates.pcStoodUp",
+	"bailey.mod.sex.watchingPcMasturbate",
+	"bailey.mod.christmas.given",
+	"bailey.mod.christmas.wrapped",
 ];
 const BAILEY_DEFAULTS = {
-	syndromeBailey: false,
-	syndromeBaileyBuild: 0,
-	baileyStockholmPoints: {},
-	baileySeen: [],
-	baileyTitle: "Bailey",
-	baileyBrat: { points: 0, reasons: [] },
-	baileyBratTax: 0,
-	baileyOffered: 0,
-	baileyMonogamous: false,
-	baileyCatEars: 0,
-	baileyDateShort: 0,
-	baileyDateMedium: 0,
-	baileyDateAllNight: 0,
-	baileyDeskOffered: 0,
-	baileyVentSeen: 0,
-	baileyWraithSeen: 0,
-	baileyWeekendVisits: 0,
-	baileyCatchCounter: 0,
+	syndrome: { active: false, build: 0, sources: {} },
+	mod: {
+		title: "Bailey",
+		monogamous: false,
+		seen: [],
+		timesPcOfferedSelf: 0,
+		catEars: 0,
+		catchCounter: 0,
+		sex: {},
+		brat: { points: 0, reasons: [], tax: 0 },
+		dates: { timesShort: 0, timesMedium: 0, timesAllNight: 0, short: {} },
+		office: { pcOfferedUnderDesk: 0, spank: {} },
+		flat: { ventSeen: 0, weekendVisits: 0 },
+		safeWord: {},
+		wraith: { timesSeen: 0 },
+		christmas: {},
+		halloween: {},
+		collar: {},
+		avery: {},
+		whitney: {},
+	},
 };
 
 function migrateRenamedVars(vars) {
 	let moved = 0;
-	if (!vars.baileySeen) vars.baileySeen = [];
 	Object.entries(BAILEY_SEEN_FLAGS).forEach(function ([from, entry]) {
 		if (vars[from] === undefined) return;
-		if (vars[from]) vars.baileySeen.pushUnique(entry);
+		if (vars[from]) (vars.baileySeen ??= []).pushUnique(entry);
 		delete vars[from];
 		moved++;
 	});
 	Object.entries(BAILEY_SEEN_OBJECTS).forEach(function ([from, prefix]) {
 		if (vars[from] === undefined) return;
 		Object.keys(vars[from]).forEach(function (key) {
-			if (vars[from][key]) vars.baileySeen.pushUnique(prefix + key.toUpperFirst());
+			if (vars[from][key]) (vars.baileySeen ??= []).pushUnique(prefix + key.toUpperFirst());
 		});
 		delete vars[from];
 		moved++;
@@ -671,9 +708,6 @@ function migrateRenamedVars(vars) {
 		delete vars[name];
 		moved++;
 	});
-	BAILEY_BOOLEAN_VARS.forEach(function (name) {
-		if (typeof vars[name] === "number") vars[name] = vars[name] === 1;
-	});
 	if (vars.baileyStockholmPoints?.offer_defeat !== undefined) {
 		vars.baileyStockholmPoints.offerDefeat = vars.baileyStockholmPoints.offer_defeat;
 		delete vars.baileyStockholmPoints.offer_defeat;
@@ -681,6 +715,10 @@ function migrateRenamedVars(vars) {
 	if (vars.weekly?.baileyTFseen !== undefined) {
 		vars.weekly.baileyTfSeen = vars.weekly.baileyTFseen;
 		delete vars.weekly.baileyTFseen;
+	}
+	if (vars.bailey_weekend_lastvisit !== undefined) {
+		vars.baileyWeekendClosed ??= window.baileyWeekendClose(vars.bailey_weekend_lastvisit);
+		delete vars.bailey_weekend_lastvisit;
 	}
 	return moved;
 }
@@ -701,16 +739,56 @@ function migrateLegacyStockholm(vars) {
 	return moved;
 }
 
-/* Old save names first, then start values. Returns how many old variables were found. */
-function prepareBaileyVars(vars) {
-	const moved = migrateRenamedVars(vars) + migrateLegacyStockholm(vars);
-	if (vars.bailey_weekend_lastvisit !== undefined) {
-		if (vars.baileyWeekendClosed === undefined) vars.baileyWeekendClosed = window.baileyWeekendClose(vars.bailey_weekend_lastvisit);
-		delete vars.bailey_weekend_lastvisit;
-	}
-	Object.entries(BAILEY_DEFAULTS).forEach(function ([name, value]) {
-		if (vars[name] === undefined) vars[name] = clone(value);
+function setPath(root, path, value) {
+	const keys = path.split(".");
+	const last = keys.pop();
+	let obj = root;
+	keys.forEach(function (key) {
+		obj = obj[key] ??= {};
 	});
-	vars.baileyTitle = vars.baileyTitle.replace(/[<>]/g, "").trim().slice(0, 15) || "Bailey";
+	if (Array.isArray(obj[last]) && Array.isArray(value)) value.forEach(item => obj[last].pushUnique(item));
+	else obj[last] = value;
+}
+
+function getPath(root, path) {
+	return path.split(".").reduce((obj, key) => obj?.[key], root);
+}
+
+function moveVars(from, to, table) {
+	let moved = 0;
+	Object.entries(table).forEach(function ([name, path]) {
+		if (from[name] === undefined) return;
+		setPath(to, path, from[name]);
+		delete from[name];
+		moved++;
+	});
+	return moved;
+}
+
+function fillDefaults(target, defaults) {
+	Object.entries(defaults).forEach(function ([key, value]) {
+		if (target[key] === undefined) target[key] = clone(value);
+		else if (value !== null && typeof value === "object" && !Array.isArray(value)) fillDefaults(target[key], value);
+	});
+}
+
+window.baileyPrepareVars = function () {
+	return prepareBaileyVars(V);
+};
+
+function prepareBaileyVars(vars) {
+	if (!vars.bailey) return 0;
+	let moved = migrateRenamedVars(vars) + migrateLegacyStockholm(vars) + moveVars(vars, vars, BAILEY_MOVED_VARS);
+	vars.daily.bailey ??= {};
+	vars.daily.bailey.mod ??= {};
+	vars.weekly.bailey ??= {};
+	vars.weekly.bailey.mod ??= {};
+	moved += moveVars(vars.daily, vars.daily.bailey.mod, BAILEY_MOVED_DAILY) + moveVars(vars.weekly, vars.weekly.bailey.mod, BAILEY_MOVED_WEEKLY);
+	fillDefaults(vars.bailey, BAILEY_DEFAULTS);
+	BAILEY_BOOLEAN_VARS.forEach(function (path) {
+		const value = getPath(vars, path);
+		if (typeof value === "number") setPath(vars, path, value === 1);
+	});
+	vars.bailey.mod.title = String(vars.bailey.mod.title).replace(/[<>]/g, "").trim().slice(0, 15) || "Bailey";
 	return moved;
 }

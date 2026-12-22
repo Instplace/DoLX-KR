@@ -1,0 +1,35 @@
+
+:: PillCollectionDiscard
+<<set $outside to 0>><<effects>>
+<<set _pill to setup.pills.find(pill => pill.name is $pillDiscard)>>
+<<set _owned to _pill ? _pill.owned() : $pregnancyTest>>
+<<set _verb to !_pill or ["cream", "spray"].includes(_pill.shape) ? "Throw" : "Flush">>
+<<set _verbKr to _verb is "Throw" ? "버린다" : "변기에 흘려보낸다">>
+<<print $pillDiscard is "pregnancy tests" ? "임신 테스트기" : homePillDisplayName($pillDiscard)>>: <span class="gold">_owned</span>
+<br><br>
+<<if _owned gt 1>>
+	<<link `"하나를 " + _verbKr` "PillCollectionDiscarded">><<set $pillDiscardAmount to 1>><</link>>
+	<br>
+	<<link `"전부 " + _verbKr` "PillCollectionDiscarded">><<set $pillDiscardAmount to _owned>><</link>>
+<<else>>
+	<<link `"그것을 " + _verbKr` "PillCollectionDiscarded">><<set $pillDiscardAmount to 1>><</link>>
+<</if>>
+<br>
+<<link "도로 넣어 둔다" "PillCollection">><<unset $pillDiscard>><</link>>
+
+:: PillCollectionDiscarded
+<<set $outside to 0>><<effects>>
+<<set _pill to setup.pills.find(pill => pill.name is $pillDiscard)>>
+<<set _them to $pillDiscardAmount is 1 ? "그것" : "그것들">>
+<<if _pill>>
+	<<set $sexStats.pills.pills[$pillDiscard].owned -= $pillDiscardAmount>>
+<<else>>
+	<<set $pregnancyTest -= $pillDiscardAmount>>
+<</if>>
+<<if _pill and !["cream", "spray"].includes(_pill.shape)>>
+	당신은 _them【을를】 변기에 넣고 물을 내린다.
+<<else>>
+	당신은 _them【을를】 쓰레기통에 던져 넣는다.
+<</if>>
+<br><br>
+<<link [[돌아간다|PillCollection]]>><<unset $pillDiscard, $pillDiscardAmount>><</link>>

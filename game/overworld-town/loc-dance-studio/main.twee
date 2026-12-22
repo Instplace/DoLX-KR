@@ -63,7 +63,7 @@
 				<span id="dance-subscription-status"></span>
 				<br>
 			<</if>>
-			<<if $danceskill gte 800 and $danceStudio.intro and !$danceStudio.jobOffered>>
+			<<if $danceskill gte 800 and Memories.Charlie.has("firstLesson") and !$danceStudio.jobOffered>>
 				<<dancestudioicon>><<link [[찰리와 이야기한다|Dancing Lesson Job Intro]]>><</link>>
 				<br>
 			<<elseif Time.weekDay is 1>>
@@ -123,7 +123,7 @@
 		탈의실에 옷을 두고 왔다. 당신의 <span class="lewd"><<lewdness>></span>【은는】 여기서는 괜찮지만, 밖에서는 외설적으로 보일 것이다.
 		<br><br>
 		<<if hasSexStat("exhibitionism", 2)>>
-			<<getouticon>><<link [[그냥 밖으로 나간다|Dance Studio Outside Exhibitionism]]>><</link>><<if $daily.ex.studio isnot 1>><<exhibitionist2>><</if>>
+			<<getouticon>><<link [[그냥 밖으로 나간다|Dance Studio Outside Exhibitionism]]>><</link>><<if $daily.ex.studio isnot 1>><<exhibitionismLabel 2>><</if>>
 			<br>
 		<</if>>
 	<<else>>
@@ -149,15 +149,15 @@
 <<set _earSlimeEnableDancewear to true>>
 열린 사물함 앞에 선다.
 <br><br>
-<div id="wardrobewear"><<wardrobewear>></div>
 <div id="wardrobeExits"><<wardrobeExits>></div>
+<div id="wardrobeMessage"><<onWardrobeOpen>></div>
 <<wardrobe>>
 
 :: Dance Studio Outside Exhibitionism
 <<effects>>
 <<flaunting>> 당신은 밖으로 나선다. 평범한 외출복 차림이 아니다. 몇몇 사람들이 당신을 훑어보며 몸매를 살핀다.
 <<if $daily.ex.studio isnot 1>>
-	<<set $daily.ex.studio to 1>><<exhibitionism3>>
+	<<set $daily.ex.studio to 1>><<exhibitionismMessage 3>>
 <<else>>
 	<br><br>
 <</if>>
@@ -201,7 +201,7 @@
 	<br><br>
 	강사가 대답한다. "워, 워, 열정은 좋지만, 너무 과하면 근육이 긴장할 수 있어." <<his>> 경고에도 불구하고, <<He>>【은는】 행복해 보인다. "이리 와. 난 찰리야. 내가 네 선생님이 될 거야. 자, 어디까지 했더라?" 수업이 시작되자 당신은 그쪽으로 향한다.
 <<elseif $phase is 3>>
-	<<promiscuity1>>"멋진 의상이네요. 당신의 자산을 정말 잘 보여주는군요." 당신은 <<his>> 몸을 훑어보며, 당신이 말하는 자산이 정확히 무엇인지 <<him>>에게 알려준다.
+	<<promiscuityMessage 1>>"멋진 의상이네요. 당신의 자산을 정말 잘 보여주는군요." 당신은 <<his>> 몸을 훑어보며, 당신이 말하는 자산이 정확히 무엇인지 <<him>>에게 알려준다.
 	<br><br>
 	<<He>>【은는】 갑자기 자의식이 든 것처럼 그 자리에서 불편하게 몸을 뒤튼다. <<He>>【은는】 짜증 난 표정으로 말한다. "이쪽으로 자리 좀 잡아줄래요? 제 이름은 찰리입니다." 당신이 자리를 잡자 <<he>>【은는】 다른 수강생들에게로 돌아선다. 곧 수업이 시작된다.
 <</if>>
@@ -309,10 +309,10 @@
 
 <</if>>
 :: Dancing Lesson
-<<if $danceStudio.intro and $phase is 0>><<pass 20>><</if>>
+<<if Memories.Charlie.has("firstLesson") and $phase is 0>><<pass 20>><</if>>
 <<set $outside to 0>><<set $location to "dance_studio">><<effects>>
 
-<<if !$danceStudio.intro>>
+<<if !Memories.Charlie.has("firstLesson")>>
 	<<danceStudioIntro "Dancing Lesson">>
 <<elseif $danceStudio.stage gte 2>>
 	<<tiredness 4>><<wearandtear "dance">><<physique 2>>
@@ -340,69 +340,86 @@
 		<</if>>
 	<</if>>
 	<<tiredness 4>><<set $danceStudio.stage += 1>><<wearandtear "dance">><<physique 2>><<npc Charlie>><<person1>>
-	<<if $rng lte 20>>
-		<<set $danceStudio.lesson to "barre">>
-		바를 이용해 스트레칭을 하고 근육을 단련한다.
-		<<if currentSkillValue('danceskill') lte 200>>
-			균형을 잡는 것은 힘든 일이다. 거울 속 당신의 모습이 약간 우스꽝스러워 보인다. 특히 더 숙련된 학생들과 비교하면 더욱 그렇다.
-		<<elseif currentSkillValue('danceskill') lte 800>>
-			당신은 균형을 꽤 잘 잡는다. 더 고급 기술을 연습할 수 있다.
+	<<if !$dance.known.includes("sophisticated") and random(1, 100) lte (20 + currentSkillValue('danceskill') / 12.5)>>
+		/* 20% base chance to trigger, up to 100% at max skill */
+		<<set $danceStudio.lesson to "sophisticated">>
+		찰리가 잠시 시간을 내어, 우아한 마무리로 자세를 강조하는 세련된 동작 한 세트를 시연한다.
+		<br><br>
+		"이건 우아한 인상을 남기고 싶을 때 쓰는 거야." <<he>>【이가】 말한다.
+		<br><br>
+		<span class="gold">이제 세련된 춤을 시도할 수 있다.</span>
+		<<set $dance.known.pushUnique("sophisticated")>>
+		<<if $dance.selected.length lt 4>>
+			<<set $dance.selected.pushUnique("sophisticated")>>
 		<<else>>
-			당신은 바를 파트너 대용으로 사용하여, 공중 기술을 연습하는 동안 체중을 지탱할 수 있다. 다른 학생들 중 일부는 부러운 눈으로 쳐다본다.
+			<span class="gold">거울 앞에서 준비해 당신의 춤 동작에 추가할 수 있다.</span>
 		<</if>>
 		<br><br>
-	<<elseif $rng lte 40>>
-		<<set $danceStudio.lesson to "duo">><<generate2>><<person2>>
-		당신은 <<person>>【와과】 짝을 이룬다.
-		<<if currentSkillValue('danceskill') lte 200>>
-			<<He>>【이가】 당신보다 경험이 많으므로, <<he>>【이가】 리드하도록 내버려 둔다.
-		<<elseif currentSkillValue('danceskill') lte 800>>
-			파트너가 필요한 기술을 연습하며, 서로 번갈아 가며 지지해 준다.
-		<<else>>
-			매우 숙련되었으므로, 당신이 리드하며 <<him>>【을를】 너무 몰아붙이지 않도록 조심한다.
-		<</if>>
-		<br><br>
-	<<elseif $rng lte 60>>
-		<<set $danceStudio.lesson to "airbarre">>
-		당신은 에어리얼 해먹을 이용해 근육을 스트레칭하고 단련한다.
-		<<if currentSkillValue('danceskill') lte 200>>
-			더 숙련된 학생들은 근력과 균형 감각을 기르기 위해 이것을 사용한다. 당신은 그저 매달려 흔들며 재미있게 논다.
-		<<elseif currentSkillValue('danceskill') lte 800>>
-			당신은 균형 감각을 기르는 데 집중한다.
-		<<else>>
-			공중에 매달린 채, 당신의 우아함과 기술을 완전히 선보일 수 있다.
-		<</if>>
-		<br><br>
-		<<if wornSetupClothes("lower").skirt is 1>>
-			치마를 입은 것이 실수였을지도 모른다는 것을 깨닫는다. 반 전체에 <<undies>>【을를】 보이지 않고 공중 동작을 수행하는 것은 사실상 불가능하다는 것이 드러난다.
-			<<set _uncomVar to ($worn.under_lower.type.includes("naked") ? "nude" : "underwear")>>
-			<<if $uncomfortable[_uncomVar] is false>>
-				<span class="lewd">사람들이 쳐다보는 것은 신경 쓰지 않는다.</span>
-				<<garousal>><<arousal 600>>
-				<br><br>
+	<<else>>
+		<<if $rng lte 20>>
+			<<set $danceStudio.lesson to "barre">>
+			바를 이용해 스트레칭을 하고 근육을 단련한다.
+			<<if currentSkillValue('danceskill') lte 200>>
+				균형을 잡는 것은 힘든 일이다. 거울 속 당신의 모습이 약간 우스꽝스러워 보인다. 특히 더 숙련된 학생들과 비교하면 더욱 그렇다.
+			<<elseif currentSkillValue('danceskill') lte 800>>
+				당신은 균형을 꽤 잘 잡는다. 더 고급 기술을 연습할 수 있다.
 			<<else>>
-				<<garousal>><<gstress>><<gtrauma>><<arousal 600>><<stress 6>><<trauma 6>>
-				<br><br>
+				당신은 바를 파트너 대용으로 사용하여, 공중 기술을 연습하는 동안 체중을 지탱할 수 있다. 다른 학생들 중 일부는 부러운 눈으로 쳐다본다.
 			<</if>>
+			<br><br>
+		<<elseif $rng lte 40>>
+			<<set $danceStudio.lesson to "duo">><<generate2>><<person2>>
+			당신은 <<person>>【와과】 짝을 이룬다.
+			<<if currentSkillValue('danceskill') lte 200>>
+				<<He>>【이가】 당신보다 경험이 많으므로, <<he>>【이가】 리드하도록 내버려 둔다.
+			<<elseif currentSkillValue('danceskill') lte 800>>
+				파트너가 필요한 기술을 연습하며, 서로 번갈아 가며 지지해 준다.
+			<<else>>
+				매우 숙련되었으므로, 당신이 리드하며 <<him>>【을를】 너무 몰아붙이지 않도록 조심한다.
+			<</if>>
+			<br><br>
+		<<elseif $rng lte 60>>
+			<<set $danceStudio.lesson to "airbarre">>
+			당신은 에어리얼 해먹을 이용해 근육을 스트레칭하고 단련한다.
+			<<if currentSkillValue('danceskill') lte 200>>
+				더 숙련된 학생들은 근력과 균형 감각을 기르기 위해 이것을 사용한다. 당신은 그저 매달려 흔들며 재미있게 논다.
+			<<elseif currentSkillValue('danceskill') lte 800>>
+				당신은 균형 감각을 기르는 데 집중한다.
+			<<else>>
+				공중에 매달린 채, 당신의 우아함과 기술을 완전히 선보일 수 있다.
+			<</if>>
+			<br><br>
+			<<if wornSetupClothes("lower").skirt is 1>>
+				치마를 입은 것이 실수였을지도 모른다는 것을 깨닫는다. 반 전체에 <<undies>>【을를】 보이지 않고 공중 동작을 수행하는 것은 사실상 불가능하다는 것이 드러난다.
+				<<set _uncomVar to ($worn.under_lower.type.includes("naked") ? "nude" : "underwear")>>
+				<<if $uncomfortable[_uncomVar] is false>>
+					<span class="lewd">사람들이 쳐다보는 것은 신경 쓰지 않는다.</span>
+					<<garousal>><<arousal 600>>
+					<br><br>
+				<<else>>
+					<<garousal>><<gstress>><<gtrauma>><<arousal 600>><<stress 6>><<trauma 6>>
+					<br><br>
+				<</if>>
+			<</if>>
+		<<elseif $rng lte 80 and !$daily.charlie.reachedForPcHands>>
+			<<set $danceStudio.lesson to "instructor">>
+			찰리가 당신에게 개인적인 지도를 해준다.
+			<<if currentSkillValue('danceskill') lte 200>>
+				<<He>>【이가】 당신의 기초를 도와준다.
+			<<elseif currentSkillValue('danceskill') lte 800>>
+				<<He>>【이가】 당신이 시도해 볼 새로운 스텝 몇 가지를 시연한다.
+			<<else>>
+				<<He>>【이가】 당신의 자세에 있는 몇 가지 결점을 바로잡도록 도와준다.
+			<</if>>
+			<br><br>
+		<<elseif $rng lte 100>>
+			<<set $danceStudio.lesson to "noinstructor">>
+			찰리가 반 학생들 앞에서 몇 가지 동작을 시연하고, 학생들은 <<him>>【을를】 따라 하기 위해 최선을 다한다.
+			<br><br>
 		<</if>>
-	<<elseif $rng lte 80 and !$daily.danceStudioHandVirginPrompt>>
-		<<set $danceStudio.lesson to "instructor">>
-		찰리가 당신에게 개인적인 지도를 해준다.
-		<<if currentSkillValue('danceskill') lte 200>>
-			<<He>>【이가】 당신의 기초를 도와준다.
-		<<elseif currentSkillValue('danceskill') lte 800>>
-			<<He>>【이가】 당신이 시도해 볼 새로운 스텝 몇 가지를 시연한다.
-		<<else>>
-			<<He>>【이가】 당신의 자세에 있는 몇 가지 결점을 바로잡도록 도와준다.
-		<</if>>
-		<br><br>
-	<<elseif $rng lte 100>>
-		<<set $danceStudio.lesson to "noinstructor">>
-		찰리가 반 학생들 앞에서 몇 가지 동작을 시연하고, 학생들은 <<him>>【을를】 따라 하기 위해 최선을 다한다.
-		<br><br>
 	<</if>>
 
-	<<if dangerEvent() and $eventskip is 0>>
+	<<if dangerEvent() and $eventskip is 0 and $danceStudio.lesson isnot "sophisticated">>
 		<<eventsdance>>
 	<<else>>
 		<<link [[다음|Dancing Lesson]]>><<endevent>><</link>>
@@ -423,7 +440,7 @@
 		<<link [[밀쳐낸다|Dance Studio Duo]]>><<set $phase to 1>><</link>>
 		<br>
 		<<if hasSexStat("promiscuity", 2)>>
-			<<link [[호응한다|Dance Studio Duo]]>><<set $phase to 2>><</link>><<promiscuous2>>
+			<<link [[호응한다|Dance Studio Duo]]>><<set $phase to 2>><</link>><<promiscuityLabel 2>>
 			<br>
 		<</if>>
 	<<elseif $danceStudio.lesson is "airbarre">>
@@ -462,14 +479,16 @@
 		<<link [[다음|Dancing Lesson]]>><<endevent>><</link>>
 	<<elseif $danceStudio.lesson is "instructor">>
 		<<if $player.virginity.handholding is true>>
-			<<set $daily.danceStudioHandVirginPrompt to true>>
+			<<set $daily.charlie.reachedForPcHands to true>>
 			<<He>>【은는】 당신의 등 뒤로 몸을 밀착시키고는, 당신의 두 손을 포갤 듯이 그 위로 손을 뻗는다.
 			<br><br>
 			<<link [[허락한다|Dance Studio Instructor]]>><<set $phase to 3>><</link>><<handholdingvirginitywarning>>
 			<br>
 			<<link [[몸을 뺀다|Dance Studio Instructor]]>><<set $phase to 4>><</link>>
 		<<else>>
-			<<He>>【은는】 당신의 등에 바싹 몸을 기대고 <<his>> 손으로 당신의 손을 잡아 더 세세하게 자세를 가르쳐 준다. <<he>>【이가】 성적인 행동은 전혀 취하지 않았지만, 밀착된 탄탄한 몸 때문에 조금 흥분되는 것은 막을 수 없었다.
+			<<He>>【은는】 당신의 등에 바싹 몸을 기대고 <<his>> 손으로 당신의 손을 잡아 더 세세하게 자세를 가르쳐 준다.
+			<<holdHands "Charlie" "consensual" null true>>
+			<<he>>【이가】 노골적인 성적 행동은 전혀 하지 않지만, 바싹 밀착된 <<his>> 탄탄한 몸 때문에 당신은 조금 흥분되는 것을 막을 수 없다.
 			<<garousal>><<arousal 300>>
 			<br><br>
 			<<link [[얌전하게 칭찬한다|Dance Studio Instructor]]>><<set $phase to 0>><</link>>
@@ -477,7 +496,7 @@
 			<<link [[자신만만하게 자랑한다|Dance Studio Instructor]]>><<set $phase to 1>><</link>>
 			<br>
 			<<if hasSexStat("promiscuity", 2)>>
-				<<link [[유혹한다|Dance Studio Instructor]]>><<set $phase to 2>><</link>><<promiscuous2>>
+				<<link [[유혹한다|Dance Studio Instructor]]>><<set $phase to 2>><</link>><<promiscuityLabel 2>>
 				<br>
 			<</if>>
 		<</if>>
@@ -590,11 +609,11 @@
 	<<arousal 300 "breasts">><<arousal 300 "bottom">>
 	<br><br>
 <<elseif $phase is 1>>
-	당신은 <<him>>【을를】 밀쳐내고, <<him>>【은는】 발이 꼬여 바닥에 요란하게 넘어진다. 욕을 하며 <<he>>【이가】 일어서자 찰리가 파트너를 바꿀 시간이라고 알린다. 그 <<person2>><<person>>【은는】 나이 든 <<personsimple>>【와과】 짝이 되기 전, 당신에게 마지막으로 화난 눈초리를 보낸다. <span class="pink">반 전체가 당신의 행동에 짜증이 난 것 같다.</span>
+	당신은 <<him>>【을를】 밀쳐내고, <<him>>【은는】 발이 꼬여 바닥에 요란하게 넘어진다. 욕을 하며 <<he>>【이가】 일어서자 찰리가 파트너를 바꿀 시간이라고 알린다. 그 <<person2>><<person>>【은는】 나이 든 <<personSimple>>【와과】 짝이 되기 전, 당신에게 마지막으로 화난 눈초리를 보낸다. <span class="pink">반 전체가 당신의 행동에 짜증이 난 것 같다.</span>
 	<<set $danceStudio.anger += 1>>
 	<br><br>
 <<elseif $phase is 2>>
-	<<promiscuity2>>지지 않으려는 듯, 당신도 <<his>> 애무에 화답한다. 춤 연습이라는 핑계 아래 음란한 접촉을 숨긴 채, 당신들은 방 한가운데서 서로를 더듬는다. 다른 학생들은 바로 눈앞에서 벌어지는 음탕한 행위를 전혀 눈치채지 못한다. 찰리가 멈추라고 했을 때, 당신과 그 <<person>>【은는】 다른 누구보다도 훨씬 더 거친 숨을 몰아쉬고 있었다.
+	<<promiscuityMessage 2>>지지 않으려는 듯, 당신도 <<his>> 애무에 화답한다. 춤 연습이라는 핑계 아래 음란한 접촉을 숨긴 채, 당신들은 방 한가운데서 서로를 더듬는다. 다른 학생들은 바로 눈앞에서 벌어지는 음탕한 행위를 전혀 눈치채지 못한다. 찰리가 멈추라고 했을 때, 당신과 그 <<person>>【은는】 다른 누구보다도 훨씬 더 거친 숨을 몰아쉬고 있었다.
 	<br><br>
 <</if>>
 <<link [[다음|Dancing Lesson]]>><<endevent>><</link>>
@@ -622,10 +641,10 @@
 	<<He>>【은는】 당신에게서 골반을 떼고, 얼굴이 붉어진다. "으, 응. 아니, 내 말은... 잘하고 있어, 다른 사람 좀 확인하러 가야겠네." <<He>>【은는】 남은 수업 시간 동안 당신 쪽을 쳐다보지 않는다.
 	<<npcincr Charlie love -2>><<llove "Charlie">>
 	<br><br>
-	<<promiscuity2>>
+	<<promiscuityMessage 2>>
 <<elseif $phase is 3>>
 	<<his>> 손이 위로 미끄러져 올라와 당신의 손바닥과 마주 닿는 것이 느껴진다. <<his>> 손가락 끝이 피부를 스치자 등골이 오싹해진다. <<He>>【은는】 부드럽게 당신의 손가락 사이에 <<his>> 손가락을 깍지 끼고는, 꽉 쥔다.
-	<<takeHandholdingVirginity "Charlie" "consensual" null true>>
+	<<holdHands "Charlie" "consensual" null true>>
 	당신이 찰리를 돌아보자, <<he>>【은는】 미소 짓는다. "자, 이제 집중해..."
 	<<npcincr Charlie love 2>><<glove "Charlie">>
 	<br><br>
@@ -715,7 +734,7 @@
 	<<if $worn.under_upper.type.includes("dance")>>
 		<<switch random(1,4)>>
 			<<case 1>>
-				<<if ["lightheaded","dizzy"].includes(_pregnancyDailyEvent)>>
+				<<if ["lightHeaded","dizzy"].includes(_pregnancyDailyEvent)>>
 					찰리가 당신의 <<bellyDescription>>【을를】 보며 끄덕이고는 요즘 기분이 어떤지 묻는다.
 					<br><br>
 					<<if (_speechAttitudeResolved is "meek" or _speechAttitudeResolved is "shy")>>
@@ -801,7 +820,7 @@
 		<<link [[조용히 있는다|Yoga Classes Non-Orgy]]>><<set $molestationstart to 1>><</link>>
 		<br>
 		<<if hasSexStat("promiscuity", 5)>>
-			<<link [[자신을 바친다|Yoga Classes Orgy]]>><<set $sexstart to 1>><</link>><<promiscuous5>>
+			<<link [[자신을 바친다|Yoga Classes Orgy]]>><<set $sexstart to 1>><</link>><<promiscuityLabel 5>>
 		<</if>>
 	<</if>>
 <</widget>>
@@ -825,11 +844,11 @@
 <br><br>
 <<dancingclothes>>
 <<if _store_check is 1 and $exposed is 0>>
-	<<getinicon>><<link [[들어간다|Yoga Classes Enter]]>><</link>>
+	<<getinicon>><<link [[들어간다|Yoga Classes Enter]]>><<run delete $danceStudio.nudeYoga>><</link>>
 	<br>
 <</if>>
 <<if hasSexStat("exhibitionism", 5)>>
-	<<getinicon>><<link [[알몸으로 들어간다|Yoga Classes Enter]]>><<strip>><<set $danceStudio.nudeYoga to 1>><</link>><<exhibitionist5>>
+	<<getinicon>><<link [[알몸으로 들어간다|Yoga Classes Enter]]>><<strip>><<set $danceStudio.nudeYoga to true>><</link>><<exhibitionismLabel 5>>
 	<br>
 <<else>>
 	<<insufficientStat "exhibitionism" "노출된 채로 수업을 받기엔">><br>
@@ -839,8 +858,8 @@
 
 :: Yoga Classes Enter
 <<effects>>
-<<set $danceStudio.stage to 0>><<unset $danceStudio.nudeYoga>>
-<<if !$danceStudio.intro>>
+<<set $danceStudio.stage to 0>>
+<<if !Memories.Charlie.has("firstLesson")>>
 	<<danceStudioIntro "Yoga Classes Start 2">>
 <<elseif $worn.under_upper.type.includes("dance")>>
 	요가복을 입고 교실로 들어간다. 바닥에는 여러 개의 매트가 흩어져 있고, 대부분은 이미 다른 학생들이 차지하고 있다. 아무도 당신에게 신경 쓰지 않고, 당신은 교실 뒤쪽에 있는 매트를 골라 앉는다.
@@ -881,7 +900,7 @@
 <<set _pregnancyDailyEvent to dailyPregnancyEvent()>>
 <<tiredness 4>><<set $danceStudio.stage += 1>><<stress -6>><<wearandtear "dance">><<physique 2>><<pass 20>>
 <<if !$daily.yogaWillpower>><<set $daily.yogaWillpower to 1>><<willpower 4>><</if>>
-<<if ["tired"].includes(_event) and $danceStudio.stage gte 3>>
+<<if ["tired"].includes(_pregnancyDailyEvent) and $danceStudio.stage gte 3>>
 	수업이 끝날 무렵, 찰리는 모두에게 등을 대고 누우라고 말한다. 당신은 지시대로 눕고, <<nnpc_he "Charlie">>【은는】 당신을 유도 명상으로 이끈다. "눈을 감아." <<nnpc_he "Charlie">>【이가】 말한다. <<nnpc_his "Charlie">> 목소리는 배경에 흐르는 잔잔한 음악 소리에 거의 들리지 않는다. "몸이 부드럽고 무거워지게 해. 바닥으로 가라앉으며, 긴장을 풀어..." 당신이 잠에 빠져들면서, 찰리가 하는 다른 말들은 들리지 않게 된다.
 	<br><br>
 	어깨를 부드럽게 흔드는 손길에 당신은 다시 의식의 세계로 돌아온다. 당신이 몽롱하게 방을 둘러보자 학생들이 요가 매트를 말아 스튜디오를 떠나면서 서로 수다를 떨고 있는 것이 보인다.
@@ -1012,7 +1031,7 @@
 	<br><br>
 
 	그들에게 필요한 자극은 그것뿐이었다. 군중이 당신에게 달려든다.
-	<<promiscuity5>>
+	<<promiscuityMessage 5>>
 <</if>>
 <<effects>>
 <<effectsman>>
@@ -1082,7 +1101,7 @@
 :: Heel Lesson
 <<set $outside to 0>><<set $location to "dance_studio">><<effects>>
 
-<<if !$danceStudio.intro>>
+<<if !Memories.Charlie.has("firstLesson")>>
 	<<danceStudioIntro "Heel Lesson">>
 <<else>>
 	<<if $pleasure gte $pleasuremax>>

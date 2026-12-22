@@ -659,6 +659,9 @@ function initProps() {
 		antique_silver_dagger: {
 			zIndex: "handheld_over_sleeve",
 		},
+		antique_serpents_knife: {
+			zIndex: "handheld_over_sleeve",
+		},
 		badminton_racquet: {
 			armPosition: "right_cover",
 		},

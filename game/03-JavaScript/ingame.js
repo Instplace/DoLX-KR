@@ -1,4 +1,4 @@
-/* globals robinCafeShiftNow robinOutfitWorn getWardrobeItemCount */
+/* globals getWardrobeItemCount */
 (function () {
 	$(document).on(":passageend", function () {
 		if (typeof window.updatePhysique !== "function") return;
@@ -34,26 +34,6 @@ function mapMove(moveTo) {
 	}
 }
 window.mapMove = mapMove;
-
-function shopClothingFilterToggleTrait(trait) {
-	const traits = V.shopClothingFilter.traits;
-	if (traits) {
-		const index = traits.indexOf(trait);
-		if (index === -1) {
-			traits.push(trait);
-		} else {
-			traits.splice(index, 1);
-		}
-	}
-}
-window.shopClothingFilterToggleTrait = shopClothingFilterToggleTrait;
-
-function toggleAllHairTraitsFilter() {
-	const chboxes = $("#hairContainerTraits input:not(:checked)");
-	if (chboxes.length > 0) chboxes.click();
-	else $("#hairContainerTraits input:checked").click();
-}
-window.toggleAllHairTraitsFilter = toggleAllHairTraitsFilter;
 
 /**
  * A wrapper for wikifyEval, only use for singular macro calls.
@@ -395,6 +375,12 @@ function hairdressersReset() {
 			Wikifier.wikifyEval('<<numberify "#passages > .passage">>');
 		})
 	);
+	$(() =>
+		$("#hairDressers").on("click", "#swap-colours-button", function (e) {
+			Wikifier.wikifyEval("<<replace #hairDressers>><<hairDressersOptions>><</replace>>");
+			Wikifier.wikifyEval('<<replace #currentCost>>지불 금액: £<<print _currentCost / 100>><</replace>><<numberify "#passages > .passage">>');
+		})
+	);
 }
 DefineMacro("hairdressersReset", hairdressersReset);
 
@@ -426,36 +412,26 @@ function NPCSettingsReset() {
 DefineMacro("NPCSettingsReset", NPCSettingsReset);
 
 function loveInterestFunction() {
-	jQuery(document).off("change.loveInterest-primary");
-	jQuery(document).on("change.loveInterest-primary", "#listbox-loveinterestprimary", function (e) {
-		delete T.awareChecked;
-		Wikifier.wikifyEval("<<replace #loveInterest>><<loveInterest>><</replace>>");
-	});
-	jQuery(document).off("change.loveInterest-secondary");
-	jQuery(document).on("change.loveInterest-secondary", "#listbox-loveinterestsecondary", function (e) {
-		delete T.awareChecked;
-		Wikifier.wikifyEval("<<replace #loveInterest>><<loveInterest>><</replace>>");
-	});
-	jQuery(document).off("change.loveInterest-tertiary");
-	jQuery(document).on("change.loveInterest-tertiary", "#listbox-loveinteresttertiary", function (e) {
-		delete T.awareChecked;
-		Wikifier.wikifyEval("<<replace #loveInterest>><<loveInterest>><</replace>>");
-	});
-	jQuery(document).off("change.loveInterest-quarternary");
-	jQuery(document).on("change.loveInterest-quarternary", "#listbox-loveinterestquarternary", function (e) {
-		delete T.awareChecked;
-		Wikifier.wikifyEval("<<replace #loveInterest>><<loveInterest>><</replace>>");
-	});
-	jQuery(document).off("change.loveInterest-quinary");
-	jQuery(document).on("change.loveInterest-quinary", "#listbox-loveinterestquinary", function (e) {
-		delete T.awareChecked;
-		Wikifier.wikifyEval("<<replace #loveInterest>><<loveInterest>><</replace>>");
-	});
-	jQuery(document).off("change.loveInterest-senary");
-	jQuery(document).on("change.loveInterest-senary", "#listbox-loveinterestsenary", function (e) {
-		delete T.awareChecked;
-		Wikifier.wikifyEval("<<replace #loveInterest>><<loveInterest>><</replace>>");
-	});
+	jQuery(document)
+		.off("change.loveInterest")
+		.on(
+			"change.loveInterest",
+			"#listbox-loveinterestprimary, #listbox-loveinterestsecondary, #listbox-loveinteresttertiary, #listbox-loveinterestquarternary, #listbox-loveinterestquinary, #listbox-loveinterestsenary",
+			() => {
+				delete T.awareChecked;
+				Wikifier.wikifyEval("<<replace #loveInterest>><<loveInterest>><</replace>>");
+			}
+		);
+	jQuery(document)
+		.off(":passagestart.loveInterest")
+		.one(":passagestart.loveInterest", () => {
+			if (V.LIChanged) {
+				V.stress += 2000;
+				V.trauma += 600;
+			}
+			delete V.LIChanged;
+			delete V.currentLoveInterest;
+		});
 }
 DefineMacro("loveInterestFunction", loveInterestFunction);
 
@@ -465,15 +441,6 @@ function cheatPregnancyNPCReset() {
 	});
 }
 DefineMacro("cheatPregnancyNPCReset", cheatPregnancyNPCReset);
-
-function featsPointsMenuReset() {
-	jQuery(document).off("change.featsPointsMenuReset");
-	jQuery(document).on("change.featsPointsMenuReset", "#listbox--upgradenameid", () => {
-		Wikifier.wikifyEval("<<updateFeatsPointsMenu>>");
-	});
-	return "";
-}
-DefineMacroS("featsPointsMenuReset", featsPointsMenuReset);
 
 function startingPlayerImageReset() {
 	jQuery(document).off("change.startingPlayerImageReset");
@@ -654,121 +621,6 @@ function numbersBetween(start, end, step = 1) {
 }
 window.numbersBetween = numbersBetween;
 
-function getRobinLocation() {
-	if (C.npc.Robin.init !== 1) {
-		return;
-	} else if (V.robinlocationoverride && V.robinlocationoverride.during.includes(Time.hour)) {
-		T.robin_location = V.robinlocationoverride.location;
-	} else if (["docks", "landfill", "dinner", "pillory", "mansion"].includes(V.robinmissing)) {
-		T.robin_location = V.robinmissing;
-	} else if (!between(Time.hour, 7, 20)) {
-		// if hour is 6 or lower, or 21 or higher.
-		T.robin_location = "sleep";
-	} else if (
-		V.gwylanSeen?.includes("cafe_walk_robin") &&
-		V.robin.timer.hurt === 0 &&
-		V.daily.robin_in_cafe &&
-		!between(V.chef_state, 7, 8) &&
-		Time.schoolDay &&
-		Time.hour === 8 &&
-		Time.minute < 50
-	) {
-		// Disabled for the time being.
-		// T.robin_location = "cafe";
-	} else if (V.robinbreakupCooldown > 0) {
-		T.robin_location = "orphanage";
-	} else if (Time.schoolDay && between(Time.hour, 8, 15)) {
-		T.robin_location = "school";
-		// Checked ahead of the bath/garden slot below: a shift starts at 17:00, and Robin will not be late for it.
-	} else if (typeof robinCafeShiftNow === "function" && robinCafeShiftNow()) {
-		/* Weekday shift at the Ocean Breeze. Deliberately outside the weekend stand hours below. */
-		T.robin_location = "cafe";
-		// Start bathing time half an hour later if Robin has been asked to water the player's garden
-		// Robin will only water if crops are planted, will not water in the rain at all, and will not water during snow before the greenhouse is built
-	} else if (
-		V.robin.autoWater &&
-		C.npc.Robin.trauma < 50 &&
-		Weather.precipitation !== "rain" &&
-		(Weather.precipitation !== "snow" || V.alex_greenhouse >= 3) &&
-		((Time.hour === 16 && between(Time.minute, 30, 59)) || (Time.hour === 17 && between(Time.minute, 0, 29))) &&
-		orphanagePlotsPlanted()
-	) {
-		if (Time.hour === 16 && between(Time.minute, 30, 59) && !orphanagePlotsWatered()) {
-			T.robin_location = "garden";
-		} else if (!V.daily.robin.bath) {
-			T.robin_location = "bath";
-		} else {
-			T.robin_location = "orphanage";
-		}
-	} else if (Time.hour === 16 && between(Time.minute, 30, 59)) {
-		if (!V.daily.robin.bath) {
-			T.robin_location = "bath";
-		} else {
-			T.robin_location = "orphanage";
-		}
-	} else if (V.halloween === 1 && between(Time.hour, 16, 18) && Time.monthDay === 31) {
-		T.robin_location = "halloween";
-	} else if (Time.isWeekEnd() && between(Time.hour, 9, 16) && Weather.precipitation !== "rain" && C.npc.Robin.trauma < 80) {
-		T.robin_location = Time.season === "winter" ? "park" : "beach";
-	} else if (V.englishPlay === "ongoing" && V.englishPlayDays === 0 && Time.hour >= 17 && Time.hour < 21) {
-		T.robin_location = "englishPlay";
-	} else {
-		T.robin_location = "orphanage";
-	}
-	return T.robin_location;
-}
-window.getRobinLocation = getRobinLocation;
-
-function setRobinLocationOverride(loc, hour) {
-	const override = {
-		location: loc,
-		during: [],
-	};
-	if (Array.isArray(hour)) override.during = hour;
-	else override.during = [hour];
-	// note: overrides get reset at midnight (in the <<day>> widget)
-	V.robinlocationoverride = override;
-}
-window.setRobinLocationOverride = setRobinLocationOverride;
-
-function getRobinCrossdressingStatus(crossdressLevel) {
-	// Note returns 2 if Robin is crossdressing or 0 if not comfortable enough at that location
-	// Traumatised Robin will not crossdress.
-	if (C.npc.Robin.init !== 1) {
-		return;
-	}
-	T.robin_cd = 0;
-	if (C.npc.Robin.trauma >= 40) {
-		return;
-	}
-	switch (getRobinLocation()) {
-		case "orphanage":
-		case "sleep":
-			if (crossdressLevel >= 2) T.robin_cd = 2;
-			break;
-		case "park":
-		case "beach":
-			if (crossdressLevel >= 4) T.robin_cd = 2;
-			break;
-		case "school":
-			if (crossdressLevel >= 5) T.robin_cd = 2;
-			break;
-		case "cafe":
-			/* Robin only crossdresses at work in an outfit the player gave them, and only after they're willing to wear it in public. */
-			if (typeof robinOutfitWorn === "function" && robinOutfitWorn() && V.robinCafe.outfit.crossdress && crossdressLevel >= 4) {
-				T.robin_cd = 2;
-			}
-			break;
-		case "missing":
-			T.robin_cd = 0;
-			break;
-		default:
-			T.robin_cd = 0;
-	}
-	return T.robin_cd;
-}
-window.getRobinCrossdressingStatus = getRobinCrossdressingStatus;
-
 /*
 	TEMPORARY - remove once obsolete
 	Temporary function until location framework is in place - to detect if an NPC is in the park
@@ -781,7 +633,7 @@ function isInPark(name) {
 			return C.npc.Kylar.state === "active"
 				&& Weather.precipitation === "none"
 				&& Time.dayState === "day" && !Time.schoolTime
-				&& V.kylarwatched !== 1;
+				&& !V.kylar.stalking.inProgress;
 		case "robin":
 			return getRobinLocation() === "park";
 		case "whitney":
@@ -993,6 +845,15 @@ window.DefaultActions = {
 	},
 };
 
+/**
+ * Gets the wardrobe the PC is using. Gives the orphanage wardrobe when multiple wardrobes are turned off.
+ *
+ * Some wardrobes can only be used in certain locations. If the PC isn't in one of them, this switches $wardrobe_location to the orphanage wardrobe and gives that instead.
+ *
+ * @param {string} [targetLocation] a different wardrobe to get, as a key of $wardrobes
+ * @param {"return"} [type] "return" skips the location check, for putting clothes into a wardrobe the PC isn't at
+ * @returns {Wardrobe}
+ */
 function selectWardrobe(targetLocation = V.wardrobe_location, type) {
 	if (!V.settings.multipleWardrobes) return V.wardrobe;
 	let wardrobe = V.wardrobes[targetLocation];
@@ -1008,6 +869,11 @@ function selectWardrobe(targetLocation = V.wardrobe_location, type) {
 window.selectWardrobe = selectWardrobe;
 
 function transferClothing(slot, index, oldWardrobe, newWardrobe, _opts) {
+	if (arguments.length === 3) {
+		newWardrobe = oldWardrobe;
+		oldWardrobe = undefined;
+		_opts = { moveLinkedPieces: false };
+	}
 	// opts: internal recursion guard
 	const opts = _opts || { moveLinkedPieces: true };
 
@@ -2337,7 +2203,7 @@ function npcClothes(npc, type) {
 window.npcClothes = npcClothes;
 
 function waterproofCheck(clothing) {
-	return clothing.type.includesAny("swim", "stealthy", "rainproof", "waterproof");
+	return clothing.type.includesAny("swim", "stealthy", "rainproof", "waterproof") || ((V.cheatsEnabled || V.debug) && V.cheatClothesAutoDry);
 }
 window.waterproofCheck = waterproofCheck;
 
@@ -2355,11 +2221,11 @@ window.isLoveInterest = isLoveInterest;
 function isPossibleLoveInterest(name) {
 	switch (name) {
 		case "Robin":
-			return V.robinromance === 1;
+			return V.robin.romance === true;
 		case "Whitney":
 			return V.whitneyromance === 1 && C.npc.Whitney.state !== "dungeon";
 		case "Kylar":
-			return V.kylarenglish >= 1 && C.npc.Kylar.state !== "prison";
+			return V.kylar.romance && C.npc.Kylar.state !== "prison";
 		case "Sydney":
 			return V.sydneyromance === 1;
 		case "Eden":
@@ -2367,19 +2233,19 @@ function isPossibleLoveInterest(name) {
 		case "Avery":
 			return V.auriga_artefact && C.npc.Avery.state !== "dismissed";
 		case "Black Wolf":
-			return V.syndromewolves === 1 && hasSexStat("deviancy", 3);
+			return V.wolfPack.standing.stockholm && hasSexStat("deviancy", 3);
 		case "Great Hawk":
 			return V.syndromebird === 1;
 		case "Alex":
-			return V.farm_stage >= 7 && V.alex_countdown === undefined;
+			return V.alex.romance;
 		case "Ivory Wraith":
 			return !!V.wli.criteria;
 		case "Gwylan":
-			return V.gwylanSeen?.includes("partners") || V.gwylanSeen?.includes("romance");
+			return Memories.Gwylan.has("loveInterest") || Memories.Gwylan.has("romance");
 		case "Poppy":
 			return V.poppyromance >= 0 && C.npc.Poppy && C.npc.Poppy.init === 1;
 		case "Bailey":
-			return V.syndromeBailey === true;
+			return V.bailey.syndrome.active === true;
 		default:
 			return false;
 	}
@@ -2394,22 +2260,6 @@ function isPossibleLoveInterestVirginity(taker) {
 	return isPossibleLoveInterest(taker);
 }
 window.isPossibleLoveInterestVirginity = isPossibleLoveInterestVirginity;
-
-function fameTotal() {
-	let result = 0;
-	for (const key in V.fame) {
-		result += V.fame[key];
-	}
-	return result;
-}
-window.fameTotal = fameTotal;
-
-function fameSum(...fameTypes) {
-	let result = 0;
-	fameTypes.forEach(fameType => (result += V.fame[fameType]));
-	return result;
-}
-window.fameSum = fameSum;
 
 function checkTFparts() {
 	if (V.transformationParts == null || typeof V.transformationParts !== "object" || Array.isArray(V.transformationParts)) return {};
@@ -2951,17 +2801,24 @@ function dailyConvert() {
 				text: V.whitney_text,
 			},
 			robin: {
-				walk: V.robinwalk,
-				hugCry: V.robinhugcry,
-				hugComplain: V.robinhugcomplain,
-				blame: V.robinblame,
-				persecute: V.robinpersecute,
-				policeBody: V.robinpolicebody,
-				policePay: V.robinpolicepay,
-				tending: V.robin_tending,
-				beachPolice: V.robinbeachpolice,
-				parkSnow: V.robinparksnow,
-				debtAsk: V.robinDebtAsk,
+				forestWalkUsed: V.robinwalk,
+				pcCried: V.robinhugcry,
+				pcComplained: V.robinhugcomplain,
+				pcBlamedRobin: V.robinblame,
+				pcPersecutedRobin: V.robinpersecute,
+				pcOfferedPoliceBody: V.robinpolicebody,
+				pcPaidPolice: V.robinpolicepay,
+				joinedPcGardening: V.robin_tending,
+				policeCheckedPermit: V.robinbeachpolice,
+				snowballsThrownAtStand: V.robinparksnow,
+				pcAskedBaileyAboutDebt: V.robinDebtAsk,
+			},
+			bailey: {
+				timesPcVisitedOffice: V.baileyvisit,
+				wokePcForSchool: V.bailey_wake_day,
+			},
+			mason: {
+				pcSwamOutToTalk: V.mason_spoken,
 			},
 			kylar: V.kylarDaily || {},
 			morgan: {},
@@ -3021,7 +2878,6 @@ function dailyConvert() {
 			tenyclusPlayed: V.tenyclusPlayed,
 			beachStrip: V.beachstrip,
 			compoundState: V.compoundstate,
-			baileyVisit: V.baileyvisit,
 			lakeCouple: V.lakecouple,
 			museumGreenGemTouch: V.museumgreengemtouch,
 			fenceClimb: V.fenceclimb,
@@ -3038,7 +2894,6 @@ function dailyConvert() {
 			nightMonsterMonsterRoll: V.nightMonsterMonsterRoll,
 			templePray: V.temple_pray,
 			lakeMeditate: V.lake_meditate,
-			masonSpoken: V.mason_spoken,
 			stallRented: V.stall_rented,
 			rocksPoolInvite: V.rocks_pool_invite,
 			birdWash: V.bird_wash,
@@ -3047,7 +2902,6 @@ function dailyConvert() {
 			estateChaos: V.estate_chaos,
 			spaEvent: V.spa_event,
 			estateDone: V.estate_done,
-			baileyWake: V.bailey_wake_day,
 			manorForage: V.manor_forage,
 			manorGarden: V.manor_garden,
 			manorKitchen: V.manor_kitchen,
@@ -3080,9 +2934,17 @@ function dailyConvert() {
 		if (V.robinDaily) Object.keys(V.robinDaily).forEach(n => (V.daily.robin[n] = V.robinDaily[n]));
 		if (V.sydneyDaily) Object.keys(V.sydneyDaily).forEach(n => (V.daily.sydney[n] = V.sydneyDaily[n]));
 		/* $sewersDaily to $daily.morgan. somehow, it's an array */
-		if (V.sewerssex === 1) V.daily.morgan.sex = 1;
-		if (V.sewersfeeding === 1) V.daily.morgan.feeding = 1;
-		if (V.sewersDaily) V.sewersDaily.forEach(n => (V.daily.morgan[n] = 1));
+		const morganDailyNames = {
+			feeding: "fedPc",
+			history: "taughtHistory",
+			maths: "taughtMaths",
+			english: "taughtEnglish",
+			science: "taughtScience",
+			sex: "sexEdUsed",
+		};
+		if (V.sewerssex === 1) V.daily.morgan.sexEdUsed = true;
+		if (V.sewersfeeding === 1) V.daily.morgan.fedPc = true;
+		if (V.sewersDaily) V.sewersDaily.forEach(n => (V.daily.morgan[morganDailyNames[n]] = true));
 		/* `$compoundstate != undefined` is no longer used as an indicator of the access to compound,
 		as it migrated to $daily.compoundState. $compound.discovered is used for that instead. */
 		if (V.compoundstate !== undefined) V.compound.discovered = true;
@@ -3090,28 +2952,19 @@ function dailyConvert() {
 
 		/* unset old vars */
 		[
-			// eslint-disable-next-line prettier/prettier
+			/* eslint-disable prettier/prettier */
 			/* school */ "scienceinterrupted", "mathsinterrupted", "englishinterrupted", "historyinterrupted", "swimminginterrupted", "headinterrupted", "luncheaten", "canteenapproach", "detentionattended", "boysroomentered", "girlsroomentered", "scienceExcused", "mathsExcused", "englishExcused", "historyExcused", "swimmingExcused", "school_herm_day", "school_crossdress_day",
-			// eslint-disable-next-line prettier/prettier
 			/* whitney */ "bullygate", "whitney_toilet_check", "whitney_park", "whitney_text_trigger", "whitneyFlirt", "whitneyChat", "whitneyAsk", "whitney_text", "whitney_text_trigger", "whitneyDaily",
-			// eslint-disable-next-line prettier/prettier
 			/* robin */ "robinwalk", "robinhugcry", "robinhugcomplain", "robinblame", "robinpersecute", "robinpolicebody", "robinpolicepay", "robin_tending", "robinDaily", "robinbeachpolice", "robinparksnow", "robinDebtAsk",
-			// eslint-disable-next-line prettier/prettier
 			/* kylar */ "kylarDaily",
-			// eslint-disable-next-line prettier/prettier
 			/* morgan */ "sewerssex", "sewersfeeding", "sewersDaily",
-			// eslint-disable-next-line prettier/prettier
 			/* eden */ "edenbreakfastlust", "edenbreakfast", "edenbath", "edenwalk", "edenbath", "edenchoplust", "edenhunting", "edenlunch", "edendinner", "edendistract", "edenasylumdisarm", "eden_asylum_rescue", "eden_sew", "eden_supplies", "eden_sweep", "eden_salve", "eden_soap", "eden_search", "edenexposed", "edenspringjoin", "salveuse", "edenmassage", "edenhuntcaught", "edenfarmrescue",
-			// eslint-disable-next-line prettier/prettier
 			/* alex */ "alexDaily",
-			// eslint-disable-next-line prettier/prettier
 			/* sydney */ "sydneyScienceWarn", "sydneyClassWarn", "sydneyScienceWalk", "sydneyPunish", "sydneyTempleSkip", "sydneyDaily",
-			// eslint-disable-next-line prettier/prettier
 			/* ex */ "ex_day", "ex_club", "ex_brothel", "ex_studio", "ex_high", "ex_stall", "ex_mason", "ex_flyover", "ex_cream", "ex_road", "ex_fence", "ex_connudatus", "ex_lorries", "ex_fountain", "ex_high",
-			// eslint-disable-next-line prettier/prettier
 			/* pharm */ "left_before_nurse_returned", "pharmTriedSeduction", "pharmSexFinished", "pharmClosed", "pharmSeductionFailed", "pharmDaily",
-			// eslint-disable-next-line prettier/prettier
 			/* misc */ "comb", "motherwake", "harpervisit", "policecollarseduceattempt", "tenyclusPlayed", "beachstrip", "compoundstate", "baileyvisit", "lakecouple", "museumgreengemtouch", "fenceclimb", "cafeeaten", "mirrortentacles", "massattended", "dockexhibitionism", "home_event", "leightondanceoffered", "wolf_cave_dog", "jordan_missing", "blackWolfMonsterRoll", "greatHawkMonsterRoll", "nightMonsterMonsterRoll", "temple_pray", "lake_meditate", "mason_spoken", "stall_rented", "rocks_pool_invite", "bird_wash", "birdDailyGreeting", "estate_bluffed", "estate_chaos", "spa_event", "estate_done", "lewd_unlock", "bailey_wake_day", "manor_forage", "manor_garden", "manor_kitchen", "manor_parents", "manor_lab", "promiscuitystress1", "promiscuitystress2", "promiscuitystress3", "promiscuitystress4", "promiscuitystress5", "exhibitionismstress1", "exhibitionismstress2", "exhibitionismstress3", "exhibitionismstress4", "exhibitionismstress5", "deviancystress1", "deviancystress2", "deviancystress3", "deviancystress4", "deviancystress5", "seenPets", "asylumfirsttreatment", "asylumsecondtreatment", "asylumassessment", "asylumexercise", "slimeFarmNaked"
+			/* eslint-enable prettier/prettier */
 		].forEach(n => delete V[n]);
 	}
 }
@@ -3343,7 +3196,7 @@ window.earSlimeMakingMundaneRequests = earSlimeMakingMundaneRequests;
 function earSlimeCorruptionClothes() {
 	if (!numberOfEarSlime()) return 0;
 
-	if (!V.daily.corruptionSlimeClothes) {
+	if (V.daily.earSlime.corruptionClothes === undefined) {
 		const rawCorruption = Number(V.earSlime?.corruption);
 		const rawGrowth = Number(V.earSlime?.growth);
 
@@ -3371,7 +3224,7 @@ function earSlimeCorruptionClothes() {
 			max = 0;
 		}
 
-		V.daily.corruptionSlimeClothes = Math.clamp(random(min, max) - currentSkillValue("willpower"), 0, 1000);
+		V.daily.earSlime.corruptionClothes = Math.clamp(random(min, max) - currentSkillValue("willpower"), 0, 1000);
 	}
 
 	const cap = ["prison", "asylum"].includes(V.location) ? 1000 : 500;
@@ -3379,7 +3232,7 @@ function earSlimeCorruptionClothes() {
 	T.allowSchoolClothes =
 		!!Time.schoolDay || (V.location === "brothel" && Time.weekDay === 6 && V.brothelshowdata?.type === "gangbang" && !V.brothelshowdata?.done);
 
-	return Math.clamp(V.daily.corruptionSlimeClothes + (V.earSlime.growth >= 100 && V.earSlime.defyCooldown ? V.earSlime.defyCooldown * 25 : 0), 0, cap);
+	return Math.clamp(V.daily.earSlime.corruptionClothes + (V.earSlime.growth >= 100 && V.earSlime.defyCooldown ? V.earSlime.defyCooldown * 25 : 0), 0, cap);
 }
 window.earSlimeCorruptionClothes = earSlimeCorruptionClothes;
 
@@ -3463,10 +3316,10 @@ function tendingDay() {
 		let irrigation = 0;
 		switch (location) {
 			case "farm":
-				if (V.farm?.irrigation) irrigation = V.farm.irrigation;
+				irrigation = V.alexFarm.upgrades.irrigatedFields || 0;
 				break;
 			case "garden":
-				if (V.farm?.greenhouse) irrigation = plots.length;
+				if (V.alexFarm?.greenhouse) irrigation = plots.length;
 				break;
 			case "avery_mansion":
 				if (V.avery_mansion?.greenhouse) irrigation = plots.length;
@@ -3509,12 +3362,13 @@ function fixIntegrityMax(slot, value) {
 window.fixIntegrityMax = fixIntegrityMax;
 
 function formatMoney(amount) {
-	const integerPart = Math.floor(amount / 100);
-	let formattedAmount = Math.abs(integerPart).toLocaleString("en-GB");
-	if (Math.abs(integerPart) <= 9999) {
-		const decimalPart = amount % 100;
+	const magnitude = Math.abs(amount);
+	const integerPart = Math.floor(magnitude / 100);
+	let formattedAmount = integerPart.toLocaleString("en-GB");
+	if (integerPart <= 9999) {
+		const decimalPart = magnitude % 100;
 		if (decimalPart) {
-			formattedAmount += "." + ("0" + Math.floor(Math.abs(decimalPart))).slice(-2);
+			formattedAmount += "." + ("0" + Math.floor(decimalPart)).slice(-2);
 		}
 	}
 	T.printmoney = (amount >= 0 ? "" : "-") + "£" + formattedAmount;
@@ -3524,7 +3378,7 @@ window.formatMoney = formatMoney;
 DefineMacro("formatmoney", money => formatMoney(money));
 
 function lurkerCap() {
-	return Math.min(Math.max(V.farm.net * 2, 1), Math.floor(currentSkillValue("physique") / 3000));
+	return Math.min(Math.max(V.alexFarm.net * 2, 1), Math.floor(currentSkillValue("physique") / 3000));
 }
 window.lurkerCap = lurkerCap;
 
@@ -3977,10 +3831,16 @@ function hasSharpSenses(sense = "any") {
 }
 window.hasSharpSenses = hasSharpSenses;
 
+/**
+ * Whether to display a Defiant option in a list of responses.
+ *
+ * @param {number} amount The player's current $submissive stat.
+ * @returns {boolean}
+ */
 function displayDefiantOption(amount) {
 	if (isNaN(amount)) paramError("displayDefiantOption", "amount", amount, "Expected a number.");
 	amount = Number(amount);
-	if (amount) {
+	if (amount || amount === 0) {
 		if (V.submissive <= amount || Transformations.effectiveLevel("wolf") >= 6) {
 			return true;
 		}
@@ -3988,6 +3848,24 @@ function displayDefiantOption(amount) {
 	}
 }
 window.displayDefiantOption = displayDefiantOption;
+
+/**
+ * Whether to display a Submissive option in a list of responses.
+ *
+ * @param {number} amount The player's current $submissive stat.
+ * @returns {boolean}
+ */
+function displaySubmissiveOption(amount) {
+	if (isNaN(amount)) paramError("displaySubmissiveOption", "amount", amount, "Expected a number.");
+	amount = Number(amount);
+	if (amount || amount === 0) {
+		if (V.submissive >= amount || Transformations.effectiveLevel("wolf") >= 6) {
+			return true;
+		}
+		return false;
+	}
+}
+window.displaySubmissiveOption = displaySubmissiveOption;
 
 function breakableSoftBinding() {
 	/* Allow unbinding any arm bindings, but limit unbinding legs to soft materials or bugged bound states with no clothing */
@@ -4158,3 +4036,140 @@ function isNNPCOutfitEquippedHereToday(npc) {
 	return !!npc.nam && npc.clothes?.equippedDay === Time.days && npc.clothes.equippedLocation === V.location;
 }
 window.isNNPCOutfitEquippedHereToday = isNNPCOutfitEquippedHereToday;
+
+/**
+ * Which of the pups' daily feeding times it is or was last.
+ *
+ * "morning" is 6:00 to 7:59
+ *
+ * "evening" is 16:00 to 17:59
+ *
+ * @returns {"morning" | "evening"}
+ */
+function getPupsFeedingTime() {
+	return Time.hour < 12 ? "morning" : "evening";
+}
+window.getPupsFeedingTime = getPupsFeedingTime;
+
+/**
+ * Increases audience excitement from dancing.
+ * Default is 1.25 per round at low dance skill, and 2.5 at max dance skill.
+ * Balanced around being able to dance for roughly 30 rounds.
+ * Multiplier depends on the current dance action ("rousing", "seductive", or default).
+ *
+ * @returns {number}
+ */
+function danceAudienceExcitementIncrease() {
+	if (V.dance.action === "rousing") {
+		return ((1 + currentSkillValue("danceskill") / 1000) / 2) * 4;
+	} else if (V.dance.action === "seductive") {
+		return ((1 + currentSkillValue("danceskill") / 1000) / 2) * 1.5;
+	} else {
+		return ((1 + currentSkillValue("danceskill") / 1000) / 2) * 2.5;
+	}
+}
+window.danceAudienceExcitementIncrease = danceAudienceExcitementIncrease;
+
+/**
+ * Gives a random arousal increase between 1 and 40, strongly skewed towards lower values to be unpredictable.
+ * On average, you can dance for 30 rounds.
+ * Lower allure also decreases the arousal gained, up to 33%.
+ * This has 1% chance to increase arousal by 40, so 2 * danceAudienceArousalIncrease() has a very different behaviour from danceAudienceArousalIncrease() + danceAudienceArousalIncrease().
+ * Floor and multiplier are further adjusted by the current dance action ("growl", "languorous", "provocative").
+ *
+ * @returns {number}
+ */
+function danceAudienceArousalIncrease() {
+	let floorArousal = 1;
+	let multiplier = (2 + V.allure / 8000) / 3;
+	if (V.dance.action === "growl") {
+		multiplier *= 0.9;
+	}
+	if (V.dance.action === "languorous") {
+		floorArousal = 8;
+	} else if (V.dance.action === "provocative") {
+		floorArousal = (random(1, 2) * random(1, 2) * random(1, 2) * random(1, 2) * random(1, 2) * random(1, 3) - 16) / 2;
+	}
+	return multiplier * Math.max(floorArousal, (random(1, 2) * random(1, 2) * random(1, 2) * random(1, 2) * random(1, 2) * random(1, 3) - 16) / 2);
+}
+window.danceAudienceArousalIncrease = danceAudienceArousalIncrease;
+
+/**
+ * Gives a random arousal increase between 5 and 40, slightly skewed towards lower values.
+ * On average, a customer reaches max arousal in 6 rounds.
+ * Lower allure also decreases the arousal gained, up to 33%.
+ * Dancing in the "seductive" style takes the highest of 2 rolls.
+ *
+ * @param {number} [personIndex=0] Index of the customer/person being danced for.
+ * @returns {number}
+ */
+function danceCustomerArousalIncrease(personIndex = 0) {
+	let secondRoll = 0;
+	if (V.dance.action === "seductive" && V.dance_place === personIndex)
+		secondRoll = ((2 + V.allure / 8000) / 3) * random(1, 2) * random(1, 2) * random(1, 2) * 5;
+	return Math.max(secondRoll, ((2 + V.allure / 8000) / 3) * random(1, 2) * random(1, 2) * random(1, 2) * 5);
+}
+window.danceCustomerArousalIncrease = danceCustomerArousalIncrease;
+
+/**
+ * Chance for someone to join the dance audience.
+ *
+ * @returns {number}
+ */
+function danceAudienceGrowthChance() {
+	let heelBonus = -4;
+	if (V.worn.feet.type.includes("heels")) heelBonus = V.worn.feet.reveal / 100;
+	return Math.max(25, V.allure / 100 + currentSkillValue("danceskill") / 20 + V.audienceexcitement / 5 + V.audiencearousal / 5 + heelBonus);
+}
+window.danceAudienceGrowthChance = danceAudienceGrowthChance;
+
+/**
+ * Chance for getting a tip when dancing.
+ *
+ * @returns {number}
+ */
+function danceTipChance() {
+	return Math.max(25, ((V.allure / 100 + currentSkillValue("danceskill") / 20 + V.audienceexcitement / 5 + V.audiencearousal / 5) * 2) / 3);
+}
+window.danceTipChance = danceTipChance;
+
+/**
+ * Applies arousal increases to the audience.
+ * Scaled by danceAudienceArousalIncrease().
+ *
+ * @param {number} amount
+ * @returns {void}
+ */
+function danceArousal(amount) {
+	for (let i = 0; i < amount; i++) {
+		V.audiencearousal += danceAudienceArousalIncrease();
+	}
+}
+DefineMacro("danceArousal", danceArousal);
+
+/**
+ * Applies excitement increase to the audience.
+ * Scaled by danceAudienceExcitementIncrease().
+ *
+ * @param {number} amount
+ * @returns {void}
+ */
+function danceExcitement(amount) {
+	V.audienceexcitement += amount * danceAudienceExcitementIncrease();
+}
+DefineMacro("danceExcitement", danceExcitement);
+
+/**
+ * Checks how many chalets bags the player can carry based on current housekeeping skill.
+ *
+ * @returns {number}
+ */
+function chaletsBagsAllowed() {
+	const housekeeping = currentSkillValue("housekeeping");
+	if (housekeeping >= 300) return 5;
+	else if (housekeeping >= 200) return 4;
+	else if (housekeeping >= 100) return 3;
+	else return 2;
+}
+
+window.chaletsBagsAllowed = chaletsBagsAllowed;

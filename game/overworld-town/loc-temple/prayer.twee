@@ -1,3 +1,4 @@
+
 :: Temple Prayer Entrance
 
 <<temple_effects>><<effects>>
@@ -174,10 +175,9 @@
 			<<lstress>><<stress -6>>
 		<</if>>
 	<<case 2>>
-		<<run statusCheck("Kylar")>>
 		<<if C.npc.Kylar.love gte 60 and C.npc.Kylar.state is "active" and random(1, 2) is 2>>
 			당신의 생각은
-				<<if _kylarStatus.includes("Rage")>>
+				<<if kylarStatus("Rage")>>
 카일라, 그리고 <<nnpc_hes "Kylar">> 당신을 찾고 있을지 궁금해진다. 아마 그러고 있을 것이다.
 					<<ltrauma>><<gstress>><<trauma -6>><<stress 6>>
 				<<else>>
@@ -311,10 +311,10 @@
 	<<case 7>>
 		<<if C.npc.Alex.love gte 60 and random(1, 2) is 2>>
 			당신의 생각은 알렉스와 농장으로 향한다.
-			<<if $farm_attacked is 1>>
+			<<if $alexFarm.assault.happenedWhilePcAway>>
 				당신은 습격을 놓쳤고, <span class="red">당신이 없는 사이 레미가 공격했다</span>는 것을 깨닫는다. 가슴이 철렁 내려앉는다.
 				<<lcontrol>><<control -10>><<gtrauma>><<gstress>><<trauma 6>><<stress 6>>
-			<<elseif $farm_attack_timer is 0>>
+			<<elseif $alexFarm.assault.daysUntilNext is 0>>
 				<<if Time.hour gte 21>>
 					<<if Time.hour is 23 and Time.minute gte 30>>
 						레미가 오늘 밤 공격할 것이고, <span class="red">제때 농장에 가 도울 수 없을 것</span>이라는 사실이 떠오른다. 가슴이 철렁 내려앉는다.
@@ -326,7 +326,7 @@
 					<span class="purple">레미가 오늘 밤 공격할 것이다.</span>
 				<</if>>
 				<<gtrauma>><<gstress>><<trauma 6>><<stress 6>>
-			<<elseif $farm.aggro gte 60>>
+			<<elseif $alexFarm.remyEncroachment gte 60>>
 				레미의 부하들이 당신을 가만두지 않는다.
 				<<ltrauma>><<gstress>><<trauma -6>><<stress 6>>
 			<<else>>
@@ -335,11 +335,11 @@
 			<</if>>
 		<<else>>
 			당신의 생각은 베일리에게로 향한다.
-			<<if $rentTime lte 0>>
+			<<if $bailey.rent.daysUntilDue lte 0>>
 				<<babyRent true>><<bratTaxCalc>>
-				<<if $money gte $rentMoney + ($babyRent or 0) + $baileyBratTax>>
+				<<if $money gte $bailey.rent.amount + ($bailey.rent.extraForChildren or 0) + $bailey.mod.brat.tax>>
 					당신은 <<nnpc_him "Bailey">>에게 낼 돈이 충분하다,
-					<<if $baileydefeatedchain gte 1>>
+					<<if $bailey.fights.pcWinsSinceLastPaid gte 1>>
 						하지만 굳이 내야 할 필요가 있는지 의문이 든다.
 					<<else>>
 						다행히도.
@@ -347,7 +347,7 @@
 					<<ltrauma>><<lstress>><<trauma -6>><<stress -6>>
 				<<else>>
 					당신은 <<nnpc_him "Bailey">>에게 낼 돈이 부족하다.
-					<<if $baileydefeatedchain gte 1>>
+					<<if $bailey.fights.pcWinsSinceLastPaid gte 1>>
 						굳이 내야 할 필요가 있는지 의문이 든다.
 					<<else>>
 						충분히 빨리 돈을 벌 방법이 있을지 궁금해진다.
@@ -356,9 +356,9 @@
 				<</if>>
 			<<else>>
 				<<babyRent true>><<bratTaxCalc>>
-				<<if $money gte $rentMoney + ($babyRent or 0) + $baileyBratTax>>
+				<<if $money gte $bailey.rent.amount + ($bailey.rent.extraForChildren or 0) + $bailey.mod.brat.tax>>
 					당신은 <<rentday>>에 <<nnpc_him "Bailey">>에게 낼 돈이 충분하다,
-					<<if $baileydefeatedchain gte 1>>
+					<<if $bailey.fights.pcWinsSinceLastPaid gte 1>>
 						하지만 굳이 내야 할 필요가 있는지 의문이 든다.
 					<<else>>
 						다행히도.
@@ -366,7 +366,7 @@
 					<<ltrauma>><<lstress>><<trauma -6>><<stress -6>>
 				<<else>>
 					당신은 <<rentday>>에 <<nnpc_him "Bailey">>에게 낼 돈이 부족하다.
-					<<if $baileydefeatedchain gte 1>>
+					<<if $bailey.fights.pcWinsSinceLastPaid gte 1>>
 						굳이 내야 할 필요가 있는지 의문이 든다.
 					<<else>>
 						충분히 빨리 돈을 벌 방법이 있을지 궁금해진다.
@@ -567,7 +567,7 @@
 <</if>>
 <br><br>
 조던은 <<his>> 입에 손을 대 웃음을 참는다. "저도 그 지름길을 알고 있습니다." <<he>>【이가】 말한다. "학교에서 그에 관해 읽었던 기억이 납니다." <<He>>【은는】 <<his>> 손으로 당신의 손을 잡는다. "함께 기도할까요?"
-<<takeHandholdingVirginity "Jordan">>
+<<holdHands "Jordan">>
 <br><br>
 <<link [[기도한다 (1:00)|Temple Jordan Prayer]]>><<pass 60>><<trauma -12>><<stress -12>><<willpower-rest 60 1.5>><</link>><<lltrauma>><<llstress>>
 <br>
@@ -587,7 +587,7 @@
 조던이 미소 짓는다. "아, 그렇습니까?" <<he>>【이가】 묻는다. "안으로 들어올 때 비밀문을 사용하지 않으셨습니까? 학교 역사 교과서에 나오는 그 문입니다." <<He>>【은는】 웃는다. "주교님은 알고 계실지 궁금하군요."
 <br><br>
 <<He>>【은는】 당신의 손을 <<his>> 손으로 감싼다. "함께 기도하겠습니까?"
-<<takeHandholdingVirginity "Jordan">>
+<<holdHands "Jordan">>
 <br><br>
 <<link [[기도한다 (1:00)|Temple Jordan Prayer]]>><<pass 60>><<trauma -12>><<stress -12>><<tiredness -6>><<willpower-rest 60 1.5>><</link>><<lltrauma>><<llstress>><<ltiredness>>
 <br>

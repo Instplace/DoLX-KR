@@ -1,3 +1,4 @@
+
 :: Widgets Industrial Drain [widget]
 <<widget "industrialdrain">>
 	<<if $nextPassageCheck is "Industrial Drain">>
@@ -80,15 +81,15 @@
 
 <<widget "eventsdrain">>
 	<<rng>>
-	<<if $wraith.state and $wraith.hunt gte 10 and $wraithIntro is true and Time.isBloodMoon()>>
+	<<if $ivoryWraith.state and $ivoryWraith.hunt.progress gte 10 and Memories.IvoryWraith.has("firstEncounter") and Time.isBloodMoon()>>
 		물이 응고되고 뒤틀리며, 수면 위로 반투명한 촉수들이 솟구쳐 나온다. 하나가 당신과 충돌하여 바닥에 나뒹군다. <<pain 4>><<gpain>>
 		<br><br>
 		창백한 형체가 수면을 전혀 방해하지 않고 물에서 솟아오른다. 형체는 광기 어린 미소를 짓고 있다.
 		<br><br>
 		"<span class="wraith">넌 절대 도망칠 수 없다.</span>" <<rainWraith>>
 		<br><br>
-		<<generateWraith 1 true>><<initWraith>><<set $wraith.exit to "town">>
-		<<switch $wraith.gen>>
+		<<generateWraith 1 true>><<initWraith>><<set $ivoryWraith.hunt.exitTo to "town">>
+		<<switch $ivoryWraith.fight.form>>
 			<<case "man">>
 				<<He>>【이가】 공중으로 손을 들어 올리자, 보이지 않는 힘이 당신을 바닥으로 짓누른다.
 			<<case "tentacles" "abomination" "slimetentacles">>
@@ -190,7 +191,7 @@
 			<<link [[다음|Drain Water]]>><</link>>
 		<</addinlineevent>>
 
-		<<if $sewersintro is 1>>
+		<<if C.npc.Morgan.init is 1>>
 			<<addevent "events_drain_torrent_sewer" 1>>
 		<<else>>
 			<<addevent "events_drain_torrent_sewer" 1.5>>
@@ -277,12 +278,12 @@
 <</widget>>
 
 <<widget "sewerspassout">>
-	<<if isPregnancyEnding() and $sewerschased is 1 and $sewerschasedstep gte 0>>
-		<<set $morganChased to true>>
+	<<if isPregnancyEnding() and $morgan.hunt.inProgress and $morgan.hunt.stepsLeft gte 0>>
+		<<set $morgan.hunt.pcWentIntoLabour to true>>
 	<</if>>
 	<<sewersend>>
 	<<if isPregnancyEnding()>>
-		<<if $morganChased>>
+		<<if $morgan.hunt.pcWentIntoLabour>>
 			<<pregnancyPassout "sewersMorgan">>
 		<<else>>
 			<<pregnancyPassout "sewers">>
@@ -294,7 +295,7 @@
 <</widget>>
 
 <<widget "morgancaught">>
-	<<set $sewerschased to 0>>
+	<<set $morgan.hunt.inProgress to false>>
 	<<npc Morgan>><<person1>>모건이 어둠 속에서 몸을 비틀거리며 튀어나와, 화가 난 듯 미소 짓는다. "<<charles>> 내 귀염둥이." <<he>>【이가】 말한다. "<<mummy>>【이】랑 같이 집에 가자."
 	<<morganoptions>>
 <</widget>>
@@ -337,48 +338,48 @@
 <</widget>>
 
 <<widget "morgantext">>
-	<<if $morgantext is 0>>
-		<<set $morgantext += 1>>
+	<<if $morgan.hunt.nextLine is 0>>
+		<<set $morgan.hunt.nextLine += 1>>
 		"미안해, 아프게 해서. 내 사랑."
-	<<elseif $morgantext is 1>>
-		<<set $morgantext += 1>>
+	<<elseif $morgan.hunt.nextLine is 1>>
+		<<set $morgan.hunt.nextLine += 1>>
 		"이번엔 살살 하겠다고 약속할게."
-	<<elseif $morgantext is 2>>
-		<<set $morgantext += 1>>
+	<<elseif $morgan.hunt.nextLine is 2>>
+		<<set $morgan.hunt.nextLine += 1>>
 		"너한테 줄 선물이 있어."
-	<<elseif $morgantext is 3>>
-		<<set $morgantext += 1>>
+	<<elseif $morgan.hunt.nextLine is 3>>
+		<<set $morgan.hunt.nextLine += 1>>
 		"어디 있니? 네 냄새가 나."
-	<<elseif $morgantext is 4>>
-		<<set $morgantext += 1>>
+	<<elseif $morgan.hunt.nextLine is 4>>
+		<<set $morgan.hunt.nextLine += 1>>
 		"나한테서 숨지 마."
-	<<elseif $morgantext is 5>>
-		<<set $morgantext += 1>>
+	<<elseif $morgan.hunt.nextLine is 5>>
+		<<set $morgan.hunt.nextLine += 1>>
 		"내 말 들리는 거 다 알아, <<charles>>. 이리 와."
-	<<elseif $morgantext is 6>>
-		<<set $morgantext += 1>>
+	<<elseif $morgan.hunt.nextLine is 6>>
+		<<set $morgan.hunt.nextLine += 1>>
 		"너 줄 사탕이 있어."
 	<<else>>
-		<<set $morgantext to 0>>
+		<<set $morgan.hunt.nextLine to 0>>
 		"자기야, 제발 집에 돌아와."
 	<</if>>
 <</widget>>
 
 <<widget "morganhunt">>
-	<<if $sewerschasedstep is 3>>
+	<<if $morgan.hunt.stepsLeft is 3>>
 		<span class="purple">모건이 다가오고 있다.</span><<morgantext>>
-	<<elseif $sewerschasedstep is 2>>
+	<<elseif $morgan.hunt.stepsLeft is 2>>
 		<span class="pink">모건이 다가오고 있다.</span><<morgantext>>
-	<<elseif $sewerschasedstep is 1>>
+	<<elseif $morgan.hunt.stepsLeft is 1>>
 		<span class="red">모건이 아주 가까이 있다.</span><<morgantext>>
 	<<else>>
 	<</if>>
-	<<set $sewerschasedstep -= 1>>
+	<<set $morgan.hunt.stepsLeft -= 1>>
 <</widget>>
 
 <<widget "sewersend">>
-	<<set $sewerschasedstep to 0>>
-	<<set $sewerschased to 0>>
+	<<set $morgan.hunt.stepsLeft to 0>>
+	<<set $morgan.hunt.inProgress to false>>
 	<<endevent>>
 <</widget>>
 
@@ -454,7 +455,7 @@
 	<<set $sewersevent to random(5,12)>><!-- Candidate for eventpool conversion -->
 	<<rng>>
 	<<outfitChecks>>
-	<<if $wraith.state and $eventforced and Time.isBloodMoon() and !_wraithEventSkipped>>
+	<<if $ivoryWraith.state and $eventforced and Time.isBloodMoon() and !_wraithEventSkipped>>
 		<<wraithEventSewers>>
 	<<elseif $rng gte 91>>
 		터널을 타고 웅얼거리는 노랫소리가 울려 퍼진다. 방향을 가늠하기 어렵다.
@@ -471,7 +472,7 @@
 			거대한 <<beasttype>>【이가】 어둠 속에서 성큼성큼 걸어 나온다! <<if $monster is 1>><<bHe>>【이가】 입술을 핥으며 낮게 쉭 소리를 낸다. "맛있어 보이는군."<<else>>입을 크게 벌리고 있다.<</if>>
 			<br><br>
 			<<if hasSexStat("deviancy", 3) and $settings.voreEnabled and $monster isnot 1>>
-				<<link [[<<bhim>>에게 맛을 보여준다|Sewers Lizard Vore]]>><</link>><<deviant3>>
+				<<link [[<<bhim>>에게 맛을 보여준다|Sewers Lizard Vore]]>><</link>><<deviancyLabel 3>>
 				<br>
 			<</if>>
 			<<link [[싸운다|Sewers Lizard Rape]]>><<set $molestationstart to 1>><</link>>
@@ -485,14 +486,14 @@
 		발이 바닥에 푹 빠지며 딸깍 소리가 난다. 금속 족쇄가 발목을 조여온다. 그 소리가 터널을 따라 울려 퍼진다. 사슬이 족쇄를 바닥에 고정하고 있다.
 		<<gstress>><<stress 6>>
 		<br><br>
-		<<if $wraith.hunt>>
-			<<pass 5>><<set $wraith.hunt++>>
+		<<if $ivoryWraith.hunt.progress>>
+			<<pass 5>><<set $ivoryWraith.hunt.progress++>>
 			발을 빼내는 데 몇 분이 걸린다. 당신을 쫓는 무언가가 점점 가까워지는 게 느껴진다.
 			<br><br>
 			<<destinationsewers>>
 		<<else>>
-			<<set $sewerschased to 1>>
-			<<set $sewerschasedstep to 3>>
+			<<set $morgan.hunt.inProgress to true>>
+			<<set $morgan.hunt.stepsLeft to 3>>
 			모건의 목소리가 응답하듯 울려 퍼진다. "지금 가, <<charles>>," 그 뒤로 배수구로 이어지는 사다리가 철컥거리며 걷혀 올라가는 소리가 들린다. <span class="red">당신은 쫓기고 있다.</span>
 			<br><br>
 			<<set $phase to 0>>
@@ -510,12 +511,12 @@
 		바닥에서 한 뼘쯤 떠 있는 밧줄 사이를 지나간다. 어둠 속에서 통나무가 날아와 부딪히며 당신을 바닥에 쓰러뜨리고 숨을 헐떡이게 만든다.
 		<<gtrauma>><<gstress>><<gpain>><<trauma 6>><<stress 6>><<pain 6>>
 		<br><br>
-		<<if $wraith.hunt>>
-			<<set $wraith.hunt++>>
+		<<if $ivoryWraith.hunt.progress>>
+			<<set $ivoryWraith.hunt.progress++>>
 			<<tearful>> 당신은 몸을 일으킨다. 아무런 반응도 없지만, 당신을 쫓는 무언가의 존재감이 더 강해지는 것이 느껴진다.
 		<<else>>
-			<<set $sewerschasedstep to 3>>
-			<<set $sewerschased to 1>>
+			<<set $morgan.hunt.stepsLeft to 3>>
+			<<set $morgan.hunt.inProgress to true>>
 			"내 목소리 들려, <<charles>>?" 모건의 목소리가 울려 퍼진다. "다쳤어? 거기 그대로 있어." <span class="red">당신은 쫓기고 있다.</span>
 		<</if>>
 		<br><br>
@@ -670,12 +671,12 @@
 		<br><br>
 		<<destinationsewers>>
 	<<else>>
-		<<if $wraith.hunt>>
+		<<if $ivoryWraith.hunt.progress>>
 			비명 소리가 터널을 타고 울려 퍼진다. 모건의 목소리처럼 들리지 않는다.
-			<<set $wraith.hunt++>>
+			<<set $ivoryWraith.hunt.progress++>>
 		<<else>>
-			<<set $sewerschasedstep to 3>>
-			<<set $sewerschased to 1>>
+			<<set $morgan.hunt.stepsLeft to 3>>
+			<<set $morgan.hunt.inProgress to true>>
 			비명 소리가 터널을 타고 울려 퍼진다. <span class="red">당신은 쫓기고 있다.</span>
 		<</if>>
 		<<gstress>><<stress 6>>
@@ -696,7 +697,7 @@
 	당신은 배수구 바닥으로 빨려 들어가 콘크리트 틈새를 통과한다. 어둠 속으로 더 깊이 끌려가다 희미한 빛이 드는 곳으로 빠져나온다. 물은 당신을 돌 바닥에 널브러지게 내버려 둔다.
 	<br><br>
 	<<sewersstart>>
-	<<if $sewersintro is 1>>
+	<<if C.npc.Morgan.init is 1>>
 		<<if $bus is "residentialdrain">>
 			<<laddericon>><<link [[아래로 내려간다|Sewers Residential]]>><</link>>
 			<br><br>

@@ -43,6 +43,13 @@ declare module "twine-sugarcube" {
 		willpower: number;
 		willpowerpain?: 0;
 		willpowermax: number;
+		/**
+		 * How submissive the PC is. Starts at 1000.
+		 * - lte 500: Defiant
+		 * - lte 850: Bratty
+		 * - gte 1150: Meek
+		 * - gte 1500: Submissive
+		 */
 		submissive: number;
 		beauty: number;
 		delinquency: number;
@@ -87,6 +94,16 @@ declare module "twine-sugarcube" {
 		fringelengthstage: string;
 		hairtype: string;
 		fringetype: string;
+		/** Colour of the accessories worn with a hairstyle that has a hair accessory. */
+		hairAccessoryColour: string;
+		/**
+		 * The hair accessory's custom colour as a CSS filter string, e.g. "filter: hue-rotate(61deg) ...",
+		 * in the same format as a garment's `.colourCustom`. Lazily seeded with a default (orangeish) when the colour
+		 * is first set to "custom", so it is undefined until then.
+		 */
+		hairAccessoryColourCustom?: string;
+		/** True while hair gel or hairdresser prevents the PC's hair from being ruffled. Choosing a new hairstyle sets it back to false. */
+		isHairRuffleProof: boolean;
 		hairColourStyle: "simple" | "gradient";
 		hairFringeColourStyle: "simple" | "gradient";
 		hairColourGradient: Gradient;
@@ -106,6 +123,7 @@ declare module "twine-sugarcube" {
 		/* Player states */
 
 		lactating: 0 | 1;
+		/** If the Ivory Wraith is possessing the PC. */
 		possessed?: boolean;
 		virginityProtected: boolean;
 
@@ -129,14 +147,8 @@ declare module "twine-sugarcube" {
 		temple_rank: "prospective" | "initiate" | "monk" | "priest" | "bishop";
 
 		livestock_obey: number;
-		farm_yield: number;
 
 		asylumstatus: number;
-
-		wolfpacktrust: number;
-		wolfpackfear: number;
-		wolfpackferocity: number;
-		wolfpackharmony: number;
 
 		/* Player weapons */
 
@@ -191,12 +203,6 @@ declare module "twine-sugarcube" {
 		/* Gay ear slime stuff */
 
 		earSlime: EarSlimeState;
-
-		wraith: {
-			state: string;
-			/** Set once the wraith's body has been rolled. Kept separate from the NPC's init flag, which a possession can set before any body exists. */
-			bodyGenerated?: boolean;
-		};
 
 		parasite: {
 			nipples: any;
@@ -263,6 +269,20 @@ declare global {
 		| "ears"
 		| "pits";
 
+	export type FameTypes =
+		| "exhibitionism"
+		| "prostitution"
+		| "bestiality"
+		| "rape"
+		| "sex"
+		| "pregnancy"
+		| "impreg"
+		| "good"
+		| "business"
+		| "scrap"
+		| "social"
+		| "model";
+
 	export interface AngelTransformationParts {
 		halo: string;
 		wings: string;
@@ -316,6 +336,7 @@ declare global {
 	}
 
 	export interface Player {
+		/** How the PC appears, "m" or "f". Not based on sex. */
 		gender_appearance: string;
 		ballsExist: any;
 		breastsize: number;

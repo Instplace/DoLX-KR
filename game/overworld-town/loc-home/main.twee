@@ -217,8 +217,8 @@
 
 /* Events */
 <br>
-<<if $robinbed is "yours" and Time.dayState !== "night" and !$possessed>>
-	<<unset $robinbed>><<unset $bedGuest>>
+<<if $robin.orphanage.whoseBedTonight is "yours" and Time.dayState !== "night" and !$possessed>>
+	<<unset $robin.orphanage.whoseBedTonight>><<unset $bedGuest>>
 	<<npc Robin>><<person1>>로빈이 하품하며 자기 방으로 향한다.<<endevent>>
 	<<if Time.hour is 6 and Time.minute lte 20>><<run setRobinLocationOverride("orphanage", 6)>><</if>>
 	<br><br>
@@ -258,12 +258,12 @@
 	<<exit>>
 <</if>>
 
-<<if $christmas is 1 and Time.monthDay is 25 and $christmas_robin_visit is undefined and $christmas_robin_gift_received is undefined and Time.dayState isnot "night" and C.npc.Robin.init is 1 and !$possessed>>
-	<<set $christmas_robin_visit to true>>
+<<if $christmas is 1 and Time.monthDay is 25 and !$robin.christmas.visitedPcInMorning and $robin.christmas.pcFoundCookies is undefined and Time.dayState isnot "night" and C.npc.Robin.init is 1 and !$possessed>>
+	<<set $robin.christmas.visitedPcInMorning to true>>
 	<<christmas_robin_visit>>
 	<<exit>>
 <</if>>
-<<if $christmas is 1 and !$christmas_wraith>>
+<<if $christmas is 1 and !$ivoryWraith.pcSawChristmasMirrorVision>>
 	<<rngWraith 1>>
 <</if>>
 
@@ -277,10 +277,10 @@
 	<br><br>
 <</if>>
 
-<<if $robinpaid is 1 and $robinmissing is 0 and $robinnote isnot 1 and C.npc.Robin.lust gte 10 and C.npc.Robin.love gte 60 and C.npc.Robin.trauma lt 10>>
+<<if $robin.rent.pcPaysForRobin and $robin.punishment.current is "none" and !Memories.Robin.has("confessionNoteRead") and C.npc.Robin.lust gte 10 and C.npc.Robin.love gte 60 and C.npc.Robin.trauma lt 10>>
 	<span class="gold">창가에 쪽지가 있다.</span>
 	<br>
-	<<mysteryicon>><<link [[읽는다|Robin Note]]>><<set $robinnote to 1>><</link>>
+	<<mysteryicon>><<link [[읽는다|Robin Note]]>><<run Memories.Robin.add("confessionNoteRead")>><</link>>
 	<br><br>
 <</if>>
 
@@ -354,14 +354,14 @@
 
 /* Bed */
 당신의 침대가 방의 대부분을 차지하고 있다.
-<<if $gwylanSeen?.includes("fox_plushie")>>
+<<if Memories.Gwylan.has("foxPlushie")>>
 	/* ToDo: Gwylan - convert to use furniture system */
 	커다란 여우 봉제인형이 추가 베개 역할을 한다.<br>
 <</if>>
 
 <<set _bed to Furniture.get('bed', $location)>>
 <<if $nextPassageCheck is "Bed">>
-	<<if $robinbed is "yours" or $robinbed is "theirs">>
+	<<if $robin.orphanage.whoseBedTonight is "yours" or $robin.orphanage.whoseBedTonight is "theirs">>
 		<span class="nextLink"><<furnitureicon _bed.iconFile>><<link [[로빈.|Bed]]>><</link>></span>
 	<<else>>
 		<span class="nextLink"><<furnitureicon _bed.iconFile>><<link [[카일라.|Bed]]>><</link>></span>
@@ -423,7 +423,7 @@
 <<if $nextPassageCheck is "Mirror">>
 	<span class="nextLink"><<mirroricon>><<link [[거울|Mirror]]>><<preMirror>><</link>></span>
 	<br>
-<<elseif $christmas is 1 and !$christmas_wraith and _wraithEvent>>
+<<elseif $christmas is 1 and !$ivoryWraith.pcSawChristmasMirrorVision and _wraithEvent>>
 	<<mirroricon "blood">><<link [[거울|Christmas Mirror]]>><<preMirror>><</link>>
 	<<note "거울 속에서 낯선 섬광이 비친다." "purple">>
 	<br>
@@ -547,7 +547,7 @@
 		<br>
 		<<robinroom_link>>
 		<br>
-		<<if Time.hour gte 18 and Time.hour lte 20 and C.npc.Robin.trauma gte 40 and $robinmissing is 0 and !$robinTraumaVisit>>
+		<<if Time.hour gte 18 and Time.hour lte 20 and C.npc.Robin.trauma gte 40 and $robin.punishment.current is "none" and !Memories.Robin.has("pcHeardRobinCrying")>>
 			<<main_hall_icon>><<link [[중앙 홀 (0:01)|Robin Trauma Visit]]>><<set $phase to 1>><<pass 1>><</link>>
 			<br>
 		<<else>>
@@ -556,19 +556,18 @@
 		<</if>>
 		<<home_outside>>
 		<br><br>
-		<<set _kylar to statusCheck("Kylar")>>
-		<<if $kylar_camera is 4>>
+		<<if $kylar.owlCamera is "pcSawBedroomFootage">>
 			부엉이 봉제인형이 옷장 위에서 당신을 지켜보고 있다. 당신은 그 안에 카메라가 있다는 것을 안다.
 			<br>
 			<<furnitureicon "owl plushie">><<link [[카일라의 카메라를 어떻게 할지 결정한다 (0:05)|Bedroom Kylar Camera]]>><<pass 5>><</link>>
 			<br><br>
 		<</if>>
-		<<if $kylar_camera is 0>>
+		<<if $kylar.owlCamera is "offered">>
 			카일라가 선물하려 했던 상자가 침대 발치에 놓여 있다.
 			<br>
 			<<gifticon "valentine">><<link [[열어본다|Bedroom Kylar Gift Open]]>><</link>>
 			<br><br>
-		<<elseif $kylar_camera is 1>>
+		<<elseif $kylar.owlCamera is "opened">>
 			카일라가 선물하려 했던 상자가 침대 발치에 놓여 있다. 부엉이 봉제인형이 안에 있다.
 			<br>
 			<<furnitureicon "owl plushie">><<link [[장식으로 둔다|Bedroom Kylar Gift Keep]]>><</link>>
@@ -592,7 +591,7 @@
 	<br>
 	<<robinroom_link>>
 	<br>
-	<<if Time.hour gte 18 and Time.hour lte 20 and C.npc.Robin.trauma gte 40 and $robinmissing is 0 and !$robinTraumaVisit>>
+	<<if Time.hour gte 18 and Time.hour lte 20 and C.npc.Robin.trauma gte 40 and $robin.punishment.current is "none" and !Memories.Robin.has("pcHeardRobinCrying")>>
 		<<main_hall_icon>><<link [[중앙 홀 (0:01)|Robin Trauma Visit]]>><<set $phase to 1>><<pass 1>><</link>>
 		<br>
 	<<else>>
@@ -603,19 +602,18 @@
 	<br><br>
 
 /* Kylar */
-	<<set _kylar to statusCheck("Kylar")>>
-	<<if $kylar_camera is 4>>
+	<<if $kylar.owlCamera is "pcSawBedroomFootage">>
 		부엉이 봉제인형이 옷장 위에서 당신을 지켜보고 있다. 당신은 그 안에 카메라가 있다는 것을 안다.
 		<br>
 		<<furnitureicon "owl plushie">><<link [[카일라의 카메라를 어떻게 할지 결정한다 (0:05)|Bedroom Kylar Camera]]>><<pass 5>><</link>>
 		<br><br>
 	<</if>>
-	<<if $kylar_camera is 0>>
+	<<if $kylar.owlCamera is "offered">>
 		카일라가 선물하려 했던 상자가 침대 발치에 놓여 있다.
 		<br>
 		<<gifticon "love">><<link [[열어본다|Bedroom Kylar Gift Open]]>><</link>>
 		<br><br>
-	<<elseif $kylar_camera is 1>>
+	<<elseif $kylar.owlCamera is "opened">>
 		카일라가 선물하려 했던 상자가 침대 발치에 놓여 있다. 부엉이 봉제인형이 안에 있다.
 		<br>
 		<<furnitureicon "owl plushie">><<link [[장식으로 둔다|Bedroom Kylar Gift Keep]]>><</link>>
@@ -623,6 +621,16 @@
 		<<furnitureicon "owl plushie">><<link [[고아에게 준다|Bedroom Kylar Gift Orphan]]>><<hope 1>><</link>><<ghope>>
 		<br><br>
 	<</if>>
+<</if>>
+<<if $quietusSeen and $saved_orphanage_picture gte 1 and !$possessed and !$daily.quietusPhoto>>
+	<<if Time.isBloodMoon()>>
+		<span class="wraith">고아원에서 가져온 기이한 사진이 당신을 부른다.</span>
+	<<else>>
+		당신은 고아원에서 가져온 기이한 사진을 간직하고 있다.
+	<</if>>
+	<br>
+	<<orphanagePhotoIcon>><<link [[사진을 본다 (0:05)|Quietus Photo]]>><<set $daily.quietusPhoto to true>><<pass 5>><</link>>
+	<br><br>
 <</if>>
 
 /* Settings */
@@ -666,7 +674,7 @@
 :: Bedroom Kylar Gift Keep
 <<effects>><<wearProp "kylar owl">>
 
-<<set $kylar_camera to 2>>
+<<set $kylar.owlCamera to "accepted">>
 
 옷장 위, 검은 눈으로 방을 지켜볼 수 있는 공간을 찾았다.
 <br><br>
@@ -682,7 +690,7 @@
 :: Bedroom Kylar Gift Orphan
 <<effects>><<wearProp "kylar owl">>
 
-<<set $kylar_camera to 3>>
+<<set $kylar.owlCamera to "givenToOrphan">>
 <<generatey1>><<person1>>
 복도로 들어서자 한 고아가 당신에게 허둥지둥 다가온다. 당신은 인형을 내민다. <<His>> 눈이 반짝인다. "저요?" <<he>>【이가】 묻는다. 당신이 고개를 끄덕이기도 전에 <<he>>【은는】 두 팔로 인형을 낚아챈다. "고마워요!" <<He>>【은는】 장난감을 <<his>> 가슴에 꼭 껴안고 달려가 버린다.
 <br><br>
@@ -699,7 +707,7 @@
 <<link [[부순다|Bedroom Kylar Camera Destroy]]>><<set $phase to 0>><</link>>
 <br>
 <<if hasSexStat("exhibitionism", 3)>>
-	<<link [[복수를 위해 그대로 둔다|Bedroom Kylar Camera Leave]]>><<set $phase to 0>><</link>><<exhibitionist3>>
+	<<link [[복수를 위해 그대로 둔다|Bedroom Kylar Camera Leave]]>><<set $phase to 0>><</link>><<exhibitionismLabel 3>>
 	<br>
 <</if>>
 
@@ -712,7 +720,7 @@
 <<link [[부순다|Bedroom Kylar Camera Destroy]]>><<set $phase to 1>><</link>>
 <br>
 <<if hasSexStat("exhibitionism", 3)>>
-	<<link [[복수를 위해 당신의 방에 둔다|Bedroom Kylar Camera Leave]]>><<set $phase to 1>><</link>><<exhibitionist3>>
+	<<link [[복수를 위해 당신의 방에 둔다|Bedroom Kylar Camera Leave]]>><<set $phase to 1>><</link>><<exhibitionismLabel 3>>
 	<br>
 <</if>>
 
@@ -722,7 +730,7 @@
 카메라를 바닥에 떨어뜨리고 짓밟는다. 렌즈가 깨지는 것이 느껴진다. 이걸로 끝일 것이다.<<gggcontrol>><<control 100>><<llltrauma>><<trauma -30>>
 <br><br>
 
-<<set $kylar_camera to 6>>
+<<set $kylar.owlCamera to "removed">>
 
 <<if $phase is 1>>
 	무장 해제되어 안전해진 당신은 인형을 원래 있던 자리에 둔다.
@@ -739,7 +747,7 @@
 :: Bedroom Kylar Camera Leave
 <<effects>><<wearProp "kylar owl">>
 
-<<set $kylar_camera to 7>>
+<<set $kylar.owlCamera to "leftInPlace">>
 
 <<if $phase is 1>>
 	당신은 방으로 돌아와 옷장 위에 인형을 올려놓는다.
@@ -751,7 +759,7 @@
 	당신은 옷장 위에 인형을 다시 올려놓는다.
 <</if>>
 
-당신은 렌즈를 똑바로 쳐다본다. "누구를 초대할까." 당신은 말한다. 당신은 혀를 내민다. "쇼를 즐기길 바라. <i>내 사랑.</i>"<<gggcontrol>><<control 100>><<llltrauma>><<trauma -30>><<exhibitionism3>>
+당신은 렌즈를 똑바로 쳐다본다. "누구를 초대할까." 당신은 말한다. 당신은 혀를 내민다. "쇼를 즐기길 바라. <i>내 사랑.</i>"<<gggcontrol>><<control 100>><<llltrauma>><<trauma -30>><<exhibitionismMessage 3>>
 
 <<link [[다음|Bedroom]]>><</link>>
 
@@ -1083,12 +1091,12 @@
 <<wardrobeSelection true>>
 <<radiooutfits>>
 <br><br>
-<<if $rentTime lte 0>>
+<<if $bailey.rent.daysUntilDue lte 0>>
 	<<set $bus to "home">>
 	<<getouticon>><<link [[침대에서 나온다|Bedroom Bailey]]>><<endevent>><</link>>
 	<br><br>
 
-<<elseif $robinmissing is "landfill" and !$robinmistknown>>
+<<elseif $robin.punishment.current is "landfill" and !$robin.punishment.pcKnowsRobinAtLandfill>>
 	<<getouticon>><<link [[침대에서 나온다|Bedroom Robin Mist Note]]>><<endevent>><</link>>
 	<br><br>
 <<else>>
@@ -1097,10 +1105,9 @@
 <br>
 
 :: Bedroom Robin Mist Note
-<<set _robin to statusCheck("Robin")>>
 <<bedclotheson "bed">><<wearProp "paper sheet">>
 
-<<set $robinmistknown to 1>>
+<<set $robin.punishment.pcKnowsRobinAtLandfill to true>>
 잠에서 깨어나니 문 아래로 쪽지가 밀려 들어와 있다. 당신은 그것을 읽는다.
 <br><br>
 
@@ -1108,8 +1115,8 @@
 <br>나는 어떤 감옥 같은 곳에 갇혀 있어. 춥고 지금이 몇 시인지도 모르겠어.
 <br>그들은 나에게 <span class="gold">엘크 가의 쓰레기 매립지</span>로 오라고 전하라고 했어..
 <br></i>
-<<if _robin.dom gte 80>>
-	<i>제발 조심해.<<if $robinromance>> 사랑해.<</if>></i>"
+<<if C.npc.Robin.dom gte 80>>
+	<i>제발 조심해.<<if $robin.romance>> 사랑해.<</if>></i>"
 <<else>>
 	<i>제발 도와줘. 무서워.</i>"
 	<br><br>
@@ -1155,7 +1162,7 @@
 
 <<if pcAreArmsBound("both")>>
 	<<set _clothed = ![V.worn.upper.name, V.worn.lower.name, V.worn.under_upper.name, V.worn.under_lower.name, V.worn.over_upper.name, V.worn.over_lower.name].every(x => x == 'naked')>>
-	<<bathroomicon "bath">><<link [["목욕한다 " + (_clothed ? "(옷 입은 채) " : "") + "(0:30)"->Bath]]>><<water>><<pass 30>><<stress -6>><<set $hygiene to 0>><</link>><<lstress>>
+	<<bathroomicon "bath">><<link [["목욕한다 " + (_clothed ? "(옷 입은 채) " : "") + "(0:30)"|Bath]]>><<water>><<pass 30>><<stress -6>><<set $hygiene to 0>><</link>><<lstress>>
 	<br>
 	<<bathroomicon "bath">><<link [[찬물로 목욕한다 (0:35)->Bath]]>><<water>><<pass 35>><<run Weather.BodyTemperature.update(10,30)>><<stress 75>><<arousal -5000>><<set $hygiene to 0>><</link>><<lllarousal>><<ggstress>>
 	<br>
@@ -1174,7 +1181,7 @@
 <<pregnancyTest "Bedroom">>
 <br>
 
-<<bedroomEntryEvent>>
+<<bedicon>><<bedroomLink>><</bedroomLink>>
 <br>
 <<robinroom_link>>
 <br>
@@ -1311,7 +1318,6 @@
 
 :: Sleep
 <<set _autosavehere to true>>
-<<set _robin to statusCheck("Robin")>>
 
 <<sleep>>
 
@@ -1335,8 +1341,8 @@
 	<<exitAll>>
 <</if>>
 <<sleepeffects>><<rngWraith 2 "noBlood">>
-<<if $sleepWraith>>
-	<<set $wraith.mimic to "Robin">><<set $wraith.exit to "sleep">><<unset $sleepWraith>><<unset $robinbed>><<unset $bedGuest>>
+<<if $ivoryWraith.mimic.inBedAsRobin>>
+	<<set $ivoryWraith.mimic.npc to "Robin">><<set $ivoryWraith.hunt.exitTo to "sleep">><<unset $ivoryWraith.mimic.inBedAsRobin>><<unset $robin.orphanage.whoseBedTonight>><<unset $bedGuest>>
 	<<set _bed to Furniture.get('bed', $location)>>
 	<<if _bed and _bed.type.includes('comfy')>>
 		당신은 부드럽고 포근한 침대에 몸을 맡기고 힘들이지 않고 잠에 빠져들어, 개운하고 활력이 넘치는 몸으로 깨어난다.
@@ -1368,15 +1374,15 @@
 	<<endevent>><<generateWraith 1 true>><<initWraith "abomination">>
 	<br><br>
 
-	이건 로빈이 아니다. 당신이 잠든 이후로, 이건 로빈이 아니었다. <<trauma 18>><<gggtrauma>><<set $wraith.revealed to true>>
+	이건 로빈이 아니다. 당신이 잠든 이후로, 이건 로빈이 아니었다. <<trauma 18>><<gggtrauma>><<set $ivoryWraith.mimic.pcSawThrough to true>>
 	<br><br>
 
 	"<span class="wraith">눈을 감고 잠들어라,</span>" <<he>>【이가】 속삭인다. "<span class="wraith">그래야만 우리가 진정으로 볼 수 있을지니.</span>" 반투명한 팔다리들이 당신에게 모여든다.
 	<br><br>
 
 	<<link [[다음|Wraith Mimic Fight]]>><</link>>
-<<elseif $robindebtwake is 1 and $robinbed is undefined>>
-	<<set $robindebtwake to 0>><<set $robindebtknown to 1>>
+<<elseif $robin.rent.willRevealDebtToPcTonight and $robin.orphanage.whoseBedTonight is undefined>>
+	<<set $robin.rent.willRevealDebtToPcTonight to false>><<run Memories.Robin.add("pcKnowsRobinPaysBailey")>>
 	<<npc Robin>><<person1>>
 	<<if $orphanageLocked is 0>>
 		문이 열리는 소리에 잠에서 깬다. 당신은 공포에 얼어붙었지만, 틈새로 엿보는 로빈을 보고 안심한다. "들어가도 돼?" <<he>>【이가】 묻는다.
@@ -1405,18 +1411,18 @@
 	<<endevent>>
 	<<link [[다음|Bed]]>><</link>>
 	<br>
-<<elseif _wraithEvent and _robin.lovewake is 1 and ($robinromance is 1 or $robinsexfriend) and C.npc["Ivory Wraith"].lust gte 14 and $rng gte 61>>
-	<<set _robin.lovewake to 0>><<set $wraith.mimic to "Robin">><<set $wraith.exit to "home">><<set $robinbed to "yours">>
+<<elseif _wraithEvent and $robin.orphanage.wakingPc and ($robin.romance or $robinsexfriend) and C.npc["Ivory Wraith"].lust gte 14 and $rng gte 61>>
+	<<unset $robin.orphanage.wakingPc>><<set $ivoryWraith.mimic.npc to "Robin">><<set $ivoryWraith.hunt.exitTo to "home">><<set $robin.orphanage.whoseBedTonight to "yours">>
 	<<npc Robin>><<person1>>어떤 존재가 느껴진다. 로빈이 <<his>> 팔로 당신을 감싼다.
 	<br><br>
 
 	<<link [[껴안는다|Wraith Mimic Robin Dominant]]>><</link>><<ltrauma>><<lstress>><<lrtrauma>>
 	<br>
 	<<link [[키스한다|Wraith Mimic Fight]]>><<set $sexstart to 1>><</link>>
-<<elseif _robin.lovewake is 1>>
-	<<set _robin.lovewake to 0>><<set $robinbed to "yours">><<set $bedGuest to "Robin">>
+<<elseif $robin.orphanage.wakingPc>>
+	<<unset $robin.orphanage.wakingPc>><<set $robin.orphanage.whoseBedTonight to "yours">><<set $bedGuest to "Robin">>
 	<<npc Robin>><<person1>>익숙한 존재가 느껴진다. 로빈이 <<his>> 팔로 당신을 감싼다.
-	<<if _robin.trauma gte 50>>
+	<<if C.npc.Robin.trauma gte 50>>
 		"미안해," <<his>> 목소리가 귓가에 속삭이는 것이 들린다. "계속 악몽을 꿔..."
 		<br><br>
 
@@ -1426,26 +1432,26 @@
 		<</if>>
 	<</if>>
 	<br><br>
-	<<if _robin.dom gte 80 and _robin.trauma lt 50>>
+	<<if C.npc.Robin.dom gte 80 and C.npc.Robin.trauma lt 50>>
 		<<link [[껴안는다|Robin Bed Dominant]]>><</link>>
 		<br>
 	<<else>>
 		<<link [[껴안는다|Bed]]>><<endevent>><<trauma -6>><<stress -12>><<npcincr Robin trauma -3>><</link>><<ltrauma>><<lstress>><<lrtrauma>>
 		<br>
 	<</if>>
-	<<if _robin.trauma lt 50>>
+	<<if C.npc.Robin.trauma lt 50>>
 		<<link [[키스한다|Bed Robin Sex]]>><<set $sexstart to 1>><</link>>
 	<</if>>
 	<br>
-<<elseif $location is "home" and $wraith?.nightmare is 2 and Time.isBloodMoon()>>
+<<elseif $location is "home" and $ivoryWraith.hunt.nightmare is "wokePc" and Time.isBloodMoon()>>
 	붉은 달 아래 서 있는, 하얀 옷을 걸친 아름다운 형상의 꿈을 꾼다. 그것은 환영하는 몸짓으로 당신에게 팔을 벌리고 있다. 당신이 가까이 다가갈수록, 그 시선이 당신의 마음을 꿰뚫는 것이 느껴진다.
 	<br><br>
 	그것은 모두 안쪽으로 구부러진 나무들에 둘러싸여 있고, 호수 위에 떠 있다. 모든 것이 당신 주위에서 움직이고, 당신은 거대한 폐허 위에 매달려 있는 자신을 발견한다. 숨을 쉴 수가 없다.
 	<br><br>
 	당신은 천천히 눈을 뜨고, 침대에서 느릿느릿 일어선다.
-	<<if $robinbed is "yours" or $robinbed is "theirs">>
+	<<if $robin.orphanage.whoseBedTonight is "yours" or $robin.orphanage.whoseBedTonight is "theirs">>
 		당신은 로빈을 깨우지 않도록 조심한다.
-	<<elseif $kylarbed is 1>>
+	<<elseif $kylar.orphanage.inPcBedTonight>>
 		당신은 카일라를 깨우지 않도록 조심한다.
 	<</if>>
 	귀에서 이명이 들린다.
@@ -1453,11 +1459,11 @@
 	<<storeon "bed" "wardrobe">><<wraithPossess "home">>
 	<span class="nextLink"><<link [[걷는다|Bedroom]]>><</link>></span>
 	<br>
-<<elseif $baileyrapewake is 1>>
-	<<set $baileyrapewake to 0>><<if ($player.sex is "m" or genderIsIgnored()) and playerMayBeSpiked()>><<xchange-random-spike>><<xchange-seen 2>><</if>>
+<<elseif $bailey.rent.soldPcWhileAsleep>>
+	<<set $bailey.rent.soldPcWhileAsleep to false>><<if ($player.sex is "m" or genderIsIgnored()) and playerMayBeSpiked()>><<xchange-random-spike>><<xchange-seen 2>><</if>>
 	<<generate1>><<person1>>당신 위로 어른거리는 그림자와 이불을 벗기는 손길에 잠에서 깬다. <<person>>【이】다. "발버둥치지 마." <<he>>【은는】 말한다.
-	<<if $robinbed is "yours" or $kylarbed is 1>>
-		"네 친구를 깨우고 싶진 않겠지." <<if $robinbed is "yours">>【으로로】빈<<else>>카일라<</if>>【이가】 옆에서 여전히 잠들어 있다.
+	<<if $robin.orphanage.whoseBedTonight is "yours" or $kylar.orphanage.inPcBedTonight>>
+		"네 친구를 깨우고 싶진 않겠지." <<if $robin.orphanage.whoseBedTonight is "yours">>【으로로】빈<<else>>카일라<</if>>【이가】 옆에서 여전히 잠들어 있다.
 	<</if>>
 	"네가 아늑하고 안전하게 자는 모습이 너무 귀여워서. 참을 수가 없었어."
 	<br><br>
@@ -1465,8 +1471,8 @@
 	<br><br>
 	<<link [[다음|Sleep Rape]]>><<set $molestationstart to 1>><</link>>
 	<br>
-<<elseif $christmas_kylar is 1>>
-	<<set $christmas_kylar to 2>>
+<<elseif $kylar.christmas.visit is "tonight">>
+	<<set $kylar.christmas.visit to "done">>
 	<<npc Kylar>><<person1>>
 	딸랑이는 소리에 잠에서 깬다.
 	<br>
@@ -1477,17 +1483,16 @@
 	이제 일어날까, 뒤척일까?
 	<br><br>
 
-	<<link [[일어나서 조사한다|Kylar Christmas]]>><<set $christmas_kylar to 3>><<towelup>><</link>>
+	<<link [[일어나서 조사한다|Kylar Christmas]]>><<towelup>><</link>>
 	<br>
 	<<link [[뒤척이며 다시 잠든다|Sleep]]>><<endevent>><</link>>
 	<br>
 
 <<elseif $location is "home" and _kylarWake is 1>>
 	<<npc Kylar>><<person1>>
-	<<run statusCheck("Kylar")>>
 
 	<<if pcIsBlinded()>>
-		<<set _guessRobin to (C.npc.Robin.init is 1 and $robinmissing is 0 and $robinbed is undefined)>>
+		<<set _guessRobin to (C.npc.Robin.init is 1 and $robin.punishment.current is "none" and $robin.orphanage.whoseBedTonight is undefined)>>
 		열린 창문으로 찬 공기가 들어오는 것에 잠에서 깬다. <<if pcFaceCoversEyes()>>$worn.face.name【을를】 굳이 들어 올리지 않는다.<<else>>콘택트렌즈를 굳이 빼지 않는다.<</if>>
 		<br><br>
 
@@ -1525,14 +1530,13 @@
 
 <<elseif $location is "home" and _kylarWake is 2>>
 	<<npc "Kylar">><<person1>>
-	<<run statusCheck("Kylar")>>
 	<<if C.npc.Kylar.startingSex is $player.sex and !npcIsXChanged("Kylar")>>
 		<<npc-select-xchange-target 0>><<npc-take-xchange 7 "genderflip" `C.npc.Kylar.startingSex is "f"? "bull" : "breeder"`>>
 		<<set _kylarTookXchange to 1>>
 	<</if>>
 
 	<<if pcIsBlinded()>>
-		<<set _guessRobin to (C.npc.Robin.init is 1 and $robinmissing is 0 and $robinbed is undefined)>>
+		<<set _guessRobin to (C.npc.Robin.init is 1 and $robin.punishment.current is "none" and $robin.orphanage.whoseBedTonight is undefined)>>
 		침대 위에서 무게가 움직이는 느낌에 잠에서 깬다. <<if _guessRobin>>로빈이겠지 싶어서, <<= pcBlindCoveringName()>>에 손을 뻗지 않는다.<<else>><<= pcBlindCoveringName()>>에 손을 뻗지 않는다.<</if>> 그때 다른 것이 느껴진다. 얼굴에 닿는 숨결이다.
 		<br><br>
 
@@ -1563,7 +1567,6 @@
 
 <<elseif $location is "home" and _kylarWake is 3>>
 	<<npc "Kylar">><<person1>>
-	<<run statusCheck("Kylar")>>
 
 	열린 창문으로 공기가 흘러드는 것에 잠에서 깬다.
 	<br><br>
@@ -1583,8 +1586,8 @@
 	<br>
 	<<link [[다시 잔다|Bedroom Kylar Locket]]>><<set $phase to 3>><</link>>
 
-<<elseif $location is "home" and C.npc.Kylar.rage gte 50 and C.npc.Kylar.love gte 50 and $weekly.kylarCreep isnot 1 and $rng gte 91 and C.npc.Kylar.state is "active">>
-	<<set $weekly.kylarCreep to 1>>
+<<elseif $location is "home" and C.npc.Kylar.rage gte 50 and C.npc.Kylar.love gte 50 and !$kylar.orphanage.inPcBedTonight and $robin.orphanage.whoseBedTonight is undefined and !$weekly.kylar.highRageNightVisitPlayed and $rng gte 91 and C.npc.Kylar.state is "active">>
+	<<set $weekly.kylar.highRageNightVisitPlayed to true>>
 	<<npc "Kylar">><<person1>>
 
 	침대에서 나와 방 안을 서성이다가, 예기치 않게 이전에는 없던 무언가에 걸려 넘어진다.
@@ -1597,12 +1600,12 @@
 	<br>
 	<<link [[불을 켠다|Bedroom Kylar Wake]]>><<set $phase to 2>><</link>>
 	<br>
-	<<if displayDefiantOption(500)>><<link [[<<him>>【을를】 걷어찬다|Bedroom Kylar Wake]]>><<set $phase to 3>><<def 3>><<wolfDefiant 500>><</link>><<defianttext 500>><</if>>
+	<<if displayDefiantOption(500)>><<link [[<<him>>【을를】 걷어찬다|Bedroom Kylar Wake]]>><<set $phase to 3>><<def 3>><<wolfDefiant 500>><</link>><<defiantText 500>><</if>>
 	<br>
 
 <<else>>
 	<<if $nightmares is 1 and $controlled is 0>>
-		<<if _sleepinterrupt and $daily.baileyWake is true>>
+		<<if _sleepinterrupt and $daily.bailey.wokePcForSchool is true>>
 			<<if $daily.motherWake is 1>>
 				다시 잠을 청하려 하지만, 베일리가 다시 문을 두드리며 일어나라고 재촉한다.
 			<<else>>
@@ -1617,7 +1620,7 @@
 			<br><br>
 		<</if>>
 	<<else>>
-		<<if _sleepinterrupt and $daily.baileyWake is true>>
+		<<if _sleepinterrupt and $daily.bailey.wokePcForSchool is true>>
 			<<if $daily.motherWake is 1>>
 				다시 잠을 청하려 하지만, 베일리가 다시 문을 두드리며 일어나라고 재촉한다.
 			<<else>>
@@ -1671,14 +1674,14 @@
 		<</if>>
 	<</if>>
 	<!-- writers please do something for when kylar goes to your bed and finds that it is already occupied by robin. this will be here until then -->
-	<<if $kylarbed is 1 and $robinbed is "yours">>
-		<<unset $robinbed>>
+	<<if $kylar.orphanage.inPcBedTonight and $robin.orphanage.whoseBedTonight is "yours">>
+		<<unset $robin.orphanage.whoseBedTonight>>
 	<</if>>
-	<<if $robinbed is "yours">>
-		<<unset $robinbed>><<unset $bedGuest>>
+	<<if $robin.orphanage.whoseBedTonight is "yours">>
+		<<unset $robin.orphanage.whoseBedTonight>><<unset $bedGuest>>
 		<<npc Robin>><<person1>>
 		<<if _eggLayingWake>>
-			<<set $robinbed to "yours">>
+			<<set $robin.orphanage.whoseBedTonight to "yours">>
 			예상보다 조금 일찍 잠에서 깨어, 정신이 멍하다. 복부에 압박감이 차오른다. 당신은 <<if Transformations.partActive("bird", "wings")>>날개를 퍼덕이며 <</if>>야생적이고 짐승 같은 본능이 자신을 장악하는 것을 느낀다.
 			<br><br>
 
@@ -1715,11 +1718,11 @@
 		<<endevent>>
 		<br><br>
 
-	<<elseif $kylarbed is 1>>
+	<<elseif $kylar.orphanage.inPcBedTonight>>
 		<<npc Kylar>><<person1>>
-		<<if $kylarSleepEvent is 1>>
-			<<unset $kylarSleepEvent>>
-			<<unset $kylarbed>>
+		<<if $kylar.orphanage.sneakedInTonight>>
+			<<unset $kylar.orphanage.sneakedInTonight>>
+			<<unset $kylar.orphanage.inPcBedTonight>>
 
 			섬세하게 머리카락을 쓰다듬는 손길에 잠에서 깬다. 몸을 돌려 카일라를 마주하자 그가 미소로 당신을 맞이한다. "머물게 해줘서 정말 기뻐." <<he>>【이가】 말한다.
 			<br><br>
@@ -1737,7 +1740,7 @@
 			당신이 쓰레기통에 계속 헛구역질을 하는 동안 카일라가 등을 문질러준다. <<He>>【은는】 한참 동안 당신을 걱정하지만, 당신은 결국 <<him>>에게 괜찮아졌다고 설득하는 데 성공한다.
 			<br><br>
 
-			<<link [[다음|Kylar Orphanage Cuddle]]>><<unset $kylarbed>><</link>>
+			<<link [[다음|Kylar Orphanage Cuddle]]>><<unset $kylar.orphanage.inPcBedTonight>><</link>>
 
 		<<elseif $settings.realisticChildbirthEnabled is true and _eggLayingWake is 1>>
 			예상보다 조금 일찍 잠에서 깨어, 정신이 멍하다. 복부에 압박감이 차오른다. 당신은 <<if Transformations.partActive("bird", "wings")>>날개를 퍼덕이며 <</if>>야생적이고 짐승 같은 본능이 자신을 장악하는 것을 느낀다.
@@ -1750,17 +1753,17 @@
 			<br>
 			<<exitAll>>
 
-		<<elseif $rng gte 81 and $robinmissing is 0 and C.npc.Robin.init is 1>>
+		<<elseif $rng gte 81 and $robin.punishment.current is "none" and C.npc.Robin.init is 1>>
 			문이 삐걱거리며 열리는 소리에 잠에서 깬다. 누군가 숨을 들이마시는 소리가 들린 후, 서둘러 문을 닫는다.
 			<br><br>
 
-			"누구였지...?" 당신은 하품하며, 천천히 카일라에게서 몸을 푼다. <<if $robinromance is 1>><<lllove "Robin">><<npcincr Robin love -5>><</if>>
+			"누구였지...?" 당신은 하품하며, 천천히 카일라에게서 몸을 푼다. <<if $robin.romance>><<lllove "Robin">><<npcincr Robin love -5>><</if>>
 			<br><br>
 
 			"모르겠어." 카일라가 <<his>> 눈을 비비며 말한다. "아마 중요한 사람은 아닐 거야."
 			<br><br>
 
-			<<link [[다음|Kylar Orphanage Cuddle]]>><<unset $kylarbed>><</link>>
+			<<link [[다음|Kylar Orphanage Cuddle]]>><<unset $kylar.orphanage.inPcBedTonight>><</link>>
 
 		<<elseif $rng gte 61>>
 			문이 삐걱거리며 열리는 소리에 잠에서 깬다. 누군가 숨을 들이마시는 소리가 들린 후, 웃기 시작한다.
@@ -1773,16 +1776,16 @@
 			카일라의 얼굴에 분노가 스쳐 지나가지만, <<nnpc_he "Kylar">> 아무 말도 하지 않는다.
 			<br><br>
 
-			<<link [[카일라를 변호한다|Kylar Orphanage Sleep Defend]]>><<unset $kylarbed>><<status -10>><<npcincr Kylar love 1>><</link>><<llcool>><<glove>>
+			<<link [[카일라를 변호한다|Kylar Orphanage Sleep Defend]]>><<unset $kylar.orphanage.inPcBedTonight>><<status -10>><<npcincr Kylar love 1>><</link>><<llcool>><<glove>>
 			<br>
-			<<link [[카일라를 꾸짖는다|Kylar Orphanage Sleep Berate]]>><<unset $kylarbed>><<npcincr Kylar love -3>><</link>><<lllove>>
+			<<link [[카일라를 꾸짖는다|Kylar Orphanage Sleep Berate]]>><<unset $kylar.orphanage.inPcBedTonight>><<npcincr Kylar love -3>><</link>><<lllove>>
 			<br>
-			<<if displayDefiantOption(500) or $syndromekylar gte 1>>
-				<<link [[문을 세게 닫는다|Kylar Orphanage Slam]]>><<unset $kylarbed>><<npcincr Kylar love 1>><<npcincr Kylar lust 1>><<if $submissive gt 1150 and (effectiveTransformationLevel("wolf") gte 6)>><<wolfDefiant 500>><</if>><</link>><<glove>><<glust>><<if $syndromekylar gte 1>><<stockholmTrait "Kylar">><<else>><<defianttext 500>><</if>>
+			<<if displayDefiantOption(500) or $kylar.stockholm>>
+				<<link [[문을 세게 닫는다|Kylar Orphanage Slam]]>><<unset $kylar.orphanage.inPcBedTonight>><<npcincr Kylar love 1>><<npcincr Kylar lust 1>><<if $submissive gt 1150 and (effectiveTransformationLevel("wolf") gte 6)>><<wolfDefiant 500>><</if>><</link>><<glove>><<glust>><<if $kylar.stockholm>><<stockholmTrait "Kylar">><<else>><<defiantText 500>><</if>>
 			<</if>>
 
 		<<else>>
-			당신은 잠에서 깬다, <<if $submissive gte 1150 or $daily.kylar.sleepRape is true>>카일라가 여전히 당신을 붙들고 있다<<else>>여전히 카일라를 붙들고 있다<</if>>. 카일라는 잠시 후 뒤척이며, 나른하게 눈을 깜빡인다.
+			당신은 잠에서 깬다, <<if $submissive gte 1150 or $daily.kylar.foughtOffPcSleepRapist is true>>카일라가 여전히 당신을 붙들고 있다<<else>>여전히 카일라를 붙들고 있다<</if>>. 카일라는 잠시 후 뒤척이며, 나른하게 눈을 깜빡인다.
 			<<if _orgasm is true>>
 				<<He>>【은는】 잠시 공기 냄새를 맡더니, 당신을 바라본다. "너도 우리 꿈을 꿨어?" <<he>>【이가】 묻는다.
 			<</if>>
@@ -1791,20 +1794,20 @@
 			"이제 가봐야 할 것 같아." <<he>>【이가】 말한다. 그럼에도 불구하고, <<he>>【은는】 일어날 기미를 보이지 않는다.
 			<br><br>
 
-			<<link [[다음|Kylar Orphanage Cuddle]]>><<unset $kylarbed>><</link>>
+			<<link [[다음|Kylar Orphanage Cuddle]]>><<unset $kylar.orphanage.inPcBedTonight>><</link>>
 		<</if>>
 	<</if>>
-	<<if $kylarbed isnot 1>>
+	<<if !$kylar.orphanage.inPcBedTonight>>
 		<<set $wardrobe_location to "wardrobe">>
 		<<wardrobeSelection true>>
 		<<radiooutfits>>
 		<br><br>
-		<<if $rentTime lte 0>>
+		<<if $bailey.rent.daysUntilDue lte 0>>
 			<<set $bus to "home">>
 			<<getouticon>><<link [[침대에서 나온다|Bedroom Bailey]]>><</link>>
 			<br><br>
 
-		<<elseif $robinmissing is "landfill" and !$robinmistknown>>
+		<<elseif $robin.punishment.current is "landfill" and !$robin.punishment.pcKnowsRobinAtLandfill>>
 			<<getouticon>><<link [[침대에서 나온다|Bedroom Robin Mist Note]]>><</link>>
 			<br><br>
 
@@ -1828,13 +1831,13 @@
 		<</if>>
 	<</if>>
 <</if>>
-<<if $kylarbed isnot 1>>
+<<if !$kylar.orphanage.inPcBedTonight>>
 	<<set $phase to 0>>
 <</if>>
 
 :: Robin Sleep
 <<set _autosavehere to true>>
-<<run statusCheck("Robin")>>
+<<run getRobinLocation()>>
 <<sleep>>
 
 <<effects>>
@@ -1853,15 +1856,15 @@
 <<elseif _robinCompanionWake>>
 	<<sleepeffects>>
 	<<wakingEffects $sleepHoursTotal>>
-	<<unset $robinbed>>
+	<<unset $robin.orphanage.whoseBedTonight>>
 	<<robinCompanionWake "theirs">>
 	<<exitAll>>
 <</if>>
 <<sleepeffects>>
 <<set $wear_outfit to "clotheson">>
 
-<<if $baileyrapewake>>
-	<<set $baileyrapewake to 0>><<if ($player.sex is "m" or genderIsIgnored()) and playerMayBeSpiked()>><<xchange-random-spike>><<xchange-seen 2>><</if>>
+<<if $bailey.rent.soldPcWhileAsleep>>
+	<<set $bailey.rent.soldPcWhileAsleep to false>><<if ($player.sex is "m" or genderIsIgnored()) and playerMayBeSpiked()>><<xchange-random-spike>><<xchange-seen 2>><</if>>
 	<<generate1>><<person1>>당신 위로 어른거리는 그림자와 이불을 잡아당기는 손길에 잠에서 깬다. <<person>>【이】다. "몸부림치지 마." <<he>>【이가】 말한다.
 	"네 친구를 깨우고 싶진 않으니까." 로빈은 당신 옆에서 여전히 잠들어 있다.
 	"네가 아늑하고 안전하게 자는 모습이 너무 귀여워서. 나도 모르게 그만."
@@ -1872,7 +1875,7 @@
 
 	<<link [[다음|Sleep Rape]]>><<set $molestationstart to 1>><</link>>
 	<br>
-<<elseif $location is "home" and $wraith?.nightmare is 2 and Time.isBloodMoon()>>
+<<elseif $location is "home" and $ivoryWraith.hunt.nightmare is "wokePc" and Time.isBloodMoon()>>
 	붉은 달 아래 서 있는, 하얀 옷을 걸친 아름다운 형상의 꿈을 꾼다. 그것은 당신을 환영하는 듯 두 팔을 벌리고 있다. 당신이 다가갈수록, 그 시선이 마음속을 꿰뚫는 것이 느껴진다.
 	<br><br>
 	그것은 안쪽으로 휘어진 나무들에 둘러싸여 호수 위에 떠 있다. 모든 것이 당신 주위에서 움직이고, 당신은 거대한 폐허 위에 매달려 있는 자신을 발견한다. 숨을 쉴 수가 없다.
@@ -1882,8 +1885,8 @@
 	<<storeon "bed" "wardrobe">><<wraithPossess "home">>
 	<span class="nextLink"><<link [[걷는다|Bedroom]]>><</link>></span>
 	<br>
-<<elseif $christmas_kylar is 1>>
-	<<set $christmas_kylar to 2>>
+<<elseif $kylar.christmas.visit is "tonight">>
+	<<set $kylar.christmas.visit to "done">>
 	<<npc Kylar>><<person1>>
 	딸랑이는 소리에 잠에서 깬다.
 	<br>
@@ -1894,13 +1897,13 @@
 	이제 일어날까, 뒤척일까?
 	<br><br>
 
-	<<link [[일어나서 조사한다|Kylar Christmas]]>><<set $christmas_kylar to 3>><<towelup>><</link>>
+	<<link [[일어나서 조사한다|Kylar Christmas]]>><<towelup>><</link>>
 	<br>
 	<<link [[뒤척이다 다시 잠든다|Robin Sleep]]>><<endevent>><</link>>
 	<br>
 <<else>>
 	<<if $nightmares is 1 and $controlled is 0>>
-		<<if _sleepinterrupt is 1 and $daily.baileyWake is true>>
+		<<if _sleepinterrupt is 1 and $daily.bailey.wokePcForSchool is true>>
 			<<if $daily.motherWake is 1>>
 				다시 잠을 청하지만, 베일리가 다시 문을 두드리며 일어나라고 재촉한다.
 			<<else>>
@@ -1916,7 +1919,7 @@
 		<</if>>
 	<<else>>
 		<<if _sleepinterrupt is 1>>
-			<<if $daily.motherWake is 1 and $daily.baileyWake is true>>
+			<<if $daily.motherWake is 1 and $daily.bailey.wokePcForSchool is true>>
 				다시 잠을 청하려 하지만, 베일리가 다시 문을 두드리며 일어나라고 재촉한다.
 			<<else>>
 				<<wakingEffects $sleepHoursTotal>>
@@ -1968,15 +1971,15 @@
 			<</if>>
 		<</if>>
 	<</if>>
-	<<unset $robinbed>>
+	<<unset $robin.orphanage.whoseBedTonight>>
 	<<npc Robin>><<person1>>
-	<<if $rentTime gte 1>> <!-- If Rent is not due -->
+	<<if $bailey.rent.daysUntilDue gte 1>> <!-- If Rent is not due -->
 		<<if _robin_location is "orphanage" or _robin_location is "sleep">>
 			<<if Time.hour lte 21>>
 				<<set _robinSleepyChance to ((Time.hour * 60) - 360) * 4/3>> <!-- 0% at 6, 80% at 7, and 100% starting at 7:15 -->
 				<<set _robinAwakeChance to ((Time.hour * 60) - 420) * 5/3>> <!-- 0% at 7, then increases to 100% by 8 -->
 				<<if _eggLayingWake>>
-					<<set $robinbed to "theirs">>
+					<<set $robin.orphanage.whoseBedTonight to "theirs">>
 					예상보다 조금 일찍 잠에서 깨어, 정신이 멍하다. 복부에 압박감이 차오른다. 당신은 <<if Transformations.partActive("bird", "wings")>>날개를 퍼덕이며 <</if>>야생적이고 짐승 같은 본능이 자신을 장악하는 것을 느낀다.
 					<br><br>
 
@@ -2039,9 +2042,9 @@
 	<</if>>
 	<<if Time.hour is 6>><<run setRobinLocationOverride("orphanage", 6)>><</if>>
 	<<endevent "phaseless">>
-	<<if $rentTime lte 0>>
+	<<if $bailey.rent.daysUntilDue lte 0>>
 		<<set $bus to "home">>
-		<<set $inRobinsRoom to true>>
+		<<set $robin.rent.collectedInRobinsRoom to true>>
 		<<link [[다음|Bedroom Bailey]]>><<set $wardrobe_location to "wardrobe">><</link>>
 		<br><br>
 	<<else>>
@@ -2053,7 +2056,7 @@
 :: Bath Scream
 <<effects>><<set $location to "home">><<set $outside to 0>>
 <<endevent>><<npc Bailey>><<person1>>
-<<if $syndromeBailey>>
+<<if $bailey.syndrome.active>>
 	<<include "Bailey Bath Rescue">>
 <<else>>
 당신은 비명을 지른다. 세 사람은 움찔하며 문손잡이를 잡으려고 허둥댄다. 그들은 문을 활짝 열어둔 채 복도로 달아난다. 쿵쿵거리는 무거운 발소리가 가까워지더니, 베일리가 들어온다. <<His>> 시선이 방을 훑다가 당신에게 멈춘다. "거미라도 봤나?" <<he>>【이가】 비웃는다. <<He>>【은는】 가까이 다가와 <<his>> 손등으로 당신을 때린다. "다시는 날 귀찮게 하지 마." <<He>>【은는】 방에서 나가며 뒤로 문을 쾅 닫는다.
@@ -2146,7 +2149,7 @@
 	<<if $finish is 1>><<encounterEndViolence>><</if>>
 	<<set $rescued += 1>>/*Unnecessary if rescue is impossible*/
 	<<endevent>><<npc Bailey>><<person1>>
-	<<if $syndromeBailey>>
+	<<if $bailey.syndrome.active>>
 		<<include "Bailey Bath Rescue">>
 	<<else>>
 		당신의 외침에 쿵쿵거리는 무거운 발소리가 가까워진다. 세 사람은 움찔하며 문손잡이를 잡으려고 허둥댄다. 그들은 문을 활짝 열어둔 채 복도로 달아난다. 베일리가 들어온다. <<His>> 시선이 방을 훑다가 당신에게 멈춘다. "거미라도 봤나?" <<he>>【이가】 비웃는다. <<He>>【은는】 가까이 다가와 <<his>> 손등으로 당신을 때린다. "다시는 날 귀찮게 하지 마." <<He>>【은는】 방에서 나가며 뒤로 문을 쾅 닫는다.
@@ -2169,7 +2172,7 @@
 	<<set $enemytrust += 100>>
 	<<enable_rescue>>
 	당신은 일어선다. 그들의 눈이 더 커진다. 당신은 <<person2>><<persons>> 옷깃을 잡고 <<him>>【을를】 가까이 끌어당긴다.<<person1>>
-	<<promiscuity5>>
+	<<promiscuityMessage 5>>
 <</if>>
 
 <<effects>>
@@ -2216,7 +2219,7 @@
 	<<set $rescued += 1>>
 
 	<<endevent>><<npc Bailey>><<person1>>
-	<<if $syndromeBailey>>
+	<<if $bailey.syndrome.active>>
 		<<include "Bailey Bath Rescue">>
 	<<else>>
 	당신의 외침에 쿵쿵거리는 무거운 발소리가 가까워진다. 세 사람은 움찔하며 문손잡이를 잡으려고 허둥댄다. 그들은 문을 활짝 열어둔 채 복도로 달아난다. 베일리가 들어온다. <<His>> 시선이 방을 훑다가 당신에게 멈춘다. "거미라도 봤나?" <<he>>【이가】 비웃는다. <<He>>【은는】 가까이 다가와 <<his>> 손등으로 당신을 때린다. "다시는 날 귀찮게 하지 마." <<He>>【은는】 방에서 나가며 뒤로 문을 쾅 닫는다.
@@ -2246,7 +2249,7 @@
 :: Bath Watch
 <<effects>><<set $location to "home">><<set $outside to 0>><<wearProp "sponge">>
 이미 깨끗하지만, 보여줄 기회를 놓칠 수는 없다. <<flaunting>> 당신은 무릎을 꿇고 일어나 스펀지를 집어 든다. 관객에게서 시선을 돌린 채, 스펀지로 당신의 <<breasts>> 위를, 배를 지나 <<genitals>>【을를】 문지른다. 세 사람은 넋을 잃고 지켜본다.
-<<exhibitionism5>>
+<<exhibitionismMessage 5>>
 
 당신은 그들에게 등을 돌리고 <<bottom>>【을를】 내민다. 당신이 뒤로 손을 뻗자, <<person1>><<person>>【이가】 스펀지를 낚아챈다. "내가 도와줄게." <<he>>【이가】 말한다. 다른 두 사람도 다른 스펀지를 찾아온다. 당신은 그들이 당신을 씻기도록 내버려 두며, 차례로 몸 구석구석을 그들에게 노출시킨다. 그들의 다른 손도 가만히 있지 않는다. 그들은 부끄럼 없이 당신을 더듬고 애무한다.
 <br><br>
@@ -2261,10 +2264,9 @@
 
 :: Bath
 <<effects>><<set $location to "home">><<set $outside to 0>><<wearProp "soap">>
-<<run statusCheck("Kylar")>>
 
 <<if getRobinLocation() is "bath" and C.npc.Robin.trauma lt 40 and $halloween isnot 1>>
-	<<set $daily.robin.bath to true>><<npc Robin>>
+	<<set $daily.robin.metPcInBath to true>><<npc Robin>>
 
 	욕조에 들어가자 복도에서 발소리가 들린다. 문이 벌컥 열리고,
 	<<if $exhibitionism lte 55>>
@@ -2272,7 +2274,7 @@
 	<<else>>
 		로빈이 걸어 들어오는 것이 보인다.
 	<</if>>
-	<<if $robinromance is 1 or $robinsexfriend>>
+	<<if $robin.romance or $robinsexfriend>>
 		<<if C.npc.Robin.dom gte 60>>
 			"아, 여기 누가 있을 줄은 몰랐네." <<he>>【이가】 말한다. "같이 들어가도 괜찮을까?" <<He>>【은는】 벌써 옷을 벗기 시작한다.
 			<br><br>
@@ -2289,9 +2291,9 @@
 			<<link [[계속 목욕한다|Bath]]>><<endevent>><</link>>
 			<<if hasSexStat("promiscuity", 2)>>
 				<br>
-				<<link [[목욕을 도와달라고 부탁한다|Bath Robin Help]]>><<npcincr Robin lust 1>><<npcincr Robin love 1>><<stress -6>><</link>><<promiscuous2>><<glust>><<glove>><<lstress>>
+				<<link [[목욕을 도와달라고 부탁한다|Bath Robin Help]]>><<npcincr Robin lust 1>><<npcincr Robin love 1>><<stress -6>><</link>><<promiscuityLabel 2>><<glust>><<glove>><<lstress>>
 				<br>
-				<<link [[같이 하자고 한다|Bath Robin Join]]>><<npcincr Robin lust 1>><<npcincr Robin dom 1>><</link>><<promiscuous2>><<glust>><<gdom>>
+				<<link [[같이 하자고 한다|Bath Robin Join]]>><<npcincr Robin lust 1>><<npcincr Robin dom 1>><</link>><<promiscuityLabel 2>><<glust>><<gdom>>
 			<</if>>
 		<</if>>
 	<<else>>
@@ -2301,11 +2303,11 @@
 		<<link [[계속 목욕한다|Bath]]>><<endevent>><</link>>
 		<<if hasSexStat("exhibitionism", 2)>>
 			<br>
-			<<link [[놀린다|Bath Robin Tease]]>><<npcincr Robin lust 1>><</link>><<exhibitionist2>><<glust>>
+			<<link [[놀린다|Bath Robin Tease]]>><<npcincr Robin lust 1>><</link>><<exhibitionismLabel 2>><<glust>>
 		<</if>>
 		<<if hasSexStat("promiscuity", 2) and C.npc.Robin.love gte 60>>
 			<br>
-			<<link [[목욕을 도와달라고 부탁한다|Bath Robin Help]]>><<npcincr Robin lust 1>><<npcincr Robin love 1>><<stress -6>><</link>><<promiscuous2>><<glust>><<glove>><<lstress>>
+			<<link [[목욕을 도와달라고 부탁한다|Bath Robin Help]]>><<npcincr Robin lust 1>><<npcincr Robin love 1>><<stress -6>><</link>><<promiscuityLabel 2>><<glust>><<glove>><<lstress>>
 		<</if>>
 	<</if>>
 <<elseif dangerEvent(1/3) and $hallucinations gte 2 and $settings.slimesEnabled and $settings.swarmsEnabled and $controlled is 0>>
@@ -2334,7 +2336,7 @@
 				당신의 <<lewdness>>【을를】 가린다. 그들은 눈을 동그랗게 뜨고 당신을 쳐다본다. <<person1>><<person>>【이가】 미소를 지으며 문을 닫는다.
 			<</if>>
 		<</if>>
-			<br><br>
+		<br><br>
 
 		<<person2>><<person>>【이가】 얼굴을 붉힌다. "죄-죄송합니다." <<he>>【이가】 당신에게서 <<his>> 눈을 떼지 않고 말한다. "여기 계신 줄 몰랐어요."
 		<br><br>
@@ -2343,11 +2345,11 @@
 		<<link [[나가달라고 한다|Bath Ask]]>><</link>>
 		<br>
 		<<if hasSexStat("exhibitionism", 5)>>
-			<<link [[보여준다 (0:05)|Bath Watch]]>><<pass 5>><</link>><<exhibitionist5>>
+			<<link [[보여준다 (0:05)|Bath Watch]]>><<pass 5>><</link>><<exhibitionismLabel 5>>
 			<br>
 		<</if>>
 		<<if hasSexStat("promiscuity", 5)>>
-			<<link [[도발한다|Bath Sex]]>><<set $sexstart to 1>><</link>><<promiscuous5>>
+			<<link [[도발한다|Bath Sex]]>><<set $sexstart to 1>><</link>><<promiscuityLabel 5>>
 			<br>
 		<</if>>
 	<<else>>
@@ -2369,12 +2371,12 @@
 		<</if>>
 		<br><br>
 
-		<<link [[마무리한다->Bath Finish]]>><<endevent>><</link>>
+		<<link [[마무리한다|Bath Finish]]>><<endevent>><</link>>
 	<</if>>
 
-<<elseif C.npc.Kylar.init is 1 and C.npc.Kylar.state isnot "prison" and $weekly.kylarBathroom isnot 1 and $rng gte 71 and (Time.dayState is "dusk" or Time.dayState is "night") and _kylarStatus.includes("Love") and _kylarStatus.includes("Lust") and $kylarenglish gte 1 and $kylarBodywriting is 1>>
-	<<unset $kylarBodywriting>>
-	<<set $weekly.kylarBathroom to 1>>
+<<elseif C.npc.Kylar.init is 1 and C.npc.Kylar.state isnot "prison" and !$weekly.kylar.hadOrphanageBathEvent and $rng gte 71 and (Time.dayState is "dusk" or Time.dayState is "night") and kylarStatus("Love") and kylarStatus("Lust") and $kylar.romance and $kylar.orphanage.sawRivalBodywriting>>
+	<<unset $kylar.orphanage.sawRivalBodywriting>>
+	<<set $weekly.kylar.hadOrphanageBathEvent to true>>
 	<<npc Kylar>><<person1>>
 
 	따뜻한 물에 몸을 담그고 눈을 감는다.
@@ -2408,7 +2410,7 @@
 
 :: Kylar Bath Help
 <<wash>>
-<<run statusCheck("Kylar")>><<effects>>
+<<effects>>
 
 당신은 천천히 고개를 끄덕인다. <<He>>【은는】 미소를 지으며 <<his>> 손을 거둔다.
 <<He>>【은는】 옷을 벗고 당신과 함께 욕조로 들어온다. <<His>> 얼굴은 붉어져 있고, <<he>>【은는】 당신의 피부 위로 <<his>> 손을 미끄러뜨리기 시작한다.
@@ -2424,7 +2426,7 @@
 <<link [[다음|Kylar Bath Sex]]>><<set $sexstart to 1>><</link>>
 
 :: Kylar Bath Shove
-<<run statusCheck("Kylar")>><<effects>>
+<<effects>>
 
 당신은 손으로 <<him>>【을를】 밀쳐낸다.<<npcincr Kylar love -1>><<llove>>
 <br><br>
@@ -2435,7 +2437,7 @@
 당신은 <<him>>에게 나가라고 말한다.
 <br><br>
 
-<<if _kylarStatus.includes("Calm") or _kylarStatus.includes("Sus")>>
+<<if kylarStatus("Calm") or kylarStatus("Sus")>>
 
 	<<He>>【은는】 물을 내려다보더니 천천히 물러서기 시작한다. "제... 제발... 깨끗이 씻어내." <<he>>【이가】 서둘러 옷을 다시 입으며 흐느낀다. <<He>>【은는】 당신을 마지막으로 한 번 쳐다보고는, 다시 창문으로 기어 나간다.
 	<br><br>
@@ -2457,7 +2459,7 @@
 
 :: Kylar Bath Watch
 <<wash>>
-<<run statusCheck("Kylar")>><<effects>>
+<<effects>>
 
 당신은 몸을 깨끗이 씻기 시작한다. <<He>>【은는】 당신이 몸 구석구석을 깨끗이 씻는지 필사적인 눈으로 지켜본다. 두 사람 사이의 가까운 거리에서 <<his>> 거친 숨소리가 들린다. <br><br>
 
@@ -2466,7 +2468,6 @@
 <<link [[다음|Kylar Bath Sex]]>><<set $molestationstart to 1>><</link>>
 
 :: Kylar Bath Sex
-<<run statusCheck("Kylar")>>
 
 <<if $sexstart is 1>>
 	<<set $sexstart to 0>>
@@ -2474,7 +2475,7 @@
 	<<set $consensual to 1>>
 	<<neutral 1>>
 	<<maninit>>
-	<<set $enemytrust += 100>><<promiscuity2>>
+	<<set $enemytrust += 100>><<promiscuityMessage 2>>
 
 <<elseif $molestationstart is 1>>
 	<<set $molestationstart to 0>>
@@ -2499,7 +2500,7 @@
 <</if>>
 
 :: Kylar Bath End
-<<run statusCheck("Kylar")>><<effects>>
+<<effects>>
 
 <<if $enemypleasure gte $enemypleasuremax>>
 	<<ejaculation>>
@@ -2551,7 +2552,7 @@
 
 :: Kylar Bath End 2
 <<wash>>
-<<run statusCheck("Kylar")>><<effects>>
+<<effects>>
 
 당신은 고개를 저으며 창문 쪽으로 손을 든다. 당신은 <<him>>에게 떠나라고 말한다.
 <br><br>
@@ -2566,6 +2567,8 @@
 
 :: Bath Finish
 <<effects>><<set $location to "home">><<set $outside to 0>>
+<<set $wardrobe_location to "wardrobe">>
+<<wardrobeSelection true>>
 
 <<if Weather.wetness > 0.5>>
 	옷이 흠뻑 젖었다. 당신에게서 바닥으로 물이 뚝뚝 떨어진다.
@@ -2581,22 +2584,19 @@
 <<dressasyouwereicon>><<link [[원래 입던 대로 입는다|Bathroom]]>><<clotheson>><</link>>
 <br>
 <<towelicon>><<link [[수건으로 몸을 감싼다|Bathroom]]>>
-	<<if $player.gender == "f" or $player.breastsize > 0>>
-		<<set $wear_upper = "large_towel">>
-	<<else>>
-		<<set $wear_lower = "towel">>
-	<</if>>
 	<<returnCarried>>
-	<<wardrobewear>>
+	<<if $player.gender == "f" or $player.breastsize > 0>>
+		<<wardrobeWearLargeTowel>>
+	<<else>>
+		<<wardrobeWearTowel "lower">>
+	<</if>>
 <</link>>
 
 <<if $wardrobe.upper.findIndex(x => x.name == "bathrobe") >= 0 or $carried.upper.name == "bathrobe">>
 	<br>
 	<<bathroomicon "robe">><<link [[목욕 가운을 입는다|Bathroom]]>>
 		<<returnCarried>>
-		<<set $wardrobeOption to "wear">>
-		<<set $wear_upper = $wardrobe.upper.findIndex(x => x.name == "bathrobe")>>
-		<<wardrobewear>>
+		<<wardrobeWearItem `$wardrobe.upper.find(item => item.name is "bathrobe")`>>
 	<</link>>
 <</if>>
 
@@ -2718,14 +2718,14 @@
 :: Bed
 <<effects>>
 <<wearoutfit>>
-<<if $robinbed is "yours">>
+<<if $robin.orphanage.whoseBedTonight is "yours">>
 	당신은 로빈과 함께 이불 속으로 파고든다.
 <<else>>
 	<<if numberOfEarSlime() and $location is "home" and random(0,100) lt 3 + Math.floor($earSlime.growth / 100) - $earSlime.eventTimer and !$earSlime.event>>
-		<<set $slimeBedExit to "Bed">>
-		<<set $slimeBedroomExit to "Bedroom">>
+		<<set $earSlime.bedExit to "Bed">>
+		<<set $earSlime.bedroomExit to "Bedroom">>
 		<<setSlimeSleepEvents>>
-		<<if $earSlimeEvent>>
+		<<if $earSlime.pendingEvent>>
 			<<slimeSleepEvents>>
 		<</if>>
 	<<else>>
@@ -2733,7 +2733,7 @@
 	<</if>>
 <</if>>
 
-<<if $wraith.state and $wraithPrison and ($moonstate is "evening" or $moonstate is _nightstate)>>
+<<if $ivoryWraith.state and Memories.IvoryWraith.has("foundUnderwaterPrison") and ($moonstate is "evening" or $moonstate is _nightstate)>>
 	불안감을 느끼자, 당신의 시선이 거울로 향한다.
 <</if>>
 <br><br>
@@ -2743,7 +2743,6 @@
 <<link [[침대에서 나온다|Bedroom]]>><<storeon "bed">><<set $wardrobe_location to "wardrobe">><<loadTempHairStyle>><<endevent>><</link>>
 
 :: Bedroom Kylar Sneak Sex
-<<run statusCheck("Kylar")>>
 
 <<if $sexstart is 1>>
 	<<set $sexstart to 0>>
@@ -2751,7 +2750,7 @@
 	<<set $consensual to 1>>
 	<<neutral 1>>
 	<<maninit>>
-	<<set $enemytrust += 100>><<promiscuity2>>
+	<<set $enemytrust += 100>><<promiscuityMessage 2>>
 <</if>>
 
 <<effects>>
@@ -2769,7 +2768,6 @@
 
 :: Bedroom Kylar Sneak Continue
 <<effects>>
-<<run statusCheck("Kylar")>>
 
 <<if $enemypleasure gte $enemypleasuremax>>
 	<<ejaculation>>
@@ -2803,7 +2801,6 @@
 :: Bedroom Kylar Sneak Stay
 <<effects>><<speechresolve>>
 <<npc "Kylar">><<person1>>
-<<run statusCheck("Kylar")>>
 
 <<switch _speechAttitudeResolved>>
 	<<case "meek" "shy">>
@@ -2839,7 +2836,6 @@
 
 :: Bedroom Kylar Sneak Stay 2
 <<effects>><<speechresolve>>
-<<run statusCheck("Kylar")>>
 
 <<switch _speechAttitudeResolved>>
 	<<case "meek" "shy">>
@@ -2878,7 +2874,6 @@
 
 :: Bedroom Kylar Sneak Push
 <<effects>>
-<<run statusCheck("Kylar")>>
 
 당신은 <<his>> 손아귀에서 벗어나려 몸부림치고, 마침내 <<him>>【을를】 밀쳐내고 침대에서 뛰어내려 침실 바닥에 착지한다. 잠시 평정을 되찾고 나니, 카일라와 마주하게 된다. <<He>>【은는】 풀이 죽은 표정으로, 여전히 그 자리에 앉아 있다.
 <br><br>
@@ -2892,8 +2887,7 @@
 
 :: Bedroom Kylar Sneak Leave
 <<effects>><<speechresolve>>
-<<run statusCheck("Kylar")>>
-<<unset $kylarSleepEvent>>
+<<unset $kylar.orphanage.sneakedInTonight>>
 
 <<switch _speechAttitudeResolved>>
 	<<case "meek" "shy">>
@@ -2930,8 +2924,7 @@
 :: Bedroom Kylar Sneak Leave 2
 <<effects>><<speechresolve>>
 <<npc "Kylar">><<person1>>
-<<run statusCheck("Kylar")>>
-<<unset $kylarSleepEvent>>
+<<unset $kylar.orphanage.sneakedInTonight>>
 
 <<switch _speechAttitudeResolved>>
 	<<case "meek" "shy">>
@@ -2968,11 +2961,11 @@
 
 :: Bedroom Kylar Sneak Bed
 <<effects>>
-<<set $kylarbed to 1>><<set $bedGuest to "Kylar">>
+<<set $kylar.orphanage.inPcBedTonight to true>><<set $bedGuest to "Kylar">>
 <<endevent>>
 
 당신은 카일라와 함께 이불 속으로 파고든다.
-<<if $wraith.state and $wraithPrison and ($moonstate is "evening" or $moonstate is _nightstate)>>
+<<if $ivoryWraith.state and Memories.IvoryWraith.has("foundUnderwaterPrison") and ($moonstate is "evening" or $moonstate is _nightstate)>>
 	불안감을 느끼자, 당신의 시선이 거울로 향한다.
 <</if>>
 <br><br>
@@ -2984,10 +2977,10 @@
 <<wearoutfit>>
 <<npc Robin>><<person1>>
 
-당신은 로빈과 함께 이불 속으로 파고든다. <<his>> <<print (($robinromance is 1 or $robinsexfriend) and C.npc.Robin.trauma lte 20 ? "벌거벗은 " : "")>>몸에서 나오는 열기가 침대를 덥히는 것이 느껴진다.
-<<set $robinbed to "theirs">><<set $bedGuest to "Robin">>
+당신은 로빈과 함께 이불 속으로 파고든다. <<his>> <<print (($robin.romance or $robinsexfriend) and C.npc.Robin.trauma lte 20 ? "벌거벗은 " : "")>>몸에서 나오는 열기가 침대를 덥히는 것이 느껴진다.
+<<set $robin.orphanage.whoseBedTonight to "theirs">><<set $bedGuest to "Robin">>
 
-<<if $wraith.state and $wraithPrison and ($moonstate is "evening" or $moonstate is _nightstate)>>
+<<if $ivoryWraith.state and Memories.IvoryWraith.has("foundUnderwaterPrison") and ($moonstate is "evening" or $moonstate is _nightstate)>>
 	불안감을 느끼자, 당신의 시선이 거울로 향한다.
 <</if>>
 <<endevent>>
@@ -3001,17 +2994,17 @@
 
 :: Orphanage
 <<set $outside to 0>><<set $location to "home">><<home_effects>>
-<<if $baileyDateMissed and Time.hour gte 7>><<include "Bailey Date Stood Up">>
+<<if $bailey.mod.dates.pcStoodUp and Time.hour gte 7>><<include "Bailey Date Stood Up">>
 	<<exitAll>>
 <</if>>
-<<if $baileyMonogamous and baileyWeeksMissed() gte 1 and !$weekly.baileyMonogamyWarning>>
+<<if $bailey.mod.monogamous and baileyWeeksMissed() gte 1 and !$weekly.bailey.mod.monogamyWarning>>
 	<<include "Bailey Monogamy Warning">><<exitAll>>
 <</if>>
-<<if Time.monthDay is 31 and Time.monthName is "October" and Time.hour gte 7 and Time.hour lt 10 and $fame.social gte 600 and $rentTime gt 0 and $baileyHalloweenAsked isnot Time.year and !$possessed>>
+<<if Time.monthDay is 31 and Time.monthName is "October" and Time.hour gte 7 and Time.hour lt 10 and $fame.social gte 600 and $bailey.rent.daysUntilDue gt 0 and $bailey.mod.halloween.asked isnot Time.year and !$possessed>>
 	<<include "Bailey Halloween Start">><<exitAll>>
 <</if>>
 <<effects>>
-<<set _robin to statusCheck("Robin")>>
+<<run getRobinLocation()>>
 <<set _robinAtOrphanage to ["orphanage","bath","sleep"].includes(_robin_location)>>
 
 <<autism-school-day>>
@@ -3022,7 +3015,7 @@
 <<if $christmas is 1 and Time.monthDay is 25 and Time.dayState isnot "night">>
 	축제 분위기로 활기가 넘친다.
 <<elseif $halloween is 1 and Time.monthDay is 31 and Time.hour gte 15 and Time.dayState isnot "night">>
-	<<if !$halloween_robin_costume and !$halloween_robin_scare and ($wraith.state isnot "" and $wraithIntro and $hallucinations gte 1 and $rng lte 70)>>
+	<<if !$robin.halloween.costumeWorn and !$robin.halloween.scarePlayed and ($ivoryWraith.state and Memories.IvoryWraith.has("firstEncounter") and $hallucinations gte 1 and $rng lte 70)>>
 		<!-- This event happens if Robin is wearing the ghost costume, but you don't know that it's Robin. -->
 		<!-- The odds are 70% if you meet the conditions, much higher than normal, bc this is a non-repeatable event -->
 		<<set _wraithEvent to true>>
@@ -3058,10 +3051,10 @@
 
 <<if $stress gte $stressmax>>
 	<<passouthome>>
-<<elseif $baileyReunionScene is "dungeon">>
+<<elseif $bailey.reunionToPlay is "dungeon">>
 	<<endevent>>
 	<<npc Bailey>><<person1>>
-	<<unset $baileyReunionScene>>
+	<<unset $bailey.reunionToPlay>>
 
 	<<if $hoursGoneFromHome gte 24>>
 		베일리가 벽에 기대어 있다. 그 옆에는 당신의 사진이 실린 실종자 전단지가 붙어 있다.
@@ -3081,7 +3074,7 @@
 	<<if isRentDue() or isBaileyLookingForPlayer()>>
 		"다음엔 제때 내라고. 그래야 이런 번거로운 짓을 안 할 테니까. 말이 나온 김에..." <<He>>【은는】 손을 내민다.
 		<<endevent>>
-		<<if $robinStand?.selfSufficient isnot 1 and $robinfirstrentfight and ($baileypaychain lt 2 or $rentTime lte -1) and _robinAtOrphanage>>
+		<<if $robinStand?.selfSufficient isnot 1 and Memories.Robin.has("baileyUsedRobinAsLeverage") and ($bailey.rent.paymentsInARow lt 2 or $bailey.rent.daysUntilDue lte -1) and _robinAtOrphanage>>
 			<<rentduerobin 0>>
 		<<else>>
 			<<rentdue 0>>
@@ -3094,7 +3087,7 @@
 
 		베일리는 사무실로 돌아간다. 당신은 뺨을 문지르며 터덜터덜 침실로 향한다.
 		<br>
-		<<if $robinReunionScene is "dungeon" or $robinReunionScene is "dungeonRobin">>
+		<<if $robin.reunion.whichToPlay is "dungeon" or $robin.reunion.whichToPlay is "dungeonRobin">>
 			<span class="blue"><i>로빈이 당신을 엄청 걱정하고 있을 것이다. 기회가 되면 <<nnpc_him "Robin">>【을를】 확인해 보는 게 좋겠다.</i></span>
 			<br>
 		<</if>>
@@ -3108,7 +3101,7 @@
 
 		베일리는 사무실로 돌아간다. 당신은 뺨을 문지르며 터덜터덜 침실로 향한다.
 		<br>
-		<<if $robinReunionScene is "dungeon" or $robinReunionScene is "dungeonRobin">>
+		<<if $robin.reunion.whichToPlay is "dungeon" or $robin.reunion.whichToPlay is "dungeonRobin">>
 			<span class="blue"><i>로빈이 당신을 엄청 걱정하고 있을 것이다. 기회가 되면 <<nnpc_him "Robin">>【을를】 확인해 보는 게 좋겠다.</i></span>
 			<br>
 		<</if>>
@@ -3117,13 +3110,13 @@
 		<<link [[다음|Bedroom]]>><<endevent>><</link>>
 		<br>
 	<</if>>
-<<elseif isBaileyLookingForPlayer() and $rentTime lte -21 and !$bailey_confiscation>> /* Bailey Confiscation System */
+<<elseif isBaileyLookingForPlayer() and $bailey.rent.daysUntilDue lte -21 and !$bailey.rent.confiscation>> /* Bailey Confiscation System */
 	<<set $bus to "home">>
 	<<baileyRentConfiscation>>
 <<elseif isRentDue() or isBaileyLookingForPlayer()>>
 	<<set $bus to "home">>
 	등 뒤에서 어깨 위로 손이 얹혀진다. <span class="red">베일리다.</span>
-	<<if $robinfirstrentfight and ($baileypaychain lt 2 or $rentTime lte -1) and _robinAtOrphanage>>
+	<<if Memories.Robin.has("baileyUsedRobinAsLeverage") and ($bailey.rent.paymentsInARow lt 2 or $bailey.rent.daysUntilDue lte -1) and _robinAtOrphanage>>
 		<<rentduerobin 0>>
 	<<else>>
 		<<rentdue 0>>
@@ -3137,7 +3130,7 @@
 	당신은 고개를 끄덕여 보지만, <<he>>【이가】 어떻게든 당신을 보지 않으려고 애쓰는 것을 눈치챌 수밖에 없다.
 	<br><br>
 	<<if hasSexStat("exhibitionism", 5)>>
-		<<link [[놀린다|Hallway Flashing 1]]>><</link>><<exhibitionist5>>
+		<<link [[놀린다|Hallway Flashing 1]]>><</link>><<exhibitionismLabel 5>>
 		<br>
 	<</if>>
 	<<link [[계속 걷는다|Orphanage]]>><<endevent>><</link>>
@@ -3152,13 +3145,13 @@
 		<<link [[숨는다|Orphanage Hide]]>><<stress 6>><</link>><<gstress>>
 		<br>
 		<<if hasSexStat("exhibitionism", 4)>>
-			<<link [[과시한다|Orphanage Flaunt]]>><</link>><<exhibitionist4>>
+			<<link [[과시한다|Orphanage Flaunt]]>><</link>><<exhibitionismLabel 4>>
 			<br>
 		<</if>>
 	<<else>>
-		<<bedroomEntryEvent "forced">>
+		<<bedroomLink "Next" "forced">><</bedroomLink>>
 	<</if>>
-<<elseif $robinmissing is "pillory" and !$robinPillory.known and $robinPillory.active and Time.hour gte 7 and Time.hour lte 15>>
+<<elseif $robin.punishment.current is "pillory" and !$robin.punishment.pillory.known and $robin.punishment.pillory.active and Time.hour gte 7 and Time.hour lte 15>>
 	<<generatey1>><<person1>>
 	<<npc Robin 2>>
 
@@ -3195,21 +3188,20 @@
 
 	<<link [[다음|Orphanage]]>><<endevent>><</link>>
 
-<<elseif Time.dayState isnot "night" and $robin.abandoned is 1 and $robinmissing is 0 and C.npc.Robin.init is 1>>
+<<elseif Time.dayState isnot "night" and $robin.punishment.abandonedByPcAtDocks and $robin.punishment.current is "none" and C.npc.Robin.init is 1>>
 	<<npc Robin>><<person1>>
-	<<unset $robin.abandoned>>
+	<<unset $robin.punishment.abandonedByPcAtDocks>>
 	두어 명의 고아들이 다가와 로빈이 부두에서 돌아왔다고 알려준다. 고아들은 <<he>>【이가】 곧장 <<his>> 방으로 들어갔다고 말한다. <<He>>【은는】 몇 시간째 나오지 않고 있다. <<lhope>><<hope -1>>
 	<br><br>
 
 	로빈의 방 앞을 지날 때, 너무 급하게 닫은 듯 문이 살짝 열려 있는 것이 보인다. 문에 쪽지는 없지만 안에서 흐느끼는 소리가 들린다. 로빈은 침대에 앉아 무릎을 감싸 안고 울고 있다.
 	<br><br>
 
-	<<link [[위로한다|Docks_Robin Comfort]]>><<npcincr Robin love 1>><<npcincr Robin trauma -1>><</link>><<glove>><<lrtrauma>><br>
-	<<link [[무시한다|Docks_Robin Ignore]]>><</link>>
+	<<link [[위로한다|Docks_Robin Comfort]]>><<npcincr Robin love 1>><<npcincr Robin trauma -1>><<run addRobinHurt(7, "you leaving Robin at the docks")>><</link>><<glove>><<lrtrauma>><br>
+	<<link [[무시한다|Docks_Robin Ignore]]>><<run addRobinHurt(10, "you leaving Robin at the docks")>><</link>>
 
-
-<<elseif Time.days gte 1 and _robin.init is 0 and Time.hour gte 7 and Time.hour lte 20 and !(Time.schoolDay and between(Time.hour, 8, 15))>>
-	<<set $robindebt to 0>><<set $robindebtlimit to 5>>
+<<elseif Time.days gte 1 and C.npc.Robin.init is 0 and Time.hour gte 7 and Time.hour lte 20 and !(Time.schoolDay and between(Time.hour, 8, 15))>>
+	<<set $robin.rent.missedPayments to 0>><<set $robin.rent.missedPaymentLimit to 5>>
 	<<npc Robin>><<person1>>등 뒤에서 누군가 외치는 소리가 들린다. "안녕!" 로빈이다. <<Hes>> 고아원의 또 다른 아이로, 같은 나이임에도 언제나 당신을 동경해 왔다. <<He>>【은는】 당신을 향해 달려오다가 제때 속도를 줄이지 못하고 부딪혀 넘어질 뻔한다. 당신은 <<him>>【을를】 지탱하기 위해 <<his>> 팔을 잡아준다. "고마워." <<he>>【이가】 부끄러운 듯 여전히 웃으며 말한다.
 	<br><br>
 	"어제 안 보이더라. 있지, <span class="gold">언제든 내 방에 놀러 와도 돼.</span> 보여줄 게 있거든. 정말 신나!" <<He>>【은는】 당신을 껴안더니, 당신이 대답하기도 전에 도망쳐 버린다.
@@ -3217,8 +3209,8 @@
 	<<endevent>>
 	<<link [[다음|Orphanage]]>><</link>>
 	<br>
-<<elseif Time.dayState isnot "night" and Time.hour gte 7 and Time.hour lte 20 and _robin.init is 1 and $robinmissing is 0 and $robinpaid isnot 1 and $robindebtknown isnot 1 and C.npc.Robin.love gte 40 and $rng gte 55>>
-	<<set $robindebtknown to 1>>
+<<elseif Time.dayState isnot "night" and Time.hour gte 7 and Time.hour lte 20 and C.npc.Robin.init is 1 and $robin.punishment.current is "none" and !$robin.rent.pcPaysForRobin and !Memories.Robin.has("pcKnowsRobinPaysBailey") and C.npc.Robin.love gte 40 and $rng gte 55>>
+	<<run Memories.Robin.add("pcKnowsRobinPaysBailey")>>
 	<<generatey1>><<person1>>
 	고아 두 명이 계단통 근처에 서서 낮은 목소리로 이야기하고 있다. 당신이 다가오는 것을 알아차리지 못한다.
 	<br><br>
@@ -3256,13 +3248,13 @@
 	<<endevent>>
 	<<link [[다음|Orphanage]]>><<set $loft_whitney to 4>><</link>>
 	<br>
-<<elseif $rentTime lte -21 and !$bailey_confiscation>> /* Bailey Confiscation System */
+<<elseif $bailey.rent.daysUntilDue lte -21 and !$bailey.rent.confiscation>> /* Bailey Confiscation System */
 	<<set $bus to "home">>
 	<<baileyRentConfiscation>>
-<<elseif $rentTime lte 0>>
+<<elseif $bailey.rent.daysUntilDue lte 0>>
 	<<set $bus to "home">>
 	등 뒤에서 어깨 위로 손이 얹혀진다. <span class="bailey-red"><<baileyTitleNarration>>【이】다.</span>
-	<<if $robinStand?.selfSufficient isnot 1 and $robinfirstrentfight and ($baileypaychain lt 2 or $rentTime lte -1) and _robinAtOrphanage>>
+	<<if $robinStand?.selfSufficient isnot 1 and Memories.Robin.has("baileyUsedRobinAsLeverage") and ($bailey.rent.paymentsInARow lt 2 or $bailey.rent.daysUntilDue lte -1) and _robinAtOrphanage>>
 		<<rentduerobin 0>>
 	<<else>>
 		<<rentdue 0>>
@@ -3283,22 +3275,22 @@
 	<<earnFeat "A Festive Home">>
 	플라스틱 트리 주변으로 왁자지껄하다. 고아마다 최소한 선물 하나씩이 놓여 있다. 아이들은 참지 못하고 포장지를 뜯고는, 당신이 사준 옷을 발견한다. 대부분 기뻐하지만, 한 <<generatey1>><<person1>><<person>>【은는】 불평한다. "셔츠라고?" <<he>>【이가】 말한다. "시시해. 난 게임기 원했는데."
 	<br><br>
-	"배부른 소리 마." 나이가 좀 더 많은 <<generatey2>><<personsimple>>【이가】 말한다. "따뜻하고 좋아 보이는데 뭘." 창문 틈으로 불어오는 바람이 그 말을 거드는 것만 같다.<<ggghope>><<hope 10>>
+	"배부른 소리 마." 나이가 좀 더 많은 <<generatey2>><<personSimple>>【이가】 말한다. "따뜻하고 좋아 보이는데 뭘." 창문 틈으로 불어오는 바람이 그 말을 거드는 것만 같다.<<ggghope>><<hope 10>>
 	<br><br>
 	<<endevent>><<npc Bailey>><<person1>>
 	베일리가 지켜보고 있다. 선물 때문에 심기가 불편해 보이지는 않는다. "지저분한 거 다 치워," <<he>>【이가】 널브러진 포장지를 가리키며 짖는다. "전부 다."
 	<br><br>
 	포장지가 치워지자, 베일리는 트리 밑에 남겨진 주인 없는 선물 하나를 발견한다. 거기에는 <<his>> 이름이 적혀 있다.
-	<<if $christmasGiftBaileyWrapped and !$christmasGiftBaileyGiven>>
-		<<set $christmasGiftBaileyGiven to true>><<set $baileyOfficeGift to $christmasGiftBailey>>
-		<<if $christmasGiftBailey is "vodka">>
+	<<if $bailey.mod.christmas.wrapped and !$bailey.mod.christmas.given>>
+		<<set $bailey.mod.christmas.given to true>><<set $bailey.mod.office.giftOnDesk to $bailey.mod.christmas.gift>><<if $bailey.mod.christmas.gift is "lure">><<baileySeenAdd "lure">><</if>>
+		<<if $bailey.mod.christmas.gift is "vodka">>
 			<<He>>【은는】 그것을 집어 한 번 흔들어 보고는 <<his>> 옆구리에 끼운다. <<He>>【은는】 걸어 나간다.<<npcincr Bailey love 1>><<glove "Bailey">>
-		<<elseif $christmasGiftBailey is "lure">>
+		<<elseif $bailey.mod.christmas.gift is "lure">>
 			<<He>>【은는】 작은 꾸러미를 집어 들고 잠시 빛에 비춰 본다. <<his>> 표정에서 뭔가가 달라지지만, 무엇인지 알아채기도 전에 사라진다. <<He>>【은는】 말없이 그것을 옆구리에 끼고 방을 나간다.<<npcincr Bailey love 2>><<gglove "Bailey">>
-		<<elseif $christmasGiftBailey is "chessboard">>
+		<<elseif $bailey.mod.christmas.gift is "chessboard">>
 			<<He>>【은는】 살짝 얼굴을 찌푸리며 큼직한 포장 상자를 집어 든다. <<He>>【은는】 그것을 빈 의자에 올려놓고 치워진 홀 한복판에서 연다. <<He>>【은는】 체스판을 한참 동안 바라본다. 방 안이 조용해지는 것만 같다. 그러더니 <<he>>【이가】 상자를 닫고 집어 들어, 아무도 쳐다보지 않은 채 떠난다.<<npcincr Bailey love 3>><<ggglove "Bailey">>
-		<<elseif $christmasGiftBailey is "lotus">>
-			<<set $christmasBaileyLotusDay to Time.days>>
+		<<elseif $bailey.mod.christmas.gift is "lotus">>
+			<<set $bailey.mod.christmas.lotusDay to Time.days>>
 			<<He>>【은는】 트리 옆, 그 자리에서 선물을 연다. <<He>>【은는】 완전히 굳어 버린다.
 			<br><br>
 			당신이 만든 연꽃 꽃꽂이는 작지만 정성껏 만들어졌다. <<He>>【은는】 그것을 빤히 바라본다.
@@ -3316,8 +3308,8 @@
 
 	<<link [[다음|Orphanage]]>><<endevent>><</link>>
 	<br>
-<<elseif $christmas is 1 and Time.monthDay is 25 and $robinmissing is 0 and _robin.init is 1 and $christmas_robin_gift_received is undefined and Time.hour gte 7>>
-	<<set $christmas_robin_gift_received to true>>
+<<elseif $christmas is 1 and Time.monthDay is 25 and $robin.punishment.current is "none" and C.npc.Robin.init is 1 and $robin.christmas.pcFoundCookies is undefined and Time.hour gte 7>>
+	<<set $robin.christmas.pcFoundCookies to true>>
 	<<wearProp "choc chip cookie gift">><<canvas-model-override "mouth" "chew">>
 	트리 아래에 당신의 이름이 적힌 선물이 놓인 것이 보인다. 로빈이 준 것이다.
 	<br><br>
@@ -3326,26 +3318,26 @@
 
 	<<link [[다음|Orphanage]]>><</link>>
 	<br>
-<<elseif $christmas is 1 and Time.monthDay is 25 and $robinmissing is 0 and $christmas_gift_robin_wrapped is 1 and $christmas_gift_robin_given is undefined and Time.dayState isnot "night">>
-	<<set $christmas_gift_robin_given to true>>
+<<elseif $christmas is 1 and Time.monthDay is 25 and $robin.punishment.current is "none" and $robin.christmas.pcWrappedGift and $robin.christmas.pcGaveGift is undefined and Time.dayState isnot "night">>
+	<<set $robin.christmas.pcGaveGift to true>>
 	<<christmas_robin>>
-<<elseif $christmas is 1 and Time.monthDay is 25 and $christmasGiftBaileyWrapped and !$christmasGiftBaileyGiven and Time.dayState isnot "night">>
-	<<endevent>><<set $christmasGiftBaileyGiven to true>><<set $baileyOfficeGift to $christmasGiftBailey>>
+<<elseif $christmas is 1 and Time.monthDay is 25 and $bailey.mod.christmas.wrapped and !$bailey.mod.christmas.given and Time.dayState isnot "night">>
+	<<endevent>><<set $bailey.mod.christmas.given to true>><<set $bailey.mod.office.giftOnDesk to $bailey.mod.christmas.gift>><<if $bailey.mod.christmas.gift is "lure">><<baileySeenAdd "lure">><</if>>
 	베일리가 지켜보고 있다. 선물 때문에 심기가 불편해 보이지는 않는다. "이 난장판 치워." <<nnpc_he "Bailey">>【이가】 널브러진 포장지를 가리키며 짖는다. "전부 다."
 	<br><br>
 	포장지가 치워지자, 베일리는 트리 밑에 남겨진 주인 없는 선물 하나를 발견한다. 거기에는 <<nnpc_his "Bailey">> 이름이 적혀 있다.
 	<br><br>
-	<<if $christmasGiftBailey is "vodka">>
+	<<if $bailey.mod.christmas.gift is "vodka">>
 		<<nnpc_He "Bailey">>【은는】 그것을 집어 한 번 흔들어 보고는 <<nnpc_his "Bailey">> 옆구리에 끼운다. <<nnpc_He "Bailey">>【은는】 걸어 나간다.<<npcincr Bailey love 1>><<glove "Bailey">>
 		<br><br>
-	<<elseif $christmasGiftBailey is "lure">>
+	<<elseif $bailey.mod.christmas.gift is "lure">>
 		<<nnpc_He "Bailey">>【은는】 작은 꾸러미를 집어 들고 잠시 빛에 비춰 본다. <<nnpc_his "Bailey">> 표정에서 뭔가가 달라지지만, 무엇인지 알아채기도 전에 사라진다. <<nnpc_He "Bailey">>【은는】 말없이 그것을 옆구리에 끼고 방을 나간다.<<npcincr Bailey love 2>><<gglove "Bailey">>
 		<br><br>
-	<<elseif $christmasGiftBailey is "chessboard">>
+	<<elseif $bailey.mod.christmas.gift is "chessboard">>
 		<<nnpc_He "Bailey">>【은는】 살짝 얼굴을 찌푸리며 큼직한 포장 상자를 집어 든다. <<nnpc_He "Bailey">>【은는】 그것을 빈 의자에 올려놓고 치워진 홀 한복판에서 연다. <<nnpc_He "Bailey">>【은는】 체스판을 한참 동안 바라본다. 방 안이 조용해지는 것만 같다. 그러더니 <<nnpc_he "Bailey">>【이가】 상자를 닫고 집어 들어, 아무도 쳐다보지 않은 채 떠난다.<<npcincr Bailey love 3>><<ggglove "Bailey">>
 		<br><br>
-	<<elseif $christmasGiftBailey is "lotus">>
-		<<set $christmasBaileyLotusDay to Time.days>>
+	<<elseif $bailey.mod.christmas.gift is "lotus">>
+		<<set $bailey.mod.christmas.lotusDay to Time.days>>
 		<<nnpc_He "Bailey">>【은는】 트리 옆, 그 자리에서 선물을 연다. <<nnpc_He "Bailey">>【은는】 완전히 굳어 버린다.
 		<br><br>
 		당신이 만든 연꽃 꽃꽂이는 작지만 정성껏 만들어졌다. <<nnpc_He "Bailey">>【은는】 그것을 빤히 바라본다.
@@ -3358,14 +3350,14 @@
 	<<link [[다음|Orphanage]]>><<endevent>><</link>>
 	<br>
 <<elseif $valentines is 1 and Time.monthDay is 14 and Time.hour gte 16 and !$daily.orphan_valentine>>
-		<<set $daily.orphan_valentine to true>>
-		<<generatey1>><<person1>>
-		한 <<person>>【이가】 서성이는 게 보인다. <<He>>【은는】 한 손에는 초콜릿 바를, 다른 손에는 접힌 쪽지를 꼭 쥐고 있다. <<He>>【은는】 긴장한 모양이다.
-		<br><br>
+	<<set $daily.orphan_valentine to true>>
+	<<generatey1>><<person1>>
+	한 <<person>>【이가】 서성이는 게 보인다. <<He>>【은는】 한 손에는 초콜릿 바를, 다른 손에는 접힌 쪽지를 꼭 쥐고 있다. <<He>>【은는】 긴장한 모양이다.
+	<br><br>
 
-		<<link [[다가간다|Home Valentines Approach]]>><</link>>
-		<br>
-		<<link [[무시한다|Orphanage]]>><<endevent>><</link>>
+	<<link [[다가간다|Home Valentines Approach]]>><</link>>
+	<br>
+	<<link [[무시한다|Orphanage]]>><<endevent>><</link>>
 <<elseif $auriga_artefact isnot undefined and Time.dayState isnot "night" and $avery_mansion is undefined and C.npc.Avery.state is "active" and isLoveInterest("Avery") and averyMansionScore() gte 130>>
 	<<npc Avery>><<npc Bailey 2>><<person1>>
 	고아들이 창가에 몰려 있다. 내다보니 에이버리가 정문을 향해 성큼성큼 걸어오고 있다. <<He>>【은는】 시야에서 사라진다. 잠시 후 쿵 하는 소리가 두 번 건물 안을 울린다.
@@ -3418,11 +3410,11 @@
 <<elseif $daily.homeEvent isnot 1 and Time.hour gte 6 and Time.hour lte 21>>
 	<<set $daily.homeEvent to 1>>
 	<<homeevent>>
-<<elseif getRobinLocation() is "orphanage" and $avery_mansion and !$avery_mansion_robin and Time.hour gte 6 and Time.hour lte 21 and !$fromRobinRoom and $avery_fate isnot "fallen" and $avery_fate isnot "kicked">>
+<<elseif getRobinLocation() is "orphanage" and $avery_mansion and !$avery_mansion_robin and Time.hour gte 6 and Time.hour lte 21 and !$robin.room.pcJustLeft and $avery_fate isnot "fallen" and $avery_fate isnot "kicked">>
 	<<set $avery_mansion_robin to 1>>
 	<<npc Robin>><<person1>>
 	<<generatey2>>
-	<<if _robin.trauma gte 20>>
+	<<if C.npc.Robin.trauma gte 20>>
 		뒤에서 발소리가 들린다. 로빈이다. <<He>>【이가】 당신을 보며 웃는다. "미안해, 인사도 못 했네." <<he>>【이가】 말한다. "새집은 좋아? 가끔 놀러 가도 될까? 고아들이랑 같이 너한테 줄 걸 만들고 싶어."
 		<br><br>
 
@@ -3445,8 +3437,8 @@
 		<br>
 	<</if>>
 <<elseif Time.hour gte 16 and Time.hour lte 21 and getRobinLocation() is "orphanage"
-and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily.robin.cdevent>>
-	<<set $daily.robin.cdevent to 1>>
+and !$robin.room.pcJustLeft and $robin.crossdressingStory.step is 2 and C.npc.Robin.trauma lte 20 and !$daily.robin.crossdressingStoryAdvanced>>
+	<<set $daily.robin.crossdressingStoryAdvanced to true>>
 	<<npc Robin>><<person1>>
 	<<generatey2>><<person2>>
 
@@ -3459,9 +3451,9 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 <<elseif $mine?.freed and !$mine?.bailey>>
 	<<set $mine.bailey to 1>>
 	<<npc "Bailey">><<generate2>><<person1>>
-	베일리와 낯선 <<person2>><<personsimple>>의 목소리가 다음 모퉁이 근처에서 들려온다.
+	베일리와 낯선 <<person2>><<personsSimple>> 목소리가 다음 모퉁이 근처에서 들려온다.
 	<br><br>
-	"정말 아무것도 모르시는 겁니까?" <<person2>><<personsimple>>【이가】 묻는다.<<person1>>
+	"정말 아무것도 모르시는 겁니까?" <<person2>><<personSimple>>【이가】 묻는다.<<person1>>
 	<br>
 	"확실합니다." 베일리가 대답한다. "그곳과는 아무 상관이 없습니다."
 	<br>
@@ -3490,12 +3482,20 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 		<br>
 		<<icon "jack-o-lantern.png">><<link [[다가가서 할로윈에 대해 묻는다|Orphanage Sneaky Halloween]]>><</link>> <i>몰래 업데이트: 할로윈으로 순간 이동</i>
 		<br>
+		/*<<icon "orphanage-photo.png">><<link [[Witness Quietus|Quietus Arrival]]>>
+			<<run Time.timeTravel(new DateTime(Time.year, Time.month, Time.lastDayOfMonth, 21, 0))>>
+			<<set $moonstate to "evening">>
+			<<set $outside to 0>><<set $location to "home">>
+			<<wraithPossess "home">>
+		<</link>> <i>Sneaky update: Start the Quietus vision</i>
+		<br>*/
 		<br>
 	<</if>>
-	<<if $halloween is 1 and Time.monthDay is 31 and !$fromRobinRoom and $robinmissing is 0 and Time.hour gte 16 and Time.hour lt 19 and _robin.init is 1>>
-		<<if $halloween_robin_costume>>
-			<<costumeNameKr $halloween_robin_costume>> 분장을 한 로빈이 신이 난 고아들에게 둘러싸여 있는 것이 보인다.
+	<<if $halloween is 1 and Time.monthDay is 31 and !$robin.room.pcJustLeft and $robin.punishment.current is "none" and Time.hour gte 16 and Time.hour lt 19 and C.npc.Robin.init is 1>>
+		<<if $robin.halloween.costumeWorn>>
+			<<costumeNameKr $robin.halloween.costumeWorn>> 분장을 한 로빈이 신이 난 고아들에게 둘러싸여 있는 것이 보인다.
 		<<elseif _wraithEvent>>
+			<<set $robin.halloween.scarePlayed to true>>
 			침대 시트를 머리에 뒤집어쓴 누군가가 보인다. 완전히 미동도 없으며, 홀은 텅 비어 조용하다. <span class="red">그 침대 시트의 창백함은 끔찍하게도 낯이 익다.</span>
 			<br><br>
 
@@ -3517,7 +3517,7 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 		<<investigateicon>><<link [[해커를 찾는다 (0:10)|Orphanage Hacker]]>><<pass 10>><</link>>
 		<br><br>
 	<</if>>
-	<<if $kylar_camera is 5>>
+	<<if $kylar.owlCamera is "pcSawLivingRoomFootage">>
 		<<furnitureicon "owl plushie">><<link [[카일라의 카메라를 어떻게 할지 결정한다 (0:05)|Orphanage Kylar Camera]]>><<pass 5>><</link>>
 		<br><br>
 	<</if>>
@@ -3535,7 +3535,7 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 	<</if>>
 	<<orphanageWard>>
 	<br>
-	<<bedroomEntryEvent>>
+	<<bedicon>><<bedroomLink>><</bedroomLink>>
 	<br>
 	<<bathroomLink>>
 	<br>
@@ -3551,8 +3551,8 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 	<br>
 <</if>>
 
-<<if $fromRobinRoom>>
-	<<unset $fromRobinRoom>>
+<<if $robin.room.pcJustLeft>>
+	<<unset $robin.room.pcJustLeft>>
 <</if>>
 
 :: Orphanage Christmas
@@ -3582,7 +3582,7 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 	<<elseif $rng gte 71>>
 		<<generatey1>><<person1>><<person>>【이가】 <<generatey2>><<person2>><<person>>에게 선물을 건넨다. <<He>>【은는】 기뻐 보이지만, 그 자리에서 포장을 뜯지 않을 만큼 인내심이 있다.
 	<<elseif $rng gte 61>>
-		<<if $robinmissing is 0>>
+		<<if $robin.punishment.current is "none">>
 			<<wearProp "packet of sweets">>
 			로빈이 작은 과자 봉지를 나눠준다. <<generatey1>><<person1>><<person>>【은는】 베일리가 오는지 망을 본다.
 		<<else>>
@@ -3616,7 +3616,7 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 <<if $rng lte 80>>
 	<<person>>【은는】 쳐다보지도 않고 지나간다. 쿵쾅거리는 심장을 안고, 당신은 안전한 방으로 돌아간다.
 	<br><br>
-	<<link [[다음|Bedroom]]>><<endevent>><</link>>
+	<<bedroomLink "다음" "forced">><<endevent>><</bedroomLink>>
 	<<exit>>
 <</if>>
 
@@ -3644,7 +3644,7 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 <<else>>
 	<<He>>【이가】 손으로 <<his>> 눈을 가리지만, <<his>> 손가락 사이로 훔쳐본다.
 <</if>>
-<<exhibitionism4>>
+<<exhibitionismMessage 4>>
 <<fameexhibitionism 1>><<if $orphanageexposed is undefined>><<set $orphanageexposed to 1>><<else>><<set $orphanageexposed += 1>><</if>>
 심장이 쿵쾅거리는 채로, 당신은 방으로 돌아와 문을 닫는다.
 <<if $orphanageexposed gte 10 and random(1, 100) gte 51>>
@@ -3655,7 +3655,7 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 	"안녕," <<person>>【이가】 침을 삼킨다. "내가 본 걸 친구들한테 말했어. 우-우리를 위해서 다시 한번 해줄 수 있어?"
 	<br><br>
 	<<if hasSexStat("exhibitionism", 5)>>
-		<<link [[과시한다|Orphanage Flaunt 2]]>><</link>><<exhibitionist5>>
+		<<link [[과시한다|Orphanage Flaunt 2]]>><</link>><<exhibitionismLabel 5>>
 		<br>
 	<</if>>
 	<<link [[초조하게 응한다|Orphanage Flaunt Nervous]]>><<trauma 6>><<stress 6>><</link>><<gtrauma>><<gstress>>
@@ -3663,7 +3663,7 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 	<<link [[거절한다|Orphanage Flaunt Refuse]]>><</link>>
 <<else>>
 	<br><br>
-	<<link [[다음|Bedroom]]>><<endevent>><</link>>
+	<<bedroomLink "다음" "forced">><<endevent>><</bedroomLink>>
 <</if>>
 
 :: Orphanage Hide Skul
@@ -3690,7 +3690,7 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 	<span class="green"><<He>>【은는】 손잡이를 놓는다.</span> "아." <<he>>【이가】 말한다. "알았어. 내 방에서 기다릴게." <<He>>【은는】 당신을 어둠 속에 남겨두고 떠난다. 당신은 <<his>> 방문이 닫히는 소리를 들을 때까지 기다린다. 심장이 쿵쾅거리는 채로 당신은 안전한 자신의 방으로 돌아간다.
 	<br><br>
 	<<skulduggeryuse>>
-	<<link [[다음|Bedroom]]>><<endevent>><</link>>
+	<<bedroomLink "다음" "forced">><<endevent>><</bedroomLink>>
 	<<exit>>
 <</if>>
 
@@ -3718,7 +3718,7 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 	"안녕," <<person>>【이가】 침을 삼킨다. "내가 본 걸 친구들한테 말했어. 우-우리를 위해서 다시 한번 해줄 수 있어?"
 	<br><br>
 	<<if hasSexStat("exhibitionism", 5)>>
-		<<link [[과시한다|Orphanage Flaunt 2]]>><</link>><<exhibitionist5>>
+		<<link [[과시한다|Orphanage Flaunt 2]]>><</link>><<exhibitionismLabel 5>>
 		<br>
 	<</if>>
 	<<link [[초조하게 응한다|Orphanage Flaunt Nervous]]>><<trauma 6>><<stress 6>><</link>><<gtrauma>><<gstress>>
@@ -3726,7 +3726,7 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 	<<link [[거절한다|Orphanage Flaunt Refuse]]>><</link>>
 	<br>
 <<else>>
-	<<link [[다음|Bedroom]]>><<endevent>><</link>>
+	<<bedroomLink "다음" "forced">><<endevent>><</bedroomLink>>
 	<br>
 <</if>>
 
@@ -3736,7 +3736,7 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 <<if $rng gte 51>>
 	다른 빗자루 하나가 당신의 길에 넘어지지만, <span class="green">당신은 그것을 뛰어넘는다</span>. 심장이 쿵쾅거리는 채로, 당신은 <<person>>【이가】 정신을 차리기 전에 복도를 달려 안전한 방으로 들어간다.
 	<br><br>
-	<<link [[다음|Bedroom]]>><<endevent>><</link>>
+	<<bedroomLink "다음" "forced">><<endevent>><</bedroomLink>>
 	<<exit>>
 <</if>>
 
@@ -3765,7 +3765,7 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 	"안녕," <<person>>【이가】 침을 삼킨다. "내가 본 걸 친구들한테 말했어. 우-우리를 위해서 다시 한번 해줄 수 있어?"
 	<br><br>
 	<<if hasSexStat("exhibitionism", 5)>>
-		<<link [[과시한다|Orphanage Flaunt 2]]>><</link>><<exhibitionist5>>
+		<<link [[과시한다|Orphanage Flaunt 2]]>><</link>><<exhibitionismLabel 5>>
 		<br>
 	<</if>>
 	<<link [[초조하게 응한다|Orphanage Flaunt Nervous]]>><<trauma 6>><<stress 6>><</link>><<gtrauma>><<gstress>>
@@ -3774,7 +3774,7 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 	<br>
 <<else>>
 	<br><br>
-	<<link [[다음|Bedroom]]>><<endevent>><</link>>
+	<<bedroomLink "다음" "forced">><<endevent>><</bedroomLink>>
 	<br>
 <</if>>
 
@@ -3782,7 +3782,7 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 <<set $outside to 0>><<set $location to "home">><<effects>>
 <<fameexhibitionism 20>>
 어떤 질투도 피하고 싶어서, 당신은 문을 활짝 열고 복도로 나선다. 작은 무리가 당신이 지나가도록 길을 터준다. 당신은 천천히, 마치 캣워크를 걷는 것처럼 행동한다. 그들의 시선은 당신의 <<lewdness>> 모습에 고정되어 있다. 복도는 세 사람이 서기에는 좁아서, 당신은 움직이면서 모두와 몸을 스친다.
-<<exhibitionism5>>
+<<exhibitionismMessage 5>>
 "보는 거 마음에 들어?" 당신은 복도 끝에서 빙글 돌며 말한다. 당신은 방으로 돌아가면서, 문을 닫기 전에 어깨 너머로 가볍게 키스를 날린다. 문 너머로 들려오는 그들의 흥분된 소리에 심장이 마구 뛴다.
 <br><br>
 <<link [[다음|Bedroom]]>><<endevent>><</link>>
@@ -3845,7 +3845,7 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 <br><br>
 옷을 벗으면 훨씬 더 기분이 좋을지도 모른다...
 <br><br>
-<<baskicon>><<link [[옷을 벗는다|Nude Bask]]>><<set $stress -= 40>><</link>><<exhibitionist1>><<lstress>>
+<<baskicon>><<link [[옷을 벗는다|Nude Bask]]>><<set $stress -= 40>><</link>><<exhibitionismLabel 1>><<lstress>>
 <br>
 <<ind>><<link [[그만둔다|Garden]]>><</link>>
 
@@ -3858,7 +3858,7 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 <<upperstrip>><<lowerstrip>>
 맨살에 닿는 따스함이 황홀하다.
 <br>
-<<exhibitionism1>>
+<<exhibitionismMessage 1>>
 
 <<if dangerEvent() and $eventskip is 0>>
 	눈을 뜨자 옷이 있던 자리에 없는 것을 발견한다. 점점 불안해하며 주위를 둘러보지만, 어디에서도 보이지 않는다. 누군가 가져간 게 틀림없다. 어쩌면 가져간 사람이 아직 근처에 있을지도 모른다.
@@ -3888,7 +3888,7 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 	<<if isPregnancyEnding()>>
 		<<pregnancyPassout "home">>
 	<<else>>
-		<<link [[눈앞이 깜깜해진다...->Passout home]]>><</link>>
+		<<link [[눈앞이 깜깜해진다...|Passout home]]>><</link>>
 	<</if>>
 <</widget>>
 
@@ -3951,50 +3951,50 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 
 <<if $rng gte 51>>
 	당신은 숨바꼭질 게임에 참여한다.
-		<<rng>>
-		<<if $rng gte 91>>
+	<<rng>>
+	<<if $rng gte 91>>
 		당신은 큰 화분 뒤에 숨는다,
-		<<elseif $rng gte 81>>
+	<<elseif $rng gte 81>>
 		당신은 나무 뒤에 숨는다,
-		<<elseif $rng gte 71>>
+	<<elseif $rng gte 71>>
 		당신은 버려진 창고에 숨는다,
-		<<elseif $rng gte 61>>
+	<<elseif $rng gte 61>>
 		당신은 고아원 모퉁이에 숨는다,
-		<<elseif $rng gte 51>>
+	<<elseif $rng gte 51>>
 		당신은 덤불 뒤에 숨는다,
-		<<elseif $rng gte 41>>
+	<<elseif $rng gte 41>>
 		당신은 긴 풀밭 속에 숨는다,
-		<<elseif $rng gte 31>>
+	<<elseif $rng gte 31>>
 		당신은 화단 뒤에 숨는다,
-		<<elseif $rng gte 21>>
+	<<elseif $rng gte 21>>
 		당신은 바위 뒤에 숨는다,
-		<<elseif $rng gte 11>>
+	<<elseif $rng gte 11>>
 		당신은 낡은 수레 뒤에 숨는다,
-		<<else>>
+	<<else>>
 		당신은 덤불 아래에 숨는다,
-		<</if>>
-		<<generates1>><<person1>> 그리고 <<person>>【이가】 당신을 찾기를 기다린다.
-		<br><br>
-
-	<<if dangerEvent()>>
-	<<him>>에게 오래 걸리지 않는다. "잡았다!" <<he>>【은는】 당신을 숨어 있던 곳에서 끌어내며 외친다. <<He>>【은는】 당신이 밖으로 나오자 놓아주지 않고, 대신 당신을 더 가까이 끌어당겨 <<his>> 손으로 당신의 몸을 탐색하기 시작한다.
+	<</if>>
+	<<generates1>><<person1>> 그리고 <<person>>【이가】 당신을 찾기를 기다린다.
 	<br><br>
 
-	<<link [[밀친다|Garden Shove]]>><</link>>
-	<br>
-	<<if hasSexStat("promiscuity", 2)>>
-	<<link [[허락한다|Garden Sex]]>><<set $sexstart to 1>><</link>><<promiscuous2>>
-	<br>
-	<</if>>
+	<<if dangerEvent()>>
+		<<him>>에게 오래 걸리지 않는다. "잡았다!" <<he>>【은는】 당신을 숨어 있던 곳에서 끌어내며 외친다. <<He>>【은는】 당신이 밖으로 나오자 놓아주지 않고, 대신 당신을 더 가까이 끌어당겨 <<his>> 손으로 당신의 몸을 탐색하기 시작한다.
+		<br><br>
+
+		<<link [[밀친다|Garden Shove]]>><</link>>
+		<br>
+		<<if hasSexStat("promiscuity", 2)>>
+			<<link [[허락한다|Garden Sex]]>><<set $sexstart to 1>><</link>><<promiscuityLabel 2>>
+			<br>
+		<</if>>
 	<<else>>
 		<<rng>>
 		<<if $rng gte 81>>
-		당신은 <<him>>【이가】 수색하여 고아들을 하나씩 찾아내는 소리를 듣고, 마침내 당신만 남는다. 몇 분 더 지나자 <<his>> 조바심이 <<him>>【을를】 이긴다. "포기야. 네가 이겼어!" <<he>>【이가】 외친다. 당신은 의기양양하게 숨어 있던 곳에서 나온다.
-		<br><br>
+			당신은 <<him>>【이가】 수색하여 고아들을 하나씩 찾아내는 소리를 듣고, 마침내 당신만 남는다. 몇 분 더 지나자 <<his>> 조바심이 <<him>>【을를】 이긴다. "포기야. 네가 이겼어!" <<he>>【이가】 외친다. 당신은 의기양양하게 숨어 있던 곳에서 나온다.
+			<br><br>
 
 		<<else>>
-		<<him>>에게 오래 걸리지 않는다. "잡았다!" <<he>>【은는】 당신을 숨어 있던 곳에서 끌어내며 외친다. <<He>>【은는】 분명 속임수를 썼을 것이다.
-		<br><br>
+			<<him>>에게 오래 걸리지 않는다. "잡았다!" <<he>>【은는】 당신을 숨어 있던 곳에서 끌어내며 외친다. <<He>>【은는】 분명 속임수를 썼을 것이다.
+			<br><br>
 
 		<</if>>
 
@@ -4014,10 +4014,10 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 	<<link [[일어선다|Garden]]>><<endevent>><</link>>
 	<br>
 
-	<<link [[유혹한다|Garden Flirt]]>><</link>><<promiscuous1>>
+	<<link [[유혹한다|Garden Flirt]]>><</link>><<promiscuityLabel 1>>
 	<br>
 
-	<<else>>
+<<else>>
 	당신은 다른 사람을 태그하고 한동안 계속 논다.
 	<br><br>
 	<<link [[다음|Garden]]>><<endevent>><</link>>
@@ -4026,14 +4026,14 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 
 :: Orphanage Intro
 <<set $outside to 0>><<set $location to "home">><<effects>>
-<<set $rentMoney to 10000>><<rentmod>>
-<<set $rentTime to 7>>
-<<set $rentStage to 1>>
+<<set $bailey.rent.amount to 10000>><<rentmod>>
+<<set $bailey.rent.daysUntilDue to 7>>
+<<set $bailey.rent.timesRaised to 1>>
 <<endevent>>
 <<npc Bailey>><<person1>>
 당신은 베일리의 사무실로 들어간다. "네가 왜 여기 왔는지 알아." <<he>>【은는】 <<his>> 검은 머리를 쓸어 넘기며 말한다. "내 보호에서 벗어나 독립적인 시민이 되고 싶겠지. 그렇게 해줄 수 있어. 하지만 문제가 하나 있지. 넌 내 지붕 아래에서 아무런 대가도 없이 살았어. 넌 내게 빚을 졌어. 그 빚을 갚기 전까지는, 널 보내주지 않을 거야."
 <br><br>
-<<He>>【은는】 <<his>> 책상에서 봉투를 들어 내용물을 훑어본다. 당신의 이름이 언뜻 보인다. <<He>>【은는】 <<his>> 재킷에 당신의 신분증을 숨기며 미소 짓는다. "<<printmoney $rentMoney "pink">> 정도면 될 거야. 시작으로는 말이지. 어떻게 구하든 상관없어. 문을 두드리고 일을 구하든. 발판으로 몸을 빌려주든. 심지어 훔치든. 일주일 안에 가져와. 그렇지 않으면 너한테서 <span class="red">가치를 추출할</span> 방법을 찾을 거야."
+<<He>>【은는】 <<his>> 책상에서 봉투를 들어 내용물을 훑어본다. 당신의 이름이 언뜻 보인다. <<He>>【은는】 <<his>> 재킷에 당신의 신분증을 숨기며 미소 짓는다. "<<printmoney $bailey.rent.amount "pink">> 정도면 될 거야. 시작으로는 말이지. 어떻게 구하든 상관없어. 문을 두드리고 일을 구하든. 발판으로 몸을 빌려주든. 심지어 훔치든. 일주일 안에 가져와. 그렇지 않으면 너한테서 <span class="red">가치를 추출할</span> 방법을 찾을 거야."
 <br><br>
 
 당신은 작은 침실로 돌아와 무엇을 해야 할지 고민한다.
@@ -4047,7 +4047,7 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 :: Bailey Rescue
 <<set $outside to 0>><<set $location to "home">><<effects>>
 <<set $stress -= 2000>>
-<<if $syndromeBaileyBuild gte 1>>침실 문이 닫히는 소리에 잠에서 깬다. 당신은 침대에 있다. <span class="bailey-red">기절한 당신을 누군가 여기까지 데려온 게 틀림없다.</span>
+<<if $bailey.syndrome.build gte 1>>침실 문이 닫히는 소리에 잠에서 깬다. 당신은 침대에 있다. <span class="bailey-red">기절한 당신을 누군가 여기까지 데려온 게 틀림없다.</span>
 	<br><br>
 	<<link [[다음|Bedroom]]>><</link>>
 <<else>>
@@ -4060,10 +4060,10 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 <br>
 
 :: Bedroom Bailey
-<<effects>><<run statusCheck("Robin")>>
+<<effects>><<run getRobinLocation()>>
 <!-- Bailey catches you by surprise, no time to get dressed -->
 
-<<if $inRobinsRoom>>
+<<if $robin.rent.collectedInRobinsRoom>>
 	로빈의 침실 문이 예고 없이 벌컥 열린다. <span class="bailey-red"><<baileyTitleNarration>>【이】다.</span>
 	<br><br>
 
@@ -4074,41 +4074,28 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 
 <<if $exposedRaw gte 1>>
 	<<nnpc_He "Bailey">>【이가】 당신을 잠시 훑어본다. "옷 입어." <<nnpc_he "Bailey">>【이가】 말한다. <<nnpc_He "Bailey">>【은는】 <<nnpc_his "Bailey">> 손가락을 튕긴다. "지금 당장."
-	당신은 서둘러 이전에 입고 있던 옷을 입는다. <<bedclotheson "bed">><<exposure>><<if $syndromeBaileyBuild gte 1>><<npcincr Bailey lust 1>><<glust "Bailey">><</if>>
+	당신은 서둘러 이전에 입고 있던 옷을 입는다. <<bedclotheson "bed">><<exposure>><<if $bailey.syndrome.build gte 1>><<npcincr Bailey lust 1>><<glust "Bailey">><</if>>
 <<elseif $wear_outfit isnot undefined and $wear_outfit isnot "none">>
 	<!-- Consume the wake-up outfit choice even when the currently worn layers prevent exposure. -->
 	<<bedclotheson "bed">><<exposure>>
 <</if>>
 <br><br>
 
-<<if $robinStand?.selfSufficient isnot 1 and $robinfirstrentfight and ["orphanage","bath","sleep"].includes(_robin_location)>> <!-- the first robin fight has already happened -->
+<<if $robinStand?.selfSufficient isnot 1 and Memories.Robin.has("baileyUsedRobinAsLeverage") and ["orphanage","bath","sleep"].includes(_robin_location)>> <!-- the first robin fight has already happened -->
 	<<rentduerobin `!["sleep", "orphanage"].includes(_robin_location)`>>
 <<else>>
-	<<if $robinStand?.selfSufficient isnot 1 and ["sleep", "orphanage"].includes(_robin_location) and $inRobinsRoom>>
+	<<if $robinStand?.selfSufficient isnot 1 and ["sleep", "orphanage"].includes(_robin_location) and $robin.rent.collectedInRobinsRoom>>
 		<<rentdue 1>> <!-- Robin is in the room with the PC -->
 	<<else>>
 		<<rentdue 0>>
 	<</if>>
 <</if>>
-<<unset $inRobinsRoom>>
+<<unset $robin.rent.collectedInRobinsRoom>>
 
 :: Mirror
 <<effects>>
 
-<<bedicon>><<link [[물러선다|Bedroom]]>><<unset $mirrorMenu>><<unset $bodywritingSet>><<postMirror>><</link>>
-<br>
-
-<<mirror>>
-<br><br>
-
-:: Simple Mirror
-<<effects>>
-
-<<set $simpleMirror = true>>
-<<if $previousPassage is undefined>>
-	<<set $previousPassage = "Bedroom">>
-<</if>>
-<<ind>><<link [[물러선다|$previousPassage]]>><<unset $mirrorMenu>><<unset $simpleMirror>><<unset $bodywritingSet>><<postMirror>><</link>>
+<<bedicon>><<link [[물러선다|Bedroom]]>><<onMirrorExit>><</link>>
 <br>
 
 <<mirror>>
@@ -4126,7 +4113,7 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 
 
 <<if beastSexEnabledForType("cat", $monster is 1) and not ($NPCList[0] and $NPCList[0].lewdBlocked)>>
-	<<link [[다리를 벌린다|Nude Oral]]>><<trauma -6>><<stress -12>><<arousal 600>><</link>><<ltrauma>><<lstress>><<garousal>><<deviant1>>
+	<<link [[다리를 벌린다|Nude Oral]]>><<trauma -6>><<stress -12>><<arousal 600>><</link>><<ltrauma>><<lstress>><<garousal>><<deviancyLabel 1>>
 	<br>
 <</if>>
 <<link [[쓰다듬는다|Nude Pet]]>><<trauma -6>><<stress -12>><</link>><<ltrauma>><<lstress>>
@@ -4135,7 +4122,7 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 :: Nude Oral
 <<effects>>
 
-<<bHe>>【이가】 당신의 다리 사이로 걸어와 호기심에 찬 눈으로 당신의 <<genitals>>【을를】 바라본다. <<bHe>>【은는】 냄새를 맡더니 핥기 시작한다. <<bHe>>【은는】 마치 <<bhis>> 혀의 거칠음을 아는 듯 매우 부드럽다. <<if playerChastity()>>당신의 $worn.genitals.name【은는】 <<bhis>> 민첩한 혀에 대한 방어막이 되지 못한다.<</if>><<deviancy1>>
+<<bHe>>【이가】 당신의 다리 사이로 걸어와 호기심에 찬 눈으로 당신의 <<genitals>>【을를】 바라본다. <<bHe>>【은는】 냄새를 맡더니 핥기 시작한다. <<bHe>>【은는】 마치 <<bhis>> 혀의 거칠음을 아는 듯 매우 부드럽다. <<if playerChastity()>>당신의 $worn.genitals.name【은는】 <<bhis>> 민첩한 혀에 대한 방어막이 되지 못한다.<</if>><<deviancyMessage 1>>
 
 <<if $pleasure gte ($pleasuremax * 4/5)>>
 	<<arousal 2000 "genitals">>
@@ -4174,7 +4161,7 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 	<<neutral 1>>
 	<<molested>>
 	<<maninit>>
-	<<if $robinbed isnot undefined or $kylarbed is 1>>
+	<<if $robin.orphanage.whoseBedTonight isnot undefined or $kylar.orphanage.inPcBedTonight>>
 		<<enable_rescue>>
 	<</if>>
 <</if>>
@@ -4201,11 +4188,11 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 <<set $outside to 0>><<set $location to "home">><<effects>>
 <<if $enemypleasure gte $enemypleasuremax>>
 	<<ejaculation>><<set $forcedprostitutionstat += 1>><<fameprostitution 1>>
-	<<person>>【이가】 침대에서 내려와 방을 나간다. 베일리가 잠시 당신을 쳐다보더니, 문을 쾅 닫는다.<<if $syndromeBaileyBuild gte 1>><<npcincr Bailey lust 1>><<glust "Bailey">><</if>><<npcincr Bailey dom 1>><<gdom "Bailey">>
+	<<person>>【이가】 침대에서 내려와 방을 나간다. 베일리가 잠시 당신을 쳐다보더니, 문을 쾅 닫는다.<<if $bailey.syndrome.build gte 1>><<npcincr Bailey lust 1>><<glust "Bailey">><</if>><<npcincr Bailey dom 1>><<gdom "Bailey">>
 	<br><br>
 	<<clotheson>>
 	<<endcombat>>
-	<<if $robinbed is "theirs">>
+	<<if $robin.orphanage.whoseBedTonight is "theirs">>
 		<<link [[다음|Robin Bed]]>><</link>>
 	<<else>>
 		<<link [[다음|Bed]]>><</link>>
@@ -4219,12 +4206,12 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 	<br><br>
 	<<clotheson>>
 	<<endcombat>>
-	<<if $robinbed is "theirs">>
+	<<if $robin.orphanage.whoseBedTonight is "theirs">>
 		<<link [[다음|Robin Bed]]>><</link>>
 	<<else>>
 		<<link [[다음|Bed]]>><</link>>
 	<</if>>
-<<elseif $robinbed isnot undefined>>
+<<elseif $robin.orphanage.whoseBedTonight isnot undefined>>
 	당신의 외침에 로빈의 눈이 파르르 떨리며 열린다. 로빈은 <<person>>【이가】 당신을 더듬는 것을 보고, <<him>>의 얼굴을 걷어찬다. <<He>>【은는】 침대에서 떨어진다. "씨발, 망할 꼬맹이 같으니." <<he>>【은는】 말하고는 베일리에게 돌아선다. "내 돈 돌려줘."
 	<br><br>
 	베일리가 <<him>>【을를】 똑바로 쳐다본다. "넌 돈 낸 만큼 받았어. 네가 저들을 감당 못한 건 내 잘못이 아니지."
@@ -4237,13 +4224,13 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 	<br><br>
 	<<npcincr Robin dom 1>>
 	<<endevent>>
-	<<if $robinbed is "theirs">>
+	<<if $robin.orphanage.whoseBedTonight is "theirs">>
 		<<link [[다음|Robin Bed]]>><</link>>
 	<<else>>
 		<<link [[다음|Bed]]>><</link>>
 	<</if>>
 <<else>>
-	<<set $daily.kylar.sleepRape to true>>
+	<<set $daily.kylar.foughtOffPcSleepRapist to true>>
 	<<if $finish is 1>><<encounterEndViolence>><</if>>
 	당신이 소리치는 순간 카일라의 눈이 번쩍 뜨인다. <<nnpc_He "Kylar">>【은는】 침대에서 뛰쳐나와 <<person>>【을를】 바닥으로 덮친다. <<nnpc_He "Kylar">>【은는】
 	<<if currentSkillValue('skulduggery') gte 200>>
@@ -4473,7 +4460,7 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 
 <<if $phase2 is "apply">>
 	<<wearProp "hairdye">>
-	당신은 그 부위에 바셀린을 바른 다음, <<hairmapcolourtext $makeup[$phase]>> 색 염색약을 준비한다.
+	당신은 그 부위에 바셀린을 바른 다음, <<hairMapColourText $makeup[$phase]>> 색 염색약을 준비한다.
 	<<if $phase is "browscolour">>
 		작은 붓을 사용하여 눈썹에 조심스럽게 색을 입힌다. 화학 물질이 스며들도록 몇 분 기다린 다음, 남은 염색약을 닦아낸다.
 	<<else>>
@@ -4637,153 +4624,6 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 	<<print (setup.bodywriting[_skin_keys[_s]].writingKr || setup.bodywriting[_skin_keys[_s]].writing)>>
 	<br>
 <</for>>
-
-:: Mirror Locket
-<<effects>>
-<<neckstrip>><<set _colour to $carried.neck.colour>>
-<<wearProp "love locket" _colour>>
-당신은 목에 걸린 로켓을 연다.
-<br><br>
-<<switch $carried.neck.photo>>
-	<<case "Robin">>
-		<<set _locket_text to "로빈의 사진이 미소로 화답한다.">>
-	<<case "Whitney">>
-		<<set _locket_text to "휘트니의 사진이 씩 웃어 보인다.">>
-	<<case "Kylar">>
-		<<set _locket_text to "카일라의 사진이 마주 바라본다.">>
-	<<case "Eden">>
-		<<set _locket_text to "에덴의 엄한 표정이 당신을 맞이한다.">>
-	<<case "Avery">>
-		<<set _locket_text to "사진 속 에이버리는 고개를 살짝 든 채 옆을 바라보고 있다.">>
-	<<case "Alex">>
-		<<set _locket_text to "말에 탄 알렉스의 사진이 당신을 맞이한다.">>
-	<<case "Sydney">>
-		<<set _locket_text to "기도에 깊이 잠긴 시드니의 사진이 당신을 맞이한다.">>
-	<<case "Black Wolf">>
-		<<set _locket_text to "안에는 평화롭게 잠든 검은 늑대의 사진이 들어있다.">>
-	<<case "Great Hawk">>
-		<<set _locket_text to "안에는 조각상처럼 근엄한 모습의 거대 매 사진이 들어있다.">>
-	<<case "Bailey">>
-		<<set _locket_text to "사진 속 베일리의 표정은 읽을 수 없다. 이 사진이 언제 찍혔는지도 확실하지 않다.">>
-	<<case "Gwylan">>
-		<<if $gwylan?.timer?.nobody gte Time.date.timeStamp>>
-			<<set _locket_text to "안의 사진은 일그러져 알아볼 수 없다.">>
-		<<elseif $hypnosis_traits.devotion gte 4>>
-			<<set _locket_text to "그윌란의 매혹적인 미소가 당신을 맞이한다. 사진은 거의 빛나는 것처럼 보인다.">>
-		<<else>>
-			<<set _locket_text to "그윌란의 밝은 미소가 당신을 맞이한다. <<nnpc_his 'Gwylan'>> 얼굴의 나머지 부분은 흐릿하지만.">>
-		<</if>>
-	<<case "Poppy">>
-		<<set _locket_text to "포피의 사진이 따뜻하고 약간 짓궂은 미소로 당신을 마주 본다.">>
-	<<default>>
-		<<set _locket_text to "비어 있지만, 사진 한 장을 넣을 공간이 있다.">><<set _noLocketPhoto to true>>
-<</switch>>
-
-<<if $options.images>>
-	<div class="img-txt">
-		<<if $carried.neck.photo>>
-			<div id="locket">
-				<span>
-					<img class="icon infront" @src="'img/ui/locket-'+$carried.neck.colour.replace(' ', '-')+'-photo.png'" style="height:128px; width:128px">
-					<img class="icon" @src="'img/ui/locket/'+$carried.neck.photo?.replace(' ', '-').toLowerCase()+'.png'" onerror="this.onerror=null; this.src='img/ui/locket-empty.png';" style="height:128px; width:128px">
-				</span>
-			</div>
-		<<else>>
-			<div id="locket">
-				<span>
-					<img class="icon" @src="'img/ui/locket-'+$carried.neck.colour.replace(' ', '-')+'.png'" style="height:128px; width:128px">
-				</span>
-			</div>
-		<</if>>
-		<div id="locket-txt">
-			<<if !_noLocketPhoto and C.npc["Ivory Wraith"].love gte 10 and (["haunt", "despair"].includes($wraith.state) or C.npc["Ivory Wraith"].lust gt 10) and $hallucinations gte 1 and ((random(1, 100) is 1) or ($controlled is 0 and random(1, 100) lte 5))>>
-				<<fadeText "<span class='wraith'>창백한 형체의 <<wraithEyes>> 시선이 당신을 꿰뚫는다.</span>" "<<print _locket_text>>">>
-			<<else>>
-				<<print _locket_text>>
-			<</if>>
-			<br><br>
-		</div>
-	</div>
-<<else>>
-	<<if !_noLocketPhoto and C.npc["Ivory Wraith"].love gte 10 and (["haunt", "despair"].includes($wraith.state) or C.npc["Ivory Wraith"].lust gt 10) and $hallucinations gte 1 and ((random(1, 100) is 1) or ($controlled is 0 and random(1, 100) lte 5))>>
-		<<fadeText "<span class='wraith'>창백한 형체의 <<wraithEyes>> 시선이 당신을 꿰뚫는다.</span>" "<<print _locket_text>>">>
-	<<else>>
-		<<print _locket_text>>
-	<</if>>
-	<br><br>
-<</if>>
-
-<<for _npc range setup.NPCNameList>>
-	<<capture _npc>>
-		<<if $carried.neck.photo != _npc and (isLoveInterest(_npc))>>
-			<span @class="'clothes-'+$carried.neck.colour.replace(' ', '-')"><<icon "locket.png">></span>
-			<<if $carried.neck.photo>>
-				<<link [[`${["Black Wolf", "Great Hawk"].includes(_npc) ? "그 " : ""}${window.KR.gatPersonNameDictKR(_npc)}의 사진으로 교체한다`|Mirror Locket 2]]>><<set $carried.neck.photo to _npc>><</link>>
-				<br>
-			<<else>>
-				<<link [[`${["Black Wolf", "Great Hawk"].includes(_npc) ? "그 " : ""}${window.KR.gatPersonNameDictKR(_npc)}의 사진을 넣는다`|Mirror Locket 2]]>><<set $carried.neck.photo to _npc>><</link>>
-				<br>
-			<</if>>
-		<</if>>
-	<</capture>>
-<</for>>
-<<if $syndromeBailey and $carried.neck.photo isnot "Bailey" and not isLoveInterest("Bailey")>>
-	<span @class="'clothes-'+$carried.neck.colour.replace(' ', '-')"><<icon "locket.png">></span>
-	<<if $carried.neck.photo>>
-		<<link [[사진을 베일리의 사진으로 교체한다|Mirror Locket 2]]>><<set $carried.neck.photo to "Bailey">><</link>>
-	<<else>>
-		<<link [[베일리의 사진을 넣는다|Mirror Locket 2]]>><<set $carried.neck.photo to "Bailey">><</link>>
-	<</if>>
-	<br>
-<</if>>
-<<if $carried.neck.photo>>
-	<span @class="'clothes-'+$carried.neck.colour.replace(' ', '-')"><<icon "locket.png">></span><<link [[사진을 뺀다|Mirror Locket 2]]>><<set $phase to $carried.neck.photo>><<unset $carried.neck.photo>><</link>>
-	<br>
-<</if>>
-<br>
-
-<<getouticon>><<link [[뒤로|$passage_mirror]]>><<neckon>><</link>>
-
-:: Mirror Locket 2
-<<effects>>
-
-<<switch $carried.neck.photo>>
-	<<case "Robin">>
-		당신은 행복하게 웃고 있는 로빈의 작은 사진을 넣는다.
-	<<case "Whitney">>
-		당신은 사악하게 웃고 있는 휘트니의 작은 사진을 넣는다.
-	<<case "Kylar">>
-		당신은 집착 어린 시선으로 바라보는 카일라의 작은 사진을 넣는다.
-	<<case "Eden">>
-		당신은 엄하게 찡그린 에덴의 작은 사진을 넣는다.
-	<<case "Avery">>
-		당신은 무심한 표정의 에이버리의 작은 사진을 넣는다.
-	<<case "Alex">>
-		당신은 말을 타고 있는 알렉스의 작은 사진을 넣는다.
-	<<case "Sydney">>
-		당신은 기도하듯 손을 모은 시드니의 작은 사진을 넣는다.
-	<<case "Black Wolf">>
-		당신은 평화롭게 잠든 검은 늑대의 작은 사진을 넣는다.
-	<<case "Great Hawk">>
-		당신은 조각상 같은 자세를 취하고 있는 거대 매의 작은 사진을 넣는다.
-	<<case "Bailey">>
-		당신은 카메라를 쳐다보지 않은 채 한창 걷는 모습이 찍힌 베일리의 작은 사진을 넣는다.
-	<<case "Gwylan">>
-		<<if $gwylan?.timer?.nobody gte Time.date.timeStamp>>
-			당신은 아무도 없는 작은 사진을 넣는다.
-		<<elseif $hypnosis_traits.devotion gte 4>>
-			당신은 <<nnpc_his "Gwylan">> 손에 벨트 달린 목걸이를 들고 유혹적으로 미소 짓는 그윌란의 작은 사진을 넣는다.
-		<<else>>
-			당신은 활기차게 손을 흔들며 미소 짓는 그윌란의 작은 사진을 넣는다.
-		<</if>>
-	<<case "Poppy">>
-		당신은 포피가 카메라를 향해 부드럽게 미소 짓고 있는 작은 사진을 끼워 넣는다.
-	<<default>>
-		<<if ["Black Wolf", "Great Hawk"].includes($phase)>><</if>>$phase의 작은 사진을 빼내자 로켓은 다시 비어 버린다.
-<</switch>>
-<br><br>
-
-<<link [[다음|Mirror Locket]]>><<endevent>><<neckon>><</link>>
 
 :: Sold
 <<set $location to "town">><<set $outside to 0>><<effects>>
@@ -5098,7 +4938,7 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 <<generate3>>
 잠시 후 <span class="green">문에서 노크 소리가 들린다.</span> "젠장." <<person1>><<person>>【이가】 말한다. <<He>>【은는】 <<person2>><<person>>에게 돌아선다. "거기 앉아만 있지 말고, 멍청아. 쫓아내."
 <br><br>
-<<person2>><<person>>【이가】 거실을 나가고, 현관문이 열리는 소리가 들린다. "안에 괜찮으세요?" 낯선 <<person3>><<personssimple>> 목소리가 들린다. "방금 비명소리가 들린 것 같아서요."
+<<person2>><<person>>【이가】 거실을 나가고, 현관문이 열리는 소리가 들린다. "안에 괜찮으세요?" 낯선 <<person3>><<personsSimple>> 목소리가 들린다. "방금 비명소리가 들린 것 같아서요."
 <br>
 "여긴 다 괜찮아요. 그냥 발가락을 찧었어요."
 <br>
@@ -5288,7 +5128,7 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 :: Robin Bed Egg Laying End
 <<effects>>
 
-<<if $robinbed is "yours">>
+<<if $robin.orphanage.whoseBedTonight is "yours">>
 	<<He>>【은는】 동정적인 표정을 지으려 하지만, <<his>>
 	<<if C.npc.Robin.dom lte 40>>f
 		기어들어가는
@@ -5311,11 +5151,11 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 	<<storeon "bed">>
 <</if>>
 <<if Time.hour is 6>><<run setRobinLocationOverride("orphanage", 6)>><</if>>
-<<unset $robinbed>><<unset $bedGuest>><<unset $eggLayNumber>>
+<<unset $robin.orphanage.whoseBedTonight>><<unset $bedGuest>><<unset $eggLayNumber>>
 <<endevent>><<endcombat>>
 <br><br>
 
-<<if $rentTime lte 0>>
+<<if $bailey.rent.daysUntilDue lte 0>>
 	<<set $bus to "home">>
 	<<getouticon>><<link [[다음|Bedroom Bailey]]>><</link>>
 <<else>>
@@ -5326,14 +5166,14 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 :: Hallway Flashing 1
 <<set $outside to 0>><<set $location to "home">><<effects>>
 은밀한 동작으로, 당신은 수건을 푼다. 그것은 땅에 떨어져 당신의 <<chest>>【와과】 <<genitals>>【을를】 드러낸다.
-<<exhibitionism5>>
+<<exhibitionismMessage 5>>
 <<persons>> 눈이 커지고, <<he>>【은는】 당신의 벌거벗은 모습에 넋이 나간 듯하다.
 <br><br>
 <!-- Undress towel -->
 <<upperstrip>>
 <<lowerstrip>>
 <<if hasSexStat("exhibitionism", 5)>>
-	<<link [[더 나아간다|Hallway Flashing 2]]>><</link>><<exhibitionist5>>
+	<<link [[더 나아간다|Hallway Flashing 2]]>><</link>><<exhibitionismLabel 5>>
 	<br>
 <</if>>
 <<link [[여기서 끝낸다|Hallway Flashing End]]>><</link>>
@@ -5348,7 +5188,7 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 "아, 알았어요. 그냥 조심해서..."
 <br><br>
 당신이 바닥에서 수건을 집기 위해 도발적으로 몸을 숙이자 <<person>>【은는】 말을 멈춘다. 당신의 등은 <<him>>【을를】 향하고 있어, 당신의 <<bottom>>【와과】 <<genitals>>【이가】 완전히 보인다.
-<<exhibitionism5>>
+<<exhibitionismMessage 5>>
 당신은 수건을 집어 들지만, 엉덩이를 흔들며 천 조각을 잡기 힘든 척하며 다시 손에서 떨어뜨린다.
 <br><br>
 <<link [[다음|Hallway Flashing 3]]>><</link>>
@@ -5437,11 +5277,11 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 :: Kitchen
 <<set $outside to 0>><<set $location to "home">><<effects>><<set $bus to "orphanage_kitchen">>
 
-<<if Time.hour gte 6 and Time.hour lte 21 and getRobinLocation() is "orphanage" and C.npc.Robin.trauma lt 80 and $robin.timer.hurt lt 1 and !$robinbreakupCooldown and $robinmissing is 0>>
+<<if Time.hour gte 6 and Time.hour lte 21 and getRobinLocation() is "orphanage" and C.npc.Robin.trauma lt 80 and $robin.hurt.daysLeft lt 1 and !$robinbreakupCooldown and $robin.punishment.current is "none">>
 	<<set _robinRecipeLesson to "">>
-	<<if Time.season is "winter" and !$robinSeen?.includes("recipeHotCocoa") and $foodstuff.hot_cocoa?.knows_recipe isnot true>>
+	<<if Time.season is "winter" and !Memories.Robin.has("recipeHotCocoa") and $foodstuff.hot_cocoa?.knows_recipe isnot true>>
 		<<set _robinRecipeLesson to "hot_cocoa">>
-	<<elseif Time.season isnot "winter" and !$robinSeen?.includes("recipeLemonade") and $foodstuff.lemonade?.knows_recipe isnot true>>
+	<<elseif Time.season isnot "winter" and !Memories.Robin.has("recipeLemonade") and $foodstuff.lemonade?.knows_recipe isnot true>>
 		<<set _robinRecipeLesson to "lemonade">>
 	<</if>>
 	<<if _robinRecipeLesson>>
@@ -5681,7 +5521,7 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 	<<else>>
 		<<generatey1>><<generatey2>>
 		당신이 <<recipe_name $phase>>【을를】 집어 가는 중에 누군가 들어오는 소리가 들린다. 돌아보니 <<person1>><<person>>【와과】 <<person2>><<person>>【이가】 당신을 빤히 쳐다보고 있다.<br>
-		"뭐, 뭐 하는 거야? 설마 훔치는 건 아니지!" 그 <<person>>【이가】 말하지만, 다른 <<person1>><<personsimple>>【이가】 <<person2>><<him>>【을를】 쉿 하고 말린다.<br>
+		"뭐, 뭐 하는 거야? 설마 훔치는 건 아니지!" 그 <<person>>【이가】 말하지만, 다른 <<person1>><<personSimple>>【이가】 <<person2>><<him>>【을를】 쉿 하고 말린다.<br>
 		"쉿, 얘를 곤란하게 만들고 싶어? <<pShe stranger>>【은는】 아마 <<pverb "needs" "need" stranger>>돈이 필요할 거야. 베일리가 어떤지 알잖아."<br>
 		"그, 그러네"
 		둘은 당신이 해명할 틈도 주지 않고 돌아서서 나가 버린다. 일러바치지는 않았지만, 눈에 실망이 어린 것이 보인다.<<hope -5>><<lllhope>><br><br>
@@ -5798,7 +5638,6 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 
 :: Bedroom Kylar Locket
 <<effects>>
-<<run statusCheck("Kylar")>>
 <<set _locket to $wardrobe.neck.find(item => item.name is "love locket")>>
 <<set _locketRival to _locket.photo and _locket.photo isnot "Kylar">>
 
@@ -5810,8 +5649,8 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 		"그냥 목걸이네." <<he>>【이가】 당신의 로켓을 살펴보며 속삭이는 소리가 들린다. "맞아. 안에 아무도 없어. 심지어..."
 		<br><br>
 
-		<<if _kylarStatus.includes("Rage")>>
-			<<set $kylarLocket to "added">><<set _locket.photo to "Kylar">>
+		<<if kylarStatus("Rage")>>
+			<<set $kylar.orphanage.locketBreakIn to "added">><<set _locket.photo to "Kylar">>
 			<<He>>【이가】 당신의 로켓을 들어 올리더니, 서둘러 주머니에서 무언가를 꺼낸다.
 			<<if hasSharpSenses("sight") is "sharp eyes">>
 				당신과 카일라가 함께 있는 그림이다. <<He>>【이가】 자기 자화상을 찢어 당신의 로켓 틀에 억지로 밀어 넣는다.
@@ -5827,8 +5666,8 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 			<br><br>
 
 			"잘 자, 나의 간수."
-		<<elseif _kylarStatus.includes("Love")>>
-			<<set $kylarLocket to "added">><<set _locket.photo to "Kylar">>
+		<<elseif kylarStatus("Love")>>
+			<<set $kylar.orphanage.locketBreakIn to "added">><<set _locket.photo to "Kylar">>
 			<<He>>【이가】 당신의 로켓을 들어 올리더니, 주머니에서 무언가를 꺼낸다.
 			<<if hasSharpSenses("sight") is "sharp eyes">>
 				당신과 카일라가 함께 있는 그림이다. <<He>>【이가】 자기 자화상을 뜯어내 로켓 틀에 끼워 넣는다.
@@ -5845,7 +5684,7 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 
 			"잘 자, 내 사랑."
 		<<else>>
-			<<set $kylarLocket to "took">><<set $kylarSeen.pushUnique("locketStolen")>><<run $wardrobe.neck.delete(_locket)>>
+			<<set $kylar.orphanage.locketBreakIn to "took">><<run Memories.Kylar.add("tookPcLoveLocket")>><<run $wardrobe.neck.delete(_locket)>>
 			<<He>>【이가】 당신의 로켓을 들어 올리더니, 주머니에 넣는다.
 			<br><br>
 
@@ -5853,260 +5692,260 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 		<</if>>
 	<<else>>
 		<<switch _locket.photo>>
-		<<case "Kylar">>
-			<<set $kylarLocket to "self">>
-			카일라가 당신의 로켓을 연다. <<his>> 입에서 터져 나온 탄성이 당신과 고아원 전체를 깨울 만큼 크다.
-			<br><br>
-
-			"아," <<he>>【이가】 더듬거리는 소리가 들린다. "아냐... 이거, 이게...? 오, 내 사랑, 정말로—!"
-			<br><br>
-
-			<<He>>【이가】 당신 쪽으로 돌아선다. 빛 속에서, <<his>> 눈에 눈물이 맺히기 시작한 것이 보인다.
-			<br><br>
-
-			<<if _kylarStatus.includes("Rage")>>
-				"믿을 수가 없어. <<pshe>>【이가】 아직 날 <<pverb "loves" "love">>사랑하는 줄 알았어. 알았다고, 알았어, 난..."
-			<<else>>
-				"믿을 수가 없어! 하하! 너무 행복해. 너무..."
-			<</if>>
-			<br><br>
-
-			카일라가 로켓을 옷장에 도로 넣고, 앞으로 다가와 당신의 손을 어루만지는 모습이 보인다.
-			<br><br>
-
-			"넌 정말 다정해." <<he>>【이가】 당신에게 속삭인다. "오, 넌 정말 감성적이야, 내 사랑. 고마워." <<npcincr Kylar rage -10>><<lllksuspicion>>
-			<br><br>
-
-			한참 동안 넋을 놓고 바라본 뒤, 카일라가 밖으로 나간다.
-		<<case "Sydney">>
-			<<set $kylarLocket to "other">><<set $kylarSeen.pushUnique("locketStolen")>><<run $wardrobe.neck.delete(_locket)>>
-			카일라가 당신의 로켓을 열고, 시드니를 보더니 경멸 어린 소리를 낸다.
-			<br><br>
-
-			"너? 왜 너야? 왜 계속..." <<he>>【이가】 당신의 로켓을 살펴보며 속삭이는 소리가 들린다. "정말 싫어."
-			<br><br>
-
-			<<he>>【이가】 로켓을 품에 꼭 쥐더니 곧바로 주머니에 넣는 모습이 보인다. <<npcincr Kylar rage 3>><<ggksuspicion>>
-			<br><br>
-
-			<<if _kylarStatus.includes("Rage")>>
-				"시드니... 시드니, 시드니, <i>시드니.</i>"
-				<br><br>
-			<<elseif _kylarStatus.includes("Love")>>
-				"설마... 아냐. 아냐, 아냐, 아냐."
-				<br><br>
-			<</if>>
-
-			언짢은 얼굴로, 카일라가 밖으로 나간다.
-		<<case "Robin">>
-			<<set $kylarLocket to "other">><<set $kylarSeen.pushUnique("locketStolen")>><<run $wardrobe.neck.delete(_locket)>>
-			카일라가 당신의 로켓을 열고, 로빈을 보더니 경멸 어린 소리를 낸다.
-			<br><br>
-
-			"너까지 걱정해야 하다니, 당연하지." <<he>>【이가】 당신의 로켓을 살펴보며 투덜거리는 소리가 들린다. "<<phim>>【와과】 같이 살 수 있었다면 좋았을 텐데..."
-			<br><br>
-
-			<<he>>【이가】 로켓을 품에 꼭 쥐더니 곧바로 주머니에 넣는 모습이 보인다. <<npcincr Kylar rage 3>><<ggksuspicion>>
-			<br><br>
-
-			<<if _kylarStatus.includes("Rage")>>
-				"네가 얼마나 운이 좋은지 넌 모를 거야..."
-				<br><br>
-			<<elseif _kylarStatus.includes("Love")>>
-				"하나도 공평하지 않아. 전혀."
-				<br><br>
-			<</if>>
-
-			언짢은 얼굴로, 카일라가 밖으로 나간다.
-		<<case "Whitney">>
-			<<set $kylarLocket to "other">><<set $kylarSeen.pushUnique("locketStolen")>><<run $wardrobe.neck.delete(_locket)>>
-			카일라가 당신의 로켓을 열고, 휘트니를 보더니 경멸 어린 소리를 낸다.
-			<br><br>
-
-	"너? <<pshe>>【이가】 <<pverb "does" "do">>너 같은 걸 뭐가 좋다고?" 당신의 로켓을 살펴보며 투덜거리는 <<him>>의 목소리가 들린다. "<i>누가</i> 너 같은 걸 좋아하겠어? 너는..."
-			<br><br>
-
-			<<he>>【이가】 로켓을 품에 꼭 쥐더니 곧바로 주머니에 넣는 모습이 보인다. <<npcincr Kylar rage 3>><<ggksuspicion>>
-			<br><br>
-
-			<<if _kylarStatus.includes("Rage")>>
-				"멍청한 휘트니. 멍청한 휘트니...!"
-				<br><br>
-			<<elseif _kylarStatus.includes("Love")>>
-				"분명 <<pshes>> 억지로... 으."
-				<br><br>
-			<</if>>
-
-			언짢은 얼굴로, 카일라가 밖으로 나간다.
-		<<case "Eden">>
-			<<set $kylarLocket to "other">><<set $kylarSeen.pushUnique("locketStolen")>><<run $wardrobe.neck.delete(_locket)>>
-			카일라가 당신의 로켓을 열고, 에덴을 보더니 놀란 소리를 낸다.
-			<br><br>
-
-			"오. 무서워 보이네." <<he>>【이가】 당신의 로켓을 살펴보며 중얼거리는 소리가 들린다. "괜찮아. 내가 너보다 더 무서울 수 있어. 훨씬 더 무섭게..."
-			<br><br>
-
-			<<he>>【이가】 로켓을 품에 꼭 쥐더니 곧바로 주머니에 넣는 모습이 보인다. <<npcincr Kylar rage 1>><<gksuspicion>>
-			<br><br>
-
-			<<if _kylarStatus.includes("Rage")>>
-				"걸레 같은 놈들에 변태들까지, 전부 내 사랑을 노리고..."
-				<br><br>
-			<<elseif _kylarStatus.includes("Love")>>
-				"자. 걱정거리 하나 줄었네."
-				<br><br>
-			<</if>>
-
-			볼일을 다 본 듯, 카일라가 밖으로 나간다.
-		<<case "Avery">>
-			<<set $kylarLocket to "other">><<set $kylarSeen.pushUnique("locketStolen")>><<run $wardrobe.neck.delete(_locket)>>
-			카일라가 당신의 로켓을 열고, 에이버리를 보더니 놀란 소리를 낸다.
-			<br><br>
-
-			<<if $averySeen.includes("schoolDropOff")>>
-				"이거 혹시..." <<he>>【이가】 당신의 로켓을 살펴보며 중얼거리는 소리가 들린다. "난 네가— 대체 <i>누구</i>야?"
-			<<else>>
-				"오," <<he>>【이가】 당신의 로켓을 살펴보며 중얼거리는 소리가 들린다. "걱정해야 할 사람이 또 있네..."
-			<</if>>
-			<br><br>
-
-			<<he>>【이가】 로켓을 품에 꼭 쥐더니 곧바로 주머니에 넣는 모습이 보인다. <<npcincr Kylar rage 1>><<gksuspicion>>
-			<br><br>
-
-			<<if _kylarStatus.includes("Rage")>>
-				"걸레 같은 놈들에 변태들까지, 전부 내 사랑을 노리고..."
-				<br><br>
-			<<elseif _kylarStatus.includes("Love")>>
-				"자. 걱정거리 하나 줄었네."
-				<br><br>
-			<</if>>
-
-			볼일을 다 본 듯, 카일라가 밖으로 나간다.
-		<<case "Alex">>
-			<<set $kylarLocket to "other">><<set $kylarSeen.pushUnique("locketStolen")>><<run $wardrobe.neck.delete(_locket)>>
-			카일라가 당신의 로켓을 열고, 알렉스를 보더니 놀란 소리를 낸다.
-			<br><br>
-
-			"네가 누구든," <<he>>【이가】 당신의 로켓을 살펴보며 중얼거리는 소리가 들린다. "내 사랑을 빼앗게 두진 않을 거야...!"
-			<br><br>
-
-			<<he>>【이가】 로켓을 품에 꼭 쥐더니 곧바로 주머니에 넣는 모습이 보인다. <<npcincr Kylar rage 1>><<gksuspicion>>
-			<br><br>
-
-			<<if _kylarStatus.includes("Rage")>>
-				"걸레 같은 놈들에 변태들까지, 전부 내 사랑을 노리고..."
-				<br><br>
-			<<elseif _kylarStatus.includes("Love")>>
-				"자. 걱정거리 하나 줄었네."
-				<br><br>
-			<</if>>
-
-			볼일을 다 본 듯, 카일라가 밖으로 나간다.
-		<<case "Black Wolf">>
-			<<set $kylarLocket to "other">><<set $kylarSeen.pushUnique("locketStolen")>><<run $wardrobe.neck.delete(_locket)>>
-			카일라가 당신의 로켓을 열고, 검은 늑대를 보더니 놀란 소리를 낸다.
-			<br><br>
-
-			"뭐-뭐야?" <<he>>【이가】 당신의 로켓을 살펴보며 더듬거리는 소리가 들린다. "늑대가 왜 <<pher>> 하트 로켓 안에 있어?"
-			<br><br>
-
-			<<he>>【이가】 로켓을 품에 꼭 쥐더니 곧바로 주머니에 넣는 모습이 보인다. <<npcincr Kylar love -1>><<llove>>
-			<br><br>
-
-			<<if _kylarStatus.includes("Rage")>>
-				"동물? <i>동물?</i> 아냐..."
-				<br><br>
-			<<elseif _kylarStatus.includes("Love")>>
-				"내-내가 잘못 본 거겠지. 그런가?"
-				<br><br>
-			<</if>>
-
-			볼일을 다 본 듯, 카일라가 밖으로 나간다.
-		<<case "Great Hawk">>
-			<<set $kylarLocket to "other">><<set $kylarSeen.pushUnique("locketStolen")>><<run $wardrobe.neck.delete(_locket)>>
-			카일라가 당신의 로켓을 열고, 거대 매를 보더니 놀란 소리를 낸다.
-			<br><br>
-
-			"뭐-뭐야?" <<he>>【이가】 당신의 로켓을 살펴보며 더듬거리는 소리가 들린다. "이게 뭐야?"
-			<br><br>
-
-			<<he>>【이가】 로켓을 품에 꼭 쥐더니 곧바로 주머니에 넣는 모습이 보인다. <<npcincr Kylar love -1>><<llove>>
-			<br><br>
-
-			<<if _kylarStatus.includes("Rage")>>
-				"동물? <i>동물?</i> 아냐..."
-				<br><br>
-			<<elseif _kylarStatus.includes("Love")>>
-				"내-내가 잘못 본 거겠지. 그런가?"
-				<br><br>
-			<</if>>
-
-			볼일을 다 본 듯, 카일라가 밖으로 나간다.
-		<<case "Gwylan">>
-			<<if $gwylan?.timer?.nobody gte Time.date.timeStamp>>
-				<<set $kylarLocket to "other">><<set $kylarSeen.pushUnique("locketStolen")>><<run $wardrobe.neck.delete(_locket)>>
-				카일라가 당신의 로켓을 연다.
+			<<case "Kylar">>
+				<<set $kylar.orphanage.locketBreakIn to "self">>
+				카일라가 당신의 로켓을 연다. <<his>> 입에서 터져 나온 탄성이 당신과 고아원 전체를 깨울 만큼 크다.
 				<br><br>
 
-				"누—"
+				"아," <<he>>【이가】 더듬거리는 소리가 들린다. "아냐... 이거, 이게...? 오, 내 사랑, 정말로—!"
 				<br><br>
 
-				"뭐야?" <<he>>【이가】 당신의 로켓을 살펴보며 더듬거리는 소리가 들린다. "사진이 왜 이렇게 이상해? 누가 이런 저주받은 사진을 줬어, 내 사랑?"
+				<<He>>【이가】 당신 쪽으로 돌아선다. 빛 속에서, <<his>> 눈에 눈물이 맺히기 시작한 것이 보인다.
 				<br><br>
 
-				<<he>>【이가】 천천히 로켓을 품에 끌어당기더니 곧바로 주머니에 넣는 모습이 보인다. <<npcincr Kylar love -1>><<llove>>
-				<br><br>
-
-				"괜찮아. 이 사진은... 내가 치워 버리면 돼. 내가..."
-				<br><br>
-
-				머뭇거리며, 카일라가 밖으로 나간다.
-			<<elseif $hypnosis_traits.devotion gte 4>>
-				<<set $kylarLocket to "other">>
-				카일라가 당신의 로켓을 연다.
-				<br><br>
-
-				"누— 윽!"
-				<br><br>
-
-				카일라가 구역질을 하더니 로켓을 옷장 안으로 도로 던져 넣는다. <<He>>【이가】 눈을 떨며 비틀비틀 뒤로 물러선다. <<npcincr Kylar rage 3>><<ggksuspicion>>
-				<br><br>
-
-				<<if _kylarStatus.includes("Rage")>>
-					"머리가... <<pshe>>【이가】 이걸 어떻게 조작한 거야? 어떻게? <i>어떻게?</i>"
+				<<if kylarStatus("Rage")>>
+					"믿을 수가 없어. <<pshe>>【이가】 아직 날 <<pverb "loves" "love">>사랑하는 줄 알았어. 알았다고, 알았어, 난..."
 				<<else>>
-					"뭐-뭐야? 어떻게...? 속이 울렁거려."
+					"믿을 수가 없어! 하하! 너무 행복해. 너무..."
 				<</if>>
 				<br><br>
 
-				언짢은 얼굴로, 카일라가 밖으로 나간다.
-			<<else>>
-				<<set $kylarLocket to "other">><<set $kylarSeen.pushUnique("locketStolen")>><<run $wardrobe.neck.delete(_locket)>>
-				카일라가 당신의 로켓을 열고, 그윌란의 흐릿한 사진을 보더니 즐거워하는 소리를 낸다.
+				카일라가 로켓을 옷장에 도로 넣고, 앞으로 다가와 당신의 손을 어루만지는 모습이 보인다.
 				<br><br>
 
-				"헤헤," <<he>>【이가】 당신의 로켓을 살펴보며 킥킥거리는 소리가 들린다. "넌 누구야? <<pShe>>【이가】 너를 프레임에 담으려고 애쓰지도 않았네..."
+				"넌 정말 다정해." <<he>>【이가】 당신에게 속삭인다. "오, 넌 정말 감성적이야, 내 사랑. 고마워." <<npcincr Kylar rage -10>><<lllksuspicion>>
 				<br><br>
 
-				<<he>>【이가】 로켓을 품에 꼭 쥐더니 곧바로 주머니에 넣는 모습이 보인다.
+				한참 동안 넋을 놓고 바라본 뒤, 카일라가 밖으로 나간다.
+			<<case "Sydney">>
+				<<set $kylar.orphanage.locketBreakIn to "other">><<run Memories.Kylar.add("tookPcLoveLocket")>><<run $wardrobe.neck.delete(_locket)>>
+				카일라가 당신의 로켓을 열고, 시드니를 보더니 경멸 어린 소리를 낸다.
 				<br><br>
 
-				<<if _kylarStatus.includes("Rage")>>
-					"헤헤... 헤!"
+				"너? 왜 너야? 왜 계속..." <<he>>【이가】 당신의 로켓을 살펴보며 속삭이는 소리가 들린다. "정말 싫어."
+				<br><br>
+
+				<<he>>【이가】 로켓을 품에 꼭 쥐더니 곧바로 주머니에 넣는 모습이 보인다. <<npcincr Kylar rage 3>><<ggksuspicion>>
+				<br><br>
+
+				<<if kylarStatus("Rage")>>
+					"시드니... 시드니, 시드니, <i>시드니.</i>"
 					<br><br>
-				<<elseif _kylarStatus.includes("Love")>>
-					"오, 내 사랑. 우리 곧 훨씬 더 좋은 사진을 같이 찍을 거야."
+				<<elseif kylarStatus("Love")>>
+					"설마... 아냐. 아냐, 아냐, 아냐."
+					<br><br>
+				<</if>>
+
+				언짢은 얼굴로, 카일라가 밖으로 나간다.
+			<<case "Robin">>
+				<<set $kylar.orphanage.locketBreakIn to "other">><<run Memories.Kylar.add("tookPcLoveLocket")>><<run $wardrobe.neck.delete(_locket)>>
+				카일라가 당신의 로켓을 열고, 로빈을 보더니 경멸 어린 소리를 낸다.
+				<br><br>
+
+				"너까지 걱정해야 하다니, 당연하지." <<he>>【이가】 당신의 로켓을 살펴보며 투덜거리는 소리가 들린다. "<<phim>>【와과】 같이 살 수 있었다면 좋았을 텐데..."
+				<br><br>
+
+				<<he>>【이가】 로켓을 품에 꼭 쥐더니 곧바로 주머니에 넣는 모습이 보인다. <<npcincr Kylar rage 3>><<ggksuspicion>>
+				<br><br>
+
+				<<if kylarStatus("Rage")>>
+					"네가 얼마나 운이 좋은지 넌 모를 거야..."
+					<br><br>
+				<<elseif kylarStatus("Love")>>
+					"하나도 공평하지 않아. 전혀."
+					<br><br>
+				<</if>>
+
+				언짢은 얼굴로, 카일라가 밖으로 나간다.
+			<<case "Whitney">>
+				<<set $kylar.orphanage.locketBreakIn to "other">><<run Memories.Kylar.add("tookPcLoveLocket")>><<run $wardrobe.neck.delete(_locket)>>
+				카일라가 당신의 로켓을 열고, 휘트니를 보더니 경멸 어린 소리를 낸다.
+				<br><br>
+
+				"너? <<pshe>>【이가】 <<pverb "does" "do">>너 같은 걸 뭐가 좋다고?" 당신의 로켓을 살펴보며 투덜거리는 <<him>>의 목소리가 들린다. "<i>누가</i> 너 같은 걸 좋아하겠어? 너는..."
+				<br><br>
+
+				<<he>>【이가】 로켓을 품에 꼭 쥐더니 곧바로 주머니에 넣는 모습이 보인다. <<npcincr Kylar rage 3>><<ggksuspicion>>
+				<br><br>
+
+				<<if kylarStatus("Rage")>>
+					"멍청한 휘트니. 멍청한 휘트니...!"
+					<br><br>
+				<<elseif kylarStatus("Love")>>
+					"분명 <<pshes>> 억지로... 으."
+					<br><br>
+				<</if>>
+
+				언짢은 얼굴로, 카일라가 밖으로 나간다.
+			<<case "Eden">>
+				<<set $kylar.orphanage.locketBreakIn to "other">><<run Memories.Kylar.add("tookPcLoveLocket")>><<run $wardrobe.neck.delete(_locket)>>
+				카일라가 당신의 로켓을 열고, 에덴을 보더니 놀란 소리를 낸다.
+				<br><br>
+
+				"오. 무서워 보이네." <<he>>【이가】 당신의 로켓을 살펴보며 중얼거리는 소리가 들린다. "괜찮아. 내가 너보다 더 무서울 수 있어. 훨씬 더 무섭게..."
+				<br><br>
+
+				<<he>>【이가】 로켓을 품에 꼭 쥐더니 곧바로 주머니에 넣는 모습이 보인다. <<npcincr Kylar rage 1>><<gksuspicion>>
+				<br><br>
+
+				<<if kylarStatus("Rage")>>
+					"걸레 같은 놈들에 변태들까지, 전부 내 사랑을 노리고..."
+					<br><br>
+				<<elseif kylarStatus("Love")>>
+					"자. 걱정거리 하나 줄었네."
 					<br><br>
 				<</if>>
 
 				볼일을 다 본 듯, 카일라가 밖으로 나간다.
-			<</if>>
-		<<default>>
-			<<set $kylarLocket to "other">>
-			"걱정 마." <<he>>【이가】 당신의 로켓을 살펴보며 중얼거리는 소리가 들린다. "곧 다들 치워 버릴게..."
-			<br><br>
+			<<case "Avery">>
+				<<set $kylar.orphanage.locketBreakIn to "other">><<run Memories.Kylar.add("tookPcLoveLocket")>><<run $wardrobe.neck.delete(_locket)>>
+				카일라가 당신의 로켓을 열고, 에이버리를 보더니 놀란 소리를 낸다.
+				<br><br>
 
-			카일라가 밖으로 나간다.
+				<<if $averySeen.includes("schoolDropOff")>>
+					"이거 혹시..." <<he>>【이가】 당신의 로켓을 살펴보며 중얼거리는 소리가 들린다. "난 네가— 대체 <i>누구</i>야?"
+				<<else>>
+					"오," <<he>>【이가】 당신의 로켓을 살펴보며 중얼거리는 소리가 들린다. "걱정해야 할 사람이 또 있네..."
+				<</if>>
+				<br><br>
+
+				<<he>>【이가】 로켓을 품에 꼭 쥐더니 곧바로 주머니에 넣는 모습이 보인다. <<npcincr Kylar rage 1>><<gksuspicion>>
+				<br><br>
+
+				<<if kylarStatus("Rage")>>
+					"걸레 같은 놈들에 변태들까지, 전부 내 사랑을 노리고..."
+					<br><br>
+				<<elseif kylarStatus("Love")>>
+					"자. 걱정거리 하나 줄었네."
+					<br><br>
+				<</if>>
+
+				볼일을 다 본 듯, 카일라가 밖으로 나간다.
+			<<case "Alex">>
+				<<set $kylar.orphanage.locketBreakIn to "other">><<run Memories.Kylar.add("tookPcLoveLocket")>><<run $wardrobe.neck.delete(_locket)>>
+				카일라가 당신의 로켓을 열고, 알렉스를 보더니 놀란 소리를 낸다.
+				<br><br>
+
+				"네가 누구든," <<he>>【이가】 당신의 로켓을 살펴보며 중얼거리는 소리가 들린다. "내 사랑을 빼앗게 두진 않을 거야...!"
+				<br><br>
+
+				<<he>>【이가】 로켓을 품에 꼭 쥐더니 곧바로 주머니에 넣는 모습이 보인다. <<npcincr Kylar rage 1>><<gksuspicion>>
+				<br><br>
+
+				<<if kylarStatus("Rage")>>
+					"걸레 같은 놈들에 변태들까지, 전부 내 사랑을 노리고..."
+					<br><br>
+				<<elseif kylarStatus("Love")>>
+					"자. 걱정거리 하나 줄었네."
+					<br><br>
+				<</if>>
+
+				볼일을 다 본 듯, 카일라가 밖으로 나간다.
+			<<case "Black Wolf">>
+				<<set $kylar.orphanage.locketBreakIn to "other">><<run Memories.Kylar.add("tookPcLoveLocket")>><<run $wardrobe.neck.delete(_locket)>>
+				카일라가 당신의 로켓을 열고, 검은 늑대를 보더니 놀란 소리를 낸다.
+				<br><br>
+
+				"뭐-뭐야?" <<he>>【이가】 당신의 로켓을 살펴보며 더듬거리는 소리가 들린다. "늑대가 왜 <<pher>> 하트 로켓 안에 있어?"
+				<br><br>
+
+				<<he>>【이가】 로켓을 품에 꼭 쥐더니 곧바로 주머니에 넣는 모습이 보인다. <<npcincr Kylar love -1>><<llove>>
+				<br><br>
+
+				<<if kylarStatus("Rage")>>
+					"동물? <i>동물?</i> 아냐..."
+					<br><br>
+				<<elseif kylarStatus("Love")>>
+					"내-내가 잘못 본 거겠지. 그런가?"
+					<br><br>
+				<</if>>
+
+				볼일을 다 본 듯, 카일라가 밖으로 나간다.
+			<<case "Great Hawk">>
+				<<set $kylar.orphanage.locketBreakIn to "other">><<run Memories.Kylar.add("tookPcLoveLocket")>><<run $wardrobe.neck.delete(_locket)>>
+				카일라가 당신의 로켓을 열고, 거대 매를 보더니 놀란 소리를 낸다.
+				<br><br>
+
+				"뭐-뭐야?" <<he>>【이가】 당신의 로켓을 살펴보며 더듬거리는 소리가 들린다. "이게 뭐야?"
+				<br><br>
+
+				<<he>>【이가】 로켓을 품에 꼭 쥐더니 곧바로 주머니에 넣는 모습이 보인다. <<npcincr Kylar love -1>><<llove>>
+				<br><br>
+
+				<<if kylarStatus("Rage")>>
+					"동물? <i>동물?</i> 아냐..."
+					<br><br>
+				<<elseif kylarStatus("Love")>>
+					"내-내가 잘못 본 거겠지. 그런가?"
+					<br><br>
+				<</if>>
+
+				볼일을 다 본 듯, 카일라가 밖으로 나간다.
+			<<case "Gwylan">>
+				<<if $gwylan?.timer?.nobody gte Time.date.timeStamp>>
+					<<set $kylar.orphanage.locketBreakIn to "other">><<run Memories.Kylar.add("tookPcLoveLocket")>><<run $wardrobe.neck.delete(_locket)>>
+					카일라가 당신의 로켓을 연다.
+					<br><br>
+
+					"누—"
+					<br><br>
+
+					"뭐야?" <<he>>【이가】 당신의 로켓을 살펴보며 더듬거리는 소리가 들린다. "사진이 왜 이렇게 이상해? 누가 이런 저주받은 사진을 줬어, 내 사랑?"
+					<br><br>
+
+					<<he>>【이가】 천천히 로켓을 품에 끌어당기더니 곧바로 주머니에 넣는 모습이 보인다. <<npcincr Kylar love -1>><<llove>>
+					<br><br>
+
+					"괜찮아. 이 사진은... 내가 치워 버리면 돼. 내가..."
+					<br><br>
+
+					머뭇거리며, 카일라가 밖으로 나간다.
+				<<elseif $hypnosis_traits.devotion gte 4>>
+					<<set $kylar.orphanage.locketBreakIn to "other">>
+					카일라가 당신의 로켓을 연다.
+					<br><br>
+
+					"누— 윽!"
+					<br><br>
+
+					카일라가 구역질을 하더니 로켓을 옷장 안으로 도로 던져 넣는다. <<He>>【이가】 눈을 떨며 비틀비틀 뒤로 물러선다. <<npcincr Kylar rage 3>><<ggksuspicion>>
+					<br><br>
+
+					<<if kylarStatus("Rage")>>
+						"머리가... <<pshe>>【이가】 이걸 어떻게 조작한 거야? 어떻게? <i>어떻게?</i>"
+					<<else>>
+						"뭐-뭐야? 어떻게...? 속이 울렁거려."
+					<</if>>
+					<br><br>
+
+					언짢은 얼굴로, 카일라가 밖으로 나간다.
+				<<else>>
+					<<set $kylar.orphanage.locketBreakIn to "other">><<run Memories.Kylar.add("tookPcLoveLocket")>><<run $wardrobe.neck.delete(_locket)>>
+					카일라가 당신의 로켓을 열고, 그윌란의 흐릿한 사진을 보더니 즐거워하는 소리를 낸다.
+					<br><br>
+
+					"헤헤," <<he>>【이가】 당신의 로켓을 살펴보며 킥킥거리는 소리가 들린다. "넌 누구야? <<pShe>>【은는】 너를 프레임에 담으려고 애쓰지도 않았네..."
+					<br><br>
+
+					<<he>>【이가】 로켓을 품에 꼭 쥐더니 곧바로 주머니에 넣는 모습이 보인다.
+					<br><br>
+
+					<<if kylarStatus("Rage")>>
+						"헤헤... 헤!"
+						<br><br>
+					<<elseif kylarStatus("Love")>>
+						"오, 내 사랑. 우리 곧 훨씬 더 좋은 사진을 같이 찍을 거야."
+						<br><br>
+					<</if>>
+
+					볼일을 다 본 듯, 카일라가 밖으로 나간다.
+				<</if>>
+			<<default>>
+				<<set $kylar.orphanage.locketBreakIn to "other">>
+				"걱정 마." <<he>>【이가】 당신의 로켓을 살펴보며 중얼거리는 소리가 들린다. "곧 다들 치워 버릴게..."
+				<br><br>
+
+				카일라가 밖으로 나간다.
 		<</switch>>
 	<</if>>
 	<br><br>
@@ -6114,7 +5953,7 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 	<<link [[다음|Bed]]>><<endevent>><</link>>
 
 <<elseif $phase is 2>> /* Stop */
-	<<set $kylarLocket to "confronted">>
+	<<set $kylar.orphanage.locketBreakIn to "confronted">>
 	당신은 몸을 일으켜 앉는다.
 	<br><br>
 
@@ -6127,7 +5966,7 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 	<</if>>
 	<br><br>
 
-	<<if _kylarStatus.includes("Rage")>>
+	<<if kylarStatus("Rage")>>
 		"안녕, 내 사랑." 카일라가 <<he>>【이가】 당신 쪽으로 돌아서며 속삭인다. 로켓은 아직 <<his>> 손목에 걸려 있다. "내가 깨웠어?"
 		<br><br>
 
@@ -6163,7 +6002,7 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 		<br><br>
 
 		<<He>>【이가】 창가로 걸어가고, 당신은 <<he>>【이가】 서 있던 자리를 멍하니 바라본다. <<if _locketRival>><<npcincr Kylar rage 10>><<gggksuspicion>><</if>>
-	<<elseif _kylarStatus.includes("Love")>>
+	<<elseif kylarStatus("Love")>>
 		"내-내 사랑!" 카일라가 <<he>>【이가】 당신 쪽으로 돌아서며 더듬는다. 로켓은 아직 <<his>> 손목에 걸려 있다. "제발 화내지 마. 난 그냥..."
 		<br><br>
 
@@ -6181,7 +6020,7 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 
 		로켓을 떨어뜨리고, <<he>>【이가】 창가로 달려가 달아난다. <<npcincr Kylar love -3>><<lllove>>
 	<<else>>
-		<<set $kylarSeen.pushUnique("locketStolen")>><<run $wardrobe.neck.delete(_locket)>>
+		<<run Memories.Kylar.add("tookPcLoveLocket")>><<run $wardrobe.neck.delete(_locket)>>
 		당신을 돌아보지도 않고, <<he>>【이가】 창가로 달려가 밖으로 나간다. <span class="red"><<He>>【이가】 당신의 로켓을 두고 가지 않는다.</span>
 	<</if>>
 	<br><br>
@@ -6189,9 +6028,9 @@ and !$fromRobinRoom and _robin.cdquest is 2 and _robin.trauma lte 20 and !$daily
 	<<link [[다음|Bed]]>><<endevent>><</link>>
 
 <<else>> /* Go back to sleep */
-	<<set $kylarSeen.pushUnique("locketStolen")>><<run $wardrobe.neck.delete(_locket)>>
+	<<run Memories.Kylar.add("tookPcLoveLocket")>><<run $wardrobe.neck.delete(_locket)>>
 	당신은 애써 신경 쓰지 않으려 한다
-	<<if _kylarStatus.includes("Rage")>>
+	<<if kylarStatus("Rage")>>
 		카일라의 끊임없는 중얼거림에. <<stress 6>><<gstress>><<if _locketRival>><<npcincr Kylar rage 3>><<ggksuspicion>><</if>>
 	<<else>>
 		카일라가 부스럭거리는 소리에. <<stress 6>><<gstress>><<if _locketRival>><<npcincr Kylar rage 1>><<gksuspicion>><</if>>

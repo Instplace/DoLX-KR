@@ -4,10 +4,10 @@
    Also brings the cow and bull count up to date and picks the animal at the head of the line (_cattleNextGender). */
 <<widget "farmMilkNeed">>
 	<<set _cattleNextGender to farmCattleSplitSync()>>
-	<<set _split to $farm_work.cattle_split>>
-	<<set _cowWord to $farm_work.cattle.monster ? "카우걸" : "소">>
-	<<set _bullWord to $farm_work.cattle.monster ? "불보이" : "황소">>
-	<span class="purple">$farm_work.cattle_need</span>마리의 젖을 짜야 한다: <<print _cowWord>> _split.cows마리, <<print _bullWord>> _split.bulls마리.
+	<<set _split to $alexFarm.workday.cattle_split>>
+	<<set _cowWord to $alexFarm.workday.cattle.monster ? "카우걸" : "소">>
+	<<set _bullWord to $alexFarm.workday.cattle.monster ? "불보이" : "황소">>
+	<span class="purple">$alexFarm.workday.cattleNeed</span>마리의 젖을 짜야 한다: <<print _cowWord>> _split.cows마리, <<print _bullWord>> _split.bulls마리.
 <</widget>>
 
 /* The milking options, grouped by method. The machine is one link. By hand and with the mouth each offer All, Cows and Bulls.
@@ -15,12 +15,12 @@
    An option with no animals left is shown greyed out but keeps its place, so the number keys of the options after it never change.
    Labels follow the day's herd: cowgirls and bullboys when the herd is monster people, cows and bulls otherwise. */
 <<widget "farmMilkOptions">>
-	<<set _cattleHerdMonster to $farm_work.cattle.monster ? "monster" : "beast">>
+	<<set _cattleHerdMonster to $alexFarm.workday.cattle.monster ? "monster" : "beast">>
 	<<beastNEWinit 1 cow _cattleNextGender undefined _cattleHerdMonster>><<person1>>
 	<<farmicon "milk">><<link [[기계로 젖을 짠다 (0:20)|Farm Cattle Milk Machine]]>><<pass 20>><<endevent>><<farm_count 20>><<tending 2>>
-		<<set _machineCount to Math.min($farm_work.cattle_need, ($farm.barn isnot undefined and $farm.barn gte 7) ? 24 : 6)>>
-		<<set $farm_work.cattle_milked += _machineCount>>
-		<<set $cattle_milked += _machineCount>>
+		<<set _machineCount to Math.min($alexFarm.workday.cattleNeed, ($alexFarm.upgrades.barn isnot undefined and $alexFarm.upgrades.barn gte 7) ? 24 : 6)>>
+		<<set $alexFarm.workday.cattleMilked += _machineCount>>
+		<<set $alexFarm.totalCattleMilked += _machineCount>>
 	<</link>><<gtending>>
 	<br>
 	<<beasttype>>【이가】 괴로운 듯 울음소리를 낸다.
@@ -36,15 +36,15 @@
 	<<else>>
 		<<set _cattleMilkHand to 5 * (6 - Math.ceil(Math.clamp(currentSkillValue('tending'), 0, 1000) / 200))>>
 	<</if>>
-	<<farmicon "bucket">>손으로 착유한다:<<deviant1>><<gfarm>><<gtending>><<grespect>><<ghandskill>>
+	<<farmicon "bucket">>손으로 착유한다:<<deviancyLabel 1>><<gfarm>><<gtending>><<grespect>><<ghandskill>>
 	<br>
 	<<farmMilkAllLink "hand">><<farmMilkKindLink "hand" "cows">><<farmMilkKindLink "hand" "bulls">>
 	<br>
-	<<if hasSexStat("deviancy", 4) and beastSexEnabledForType("cow", $farm_work.cattle.monster)>>
-		<<brothelicon>>입으로 착유한다:<<deviant4>><<gtending>><<goralskill>>
+	<<if hasSexStat("deviancy", 4) and beastSexEnabledForType("cow", $alexFarm.workday.cattle.monster)>>
+		<<brothelicon>>입으로 착유한다:<<deviancyLabel 4>><<gtending>><<goralskill>>
 		<br>
 		<<farmMilkAllLink "mouth">><<farmMilkKindLink "mouth" "cows">><<farmMilkKindLink "mouth" "bulls">>
-		<<if $player.virginity.oral is true and ($NPCList[0].penis isnot "none" or $farm_work.cattle_split.bulls gte 1)>>
+		<<if $player.virginity.oral is true and ($NPCList[0].penis isnot "none" or $alexFarm.workday.cattle_split.bulls gte 1)>>
 			<<oralvirginitywarning>>
 		<</if>>
 		<br>
@@ -54,14 +54,14 @@
 /* Milk the whole herd, cows and bulls together, with the animal at the head of the line. _args[0] is "hand" or "mouth".
    With one animal left it uses the single-animal passage, as the old "Milk by hand" and "Milk with your mouth" links did. */
 <<widget "farmMilkAllLink">>
-	<<set _allCount to $farm_work.cattle_need>>
+	<<set _allCount to $alexFarm.workday.cattleNeed>>
 	<<if _args[0] is "hand">>
 		<<set _allTime to _cattleMilkHand * _allCount>>
 		<<set _allPassage to _allCount is 1 ? "Farm Cattle Milk Hand" : "Farm Cattle Milk Hand Mass">>
 		<<capture _allCount _allTime>>
 			<<link [["모두 (" + getTimeString(_allTime) + ")"|_allPassage]]>>
-				<<set $farm_work.cattle_split.cows to 0>><<set $farm_work.cattle_split.bulls to 0>>
-				<<farm_yield _allCount>><<set $cattle_milked += _allCount>><<set $farm_work.cattle_milked += _allCount>><<tending _allCount>><<farm_cattle _allCount>><<set $phase to _allTime>><<pass _allTime>><<handskill _allCount>><<set $massmilkamount to _allCount>>
+				<<set $alexFarm.workday.cattle_split.cows to 0>><<set $alexFarm.workday.cattle_split.bulls to 0>>
+				<<farm_yield _allCount>><<set $alexFarm.totalCattleMilked += _allCount>><<set $alexFarm.workday.cattleMilked += _allCount>><<tending _allCount>><<farm_cattle _allCount>><<set $phase to _allTime>><<pass _allTime>><<handskill _allCount>><<set $massmilkamount to _allCount>>
 			<</link>>
 		<</capture>>
 	<<else>>
@@ -69,8 +69,8 @@
 		<<set _allPassage to _allCount is 1 ? "Farm Cattle Milk Mouth" : "Farm Cattle Milk Mouth Mass">>
 		<<capture _allCount _allTime>>
 			<<link [["모두 (" + getTimeString(_allTime) + ")"|_allPassage]]>>
-				<<set $farm_work.cattle_split.cows to 0>><<set $farm_work.cattle_split.bulls to 0>>
-				<<set $cattle_milked += _allCount>><<set $farm_work.cattle_milked += _allCount>><<tending _allCount>><<farm_count _allTime>><<oralskill _allCount>><<if _allCount gt 1>><<pass _allTime>><</if>><<set $massmilkamount to _allCount>>
+				<<set $alexFarm.workday.cattle_split.cows to 0>><<set $alexFarm.workday.cattle_split.bulls to 0>>
+				<<set $alexFarm.totalCattleMilked += _allCount>><<set $alexFarm.workday.cattleMilked += _allCount>><<tending _allCount>><<farm_count _allTime>><<oralskill _allCount>><<if _allCount gt 1>><<pass _allTime>><</if>><<set $massmilkamount to _allCount>>
 			<</link>>
 		<</capture>>
 	<</if>>
@@ -82,9 +82,9 @@
 <<widget "farmMilkKindLink">>
 	<<set _method to _args[0]>>
 	<<set _kind to _args[1]>>
-	<<set _kindCount to $farm_work.cattle_split[_kind]>>
+	<<set _kindCount to $alexFarm.workday.cattle_split[_kind]>>
 	<<set _kindGender to _kind is "bulls" ? "m" : "f">>
-	<<if $farm_work.cattle.monster>>
+	<<if $alexFarm.workday.cattle.monster>>
 		<<set _kindLabel to _kind is "bulls" ? "불보이들" : "카우걸들">>
 	<<else>>
 		<<set _kindLabel to _kind is "bulls" ? "황소들" : "소들">>
@@ -100,8 +100,8 @@
 			<<capture _kind _kindCount _kindGender _kindTime _cattleHerdMonster>>
 				&nbsp;&nbsp;<<link [[_kindLabel + " (" + getTimeString(_kindTime) + ")"|_kindPassage]]>>
 					<<endevent>><<beastNEWinit 1 cow _kindGender undefined _cattleHerdMonster>><<person1>>
-					<<set $farm_work.cattle_split[_kind] to 0>>
-					<<farm_yield _kindCount>><<set $cattle_milked += _kindCount>><<set $farm_work.cattle_milked += _kindCount>><<tending _kindCount>><<farm_cattle _kindCount>><<set $phase to _kindTime>><<pass _kindTime>><<handskill _kindCount>><<set $massmilkamount to _kindCount>>
+					<<set $alexFarm.workday.cattle_split[_kind] to 0>>
+					<<farm_yield _kindCount>><<set $alexFarm.totalCattleMilked += _kindCount>><<set $alexFarm.workday.cattleMilked += _kindCount>><<tending _kindCount>><<farm_cattle _kindCount>><<set $phase to _kindTime>><<pass _kindTime>><<handskill _kindCount>><<set $massmilkamount to _kindCount>>
 				<</link>>
 			<</capture>>
 		<<else>>
@@ -111,8 +111,8 @@
 			<<capture _kind _kindCount _kindGender _kindTime _kindPass _cattleHerdMonster>>
 				&nbsp;&nbsp;<<link [[_kindLabel + " (" + getTimeString(_kindTime) + ")"|_kindPassage]]>>
 					<<endevent>><<beastNEWinit 1 cow _kindGender undefined _cattleHerdMonster>><<person1>>
-					<<set $farm_work.cattle_split[_kind] to 0>>
-					<<set $cattle_milked += _kindCount>><<set $farm_work.cattle_milked += _kindCount>><<tending _kindCount>><<farm_count _kindTime>><<oralskill _kindCount>><<if _kindPass gt 0>><<pass _kindPass>><</if>><<set $massmilkamount to _kindCount>>
+					<<set $alexFarm.workday.cattle_split[_kind] to 0>>
+					<<set $alexFarm.totalCattleMilked += _kindCount>><<set $alexFarm.workday.cattleMilked += _kindCount>><<tending _kindCount>><<farm_count _kindTime>><<oralskill _kindCount>><<if _kindPass gt 0>><<pass _kindPass>><</if>><<set $massmilkamount to _kindCount>>
 				<</link>>
 			<</capture>>
 		<</if>>
@@ -132,14 +132,14 @@
 	당신은 <<beastsplural>>【을를】 헛간으로 이끌고 그 옆 의자에 앉는다. 그들은 기대에 차 음메 하고 운다. 당신은 그중 한 마리의 젖통을 양손으로 잡고 일을 시작한다.
 <</if>>
 <br><br>
-<<if $cattle_milked lte 6 or $deviancy lt 15>>
+<<if $alexFarm.totalCattleMilked lte 6 or $deviancy lt 15>>
 	이렇게 직접 손을 대는 것이 이상하게 느껴진다. 당신은 이것이 이상한 일이 아니라고 되뇌지만, 그 느낌을 떨쳐버리기 어렵다.
-<<elseif $cattle_milked lte 1200 or $deviancy lt 35>>
+<<elseif $alexFarm.totalCattleMilked lte 1200 or $deviancy lt 35>>
 	당신은 소 젖 짜는 데 익숙하고, <<beastsplural>>【은는】 관심을 받는 것을 즐긴다.
 <<else>>
 	당신은 일하면서 몽상에 잠긴다. 당신의 숙련된 손은 저절로 움직인다. <<beastsplural>>【은는】 관심을 받는 것을 즐긴다.
 <</if>>
-<<deviancy1>>
+<<deviancyMessage 1>>
 
 당신은 <<tendingtext>> 쥐어짜고 문지른다.
 <<switch $phase>>
@@ -158,24 +158,24 @@
 당신은 <<beasttype>> 우유로 가득 찬 양동이를 얻는다.
 <br><br>
 
-<<if $farm_work.cattle_text is undefined>>
-	<<set $farm_work.cattle_text to 0>>
+<<if $alexFarm.workday.handMilkingLine is undefined>>
+	<<set $alexFarm.workday.handMilkingLine to 0>>
 <</if>>
-<<switch $farm_work.cattle_text>>
+<<switch $alexFarm.workday.handMilkingLine>>
 <<case 0>>
-	<<set $farm_work.cattle_text += 1>>
+	<<set $alexFarm.workday.handMilkingLine += 1>>
 	<<beastsplural>>【이가】 총총걸음으로 멀어진다.
 <<case 1>>
-	<<set $farm_work.cattle_text += 1>>
+	<<set $alexFarm.workday.handMilkingLine += 1>>
 	<<beastsplural>>【이가】 당신의 손을 핥고는 총총걸음으로 멀어진다.<<lstress>><<stress -1>>
 <<case 2>>
-	<<set $farm_work.cattle_text += 1>>
+	<<set $alexFarm.workday.handMilkingLine += 1>>
 	<<beastsplural>>【을를】 달래야 들판으로 돌아가려 한다.
 <<case 3>>
-	<<set $farm_work.cattle_text += 1>>
+	<<set $alexFarm.workday.handMilkingLine += 1>>
 	<<beastsplural>>【이가】 서둘러 떠나, 들판으로 돌아가고 싶어 한다.
 <<case 4>>
-	<<set $farm_work.cattle_text to 0>>
+	<<set $alexFarm.workday.handMilkingLine to 0>>
 	<<beastsplural>>【이가】 출구를 찾는 데 약간 어려움을 겪었지만, 곧 들판으로 총총걸음으로 돌아간다.
 <</switch>>
 
@@ -195,7 +195,7 @@
 	당신은 소 한 마리를 헛간으로 데려가 그 아래에 무릎을 꿇는다. 허리를 숙이고 젖통 하나를 입에 문다. 걸쭉하고 크리미한 우유가 입안으로 흘러들어온다. 대부분은 양동이에 뱉어내지만, 참지 못하고 조금 삼키고 만다.<<transform cat $massmilkamount>>
 <</if>>
 
-<<deviancy4>>
+<<deviancyMessage 4>>
 
 이 과정은 모두 끝낼 때까지 반복된다. <<beastsplural>>【이가】 총총걸음으로 멀어진다.
 <br><br>
@@ -215,14 +215,14 @@
 	당신은 <<beasttype>>【을를】 헛간으로 이끌고 그 옆 의자에 앉는다. 그것은 기대에 차 음메 하고 운다. 당신은 그것의 젖통을 양손으로 잡고 일을 시작한다.
 <</if>>
 <br><br>
-<<if $cattle_milked lte 6 or !hasSexStat("deviancy", 2)>>
+<<if $alexFarm.totalCattleMilked lte 6 or !hasSexStat("deviancy", 2)>>
 	이렇게 직접 손을 대는 것이 이상하게 느껴진다. 당신은 이것이 이상한 일이 아니라고 되뇌지만, 그 느낌을 떨쳐버리기 어렵다.
-<<elseif $cattle_milked lte 1200 or !hasSexStat("deviancy", 3)>>
+<<elseif $alexFarm.totalCattleMilked lte 1200 or !hasSexStat("deviancy", 3)>>
 	당신은 소 젖 짜는 데 익숙하고, <<beasttype>>【은는】 관심을 받는 것을 즐긴다.
 <<else>>
 	당신은 일하면서 몽상에 잠긴다. 당신의 숙련된 손은 저절로 움직인다. <<beasttype>>【은는】 관심을 받는 것을 즐긴다.
 <</if>>
-<<deviancy1>>
+<<deviancyMessage 1>>
 
 당신은 <<tendingtext>> 쥐어짜고 문지른다.
 <<switch $phase>>
@@ -240,24 +240,24 @@
 당신은 <<beasttype>> 우유로 가득 찬 양동이를 얻는다.
 <br><br>
 
-<<if $farm_work.cattle_text is undefined>>
-	<<set $farm_work.cattle_text to 0>>
+<<if $alexFarm.workday.handMilkingLine is undefined>>
+	<<set $alexFarm.workday.handMilkingLine to 0>>
 <</if>>
-<<switch $farm_work.cattle_text>>
+<<switch $alexFarm.workday.handMilkingLine>>
 	<<case 0>>
-		<<set $farm_work.cattle_text += 1>>
+		<<set $alexFarm.workday.handMilkingLine += 1>>
 		<<beasttype>>【이가】 총총걸음으로 멀어진다.
 	<<case 1>>
-		<<set $farm_work.cattle_text += 1>>
+		<<set $alexFarm.workday.handMilkingLine += 1>>
 		<<beasttype>>【이가】 당신의 손을 핥고는 총총걸음으로 멀어진다.<<lstress>><<stress -1>>
 	<<case 2>>
-		<<set $farm_work.cattle_text += 1>>
+		<<set $alexFarm.workday.handMilkingLine += 1>>
 		<<beasttype>>【을를】 달래야 <<bhe>>【이가】 들판으로 돌아가려 한다.
 	<<case 3>>
-		<<set $farm_work.cattle_text += 1>>
+		<<set $alexFarm.workday.handMilkingLine += 1>>
 		<<beasttype>>【이가】 서둘러 떠나, 들판으로 돌아가고 싶어 한다.
 	<<case 4>>
-		<<set $farm_work.cattle_text to 0>>
+		<<set $alexFarm.workday.handMilkingLine to 0>>
 		<<beasttype>>【이가】 출구를 찾는 데 약간 어려움을 겪었지만, 곧 들판으로 총총걸음으로 돌아간다.
 <</switch>>
 
@@ -277,7 +277,7 @@
 	당신은 소를 헛간으로 데려가 그 아래에 무릎을 꿇는다. 허리를 숙이고 젖통 하나를 입에 문다. 걸쭉하고 크리미한 우유가 입안으로 흘러들어온다. 대부분은 양동이에 뱉어내지만, 참지 못하고 조금 삼키고 만다.<<transform cat 1>>
 <</if>>
 
-<<deviancy4>>
+<<deviancyMessage 4>>
 
 <<beasttype>>【이가】 총총걸음으로 멀어진다.
 <br><br>

@@ -1,3 +1,4 @@
+
 :: Widgets Attitudes [widget]
 
 <<widget "attitudes">>
@@ -168,12 +169,6 @@
 			<label><<checkbox "$xchange.euphoriaAcclimationEnabled" false true autocheck>> 선호 특성에 익숙해지기</label> <mouse class="tooltip linkBlue" tabindex="0">(?)<span>체크하면 선호 특성을 가진 기간이 길수록 제거되는 트라우마가 줄어듭니다. 일주일이 지나면 10분의 1만큼만 제거됩니다. 그 특성이 없는 채로 같은 기간이 지나면 효과가 회복됩니다. 스트레스 완화에는 영향이 없습니다.</span></mouse>
 			<br>
 		</div>
-		<<set _loveIntStart1 to $loveInterest.primary>>
-		<<set _loveIntStart2 to $loveInterest.secondary>>
-		<<set _loveIntStart3 to $loveInterest.tertiary>>
-		<<set _loveIntStart4 to $loveInterest.quarternary>>
-		<<set _loveIntStart5 to $loveInterest.quinary>>
-		<<set _loveIntStart6 to $loveInterest.senary>>
 		<div id="loveInterest" class="settingsToggleItem">
 			<div class="gold bold">당신은 누구를 연인으로 생각합니까?</div>
 			<<loveInterest>>
@@ -192,8 +187,7 @@
 				<<set _named to ["Whitney","Kylar","Eden","Avery","Leighton","Sydney","Alex","Ivory Wraith","Black Wolf","Great Hawk","Poppy"]>>
 
 				<<for _i to 0; _i lt _named.length; _i++>>
-					<<set _index to $NPCNameList.indexOf(_named[_i])>>
-					<<if $NPCName[_index].init is 1>>
+					<<if C.npc[_named[_i]].init is 1>>
 						<<run _options.push(_named[_i])>>
 					<</if>>
 				<</for>>
@@ -439,8 +433,7 @@
 						<<if !$actionDefaults.rape>>
 							<<set $actionDefaults.rape to {}>>
 						<</if>>
-						<<set _index to $NPCNameList.indexOf(_option)>>
-						<<if $NPCName[_index] && $NPCName[_index].init isnot 1>>
+						<<if C.npc[_option] && C.npc[_option].init isnot 1>>
 							<<continue>>
 						<</if>>
 						<<set $actionDefaults.consensual[_option] to clone($actionDefaults.consensual.Everyone)>>
@@ -455,8 +448,7 @@
 						<<if !$actionDefaults.rape>>
 							<<set $actionDefaults.rape to {}>>
 						<</if>>
-						<<set _index to $NPCNameList.indexOf(_option)>>
-						<<if $NPCName[_index] && $NPCName[_index].init isnot 1>>
+						<<if C.npc[_option] && C.npc[_option].init isnot 1>>
 							<<continue>>
 						<</if>>
 						<<set $actionDefaults.consensual[_option] to clone($actionDefaults.consensual.Acquaintances)>>
@@ -991,7 +983,7 @@
 <</widget>>
 
 <<widget "loveInterest">>
-	<<if $baileyMonogamous>>
+	<<if $bailey.mod.monogamous>>
 		<<baileyMonogamyLILock>>
 	<<else>>
 	첫 번째 연인:
@@ -1005,6 +997,9 @@
 		return Object.fromEntries(list.map(id => [id === "None" ? "없음" : (window.KR?.personNameDict?.[id] || id), id]));
 	}>>
 
+	<<if !$currentLoveInterest>>
+		<<set $currentLoveInterest to Object.assign({}, $loveInterest)>>
+	<</if>>
 	<<if _potentialLoveInterests.length lte 1>>
 		<span class="black"><i>아직 마음이 가는 사람이 없습니다.</i></span>
 	<<else>>
@@ -1119,9 +1114,9 @@
 		<br><br>
 	<</if>>
 	<</if>>
-	<<if $transformationParts.traits.mateForLife isnot "disabled" and (!isLoveInterest(_loveIntStart1) or (_loveIntStart2 isnot "None" and !isLoveInterest(_loveIntStart2)) or (_loveIntStart3 isnot "None" and !isLoveInterest(_loveIntStart3)) or (_loveIntStart4 isnot "None" and !isLoveInterest(_loveIntStart4)) or (_loveIntStart5 isnot "None" and !isLoveInterest(_loveIntStart5)) or (_loveIntStart6 isnot "None" and !isLoveInterest(_loveIntStart6)))>>
+	<<if $transformationParts.traits.mateForLife isnot "disabled" and $currentLoveInterest and (($currentLoveInterest.primary isnot "None" and !isLoveInterest($currentLoveInterest.primary)) or($currentLoveInterest.secondary isnot "None" and !isLoveInterest($currentLoveInterest.secondary)) or($currentLoveInterest.tertiary isnot "None" and !isLoveInterest($currentLoveInterest.tertiary)) or ($currentLoveInterest.quarternary isnot "None" and !isLoveInterest($currentLoveInterest.quarternary)) or ($currentLoveInterest.quinary isnot "None" and !isLoveInterest($currentLoveInterest.quinary)) or ($currentLoveInterest.senary isnot "None" and !isLoveInterest($currentLoveInterest.senary)))>>
 		<<set $LIChanged to true>>
-		<br>
+		<br><br>
 		<span class="red">파트너를 바꾸는 것은 평생의 짝을 찾으려는 본능에 어긋납니다. 정신 상태에 타격이 올 겁니다.</span>
 	<<else>>
 		<<unset $LIChanged>>
@@ -1130,18 +1125,21 @@
 
 <<widget "loveInterestAdd">>
 	<<set $_LI to _args[0]>>
+	<<if !$currentLoveInterest>>
+		<<set $currentLoveInterest to Object.assign({}, $loveInterest)>>
+	<</if>>
 	<<if setup.loveInterestNpc.includes($_LI)>>
 		<span class="gold">
-		<<if $baileyMonogamous>>
-			<<set $_assigned to false>>
+		<<if $bailey.mod.monogamous>>
+			<<set _assigned to false>>
 		<<elseif $loveInterest.primary is "None">>
-			<<set $loveInterest.primary to $_LI>><<set $_assigned to true>>
+			<<set $loveInterest.primary to $_LI>><<set _assigned to true>>
 		<<elseif $loveInterest.secondary is "None" and $awarelevel gte 2>>
-			<<set $loveInterest.secondary to $_LI>><<set $_assigned to true>>
+			<<set $loveInterest.secondary to $_LI>><<set _assigned to true>>
 		<<elseif $loveInterest.tertiary is "None" and $awarelevel gte 3>>
-			<<set $loveInterest.tertiary to $_LI>><<set $_assigned to true>>
+			<<set $loveInterest.tertiary to $_LI>><<set _assigned to true>>
 		<</if>>
-		<<if $_assigned>>
+		<<if _assigned>>
 			<<= window.KR.gatPersonNameDictKR($_LI)>>【이가】 이제 당신의 연인입니다!
 		<<else>>
 			이제 <<= window.KR.gatPersonNameDictKR($_LI)>>【을를】 연인으로 삼을 수 있습니다!
@@ -1163,16 +1161,36 @@
 			<<case "Great Hawk">>이런 식으로 <<if $monster is 1>><<nnpc_wife "Great Hawk">>【을를】<<else>>짝을<</if>> 찾게 될 줄은 몰랐지만, 어쨌든 기분이 고양됩니다.
 			<<case "Alex">>어쨌든, 함께 살 수 있습니다.
 			<<case "Gwylan">>
-				<<if $gwylanSeen?.includes("romance")>>
+				<<if Memories.Gwylan.has("romance")>>
 					당신은 영원할 준비가 되었고, <<nnpc_he "Gwylan">> 역시 마찬가지입니다.
 				<<else>>
 					영원히는 아니지만, 지금 당장은 말입니다. 지금 당장이 가장 중요합니다.
 				<</if>>
 		<</switch>>
 		<br>
-		"태도" 메뉴에서 연인<<if $awarelevel gte 2>>들<</if>>【을를】 변경할 수 있습니다.
+		지금 연인<<if $awarelevel gte 2>>들<</if>>【을를】 바꿀 수도 있고, 나중에 "태도" 메뉴에서 바꿀 수도 있습니다.
 		</span>
+		<br><br>
+		<<if !_skipLoveInterestSelection>>
+			<<loveInterestSelection>>
+		<</if>>
 	<</if>>
+<</widget>>
+
+<<widget "loveInterestSelection">>
+	<div class="loveInterestSelection">
+		<<run window.foldoutStates && delete window.foldoutStates._loveInterestSelection>>
+		<<foldout false "_loveInterestSelection">>
+			<div class="gold bold"><img class="loveInterestSelectionIcon" src="img/ui/sym-love.png"> 연인 관리</div>
+			<div id="loveInterest" class="loveInterestSelectionContent"></div>
+		<</foldout>>
+	</div>
+	<<loveInterestFunction>>
+	<<done>>
+		<<replace "#loveInterest">>
+			<<loveInterest>>
+		<</replace>>
+	<</done>>
 <</widget>>
 
 <<widget "loveInterestRemove">>
@@ -1220,18 +1238,20 @@
 
 <<widget "debugUnlockAllLoveInterests">>
 	/* Debug widget that unlocks all love interests  */
+	<<set _skipLoveInterestSelection to true>>
 	<<for _li range setup.loveInterestNpc>>
 		<<npc _li>> /* Declares the LI */
 
 		/* fulfill specific conditions here to not bug the rest */
 		<<switch _li>>
 			<<case "Robin">>
-				<<set $robinromance to 1>>
+				<<set $robin.romance to true>>
 			<<case "Whitney">>
 				<<set $whitneyromance to 1>>
 				<<npcset Whitney state "active">>
 			<<case "Kylar">>
-				<<set $kylarenglish to 1>>
+				<<set $kylar.romance to true>>
+				<<set $kylar.school.englishSeat to "willMoveNextToPc">>
 				<<npcset Kylar state "active">>
 			<<case "Sydney">>
 				<<set $sydneyromance to 1>>
@@ -1242,7 +1262,7 @@
 				<<world_corruption "hard" 1>>
 				<<set $auriga_artefact to "Avery">>
 			<<case "Black Wolf">>
-				<<set $syndromewolves to 1>>
+				<<if !$wolfPack.standing.stockholm>><<joinWolfPack>><</if>>
 				<<if $deviancy lt 35>>
 					<<set $deviancy to 35>>
 				<</if>>
@@ -1250,16 +1270,18 @@
 				<<set $syndromebird to 1>>
 			<<case "Alex">>
 				<<farm_init>>
-				<<set $farm_stage to 7>>
-				<<set $alex_countdown to undefined>>
+				<<set $alexFarm.stage to 7>>
+				<<set $alexFarm.assault.daysUntilNext to 30>>
+				<<set $alex.romance to true>>
+				<<unset $alex.daysUntilConfession>>
 			<<case "Gwylan">>
-				<<set $gwylanSeen to []>>
-				<<set $gwylanSeen.pushUnique("partners")>>
+				<<run Memories.Gwylan.add("loveInterest")>>
 		<</switch>>
 
 		/* Finally add the LI as selectable */
 		<<loveInterestAdd _li>>
 	<</for>>
+	<<loveInterestSelection>>
 <</widget>>
 <<widget "attitudesControlCheck">>
 	/* highlight the attitudes button when new attitude controls are available */
@@ -1272,7 +1294,7 @@
 		V.attitudesControl.unlockExhibitionismUnderwearPublic = V.exhibitionism >= 55;
 		V.attitudesControl.unlockExhibitionismNudePublic = V.exhibitionism >= 95;
 		V.attitudesControl.unlockDemonFlaunt = Transformations.effectiveLevel("demon") >= 6 && V.exhibitionism >= 95;
-		V.attitudesControl.unlockProstitution = V.soldCount >= 1 || V.docksrobinintro === 1;
+		V.attitudesControl.unlockProstitution = V.bailey.rent.timesSoldPc >= 1 || Memories.Robin.has("foundAtDocks");
 		/* getting the first LI automatically assigns them as a primary one, indicating that now there's options */
 		V.attitudesControl.unlockLoveInterest1 = V.loveInterest.primary !== "None";
 		/* there's no point in highlighting that you can assign the second LI if you've not assigned the first one */

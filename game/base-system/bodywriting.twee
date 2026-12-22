@@ -1,3 +1,4 @@
+
 :: Widgets Bodywriting [widget]
 <<widget "bodywriting_init">>
 	<<set $skin to {}>>
@@ -404,13 +405,12 @@
 <</widget>>
 
 <<widget "bodywriting_npc_gwylan">>
-	<<run statusCheck("Gwylan")>>
 	<<rng 6>>
 	<<switch $rng>>
 		<<case 1>>
 			<<bodywriting_npc_shape _args[0] _args[1]>>
 		<<case 2>>
-			<<if $gwylanSeen?.includes("romance")>>
+			<<if Memories.Gwylan.has("romance")>>
 				<<add_bodywriting _args[0] heart _args[1]>>
 			<<else>>
 				<<bodywriting_npc_shape _args[0] _args[1]>>
@@ -1671,7 +1671,6 @@
 
 <<widget "bodypart_admire_kylar">>
 	<<set _silent to 1>>
-	<<set $_kylar to statusCheck("Kylar")>>
 	<<switch $skin[_args[0]].special>>
 		<<case "Kylar">>
 			<<switch $skin[_args[0]].writing>>
@@ -1716,14 +1715,14 @@
 			<</switch>>
 			<<set $enemyanger -= 10>><<set $enemytrust += 10>><<npcincr Kylar rage -2>>
 		<<case "Robin">>
-			<<if _kylarStatus.includes("Rage")>>
+			<<if kylarStatus("Rage")>>
 				<<He>>【은는】 으르렁거린다. "<<nnpc_him "Robin">>【은는】 잊어버려! 내가 <<nnpc_him "Robin">>보다 훨씬 나으니까!"
 			<<else>>
 				<<He>>【은는】 으르렁거린다. "로빈은 나처럼 널 챙겨줄 수 없어!"
 			<</if>>
 			<<set $enemyanger += 30>><<set $enemytrust -= 30>><<npcincr Kylar rage 3>>
 		<<case "Whitney">>
-			<<if _kylarStatus.includes("Rage")>>
+			<<if kylarStatus("Rage")>>
 				<<He>>【은는】 으르렁거린다. "넌 휘트니의 것이 아니야! 넌 내 거야!"
 			<<else>>
 				<<He>>【은는】 얼어붙는다. "휘... 휘트니는 널 제대로 대해주지 않잖아! 난 할 수 있어!"
@@ -1734,10 +1733,10 @@
 				<<He>>【은는】 얼굴을 찌푸리지만, 그것에 대해 아무 말도 하지 않는다.
 				<<unset _silent>>
 				<<set $enemyanger += 5>><<set $enemytrust -= 5>>
-			<<elseif !$kylarSeen.includes("sydneyWriting") and _args[0].lewd is 1>>
+			<<elseif !Memories.Kylar.has("jealousOfSydney") and _args[0].lewd is 1>>
 				<<He>>【은는】 눈살을 찌푸리며 그걸 다시 읽더니, 입술을 일그러뜨린다. "<<nnpc_He "Sydney">>... <<nnpc_him "Sydney">>【은는】 잊어버려."
-				<<set $enemyanger += 20>><<set $enemytrust -= 20>><<npcincr Kylar rage 1>><<set $kylarSeen.pushUnique("sydneyWriting")>>
-			<<elseif _kylarStatus.includes("Rage")>>
+				<<set $enemyanger += 20>><<set $enemytrust -= 20>><<npcincr Kylar rage 1>><<run Memories.Kylar.add("jealousOfSydney")>>
+			<<elseif kylarStatus("Rage")>>
 				<<He>>【은는】 으르렁거린다. "시드니는 나만큼 널 알지 못한다고!"
 				<<set $enemyanger += 30>><<set $enemytrust -= 30>><<npcincr Kylar rage 3>>
 			<<else>>
@@ -1748,7 +1747,7 @@
 			<<His>> 눈이 가늘어진다. "나도 짐승처럼 굴 수 있어. 지켜봐!"
 			<<set $enemyanger += 30>><<set $enemytrust -= 30>><<npcincr Kylar rage 3>>
 		<<case "Eden" "Avery" "Alex" "Gwylan">>
-			<<if _kylarStatus.includes("Rage")>>
+			<<if kylarStatus("Rage")>>
 				<<He>>【은는】 으르렁거린다. "그게 누구든 쓰레기 같은 새끼들이야!"
 			<<else>>
 				<<He>>【은는】 으르렁거린다. "다른 놈들은 다 필요 없어! 너에겐 오직 나만 있으면 돼!"
@@ -2108,7 +2107,7 @@
 		<<case "Bailey">>
 			<<switch $skin[_args[0]].special>>
 				<<case "Robin">>
-					<<if $syndromeBailey>>
+					<<if $bailey.syndrome.active>>
 						<<His>> 눈빛이 어두워진다.
 						<<set _text_output to "네가 찾지 못할 곳에 <<nnpc_him 'Robin'>>【을를】 팔아넘겨야겠군.">>
 					<<elseif $skin[_args[0]].writing is "Robin & I">>
@@ -2127,7 +2126,7 @@
 						<<set _text_output to _strings[random(0, _strings.length - 1)]>>
 					<</if>>
 				<<case "Eden">>
-					<<if $syndromeBailey>>
+					<<if $bailey.syndrome.active>>
 						<<set _strings to ["<<nnpc_his 'Eden'>> 이름 당장 지워.", "그거 지워."]>>
 						<<if random(1)>>
 							<<He>>【은는】 으르렁거리며 자국을 아플 만큼 세게 움켜쥔다.
@@ -2192,7 +2191,7 @@
 				<<case "prostitution">>
 					<<if $skin[_args[0]].owner is "Bailey">>
 						<<He>>【은는】 숨을 내쉰다.
-						<<if $syndromeBailey>>
+						<<if $bailey.syndrome.active>>
 							<<set $_pool to [
 								{act: "", say: `여전히 정확하군.`},
 								{act: "", say: `내 거야.`},
@@ -2228,7 +2227,7 @@
 						<</if>>
 					<</if>>
 				<<case "Bailey">>
-					<<if $syndromeBailey>>
+					<<if $bailey.syndrome.active>>
 						<<set $_pool to [
 							{act: `<<He>>【은는】 숨을 내쉰다.`, say: `그래, 맞아.`},
 							{act: `<<His>> 시선이 자국에 머문다.`, say: ""},
@@ -2345,7 +2344,7 @@
 					<</switch>>
 					<<set $enemyanger -= 10>><<set $enemytrust += 10>>
 				<<case "Robin">>
-					<<if $gwylan.robin gte 50>>
+					<<if $gwylan.robinInterest gte 50>>
 						<<He>>【이가】 낄낄거린다. <<set _text_output to "아, 그거 정말 소중한 말이네. <<nnpc_him 'Robin'>>도 우리 사이에 끼워줘야겠어.">>
 					<<else>>
 						/*Do nothing.*/

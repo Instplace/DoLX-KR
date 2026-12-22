@@ -1,10 +1,10 @@
+
 :: Bailey Stalk Widgets [widget]
 
 <<widget "streetbaileyangry">>
 	<<endevent>>
-	<<set $weekly.streetBailey to true>>
+	<<set $weekly.bailey.mod.street to true>>
 	<<npc Bailey>><<person1>>
-	<<set $NPCList[0].skills to {athletics: random(850, 1600), security: random(750, 1500)}>>
 	당신은 길 건너편에서 베일리를 발견한다. 차 옆에서 누군가와 이야기하고 있다. <<He>>【은는】 한 손에 휴대폰을 들고 다른 손으로 차를 가리키느라 바빠 당신을 알아채지 못한다.
 	<br><br>
 	
@@ -88,6 +88,7 @@
 	<<stalk_init>>
 	<<set $combatgoal to "confront">>
 	<<set $NPCList[0].bold to 10000>>
+	<<set $NPCList[0].skills to {athletics: random(850, 1600), security: random(750, 1500)}>>
 	<<set $stalk_assess to true>>
 	당신은 돌아서서 달린다. <span class="pink">추격당하고 있다.</span>
 <</if>>
@@ -159,7 +160,7 @@
 		<br>
 		<<link [[도망친다|Bailey Stalk Ambush]]>><<set $phase to 0>><<def 1>><<npcincr Bailey dom -1>><</link>><<ldom>>
 		<br>
-		<<if $syndromeBailey is true>>
+		<<if $bailey.syndrome.active is true>>
 			<<link [[베일리에게 키스하고 도망친다|Bailey Stalk Ambush]]>><<set $phase to 1>><<npcincr Bailey love 1>><<npcincr Bailey dom -1>><</link>><<glove>><<ldom>><<kissvirginitywarning>>
 			<br>
 		<</if>>
@@ -233,7 +234,7 @@
 고아원에 도착하자 베일리는 당신을 현관문 안으로 끌고 들어가, <<he>>【이가】 당신을 <<his>> 사무실로 데려갈 때까지 놓지 않는다.
 <br><br>
 
-<<set $baileyAmbushAdvantage to Time.days>>
+<<set $bailey.mod.ambushAdvantage to Time.days>>
 <<link [[다음|Street Bailey Rent]]>><<set $outside to 0>><<set $bus to "home">><</link>>
 <br>
 
@@ -288,12 +289,12 @@
 <</if>>
 <br><br>
 
-<<if $baileydefeatedchain gte 3 or ($robinpaid is 1 and $robinStand?.selfSufficient isnot 1 and $robinromance gte 1 and $bus is "home" and $robinfirstrentfight isnot 1 and $rentTime lte -14)>>
+<<if $bailey.fights.pcWinsSinceLastPaid gte 3 or ($robin.rent.pcPaysForRobin and $robinStand?.selfSufficient isnot 1 and $robin.romance and $bus is "home" and !Memories.Robin.has("baileyUsedRobinAsLeverage") and $bailey.rent.daysUntilDue lte -14)>>
 	<<generateRole 1 0 "thug">><<generateRole 2 0 "thug">>
 	험상궂게 생긴 <<person2>><<person>> 하나와 <<person3>><<person>> 하나가 <<person1>><<him>> 옆에 서 있다.
 	<<person2>><<person>>【이가】 <<his>> 손마디를 꺾는 동안 <<person3>><<person>>【은는】 씩 웃으며 당신을 지켜본다.
 	<br><br>
-<<elseif $baileydefeatedchain gte 1>>
+<<elseif $bailey.fights.pcWinsSinceLastPaid gte 1>>
 	<<generateRole 1 0 "thug">>
 	험상궂게 생긴 <<person2>><<person>> 하나가 <<person1>><<him>> 옆에 서 있다.
 	<<person2>><<He>>【은는】 손가락 마디를 우두둑 꺾는다.
@@ -307,10 +308,9 @@
 	<<homeBabyIntro>>
 <</if>>
 <<babyRent>>
-/* Savings count, same as the doorstep and the street hunt: Bailey walks you to the bank if your pockets are short. */
 <<set _loanSurcharge to (setup.hbsc and setup.hbsc.loanRentSurcharge ? setup.hbsc.loanRentSurcharge() : 0)>>
 <<bratTaxCalc>>
-<<set _rentTotal to ($rentMoney + ($babyRent or 0) + $baileyBratTax + _loanSurcharge)>>
+<<set _rentTotal to ($bailey.rent.amount + ($bailey.rent.extraForChildren or 0) + $bailey.mod.brat.tax + _loanSurcharge)>>
 <<if ((setup.inflation ? setup.inflation.rentPayable() : $money) + ($baileyDeposit or 0)) gte _rentTotal>>
 	<<person1>>
 	<<if C.npc.Bailey.dom gte 70>>
@@ -322,21 +322,20 @@
 	<</if>>
 	<br><br>
 
-	<<link [[지불한다|Rent Pay]]>><</link>>
+	<<link [[지불한다|Rent Pay]]>><<set $bailey.rent.daysUntilDue to 7>><</link>>
 	<br>
 	<<link [[거절한다|Rent Refuse]]>><<def 1>><</link>>
 	<br>
-	<<if $baileyseduced isnot 1>>
+	<<if !Memories.Bailey.has("pcOfferedSexForRent")>>
 		<<if hasSexStat("promiscuity", 2)>>
-			<<link [[유혹한다|Rent Seduce]]>><<trauma 3>><</link>><<promiscuous2>><<gtrauma>>
+			<<link [[유혹한다|Rent Seduce]]>><<trauma 3>><</link>><<promiscuityLabel 2>><<gtrauma>>
 			<br>
 		<<elseif $uncomfortable.prostituting is false>>
-			<<link [[유혹한다|Rent Seduce]]>><<trauma 12>><<set $desperateaction to 1>><</link>><<promiscuous2>><<ggtrauma>>
+			<<link [[유혹한다|Rent Seduce]]>><<trauma 12>><<set $desperateaction to 1>><</link>><<promiscuityLabel 2>><<ggtrauma>>
 			<br>
 		<</if>>
 	<</if>>
-	/* Enclosing branch already proved the rent is affordable. Not while Bailey is relentless (takes cash only) or while the bank is collecting through them. */
-	<<if ($syndromeBailey is true or $baileydefeated gte 5) and !(setup.inflation and setup.inflation.baileyAggressive()) and !setup.hbsc.hasLoan() and !(setup.inflation and setup.inflation.isEnabled() and ["extreme", "parody"].includes(setup.inflation.tierForWealth()?.id))>>
+	<<if ($bailey.syndrome.active is true or $bailey.fights.timesPcWon gte 5) and !(setup.inflation and setup.inflation.baileyAggressive()) and !setup.hbsc.hasLoan() and !(setup.inflation and setup.inflation.isEnabled() and ["extreme", "parody"].includes(setup.inflation.tierForWealth()?.id))>>
 		<span class="bailey-red bailey-stockholm"><<link "스스로를 내놓는다" "Bailey Offer Yourself">><</link>></span>
 		<br>
 	<</if>>
@@ -374,13 +373,13 @@
 
 	<<rentnopay true>>
 <</if>>
-<<set $rentTime to 7>>
+<<set $bailey.rent.daysUntilDue to 7>>
 
 :: Bailey Strip Club Confront
 <<set $outside to 1>><<set $location to "town">><<set $bus to "connudatus">><<effects>>
 <<npc Bailey>><<person1>>
-<<set _why to $daily.baileyStripClub>>
-<<unset $daily.baileyStripClub>>
+<<set _why to $daily.bailey.mod.stripClub>>
+<<unset $daily.bailey.mod.stripClub>>
 
 당신은 콘누다투스 가로 나선다. 갑자기 어깨에 손 하나가 얹힌다. <span class="bailey-red"><<baileyTitleNarration>>【이】다.</span>
 <br><br>
@@ -396,7 +395,7 @@
 	<br>
 	<<link [[도망친다|Street Stalk Run Bailey]]>><<set $molestationstart to 1>><</link>>
 	<br>
-<<elseif $baileyMonogamous>> /* Only reachable if Bailey is straying. */
+<<elseif $bailey.mod.monogamous>>
 	<<if baileyWeeksMissed() gte 3>>
 		"거기 있었군. 이 꼬마 새끼." <<he>>【이가】 낮은 목소리로 말한다. <<Hes>> 웃고 있지만, <<he>>【이가】 당신을 훑어보는 동안 <<his>> 손가락은 당신의 어깨를 더 세게 쥔다. "이게 재밌냐? 내 시간 낭비하는 게? 사람 가지고 노는 게?"
 	<<else>> /* 2+ weekends missed */
@@ -410,7 +409,7 @@
 	"내 집." <<He>>【은는】 말하면서도 계속 걷는다. "지금."
 	<br><br>
 
-	<<link [[<<him>>【을를】 따라간다|Bailey Flat Weekend Visit]]>><<baileySeenAdd "flatUnlock">><<set $baileyFlatDragged to true>><<pass 10>><</link>>
+	<<link [[<<him>>【을를】 따라간다|Bailey Flat Weekend Visit]]>><<baileySeenAdd "flatUnlock">><<set $bailey.mod.flat.pcDraggedHome to true>><<pass 10>><</link>>
 	<br>
 	<<link [[거절한다|Bailey Strip Club Confront Refuse]]>><</link>>
 	<br>

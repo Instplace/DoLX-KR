@@ -1,3 +1,4 @@
+
 :: Widgets Bailey Street Hunt [widget]
 
 <<widget "baileyStreetHunt">>
@@ -31,7 +32,7 @@
 	<<babyRent>>
 	<<set _loanSurcharge to (setup.hbsc and setup.hbsc.loanRentSurcharge ? setup.hbsc.loanRentSurcharge() : 0)>>
 	<<bratTaxCalc>>
-	<<set _rentTotal to ($rentMoney + ($babyRent or 0) + $baileyBratTax + _loanSurcharge)>>
+	<<set _rentTotal to ($bailey.rent.amount + ($bailey.rent.extraForChildren or 0) + $bailey.mod.brat.tax + _loanSurcharge)>>
 	<<loanRentNotice>>
 	<<if ((setup.inflation ? setup.inflation.rentPayable() : $money) + ($baileyDeposit or 0)) gte _rentTotal>>
 		<<He>>【은는】 손바닥을 펼친다. "넌 내게 <<printmoney _rentTotal "red">> 빚졌어."
@@ -45,7 +46,7 @@
 		<</if>>
 		그래도 모자란다. <<His>> 미소가 사라진다.<<gggtrauma>><<gstress>>
 		<<if $money gt 0>><<money `-$money` "baileyRent">><</if>>
-		<<set _huntBundle to ($rentTime lte -14 and not $bailey_confiscation and ($rentMoney or 0) gt 0) ? baileyConfiscationBundle(_rentTotal) : { items: [], total: 0 }>>
+		<<set _huntBundle to ($bailey.rent.daysUntilDue lte -14 and not $bailey.rent.confiscation and ($bailey.rent.amount or 0) gt 0) ? baileyConfiscationBundle(_rentTotal) : { items: [], total: 0 }>>
 		<<if _huntBundle.items.length gt 0>>
 			<<run baileyConfiscationApply(_huntBundle)>>
 			<br><br>
@@ -54,15 +55,15 @@
 			"내 사람들은 이미 고아원에 가 있다." <<he>>【이가】 말한다. "네 <<baileyConfiscationList>>【은는】 네가 돌아가기 전에 그 방에서 사라질 거다.
 			내 사무실에서 제대로 갚을 시간은 일주일이다. 그 뒤엔 네 잡동사니를 전당포에 넘긴다."
 			<span class="red">당신의 소지품을 가져가고 있다!</span>
-			<<set $rentTime to 7>>
+			<<set $bailey.rent.daysUntilDue to 7>>
 		<</if>>
 		<br><br>
 		"선금이라고 생각해. 다시 찾아가마. 난 언제나 그래."
 		<<His>> 깡패들이 마지막으로 당신의 팔을 비틀고 나서야 놓아준다.<<gpain>>
 		/* Couldn't pay: give a day's reprieve so the hunt can't trap the player mid-street. */
 		<<set $daily.baileyHuntBroke to true>>
-		<<set $baileyRefusedToPay += 1>>
-		<<thuganger 1>><<if $rentThug>><<gthuganger>><</if>>
+		<<set $bailey.rent.safehouseRefusals += 1>>
+		<<thuganger 1>><<if $bailey.thugs>><<gthuganger>><</if>>
 		<<trauma 12>><<stress 5>><<pain 15>>
 		<br><br>
 		<<link [[다음|$baileyHuntReturn]]>><<endevent>><<unset $baileyHuntReturn>><</link>>
@@ -72,9 +73,9 @@
 
 :: Street Bailey Hunt Pay
 <<effects>><<if not $baileyHuntReturn>><<set $baileyHuntReturn to "High Street">><</if>>
-<<rentpay>><<thuganger -5>><<if $rentThug>><<lllthuganger>><</if>>
+<<rentpay>><<thuganger -5>><<if $bailey.thugs>><<lllthuganger>><</if>>
 베일리가 손짓 한 번 하자 깡패들이 당신의 손목을 놓는다. 셋은 마치 처음부터 없었던 것처럼 인파 속으로 스며든다.
 <br><br>
-<<set $rentTime to 7>>
+<<set $bailey.rent.daysUntilDue to 7>>
 <<link [[다음|$baileyHuntReturn]]>><<endevent>><<unset $baileyHuntReturn>><</link>>
 <br>

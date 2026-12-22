@@ -370,7 +370,7 @@ window.outfitLensName = outfitLensName;
 function presetLensLabel(lenses, side) {
 	const colour = lenses[side];
 	if (!colour) return "없음";
-	return setup.colourName(colour) + (lenses[side === "left" ? "blackoutLeft" : "blackoutRight"] ? " 블랙아웃" : "");
+	return getEyeDisplayName(colour) + (lenses[side === "left" ? "blackoutLeft" : "blackoutRight"] ? " 블랙아웃" : "");
 }
 window.presetLensLabel = presetLensLabel;
 
@@ -470,7 +470,7 @@ function blindAdaptationGwylanReady(lovePercent) {
 		const timer = V.hypnosisTimers?.adaptability;
 		if (!timer || timer.time >= Math.floor(timer.max / 2)) return false;
 	}
-	return V.xchange?.blindAdaptabilityNoLove ? V.gwylanSeen.includes("request_intro") : lovePercent >= 50;
+	return V.xchange?.blindAdaptabilityNoLove ? Memories.Gwylan.has("requestIntro") : lovePercent >= 50;
 }
 window.blindAdaptationGwylanReady = blindAdaptationGwylanReady;
 

@@ -2,7 +2,7 @@ class ClothesItem {
 	/* Index of Clothing | REQUIRED | MUST BE UNIQUE TO SLOT | INT */
 	index;
 
-	/* Clothing Slot | REQUIRED | STRING */
+	/** Clothing Slot | REQUIRED | @type {ClothedSlots} */
 	slot;
 
 	/* Slot whose art folder this item's images live in, when it isn't its own slot | STRING */
@@ -23,9 +23,6 @@ class ClothesItem {
 	/* Maximum Integrity of clothing | SHOULD BE THE SAME AS INTEGRITY | INT */
 	integrity_max = 100;
 
-	/* Currently not used much | INT */
-	fabric_strength = 25;
-
 	/* */
 	reveal;
 
@@ -36,6 +33,7 @@ class ClothesItem {
 	word;
 
 	/* Does clothing have multiple parts? | AUTOFILL | INT */
+	/** @type {0 | 1 | "split" | "broken"} */
 	one_piece = 0;
 
 	/* */
@@ -63,7 +61,8 @@ class ClothesItem {
 	/* */
 	plural;
 
-	/* Filter storage, always 0 | REQUIRED | AUTOFILL | INT */
+	/* The item's colour: 0 in the clothing catalogue, and the chosen colour on owned clothing items (still 0 if it has no colour choices) | REQUIRED | AUTOFILL */
+	/** @type {0 | string} */
 	colour = 0;
 
 	/* Filter options | REQUIRED | AUTOFILL | ARRAY */
@@ -99,7 +98,8 @@ class ClothesItem {
 	/* Whether have acc | REQUIRED | INT */
 	accessory = 0;
 
-	/* Acc filter storage, always 0 | REQUIRED | AUTOFILL | INT */
+	/* The accessory's colour: 0 in the clothing catalogue, and the chosen colour on owned clothing items (still 0 if it has no accessory colours) | REQUIRED | AUTOFILL */
+	/** @type {0 | string} */
 	accessory_colour = 0;
 
 	/* Acc filter options | REQUIRED | ARRAY */
@@ -171,7 +171,8 @@ class ClothesItem {
 	/* */
 	formfitting;
 
-	/* Pattern choice storage | AUTOFILL | INT */
+	/* The item's pattern: 0 or missing in the clothing catalogue, and the chosen pattern on owned clothing items | AUTOFILL */
+	/** @type {0 | string | undefined} */
 	pattern;
 
 	/* */
@@ -203,6 +204,12 @@ class ClothesItem {
 
 	/* */
 	altsleeve;
+
+	/* Allows for a sleeve acc to be rolled alongside the main sleeve sprite with 1. | INT */
+	altAccRolled;
+
+	/* The altposition ("none" or "alt") the sleeves can be rolled in. Unset means both. | STRING */
+	altsleeveOnlyIn;
 
 	/* */
 	has_collar;
@@ -313,6 +320,9 @@ class ClothesItem {
 
 	/* */
 	hood;
+
+	/* Held items are drawn in front of this headwear. Set it if the headwear hides part of a held item | INT */
+	coversHandheld;
 
 	/* */
 	collared;

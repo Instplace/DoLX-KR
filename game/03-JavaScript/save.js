@@ -751,6 +751,25 @@ function compatibilityConversion(rawData) {
 	if (incoming.slimesEnabled !== undefined && incoming.earSlimesEnabled === undefined) {
 		incoming.earSlimesEnabled = incoming.slimesEnabled;
 	}
+	const shopDefaults = processed.general.shopDefaults;
+	if (shopDefaults && typeof shopDefaults === "object") {
+		const renamedShopKeys = {
+			alwaysBackToShopButton: "alwaysShowBackToShop",
+			compactMode: "compactModeEnabled",
+			disableReturn: "stayOnItemAfterBuying",
+			highContrast: "highContrastEnabled",
+			mannequinGenderFromClothes: "useClothingGenderForMannequin",
+			noHelp: "hideHelp",
+			noTraits: "hideTraits",
+		};
+		for (const [oldKey, key] of Object.entries(renamedShopKeys)) {
+			if (shopDefaults[oldKey] !== undefined) shopDefaults[key] ??= shopDefaults[oldKey];
+		}
+	}
+	const wardrobeDefaults = processed.general.wardrobeDefaults;
+	if (wardrobeDefaults && typeof wardrobeDefaults === "object" && wardrobeDefaults.extraInfo !== undefined) {
+		wardrobeDefaults.showExtraInfo ??= wardrobeDefaults.extraInfo;
+	}
 	const player = processed.starting?.player;
 	if (player && typeof player === "object") {
 		player.skin ??= {};
@@ -1363,7 +1382,6 @@ function settingsObjects(type) {
 				DoLPTFBuffs: { min: 0, max: 1, decimals: 0, displayName: "동물 변신 버프/너프:" },
 				DoLPTFTempTolerance: { min: 0, max: 1, decimals: 0, displayName: "동물 변신 온도 내성:" },
 				substanceRebalance: { min: 0, max: 1, decimals: 0, displayName: "기본 게임 약물 재조정:" },
-				dancingRebalance: { min: 0, max: 1, decimals: 0, displayName: "춤 재조정:" },
 				danceSkillDecay: { min: 0, max: 1, decimals: 0, displayName: "춤 스킬 유지:" },
 				foodSpoilage: { min: 0, max: 1, decimals: 0, displayName: "음식 부패:" },
 				produce_yield_factor: { min: 10, max: 200, decimals: 0, displayName: "수확량:" },
@@ -2219,25 +2237,32 @@ function settingsObjects(type) {
 					},
 				},
 				shopDefaults: {
-					alwaysBackToShopButton: { bool: true },
+					alwaysShowBackToShop: { bool: true },
 					color: {
 						strings: ["black", "blue", "brown", "green", "pink", "purple", "red", "tangerine", "teal", "white", "yellow", "custom", "random"],
 					},
 					colourItems: { strings: ["disable", "random", "default"] },
-					compactMode: { bool: true },
-					disableReturn: { bool: true },
-					highContrast: { bool: true },
+					compactModeEnabled: { bool: true },
+					stayOnItemAfterBuying: { bool: true },
+					highContrastEnabled: { bool: true },
 					mannequinGender: { strings: ["same", "opposite", "male", "female"] },
-					mannequinGenderFromClothes: { bool: true },
-					noHelp: { bool: true },
-					noTraits: { bool: true },
+					useClothingGenderForMannequin: { bool: true },
+					hideHelp: { bool: true },
+					hideTraits: { bool: true },
+					hideUnavailable: { bool: true },
+					hideAvailable: { bool: true },
 					secColor: {
 						strings: ["black", "blue", "brown", "green", "pink", "purple", "red", "tangerine", "teal", "white", "yellow", "custom", "random"],
 					},
 				},
 				wardrobeDefaults: {
 					showTraits: { bool: false },
-					extraInfo: { bool: false },
+					showExtraInfo: { bool: false },
+					sort: {
+						property: { strings: wardrobeSortProperties },
+						isDescending: { bool: true },
+					},
+					itemsPerPage: { strings: wardrobeItemsPerPageOptions },
 				},
 			};
 			const optKr = { fahrenheit: "온도 단위로 화씨(F) 사용", mapLegacy: "SVG 지도 비활성화", autosaveDisabled: "잠잘 때 자동 저장 비활성화", listboxOutfitsEnabled: "기상 후 옷차림 메뉴 스타일", lowerHalo: "우산을 들고 있을 때 후광 낮추기", showUiBar: "사이드바에 화살표 버튼 표시", bigCanvas: "사이드뷰 캔버스 확대", showSidebarEffects: "플레이어 캔버스 주변에 효과 표시", showExactMeasurements: "정확한 수치 표시", targetYourself: "대상을 '자신'으로 지정", scrollRemember: "전투 중 스크롤 위치 복구", textAnimsAll: "모든 텍스트 애니메이션", textAnimsDrunk: "취기 흔들림 애니메이션", textAnimsHeat: "발정기/러트 떨림 애니메이션", textAnimsHypno: "최면 나선 애니메이션", textAnimsGlitch: "글리치 효과 애니메이션", weatherUpdate: "사이드바 날씨 렌더러 사용", reflections: "물 반사 렌더링", topdownBreastjob: "하향식 파이즈리 활성화", confirmDialogUponTabClose: "탭을 닫을 때 확인 대화창 표시", showGameVersion: "오른쪽 위에 게임 버전 표시", postureAffectsVoice: "성별 자세가 목소리에 영향", muteonhide: "화면이 가려지면 음소거", audio: "오디오 활성화", voiceoverAudio: "플레이어 음성 활성화", npcVoiceoverAudio: "NPC 음성 활성화", useAltImg: "성별에 따라 스프라이트 세트 교체", altImgAlways: "대체 스프라이트 세트를 항상 사용", showCombatImgWhileStanding: "서 있는 동안에도 전투 이미지 표시", showCurrentSexIcon: "사이드바에 성별 기호 표시", currentSexIconIdentity: "사이드바 기호", showPortalXray: "포털 엑스레이 컷인 표시", mastervolume: "전체 음량", bgm_volume: "배경 음악", bgs_volume: "배경 효과음", ambience_volume: "환경음", voice_volume: "음성", nonCombatMoanVolume: "전투 외 흥분 신음", male: "남성", female: "여성", sissy: "시시", butch: "부치", herm: "헤름" }; Object.assign(result.options, {
@@ -2259,6 +2284,7 @@ function settingsObjects(type) {
 				altImgGender: { strings: ["m", "f"], displayName: "대체 스프라이트 세트 성별:" },
 				showCombatImgWhenGender: { strings: ["both", "m", "f"], displayName: "성별이 다음일 때 전투 이미지 표시:" },
 				fishingBaitSelection: { strings: ["sidebar", "dropdown"], displayName: "미끼 선택 방식:" },
+				traitFilterMatch: { strings: ["all", "any", "none"], displayName: "의상 특성 필터:" },
 				debugdisable: { bool: true, boolLetter: true, displayName: "추가 에러 메시지:" },
 				statNerf: { min: 0, max: 100, decimals: 0, displayName: "능력치 너프 배율:" },
 				zoom: { min: 50, max: 200, decimals: 0, displayName: "확대 크기:" },
@@ -2268,6 +2294,7 @@ function settingsObjects(type) {
 				"mapLegacy",
 				"autosaveDisabled",
 				"listboxOutfitsEnabled",
+				"highlightReminders",
 				"lowerHalo",
 				"showUiBar",
 				"bigCanvas",
@@ -2750,9 +2777,16 @@ const randomizeSettingSet = function (setting) {
 /**
  * instantly moves changes made in the passage into save data without changing the passage
  * WARNING: the game __will__ re-apply passage effects after reload, be sure to account for that or avoid using it
+ *
+ * @param {...string} variableNames story variables to save, or none to save the whole moment
  */
-function updateMoment() {
-	State.history[State.activeIndex].variables = JSON.parse(JSON.stringify(V));
+function updateMoment(...variableNames) {
+	const moment = State.history[State.activeIndex];
+	if (!variableNames.length) {
+		moment.variables = JSON.parse(JSON.stringify(V));
+		return;
+	}
+	for (const name of variableNames) moment.variables[name] = clone(V[name]);
 }
 window.updateMoment = updateMoment;
 

@@ -1,0 +1,805 @@
+
+:: Widgets Quietus [widget]
+<<widget "quietusWalkHome">>
+	<<set $nextPassage to getQuietusWalkNext($passage)>>
+	<<set $nextPassageCheck to $nextPassage>>
+	<<switch $passage>>
+		<<case "Bedroom" "Orphanage Loft">>
+			<<set $ivoryWraith.hunt.exitTo to "home">>
+			<<unset $ivoryWraith.possession.controlHintShown>>
+			<<if $passage is "Bedroom">>
+				<<set $nextPassageCheck to "Orphanage">>
+			<</if>>
+		<<case "Mansion Garden">>
+			<<pass 1>>
+			<<set $nextPassageCheck to "Danube Street">>
+		<<case "Domus Street">>
+			<<pass 1>>
+			<<set $nextPassageCheck to "Orphanage">>
+		<<case "Lake Shore">>
+			<<pass 5>>
+			<<set $ivoryWraith.hunt.exitTo to "forest">>
+		<<case "Forest">>
+			<<pass 8>>
+			<<set $forest to Math.max(0, $forest - 15)>>
+			<<if $nextPassage is "Nightingale Street">>
+				<<set $ivoryWraith.hunt.exitTo to "town">>
+			<</if>>
+		<<default>>
+			<<pass 5>>
+	<</switch>>
+	<<done>><<run $("#passages").not(":has(.nextLink)").find(`a[data-passage="${V.nextPassageCheck}"]`).first().wrap('<span class="nextLink"></span>')>><</done>>
+<</widget>>
+
+<<widget "scream" container>>
+	<<set _screamTiming to `--scream-delay: ${(1.8 + Math.random() * 3.2).toFixed(2)}s; --scream-duration: ${(5 + Math.random() * 2).toFixed(2)}s`>>
+	<<set _screamLines to getScreamLines(_contents)>>
+	<<if !$options.textAnimsAll or window.matchMedia("(prefers-reduced-motion: reduce)").matches>>
+		<span class="quietus-scream quietus-scream-still"><<= _screamLines.join(" ")>></span>
+	<<elseif _screamLines.length gt 1>>
+		<span class="quietus-scream" @style="_screamTiming" @data-lines="JSON.stringify(_screamLines)"><<= _screamLines[0]>></span>
+	<<else>>
+		<span class="quietus-scream" @style="_screamTiming"><<= _contents>></span>
+	<</if>>
+<</widget>>
+
+<<widget "quietusStart">>
+	<<if !$per_npc.quietusCaretaker>>
+		<<generate1>><<saveNPC 0 "quietusCaretaker">><<endevent>>
+	<</if>>
+	<<freezePlayerStats>>
+	<<visionPrepMorph>>
+	<<set $alternateCharacter to true>>
+	<<set $quietusRunning to true>>
+	<<unset $weekDayOffset>>
+	<<set $upperwet to 0>><<set $lowerwet to 0>><<set $underupperwet to 0>><<set $underlowerwet to 0>>
+
+	<<set $quietus to {subject: "", slotsLeft: 0, canGoOut: false, garden: 0, christmasPrep: 0, letter: false, tape: {}, company: {bailey: true, eden: true}, schoolCompany: {bailey: true, eden: true}, edenDissociating: false, seen: [], seenOn: {}, introduced: [], skipNextEvent: false, lessonScene: false, daily: {outCompanyRolled: false, homeActivities: 0, comforted: false, baileyLeavingForDocks: false, meetingAveryAndRemy: false, trayLeftAt: 0, trayChecked: false, roomEvents: [], christmasPrepped: false}, }>>
+	<<unset $possessed>>
+	<<canvas-model-override "clear">>
+	<<set $defaultSidebarMouth to "neutral">>
+	<<set $settings.condomLevel to 0>>
+	<<unset $condoms>>
+	<<unset $sexStats>>
+	<<physicalAdjustmentsInit>>
+	<<set $settings.playerPregnancyHumanEnabled to false>>
+	<<set $settings.playerPregnancyBeastEnabled to false>>
+	<<set $settings.npcPregnancyEnabled to false>>
+	<<set $settings.nnpcPregnancyEnabled to false>>
+	<<set $settings.parasitePregnancyEnabled to false>>
+	<<set $sciencetrait to 2>><<set $science to 400>>
+	<<set $englishtrait to 2>><<set $english to 400>>
+	<<set $mathstrait to 1>><<set $maths to 200>>
+	<<set $historytrait to 1>><<set $history to 200>>
+	<<set $school to $science + $english + $maths + $history>><<set $schooltrait to 1>>
+	<<set $housekeeping to 800>>
+	<<set $purity to 1000>>
+	<<set $awareness to 50>>
+	<<set $beauty to Math.floor($beautymax / 7 * 4.5)>>
+	<<set $tending to 850>>
+	<<set $swimmingskill to 450>>
+	<<set $athletics to 250>>
+	<<run Object.keys(V.transformationParts).forEach((tf) => {
+		Object.entries(V.transformationParts[tf]).forEach(([part, value]) => {
+			if (value !== 'disabled') {
+				V.transformationParts[tf][part] = 'disabled';
+			}
+		});
+	})>>
+	/* Set traits, and prevent things that often cause irregular traits */
+	<<set $scienceprojectwon to 0>><<set $mathsprojectwon to 0>><<set $englishPlayWell to 0>>
+	<<set $islander_language to 0>><<set $temple_burden to 0>>
+	<<set $sexStats.anus.pregnancy.motherStatus to 0>><<set $sexStats.vagina.pregnancy.motherStatus to 0>>
+	<<set $sexStats.anus.pregnancy.totalBirthEvents to 0>><<set $sexStats.vagina.pregnancy.totalBirthEvents to 0>>
+	<<set $masochism to 0>><<set $masochism_level to 0>>
+	<<set $quicksand to 0>><<set $moorLuck to 0>>
+	<<set $pumpkin_carving to 0>><<set $pumpkin_carving_knowledge to []>>
+	<<set $temple_calligraphy to 0>>
+	<<set $featsPurityBoost to 0>><<set $asylum_mirror to 0>><<set $asylum_tunnels to 0>>
+	<<set $prof.spray to undefined>><<set $prof.net to undefined>><<set $prof.baton to undefined>><<set $prof.whip to undefined>><<set $prof.pickaxe to undefined>>
+	<<set $bestialitytrait to 0>><<set $choketrait to 0>><<set $ejactrait to 0>><<set $milkdranktrait to 0>><<set $molesttrait to 0>><<set $orgasmtrait to 0>><<set $rapetrait to 0>><<set $tentacletrait to 0>><<set $voretrait to 0>>
+	<<set $robin.rent.pcPaysForRobin to false>><<set $syndromeeden to 0>><<set $kylar.stockholm to false>><<set $wolfPack.standing.stockholm to false>><<set $syndromebird to 0>>
+	<<set $insecurity_penis_small to 0>><<set $insecurity_penis_big to 0>>
+	<<set $insecurity_breasts_small to 0>><<set $insecurity_breasts_big to 0>>
+	<<set $insecurity_pregnancy to 0>>
+	<<set $acceptance_penis_small to 0>><<set $acceptance_penis_big to 0>>
+	<<set $acceptance_breasts_small to 0>><<set $acceptance_breasts_big to 0>>
+	<<set $acceptance_pregnancy to 0>>
+
+	<<updatePlayerTraumaState>><<control 0>>
+	<<set $player.breastsize to ($player.sex is "m" ? 0 : 3)>>
+	<<if $player.sex is "f">>
+		<<set $vaginastate to 0>>
+		<<set $vaginause to 0>>
+		<<set $penisstate to "none">>
+		<<set $penisuse to "none">>
+		<<set $player.vaginaExist to true>>
+		<<set $player.penisExist to false>>
+		<<set $player.ballsExist to false>>
+	<<elseif $player.sex is "m">>
+		<<set $penisstate to 0>>
+		<<set $penisuse to 0>>
+		<<set $vaginastate to "none">>
+		<<set $vaginause to "none">>
+		<<set $player.vaginaExist to false>>
+		<<set $player.penisExist to true>>
+		<<set $player.ballsExist to true>>
+	<<else>>
+		<<set $vaginastate to 0>>
+		<<set $vaginause to 0>>
+		<<set $penisstate to 0>>
+		<<set $penisuse to 0>>
+		<<set $player.vaginaExist to true>>
+		<<set $player.penisExist to true>>
+		<<set $player.ballsExist to false>>
+	<</if>>
+	<<if $player.penisExist is true>>
+		<<set $player.penissize to 3>>
+		<<set $semen_volume to 300>>
+		<<set $semen_amount to 300>>
+	<</if>>
+	<<set $milk_volume to 0>>
+	<<set $milk_amount to 0>>
+	<<set $lactating to 0>>
+	<<set $vaginaWetness to 0>>
+	<<set $penisWetness to 0>>
+	<<set $anusWetness to 0>>
+	<<set $player.virginity.vaginal to true>>
+	<<set $player.virginity.penile to true>>
+	<<set $player.virginity.anal to true>>
+	<<set $player.virginity.oral to true>>
+	<<set $player.virginity.kiss to true>>
+	<<set $player.virginity.temple to false>>
+	<<set $player.virginityDetails to {}>>
+	<<set $player.heldHandsWith to [
+		["매서운 " + (C.npc.Bailey.pronoun is "m" ? "소년" : "소녀"), {}],
+		["과묵한 " + (C.npc.Eden.pronoun is "m" ? "소년" : "소녀"), {}]
+	]>>
+	<<unset $temple_rank>><<set $templePromised to "">>
+	<<dry_full>>
+	<<set $uncomfortable.hypnosis to true>>
+	<<set $uncomfortable.nude to true>>
+	<<set $uncomfortable.underwear to true>>
+	<<set Skin.color.natural to parentSkinColour(C.npc.Robin.skincolour)>>
+	<<set $player.skin.faceFreckles to true>>
+	<<set $leftEyeColour to "green">>
+	<<set $rightEyeColour to "green">>
+	<<set $heterochromia to 0>>
+	<<set $player.bodyshape to "curvy">>
+	<<set $facevariant to "default">>
+	<<set $bodysize to 1>>
+	<<set $physiquesize to 9000>>
+	<<set $physique to Math.floor($physiquesize / 7 * 1.5)>>
+	<<set $player.bottomsize to 1>>
+
+	<<set $naturalhaircolour to C.npc.Robin.hairColour>>
+	<<set $haircolour to C.npc.Robin.hairColour>>
+	<<set $hairColourStyle to "simple">>
+	<<set $hairfringecolour to C.npc.Robin.hairColour>>
+	<<set $hairFringeColourStyle to "simple">>
+	<<if $player.gender is "m">>
+		<<set $hairlength to 200>>
+		<<set $fringelength to 0>>
+	<<else>>
+		<<set $hairlength to 400>>
+		<<set $fringelength to 200>>
+	<</if>>
+	<<set $fringetype to "loose antenna">>
+	<<set $hairposition to "front">>
+	<<run calchairlengthstage()>>
+
+	<<set $makeup.lipstick = 0>>
+	<<set $makeup.eyeshadow = 0>>
+	<<set $makeup.eyelenses = {"left":0, "right":0}>>
+	<<set $makeup.blusher = 0>>
+	<<set $makeup.mascara = 0>>
+	<<set $makeup.mascara_running = 0>>
+	<<set $makeup.pbcolour = 0>>
+	<<set $makeup.browscolour = 0>>
+	<<set $makeup.concealer = 0>>
+	<<set $pbgrowth to 0>>
+	<<set $pblevel to 0>>
+	<<set $backgroundTraits to []>>
+	<<set $submissive to 1000>>
+	<<set $moonstate to 0>>
+	<<set $lowerTucked to 0>>
+	<<set $money to 0>>
+
+	<<quietusOutfit "school">>
+	<<generate1>><<generate2>><<saveNPC 0 "quietusQuinnStaff1">><<saveNPC 1 "quietusQuinnStaff2">><<endevent>>
+	<<generate1>><<generate2>><<saveNPC 0 "quietusQuinnStaff3">><<saveNPC 1 "quietusQuinnStaff4">><<endevent>>
+	<<generate1>><<saveNPC 0 "quietusScienceTeacher">><<endevent>>
+	<<run Time.timeTravel(getQuietusDay("start"))>>
+	<<set Weather.set("clear", true, 1000)>>
+	<<set $weatherObj.snow to 0>>
+	<<set $weatherObj.ice to {}>>
+	<<set $outside to 0>>
+	<<set $location to "home">>
+<</widget>>
+
+<<widget "quietusEnd">>
+	<<unset $quietus>>
+	<<clearNPC "quietusQuinnStaff1">>
+	<<clearNPC "quietusQuinnStaff2">>
+	<<clearNPC "quietusQuinnStaff3">>
+	<<clearNPC "quietusQuinnStaff4">>
+	<<clearNPC "quietusScienceTeacher">>
+	<<unfreezePlayerStats>>
+	<<endcombat>>
+	<<passTimeUntil 6>>
+	<<canvas-model-override "clear">>
+<</widget>>
+
+<<widget "quietusPhotoText">>
+	<<if $saved_orphanage_picture is 2>>
+		당신은 당신과 로빈, 그리고 기억나지 않는 누군가가 찍힌 사진을 꺼낸다.
+		<<if $hallucinations gte 2>>
+			<span class="blue">흐릿해서 낯선 이의 얼굴은 알아볼 수 없지만, 괴로워하는 듯 보인다.</span>
+		<</if>>
+		엄지가 가장자리를 스친다. <<nnpc_he "Bailey">>【이가】 <<nnpc_himself "Bailey">>【을를】 오려내기 전까지 베일리가 있던 바로 그 자리다.
+	<<elseif $saved_orphanage_picture is 1 or $saved_orphanage_picture is 3>>
+		당신은 당신과 로빈, 베일리, 그리고 기억나지 않는 누군가가 찍힌 사진을 꺼낸다.
+		<<if $saved_orphanage_picture is 3>>
+			코팅된 면에 베일리의 손이 있던 자리가 구겨져 있다.
+		<</if>>
+		<<if $hallucinations gte 2>>
+			<span class="blue">흐릿해서 낯선 이의 얼굴은 알아볼 수 없지만, 괴로워하는 듯 보인다.</span>
+		<</if>>
+	<</if>>
+	한참 사진을 들여다보다가, 당신은 사진을 도로 집어넣는다.
+	<br><br>
+<</widget>>
+
+<<widget "quietusStartText">>
+	<<quietusPhotoText>>
+	입술이 저절로 벌어진다. "<span class="wraith">집에 가자, <<pcpetname "Wraith">>.</span>"
+	<br><br>
+<</widget>>
+
+<<widget "quietusControlHint">>
+	<br>
+	<i><span class="wraith">아니면 그냥 집으로 끌려가든가.</span></i> <<note "한동안 돌아오지 못할 수도 있다..." "red">> | <span class="red tooltip-anchor" tooltip="<span class='red'>이 환영은 끝나기까지 오래 걸린다. 시작하면 끝날 때까지 벗어날 수 없다. 호수로 가거나 몸의 통제를 되찾으면, 상아의 원혼은 다른 붉은 달이 뜰 때 다시 찾아와 환영을 보여준다.</span>"><i>(!경고!)</i></span>
+<</widget>>
+
+<<widget "bcrushName">><span class="quietus-name quietus-bcrush" aria-hidden="true"></span><</widget>>
+<<widget "gwylanName">><span class="quietus-name quietus-faded quietus-faded-name" aria-hidden="true"></span><</widget>>
+<<widget "gwylanPronoun">><<silently>>
+	<<set _isMale to C.npc.Gwylan.pronoun is "m">>
+	<<switch _args[0]>>
+		<<case "He">><<set _word to _isMale ? "He" : "She">>
+		<<case "he">><<set _word to _isMale ? "he" : "she">>
+		<<case "His">><<set _word to _isMale ? "His" : "Her">>
+		<<case "his">><<set _word to _isMale ? "his" : "her">>
+		<<case "Him">><<set _word to _isMale ? "Him" : "Her">>
+		<<case "him">><<set _word to _isMale ? "him" : "her">>
+		<<case "himself">><<set _word to _isMale ? "himself" : "herself">>
+		<<case "Hes">><<set _word to _isMale ? "He's" : "She's">>
+		<<case "hes">><<set _word to _isMale ? "he's" : "she's">>
+		<<default>>
+			<<set _word to "">>
+			<<error {
+				message	: `<<gwylanPronoun>> typo "${_args[0]}". Please come to the Discord and share your save file in the #bug-reports channel.`
+			}>>
+	<</switch>>
+<</silently>><span class="quietus-name quietus-faded" aria-hidden="true" @data-word="_word"></span><</widget>>
+<<widget "theFlinty">><<if $quietusSeen>>베일리<<else>>매서운 <<nnpc_gendery "Bailey">><</if>><</widget>>
+<<widget "TheFlinty">><<if $quietusSeen>>베일리<<else>>매서운 <<nnpc_gendery "Bailey">><</if>><</widget>>
+<<widget "theStoic">><<if $quietusSeen>>에덴<<else>>과묵한 <<nnpc_gendery "Eden">><</if>><</widget>>
+<<widget "TheStoic">><<if $quietusSeen>>에덴<<else>>과묵한 <<nnpc_gendery "Eden">><</if>><</widget>>
+<<widget "theBoisterous">><<if $quietusSeen>>퀸<<else>>떠들썩한 <<nnpc_gender "Quinn">><</if>><</widget>>
+<<widget "TheBoisterous">><<if $quietusSeen>>퀸<<else>>떠들썩한 <<nnpc_gender "Quinn">><</if>><</widget>>
+
+<<widget "quietusPeriodLink">>
+	<<set _period to getQuietusPeriod()>>
+	<<if isQuietusLunchNext()>>
+		<<set _lunchWait to (12 - Time.hour) * 60 - Time.minute>>
+		<<foodicon "eat">><<link `"Go to the canteen for lunch (" + getTimeString(_lunchWait + 59) + ")"` "Quietus School Canteen">><<pass _lunchWait>><</link>>
+		<br><br>
+	<<elseif _period.subject isnot "">>
+		<<if _period.state is "lunch">>
+			<<foodicon "eat">><<link [[식당에 점심을 먹으러 간다 (0:01)|Quietus School Canteen]]>><<pass 1>><</link>>
+			<br>
+		<</if>>
+		<<set _lessonWait to _period.started ? 1 : (_period.hour - Time.hour) * 60 - Time.minute>>
+		<<quietusSubjectIcon _period.subject>><<link `"Go to your " + _period.subject + " lesson (" + getTimeString(_lessonWait) + ")"` "Quietus Classroom">><<set $quietus.subject to _period.subject>><<pass _lessonWait>><</link>>
+		<br><br>
+	<</if>>
+<</widget>>
+
+<<widget "quietusSubjectIcon">>
+	<<switch _args[0]>>
+		<<case "science">><<scienceicon>>
+		<<case "maths">><<mathicon>>
+		<<case "english">><<englishicon>>
+		<<case "history">><<historyicon>>
+		<<case "housekeeping">><<icon "housekeeping.png">>
+		<<default>>
+			<<error {
+				message	: `<<quietusSubjectIcon>> doesn't know the subject "${_args[0]}". Please come to the Discord and share your save file in the #bug-reports channel.`
+			}>>
+	<</switch>>
+<</widget>>
+
+/*
+	<<quietusOutfit "school">>, "winter", "winterIndoors", "christmas", "cabaret", "sleep" or "swim".
+*/
+<<widget "quietusOutfit">>
+	<<run setup.clothes_all_slots.forEach(slot => V.worn[slot] = clone(setup.clothes[slot][0]))>>
+	<<set $upperTucked to 0>>
+	<<set $worn.upper.altsleeve to "none">>
+	<<set $hairtype to ($player.gender is "m" ? "ponytail" : "half up")>>
+	<<switch _args[0]>>
+		<<case "school">>
+			<<headwear "daisy">>
+			<<legswear "plain over-the-knee socks" "white">>
+			<<feetwear "wellies" "black">>
+			<<handheldwear "backpack" "denim">>
+			<<upperwear "school cardigan" "soft brown" "white">>
+			<<if $player.gender is "m">>
+				<<neckwear "necktie" "pale yellow" "yellow">>
+				<<lowerwear "school trousers" "black">>
+				<<underlowerwear "briefs" "pale white">>
+			<<else>>
+				<<neckwear "large ribbon tie" "pale yellow">>
+				<<lowerwear "long school skirt" "black">>
+				<<underupperwear "plain bra" "pale white">>
+				<<underlowerwear "plain panties" "pale white">>
+			<</if>>
+		<<case "winter" "winterIndoors">>
+			<<headwear "daisy">>
+			<<upperwear "flannel shirt">>
+			<<set $upperTucked to 1>>
+			<<set $worn.upper.altsleeve to "alt">>
+			<<legswear "plain over-the-knee socks" "white">>
+			<<feetwear "wellies" "black">>
+			<<if _args[0] is "winter">>
+				<<neckwear "flannel scarf" "soft brown" "soft brown">>
+				<<handswear "mittens" "denim">>
+			<</if>>
+			<<if $player.gender is "m">>
+				<<lowerwear "trousers" "black">>
+				<<underlowerwear "briefs" "pale white">>
+			<<else>>
+				<<lowerwear "long skirt" "black">>
+				<<underupperwear "plain bra" "pale white">>
+				<<underlowerwear "plain panties" "pale white">>
+			<</if>>
+		<<case "christmas">>
+			<<headwear "daisy">>
+			<<upperwear "festive jumper" "brown">>
+			<<legswear "plain over-the-knee socks" "white">>
+			<<feetwear "wellies" "black">>
+			<<if $player.gender is "m">>
+				<<lowerwear "trousers" "black">>
+				<<underlowerwear "briefs" "pale white">>
+			<<else>>
+				<<lowerwear "long skirt" "black">>
+				<<underupperwear "plain bra" "pale white">>
+				<<underlowerwear "plain panties" "pale white">>
+			<</if>>
+		<<case "cabaret">>
+			<<if $player.gender is "m">>
+				<<headwear "cabaret top hat">>
+				<<upperwear "feather vest">>
+				<<lowerwear "shorts with suspenders">>
+				<<feetwear "sequined shoes">>
+				<<underlowerwear "briefs" "pale white">>
+			<<else>>
+				<<headwear "feather headband">>
+				<<upperwear "sequin dress with boa">>
+				<<feetwear "open toe heels">>
+				<<underlowerwear "plain panties" "violet">>
+			<</if>>
+		<<case "sleep">>
+			<<set $hairtype to "sleek">>
+			<<upperwear "oversized graphic tee" "black" 0 "moon">>
+			<<feetwear "animal slippers" 0 0 "bunny">>
+			<<if $player.gender is "m">>
+				<<underlowerwear "briefs" "pale white">>
+			<<else>>
+				<<underlowerwear "plain panties" "pale white">>
+			<</if>>
+		<<case "swim">>
+			<<if $player.gender is "m">>
+				<<underlowerwear "school swim shorts" "pale yellow" "khaki">>
+			<<else>>
+				<<underupperwear "ruffled swimsuit" "pale yellow" "khaki">>
+				<<set $worn.under_lower.colour to "pale yellow">>
+			<</if>>
+		<<case "naked">>
+		<<default>>
+			<<error {
+				message	: "<<quietusOutfit>> doesn't know the outfit " + _args[0] + ". Please come to the Discord and share your save file in the #bug-reports channel."
+			}>>
+	<</switch>>
+<</widget>>
+
+<<widget "quietusRecordTape">>
+	<<set _saleDay to getQuietusDay(_args[0] is 1 ? "firstSale" : "secondSale")>>
+	<<set _saleTime to new DateTime(_saleDay.year, _saleDay.month, _saleDay.day, Time.hour, Time.minute)>>
+	<<set _quinn to "boisterous " + (C.npc.Quinn.pronoun is "m" ? "man" : "woman")>>
+	<<set _takers to {
+		vaginal: _quinn,
+		penile: _quinn,
+		kiss: _quinn,
+		oral: $per_npc[_args[0] is 1 ? "quietusQuinnStaff1" : "quietusQuinnStaff3"].fullDescription,
+		anal: $per_npc[_args[0] is 1 ? "quietusQuinnStaff2" : "quietusQuinnStaff4"].fullDescription
+	}>>
+	<<for _type, _taker range _takers>>
+		<<if (_type is "vaginal" and !$player.vaginaExist) or (_type is "penile" and !$player.penisExist) or (_type is "anal" and !$settings.analEnabled)>>
+			<<continue>>
+		<</if>>
+		<<if $player.virginity[_type] is true>>
+			<<set $player.virginity[_type] to "???">>
+			<<set $quietus.tape[_type] to {timestamp: _saleTime.timeStamp, passage: $passage, taker: _taker}>>
+		<</if>>
+	<</for>>
+<</widget>>
+
+<<widget "quietusRevealTape">>
+	<<for _type, _record range $quietus.tape>>
+		<<set $player.virginity[_type] to _record.taker>>
+		<<set $player.virginityDetails[_type] to {timestamp: _record.timestamp, taker: _record.taker, passage: _record.passage, consensual: false}>>
+	<</for>>
+<</widget>>
+
+<<widget "quietusAftermathQuestions">>
+	<<if !$quietus.aftermathAsked.includes("who")>>
+		<<socialiseicon "ask">><<link [[누구인지 묻는다|Quietus Aftermath Ask]]>><<set $phase to "who">><<run $quietus.aftermathAsked.pushUnique("who")>><</link>>
+		<br>
+	<</if>>
+	<<if !$quietus.aftermathAsked.includes("what")>>
+		<<socialiseicon "ask">><<link [[그것에게 무슨 일이 있었는지 묻는다|Quietus Aftermath Ask]]>><<set $phase to "what">><<run $quietus.aftermathAsked.pushUnique("what")>><</link>>
+		<br>
+	<</if>>
+	<<if !$quietus.aftermathAsked.includes("where")>>
+		<<socialiseicon "ask">><<link [[여기가 어디인지 묻는다|Quietus Aftermath Ask]]>><<set $phase to "where">><<run $quietus.aftermathAsked.pushUnique("where")>><</link>>
+		<br>
+	<</if>>
+	<<if $quietus.aftermathAsked.length gte 3>>
+		<<link [[다음|Quietus Aftermath 2]]>><</link>>
+	<<else>>
+		<<ind>><<link [[아무 말도 하지 않는다|Quietus Aftermath 2]]>><</link>>
+	<</if>>
+	<br>
+<</widget>>
+
+<<widget "quietusAftermathLook">>
+	<<canvas-model-override "left_eye" "blue possessed">><<canvas-model-override "right_eye" "blue possessed">>
+	<<canvas-model-override "mouth" "neutral">><<canvas-model-override "eyes_half" true>><<canvas-model-override "blink" false>>
+<</widget>>
+
+
+<<widget "bcrushPronoun">><<silently>>
+	<<set _isMale to $player.gender is "m">>
+	<<switch _args[0]>>
+		<<case "He">><<set _text_output to _isMale ? "He" : "She">>
+		<<case "he">><<set _text_output to _isMale ? "he" : "she">>
+		<<case "His">><<set _text_output to _isMale ? "His" : "Her">>
+		<<case "his">><<set _text_output to _isMale ? "his" : "her">>
+		<<case "Him">><<set _text_output to _isMale ? "Him" : "Her">>
+		<<case "him">><<set _text_output to _isMale ? "him" : "her">>
+		<<case "himself">><<set _text_output to _isMale ? "himself" : "herself">>
+		<<case "Hes">><<set _text_output to _isMale ? "He's" : "She's">>
+		<<case "hes">><<set _text_output to _isMale ? "he's" : "she's">>
+		<<default>>
+			<<set _text_output to "">>
+			<<error {
+				message	: `<<bcrushPronoun>> doesn't know the form "${_args[0]}". Please come to the Discord and share your save file in the #bug-reports channel.`
+			}>>
+	<</switch>>
+<</silently>><<print _text_output>><</widget>>
+
+<<widget "quietusPlace" container>>
+	<<cleareventpool>><<quietusEventList _args[0]>>
+	<<rng>>
+	<<set _quietusEvent to pickQuietusPlaceEvent(_eventpool, $rng, getQuietusPlaceChance(_args[0], _args[1], Time.date))>>
+	<<quietusFace>>
+	<<if _quietusEvent>>
+		<<run $quietus.daily.roomEvents.pushUnique(_args[0])>>
+		<<= _quietusEvent.content>>
+	<<else>>
+		<<= _contents>>
+	<</if>>
+<</widget>>
+
+/* "plain", "happy", "nervous", "scared", "sad", "crying", "sobbing", "numb", "broken" or "drugged". */
+<<widget "quietusFace">>
+	<<set _faceKeys to ["eyes_half", "trauma", "blink", "mouth", "brows", "blush", "tears"]>>
+	<<run _faceKeys.forEach(key => delete $modeloptionsOverride[key])>>
+	<<if _args[0]>>
+		<<set _quietusMood to _args[0]>>
+	<<elseif $drugged gte 1>>
+		<<set _quietusMood to "drugged">>
+	<<elseif getQuietusStage(Time.date) is "afterFifthSale" and !$quietus.apologyRead>>
+		<<set _quietusMood to "numb">>
+	<<elseif getQuietusStage(Time.date) is "afterFourthSale">>
+		<<set _quietusMood to "sad">>
+	<<elseif ["both", "eden"].includes(getQuietusCompanyState())>>
+		<<set _quietusMood to "happy">>
+	<<else>>
+		<<set _quietusMood to "plain">>
+	<</if>>
+	<<switch _quietusMood>>
+		<<case "plain">>
+		<<case "happy">>
+			<<canvas-model-override "mouth" "smile">>
+		<<case "nervous">>
+			<<canvas-model-override "mouth" "neutral">><<canvas-model-override "brows" "orgasm">>
+		<<case "scared">>
+			<<canvas-model-override "mouth" "frown">><<canvas-model-override "brows" "orgasm">>
+		<<case "sad">>
+			<<canvas-model-override "mouth" "frown">><<canvas-model-override "brows" "mid">>
+		<<case "crying">>
+			<<canvas-model-override "mouth" "frown">><<canvas-model-override "brows" "orgasm">><<canvas-model-override "tears" 2>>
+		<<case "sobbing">>
+			<<canvas-model-override "mouth" "cry">><<canvas-model-override "brows" "orgasm">><<canvas-model-override "tears" 4>>
+		<<case "numb">>
+			<<canvas-model-override "trauma" true>><<canvas-model-override "eyes_half" true>><<canvas-model-override "mouth" "neutral">>
+		<<case "broken">>
+			<<canvas-model-override "trauma" true>><<canvas-model-override "eyes_half" true>><<canvas-model-override "mouth" "neutral">><<canvas-model-override "tears" 4>>
+		<<case "drugged">>
+			<<canvas-model-override "eyes_half" true>><<canvas-model-override "trauma" true>><<canvas-model-override "blink" false>>
+			<<canvas-model-override "mouth" "neutral">><<canvas-model-override "blush" 1>>
+		<<default>>
+			<<error {
+				message	: "quietusFace: unknown mood " + _quietusMood + ". Please come to the Discord and share your save file in the #bug-reports channel."
+			}>>
+	<</switch>>
+	<<if !_args[0] and $quietus.apologyRead and _quietusMood isnot "drugged">>
+		<<canvas-model-override "trauma" false>>
+	<</if>>
+<</widget>>
+
+<<widget "quietusSetOutCompany">>
+	<<rng>>
+	<<set $quietus.company to getQuietusOutCompany(Time.date, $rng)>>
+	<<set $quietus.canGoOut to ($quietus.company.bailey or $quietus.company.eden) and !["afterFourthSale", "afterFifthSale"].includes(getQuietusStage(Time.date))>>
+<</widget>>
+
+<<widget "quietusMainHallText">>
+	당신은 고아원 중앙 홀에 있다.
+	<<if Time.date.midnight.timeStamp lt getQuietusDay("teardown").midnight.timeStamp>>
+		<<if Time.date.midnight.timeStamp gte getQuietusDay("preparation1").midnight.timeStamp>>
+			구석의 나무는 장식 공과 전구로 뒤덮여 있다.
+		<<elseif Time.date.midnight.timeStamp gte getQuietusDay("decorating").midnight.timeStamp>>
+			구석에 상록수 한 그루가 놓여 있다.
+		<</if>>
+		<<if $quietus.seen.includes("Quietus Christmas Prep Star")>>
+			나무 꼭대기에는 양철 별이 달려 있다.
+		<</if>>
+		<<if $quietus.seen.includes("Quietus Christmas Prep Snowflakes")>>
+			종이 눈송이가 창문을 뒤덮고 있다.
+		<</if>>
+		<<if Time.date.midnight.timeStamp gte getQuietusDay("pudding").midnight.timeStamp>>
+			복도를 따라 펠트 양말이 한 줄로 걸려 있다. 고아마다 하나씩이다.
+		<</if>>
+	<</if>>
+	<br><br>
+<</widget>>
+
+<<widget "quietusOuting">>
+	<<link `_args[0] + " (3:00)"` _args[1]>><<set $quietus.slotsLeft -= 1>><<pass 180>><<stress -18>><<trauma -12>><</link>><<lllstress>><<lltrauma>>
+	<br>
+<</widget>>
+
+<<widget "quietusLesson">>
+	<<set $quietus.lessonScene to true>>
+	<<cleareventpool>><<quietusEventList _args[0]>>
+	<<set _quietusEvent to pickQuietusEvent(_eventpool)>>
+	<<if _quietusEvent>>
+		<<= _quietusEvent.content>>
+	<<else>> /* inaccessible */
+		<<link [[다음|Quietus Lesson]]>><</link>>
+		<br>
+	<</if>>
+<</widget>>
+
+<<widget "quietusScienceTeacher">><<silently>>
+	<<set _female to $per_npc.quietusScienceTeacher.pronoun is "f">>
+	<<switch _args[0]>>
+		<<case "he">><<set _text_output to _female ? "she" : "he">>
+		<<case "He">><<set _text_output to _female ? "She" : "He">>
+		<<case "him">><<set _text_output to _female ? "her" : "him">>
+		<<case "Him">><<set _text_output to _female ? "Her" : "Him">>
+		<<case "his">><<set _text_output to _female ? "her" : "his">>
+		<<case "His">><<set _text_output to _female ? "Her" : "His">>
+		<<case "himself">><<set _text_output to _female ? "herself" : "himself">>
+		<<case "hes">><<set _text_output to _female ? "she's" : "he's">>
+		<<case "Hes">><<set _text_output to _female ? "She's" : "He's">>
+		<<default>>
+			<<set _text_output to "">>
+			<<error {
+				message	: `<<quietusScienceTeacher>> doesn't know the form "${_args[0]}". Please come to the Discord and share your save file in the #bug-reports channel.`
+			}>>
+	<</switch>>
+<</silently>><<print _text_output>><</widget>>
+
+
+<<widget "theFidgety">><<if $quietusSeen>>다릴<<else>><<if $quietus.introduced.includes("Darryl")>>안절부절못하는 <<nnpc_gendery "Darryl">><<else>><<run $quietus.introduced.push("Darryl")>>안절부절못하는 <<nnpc_gendery "Darryl">><</if>><</if>><</widget>>
+<<widget "TheFidgety">><<if $quietusSeen>>다릴<<else>><<if $quietus.introduced.includes("Darryl")>>안절부절못하는 <<nnpc_gendery "Darryl">><<else>><<run $quietus.introduced.push("Darryl")>>안절부절못하는 <<nnpc_gendery "Darryl">><</if>><</if>><</widget>>
+<<widget "theSly">><<if $quietusSeen>>브라이어<<else>><<if $quietus.introduced.includes("Briar")>>능글맞은 <<nnpc_gendery "Briar">><<else>><<run $quietus.introduced.push("Briar")>>능글맞은 <<nnpc_gendery "Briar">><</if>><</if>><</widget>>
+<<widget "TheSly">><<if $quietusSeen>>브라이어<<else>><<if $quietus.introduced.includes("Briar")>>능글맞은 <<nnpc_gendery "Briar">><<else>><<run $quietus.introduced.push("Briar")>>능글맞은 <<nnpc_gendery "Briar">><</if>><</if>><</widget>>
+<<widget "theRowdy">><<if $quietusSeen>>제퍼<<else>><<if $quietus.introduced.includes("Zephyr")>>소란스러운 <<nnpc_gendery "Zephyr">><<else>><<run $quietus.introduced.push("Zephyr")>>소란스러운 <<nnpc_gendery "Zephyr">><</if>><</if>><</widget>>
+<<widget "TheRowdy">><<if $quietusSeen>>제퍼<<else>><<if $quietus.introduced.includes("Zephyr")>>소란스러운 <<nnpc_gendery "Zephyr">><<else>><<run $quietus.introduced.push("Zephyr")>>소란스러운 <<nnpc_gendery "Zephyr">><</if>><</if>><</widget>>
+<<widget "theStudious">><<if $quietusSeen>>시리스<<else>><<if $quietus.introduced.includes("Sirris")>>학구적인 <<nnpc_gendery "Sirris">><<else>><<run $quietus.introduced.push("Sirris")>>학구적인 <<nnpc_gendery "Sirris">><</if>><</if>><</widget>>
+<<widget "TheStudious">><<if $quietusSeen>>시리스<<else>><<if $quietus.introduced.includes("Sirris")>>학구적인 <<nnpc_gendery "Sirris">><<else>><<run $quietus.introduced.push("Sirris")>>학구적인 <<nnpc_gendery "Sirris">><</if>><</if>><</widget>>
+<<widget "theSweet">><<if $quietusSeen>>도렌<<else>><<if $quietus.introduced.includes("Doren")>>상냥한 <<nnpc_gendery "Doren">><<else>><<run $quietus.introduced.push("Doren")>>상냥한 <<nnpc_gendery "Doren">><</if>><</if>><</widget>>
+<<widget "TheSweet">><<if $quietusSeen>>도렌<<else>><<if $quietus.introduced.includes("Doren")>>상냥한 <<nnpc_gendery "Doren">><<else>><<run $quietus.introduced.push("Doren")>>상냥한 <<nnpc_gendery "Doren">><</if>><</if>><</widget>>
+<<widget "theWatchful">><<if $quietusSeen>>랜드리<<else>><<if $quietus.introduced.includes("Landry")>>주의 깊은 <<nnpc_gendery "Landry">><<else>><<run $quietus.introduced.push("Landry")>>주의 깊은 <<nnpc_gendery "Landry">><</if>><</if>><</widget>>
+<<widget "TheWatchful">><<if $quietusSeen>>랜드리<<else>><<if $quietus.introduced.includes("Landry")>>주의 깊은 <<nnpc_gendery "Landry">><<else>><<run $quietus.introduced.push("Landry")>>주의 깊은 <<nnpc_gendery "Landry">><</if>><</if>><</widget>>
+<<widget "theRefined">><<if $quietusSeen>>레미<<else>><<if $quietus.introduced.includes("Remy")>>세련된 <<nnpc_gender "Remy">><<else>><<run $quietus.introduced.push("Remy")>>세련된 <<nnpc_gender "Remy">><</if>><</if>><</widget>>
+<<widget "TheRefined">><<if $quietusSeen>>레미<<else>><<if $quietus.introduced.includes("Remy")>>세련된 <<nnpc_gender "Remy">><<else>><<run $quietus.introduced.push("Remy")>>세련된 <<nnpc_gender "Remy">><</if>><</if>><</widget>>
+<<widget "theArrogant">><<if $quietusSeen>>에이버리<<else>><<if $quietus.introduced.includes("Avery")>>오만한 <<nnpc_gender "Avery">><<else>><<run $quietus.introduced.push("Avery")>>오만한 <<nnpc_gender "Avery">><</if>><</if>><</widget>>
+<<widget "TheArrogant">><<if $quietusSeen>>에이버리<<else>><<if $quietus.introduced.includes("Avery")>>오만한 <<nnpc_gender "Avery">><<else>><<run $quietus.introduced.push("Avery")>>오만한 <<nnpc_gender "Avery">><</if>><</if>><</widget>>
+
+<<widget "quietusStartDay">>
+	<<set $quietus.daily to {outCompanyRolled: false, homeActivities: 0, comforted: false, baileyLeavingForDocks: false, meetingAveryAndRemy: false, trayLeftAt: 0, trayChecked: false, roomEvents: [], christmasPrepped: false}>>
+	<<set $quietus.slotsLeft to getQuietusOutingSlots(Time.date)>>
+	<<rng>><<set $quietus.edenDissociating to isQuietusEdenDissociating(Time.date, $rng)>>
+	<<if isQuietusDay("decorating", Time.date)>>
+		<<for _days to 0; _days lte 30 - Time.monthDay; _days++>>
+			<<run Weather.Temperature.set(-6, new DateTime(Time.date).addDays(_days))>>
+		<</for>>
+		<<run Weather.set("heavyPrecipitation", true, 4 * 60)>>
+	<</if>>
+	<<quietusFace>>
+	<<if Time.isSchoolDay(Time.date)>>
+		<<set $quietus.schoolCompany to getQuietusSchoolCompany(Time.date)>>
+		<<set $quietus.company to clone($quietus.schoolCompany)>>
+		<<quietusOutfit "school">>
+	<<else>>
+		<<quietusSetOutCompany>>
+		<<quietusOutfit "winter">>
+	<</if>>
+<</widget>>
+
+<<widget "quietusGardenWork">>
+	<<set _plotName to ["first", "second", "last"][getQuietusPlotsDone($quietus.garden)]>>
+	<<set _before to $quietus.garden>>
+	<<if _args[0] is "helped">>
+		<<set _gain to 2>>
+	<<else>>
+		<<set _edenHelps to $quietus.company.eden and !$quietus.edenDissociating>>
+		<<set _gain to 1 + ($quietus.company.bailey ? 1 : 0) + (_edenHelps ? 1 : 0)>>
+	<</if>>
+	<<set $quietus.garden += _gain>>
+	<<run addQuietusHomeActivity()>>
+	<<set _stage to getQuietusPlotStage(_before, $quietus.garden)>>
+	<<if Weather.precipitation is "rain">>
+		<<set _opener to "You endure the rain as you">>
+	<<elseif Weather.isSnow>>
+		<<set _opener to "You endure the cold as you">>
+	<<else>>
+		<<set _opener to "You">>
+	<</if>>
+	<<switch _stage>>
+		<<case "clearEarly" "clearLate">>
+			_opener _plotName 텃밭의 잡초와 죽은 풀을 뿌리째 파내어 뽑는다.
+			<<= either(
+				"뽑은 풀을 울타리 옆 더미로 끌고 간다.",
+				"뿌리가 깊게 박힌 것들은 파내야 한다.",
+				"가시덤불이 소매에 걸린다."
+			)>>
+		<<case "digEarly" "digLate" "digAlmost">>
+			_opener _plotName 텃밭을 삽으로 갈아엎는다.
+			<<= either(
+				"흙에서 돌멩이가 딸려 나온다. 당신은 돌을 더미 위로 던진다.",
+				"흙이 무겁고 축축해서 삽에 달라붙는다.",
+				"삽날로 흙덩이를 부순다."
+			)>>
+		<<case "done">>
+			_opener _plotName 텃밭의 흙을 평평해질 때까지 고른다.
+	<</switch>>
+	<br><br>
+	<<if _stage is "done">>
+		<<if isQuietusGardenDone($quietus.garden)>>
+			<span class="green">텃밭 세 곳이 모두 끝나, 봄에 심을 준비가 되었다!</span>
+		<<else>>
+			<span class="green">_plotName 텃밭이 끝나, 봄에 심을 준비가 되었다!</span>
+		<</if>>
+		<<stress -12>><<llstress>>
+	<<else>>
+		<<if _gain gte 2>>상당히<<else>>조금<</if>> 진척이 있다<<switch _stage>>
+			<<case "clearEarly">>. <span class="blue">하지만 갈 길이 아직 멀다.</span>
+			<<case "clearLate">>. <span class="lblue">텃밭 대부분이 정리되었다.</span>
+			<<case "digEarly">>. <span class="lblue">텃밭을 다 정리하고 흙을 갈기 시작했다.</span>
+			<<case "digLate">>. <span class="lblue">흙 대부분을 갈았다.</span>
+			<<case "digAlmost">>. <span class="teal">텃밭이 거의 끝나간다.</span>
+		<</switch>>
+	<</if>>
+	<br><br>
+<</widget>>
+
+<<widget "quietusGardenText">>
+	<<switch getQuietusPlotsDone($quietus.garden)>>
+		<<case 0>>
+			<<if $quietus.garden is 0>>
+				낡은 텃밭 세 곳이 구석에 있다. 잡초가 무성하다.
+			<<else>>
+				당신은 첫 번째 텃밭을 정리하기 시작했다.
+			<</if>>
+		<<case 1>>
+			<<if $quietus.garden % 40 is 0>>
+				첫 번째 텃밭은 끝났다. 나머지 둘은 여전히 잡초투성이다.
+			<<else>>
+				첫 번째 텃밭은 끝났고, 두 번째에 손을 대기 시작했다. 마지막 텃밭은 아직 잡초투성이다.
+			<</if>>
+		<<case 2>>
+			<<if $quietus.garden % 40 is 0>>
+				텃밭 두 곳이 끝났다. 마지막은 아직 잡초투성이다.
+			<<else>>
+				텃밭 두 곳이 끝났고, 마지막 텃밭에 손을 대기 시작했다.
+			<</if>>
+		<<case 3>>
+			텃밭 세 곳이 모두 끝나, 봄에 심을 준비가 되었다.
+	<</switch>>
+<</widget>>
+
+<<widget "quietusGardenJournal">>
+	<<switch getQuietusPlotsDone($quietus.garden)>>
+		<<case 0>>
+			<<if $quietus.garden is 0>>
+				고아원 정원은 잡초가 무성하다. 잘 가꾸면 쓸 만해질 것이다.
+			<<else>>
+				당신은 고아원 정원의 첫 번째 텃밭을 정리하기 시작했다.
+			<</if>>
+		<<case 1>>텃밭 한 곳이 끝났다. 두 곳이 남았다.
+		<<case 2>>텃밭 두 곳이 끝났다. 한 곳이 남았다.
+		<<case 3>>텃밭 세 곳이 모두 끝나, 봄을 기다린다.
+	<</switch>>
+<</widget>>
+
+<<widget "quietusJournal">>
+	<<set _nextSale to getQuietusNextExpectedSaleDate(Time.date)>>
+	<<if _nextSale and !isQuietusDay("firstSale", _nextSale)>>
+		<<if _nextSale.midnight.timeStamp is Time.date.midnight.timeStamp>>
+			<li><span class="red">오늘</span> 다시 팔린다.</li>
+		<<elseif _nextSale.year gt Time.year>>
+			<li><<TheBoisterous>>【은는】 1월에 다시 온다.</li>
+		<<else>>
+			<li>아마 <span class="red"><<= getFormattedDate(_nextSale, true)>></span>에 다시 팔릴 것이다.</li>
+		<</if>>
+	<</if>>
+	<<if Time.isSchoolDay(Time.date)>>
+		<<set _period to getQuietusPeriod()>>
+		<<if _period.subject isnot "">>
+			<li><<ampm _period.hour 00>>에 <<if _period.started>>_subjectKr 수업이 시작되었다.<<else>>다음 수업인 _subjectKr 수업이 시작된다.<</if>></li>
+		<</if>>
+	<</if>>
+	<<if Time.date.midnight.between(getQuietusDay("shoppingAsk").midnight, getQuietusDay("shoppingDay").midnight)>>
+		<<if isQuietusDay("shoppingDay", Time.date)>>
+			<li><<TheFlinty>>【이가】 <span class="gold">오늘</span> 당신과 함께 쇼핑하러 간다.</li>
+		<<else>>
+			<li><<TheFlinty>>【이가】 <span class="gold"><<= getFormattedDate(getQuietusDay("shoppingDay"), true)>></span>에 당신과 함께 쇼핑하러 간다.</li>
+		<</if>>
+	<</if>>
+	<<if Time.date.midnight.between(getQuietusDay("friendsSunday").midnight, getQuietusDay("christmas").midnight)>>
+		<<if isQuietusDay("christmas", Time.date)>>
+			<li><span class="green">오늘</span>은 아무도 팔리지 않는다.</li>
+		<<else>>
+			<li><span class="green">크리스마스</span>에는 아무도 팔리지 않는다.</li>
+		<</if>>
+	<</if>>
+	<<if Time.date.midnight.between(getQuietusDay("festivalTalk").midnight, getQuietusDay("newYearsEve").midnight)>>
+		<<if isQuietusDay("newYearsEve", Time.date)>>
+			<li><span class="gold">오늘 밤</span> 친구들과 스타피쉬 가 축제에 간다.</li>
+		<<else>>
+			<li><span class="gold">새해 전야</span>에 친구들과 스타피쉬 가 축제에 간다.</li>
+		<</if>>
+	<</if>>
+	<li><<quietusGardenJournal>></li>
+<</widget>>
+
+<<widget "quietusExitChoice">>
+	<<if canStartQuietus() and $ivoryWraith.hunt.exitTo isnot "lake_ruin">>
+		<span class="nextLink"><<link "집으로.">><<run $(".quietus-exit-link a").first().click()>><</link>></span>
+		<br>
+		<<link "호수로.">><<set $ivoryWraith.possession.pcChoseLake to true>><<run $(".quietus-exit-link a").first().click()>><</link>>
+		<span class="quietus-exit-link no-numberify"><<exitWraith true>></span>
+	<<else>>
+		<span class="nextLink"><<exitWraith true>></span>
+	<</if>>
+<</widget>>
+
+<<widget "sirrisLover">>kind <<= C.npc.Sirris.pronoun is "m" ? "girl" : "boy">><</widget>>

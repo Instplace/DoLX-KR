@@ -1,54 +1,58 @@
+
 :: Widgets Kitchen [widget]
 
 <<widget "kitchenDisplay">>
-	<div id="kitchenDisplay" class="food_ui no-numberify">
-		<<run pocketCheckSpoilage()>>
-		<div id="body">
-			<div id="mainSection">
-				<div id="search">
-					검색:
-					<<textbox "_foodSearch" "">>
-					<<run $(() => {
-						var foodTimer = null;
-						$('#textbox--foodsearch').on('input change keypress', e => {
-							_foodSearch = e.target.value;
-							clearTimeout(foodTimer);
-							foodTimer = setTimeout(updateUI, 300);
-						});
-						var updateUI = () => {
-							Wikifier.wikifyEval('<<if elementExists(\'#itemList\')>><<replace "#itemList">><<kitchenDisplayRecipes>><</replace>><</if>>');
-						}
-					})>>
-					<<link "옵션">>
-						<<replace "#altSection">>
-							<<kitchenDisplayOptions>>
-							<<removeclass "#altSection, #mobileCloser" "mobileHidden">>
-						<</replace>>
-					<</link>>
-					<<if pocketAvailable()>>
-						|
-						<<link "음식 챙기기">>
+	<details class="journal kitchenJournal" open @data-dropdown-id="'journal' + $passage.replace(/\W/g, '')">
+		<summary class="journal link-internal"><span class="numbered-label-text"><<print ({"Kitchen": "주방", "Eden Kitchen": "오두막 주방", "Farm Kitchen": "농장 주방", "Orphanage Loft Kitchen": "다락방 주방", "Soup Kitchen Kitchen": "무료 급식소 주방", "Housekeeping Classroom": "가사 교실"})[$passage] || "주방">></span></summary>
+		<div id="kitchenDisplay" class="food_ui no-numberify">
+			<<run pocketCheckSpoilage()>>
+			<div id="body">
+				<div id="mainSection">
+					<div id="search">
+						검색:
+						<<textbox "_foodSearch" "">>
+						<<run $(() => {
+							var foodTimer = null;
+							$('#textbox--foodsearch').on('input change keypress', e => {
+								_foodSearch = e.target.value;
+								clearTimeout(foodTimer);
+								foodTimer = setTimeout(updateUI, 300);
+							});
+							var updateUI = () => {
+								Wikifier.wikifyEval('<<if elementExists(\'#itemList\')>><<replace "#itemList">><<kitchenDisplayRecipes>><</replace>><</if>>');
+							}
+						})>>
+						<<link "옵션">>
 							<<replace "#altSection">>
-								<<pocketPackFood>>
+								<<kitchenDisplayOptions>>
 								<<removeclass "#altSection, #mobileCloser" "mobileHidden">>
 							<</replace>>
 						<</link>>
+						<<if pocketAvailable()>>
+							|
+							<<link "음식 챙기기">>
+								<<replace "#altSection">>
+									<<pocketPackFood>>
+									<<removeclass "#altSection, #mobileCloser" "mobileHidden">>
+								<</replace>>
+							<</link>>
+						<</if>>
+					</div>
+					<div id="itemList">
+						<<kitchenDisplayRecipes>>
+					</div>
+				</div>
+				<div id="altSection" class="mobileHidden">
+					<<if $lastRecipeViewed and setup.foodstuff[$lastRecipeViewed] and _recipeKeys.some((x) => x)>>
+						<<kitchenDisplayRecipeDetail $lastRecipeViewed>>
+					<<else>>
+						<<kitchenDisplayOptions>>
 					<</if>>
 				</div>
-				<div id="itemList">
-					<<kitchenDisplayRecipes>>
-				</div>
+				<div id="mobileCloser" class="mobileOnly mobileHidden" onclick="wikifier('addclass', '#altSection', 'mobileHidden'); wikifier('addclass', '#mobileCloser', 'mobileHidden');"></div>
 			</div>
-			<div id="altSection" class="mobileHidden">
-				<<if $lastRecipeViewed and setup.foodstuff[$lastRecipeViewed] and _recipeKeys.some((x) => x)>>
-					<<kitchenDisplayRecipeDetail $lastRecipeViewed>>
-				<<else>>
-					<<kitchenDisplayOptions>>
-				<</if>>
-			</div>
-			<div id="mobileCloser" class="mobileOnly mobileHidden" onclick="wikifier('addclass', '#altSection', 'mobileHidden'); wikifier('addclass', '#mobileCloser', 'mobileHidden');"></div>
 		</div>
-	</div>
+	</details>
 	<br>
 <</widget>>
 
@@ -304,32 +308,61 @@
 <</widget>>
 
 <<widget "learn_recipe">>
-	/* checks if object exists in $foodstuff */
-	<<if !$foodstuff[_args[0]]>>
-		<<set $foodstuff[_args[0]] to {amount: 0}>>
+	<<set $_recipesToCheck to [_args[0]]>>
+	<<if setup.foodstuff[_args[0]].recipe and setup.foodstuff[_args[0]].recipe.also_teaches>>
+		<<set $_recipesToCheck to $_recipesToCheck.concat(setup.foodstuff[_args[0]].recipe.also_teaches)>>
 	<</if>>
 
-	<<if $foodstuff[_args[0]].knows_recipe isnot true>>
-		<span class="gold"><<recipe_name _args[0] "article">>【을를】 만드는 법을 배웠습니다.</span>
-		<<foodstufficon _args[0]>>
-	<</if>>
-	<<set $foodstuff[_args[0]].knows_recipe to true>>
-
-	<<set _recipes_known to 0>>
-	<<set _food_keys_recipes to Object.keys(setup.foodstuff)>>
-	<<for _e to 0; _e lt _food_keys_recipes.length; _e++>>
-		<<set _food_recipes to _food_keys_recipes[_e]>>
-		<<if $foodstuff[_food_recipes]?.knows_recipe is true>>
-			<<set _recipes_known++>>
+	<<set $_listOfRecipesToLearn to []>>
+	<<for $_r range $_recipesToCheck>>
+		<<if !$foodstuff[$_r] or $foodstuff[$_r].knows_recipe isnot true>>
+			<<run $_listOfRecipesToLearn.push($_r)>>
 		<</if>>
 	<</for>>
-	<<if _recipes_known gte 5>>
+
+	<<for $_r range $_listOfRecipesToLearn>>
+		<<if !$foodstuff[$_r]>>
+			<<set $foodstuff[$_r] to { amount: 0 }>>
+		<</if>>
+		<<set $foodstuff[$_r].knows_recipe to true>>
+	<</for>>
+
+	<<if $_listOfRecipesToLearn.length is 1>>
+		<span class="gold"><<recipe_name $_listOfRecipesToLearn[0] "article">>【을를】 만드는 법을 배웠습니다.</span>
+	<<elseif $_listOfRecipesToLearn.length is 2>>
+		<span class="gold"><<recipe_name $_listOfRecipesToLearn[0] "article">>【와과】 <<recipe_name $_listOfRecipesToLearn[1] "article">>【을를】 만드는 법을 배웠습니다.</span>
+	<<elseif $_listOfRecipesToLearn.length gte 3>>
+		<span class="gold">
+			<<for $_i, $_r range $_listOfRecipesToLearn>>
+				<<if $_i is 0>>
+					<<recipe_name $_r "article">>,
+				<<elseif $_i is $_listOfRecipesToLearn.length - 1>>
+					<<recipe_name $_r "article">>【을를】 만드는 법을 배웠습니다.
+				<<else>>
+					<<recipe_name $_r "article">>,
+				<</if>>
+			<</for>>
+		</span>
+	<</if>>
+	<<for $_r range $_listOfRecipesToLearn>>
+		<<foodstufficon $_r>>
+	<</for>>
+
+	<<set $_recipes_known to 0>>
+	<<set $_food_keys_recipes to Object.keys(setup.foodstuff)>>
+	<<for $_e to 0; $_e lt $_food_keys_recipes.length; $_e++>>
+		<<set $_food_recipes to $_food_keys_recipes[$_e]>>
+		<<if $foodstuff[$_food_recipes]?.knows_recipe is true>>
+			<<set $_recipes_known++>>
+		<</if>>
+	<</for>>
+	<<if $_recipes_known gte 5>>
 		<<earnFeat "Chef de Tournant">>
 	<</if>>
-	<<if _recipes_known gte 20>>
+	<<if $_recipes_known gte 20>>
 		<<earnFeat "Chef de Partie">>
 	<</if>>
-	<<if _recipes_known gte 50>>
+	<<if $_recipes_known gte 50>>
 		<<earnFeat "Sous Chef">>
 	<</if>>
 <</widget>>
@@ -506,13 +539,13 @@ Should probably be removed once said feature has been implemented
 	<<set $_foodOptions to Object.entries(clone(setup.foodstuff)).filter(([key, item]) => !$foodstuff[key]?.knows_recipe and item.recipe?.ingredients.length)>>
 	<<for $_difficulty to 1; $_difficulty lt 5; $_difficulty++>>
 		<<run $_foodOptions.forEach(([key, item]) => {
-			if (item.recipe.difficulty is $_difficulty and item.recipe.ingredients.every(ingredient => !setup.foodstuff[ingredient].recipe?.ingredients.length or $foodstuff[ingredient].knows_recipe)) {
+			if (item.recipe.difficulty is $_difficulty and item.recipe.ingredients.every(ingredient => !setup.foodstuff[ingredient]?.recipe?.ingredients.length or $foodstuff[ingredient]?.knows_recipe)) {
 				_possible_recipes.pushUnique(key);
 			}
 		})>>
 		<<if _possible_recipes.length>>
-			<<if Object.keys($foodstuff).filter(key => !$foodstuff[key].knows_recipe and setup.foodstuff[key].recipe?.ingredients.length and setup.foodstuff[key].recipe.difficulty is $_difficulty).length
-				is Object.keys($foodstuff).filter(key => setup.foodstuff[key].recipe?.ingredients.length and setup.foodstuff[key].recipe.difficulty is $_difficulty).length>>
+			<<if Object.keys($foodstuff).filter(key => !$foodstuff[key].knows_recipe and setup.foodstuff[key]?.recipe?.ingredients.length and setup.foodstuff[key].recipe.difficulty is $_difficulty).length
+				is Object.keys($foodstuff).filter(key => setup.foodstuff[key]?.recipe?.ingredients.length and setup.foodstuff[key].recipe.difficulty is $_difficulty).length>>
 				<<set _difficultyNotice to $_difficulty>>
 			<</if>>
 			<<set $chosen_recipe to _possible_recipes.pluck()>>
@@ -559,7 +592,7 @@ Should probably be removed once said feature has been implemented
 	<<unset $chosen_recipe>>
 	<<set _food_keys to Object.keys(setup.foodstuff)>>
 	<<set _possible_recipes to []>>
-	<<set $_foodOptions to Object.entries(clone(setup.foodstuff)).filter(([key, item]) => !$foodstuff[key].knows_recipe and item.recipe?.ingredients.length)>>
+	<<set $_foodOptions to Object.entries(clone(setup.foodstuff)).filter(([key, item]) => !$foodstuff[key]?.knows_recipe and item.recipe?.ingredients.length)>>
 
 	<<if random(0,50) gte 25>>
 		<<set $_difficulty to 2>>
@@ -568,7 +601,7 @@ Should probably be removed once said feature has been implemented
 	<</if>>
 
 	<<run $_foodOptions.forEach(([key, item]) => {
-		if (item.recipe.difficulty is $_difficulty and item.recipe.ingredients.every(ingredient => !setup.foodstuff[ingredient].recipe?.ingredients.length or $foodstuff[ingredient].knows_recipe)) {
+		if (item.recipe.difficulty is $_difficulty and item.recipe.ingredients.every(ingredient => !setup.foodstuff[ingredient]?.recipe?.ingredients.length or $foodstuff[ingredient]?.knows_recipe)) {
 			_possible_recipes.pushUnique(key);
 			}
 		})>>
@@ -663,6 +696,8 @@ Should probably be removed once said feature has been implemented
 				"대부분의 페이스트리와 달리, 체리는 선택 사항이 아니다. 다른 베리를 쓰면 더 이상 벨지언 번이 아니게 된다."
 			<<case "bread">>
 				"집에서 만든 빵은 미리 썰려 나오지 않는다. 그래, 불편하지. 하지만 가게에서 산 것보다 훨씬 맛있다는 걸 알게 될 거다."
+			<<case "bread_sauce">>
+				"묵은 빵이 갓 구운 빵보다 우유를 빨아들이면서도 죽처럼 뭉개지지 않아서 더 낫다. 탄 빵을 좋아하는 게 아니라면, 계속 저어 주는 걸 잊지 마라."
 			<<case "brownie">>
 				"바닐라 아이스크림 한 스쿱을 곁들여 따뜻하게 내는 걸 추천한다. 물론 시험 범위는 아니다."
 			<<case "butter">>
@@ -758,6 +793,8 @@ Should probably be removed once said feature has been implemented
 				<</if>>
 			<<case "peach_panzanella">>
 				"빵은 깍둑썰기해야 하고, 복숭아는 쐐기 모양으로 썰어야 한다. 요리 자체의 절대 규칙은 아니지만, 이번 시험에서는 요구사항이다. 이번 수업은 주로 칼 다루는 능력을 보는 것이다."
+			<<case "pigs_in_blankets">>
+				"소시지를 베이컨으로 감싼 것이다. 별다른 건 없지만, 크리스마스 식탁에서는 언제나 제일 먼저 사라진다."
 			<<case "pizza">>
 				"아쉽지만, 완성되면 약간 기름지긴 할 거다. 치즈를 익히면 원래 그렇게 된다."
 			<<case "plum_pudding">>
@@ -802,7 +839,7 @@ Should probably be removed once said feature has been implemented
 				"분명 많은 학생이 이걸 기다렸을 거다. 솔직히 말하면, 나도 기다렸다."
 			<<case "sticky_toffee_pudding">>
 				"모든 케이크가 그렇듯, 너무 오래 굽지 않도록 조심해라. 확신이 없으면 이쑤시개 요령을 써라."
-			<<case "stuffed pumpkin">>
+			<<case "stuffed_pumpkin">>
 				"온갖 재료로 속을 채울 수 있지만, 우리는 단순하게 가겠다. 껍질에 기름을 충분히 문질러 발라라. 그래야 제 맛이 난다."
 			<<case "stuffing">>
 				"추수감사절은 해외처럼 여기서 제대로 된 명절은 아니다. 그러니 죄책감 없이 일 년 중 아무 때나 이걸 만들 수 있다는 뜻이다."

@@ -131,6 +131,7 @@ declare global {
 		showCombatTools: boolean;
 		showAllStatMeters: boolean;
 		reflections: boolean;
+		traitFilterMatch: "all" | "any" | "none";
 	}
 }
 

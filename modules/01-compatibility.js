@@ -1,4 +1,3 @@
-/* eslint-disable no-eval */
 /* Use the most compatible code possible for this script, it should serve as the first script to load on the page, so should have total precedence. */
 (() => {
 	"use strict";
@@ -6,8 +5,12 @@
 	let hasErrored = false;
 	let resp = "";
 	try {
+		/* eslint-disable no-eval */
+		// eval is necessary to check whether or not modern syntax works at runtime
+		// without it, the code would error at parse time before running, so we wouldn't be able to catch the error
 		eval("const tdTest = { 'name': 'Bob', 'age': 5 };const tfTest2 = { 'hair': 'blonde', ...tdTest };");
 		eval("let foo = {}; foo?.bar; foo ??= []");
+		/* eslint-enable no-eval */
 	} catch (e) {
 		hasErrored = true;
 		resp += "This browser does not meet the minimum requirements for DoL (ES2021).\n";

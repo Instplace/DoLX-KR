@@ -1,3 +1,4 @@
+
 :: School Infirmary
 <<set $outside to 0>><<set $location to "school">><<schooleffects>><<effects>>
 
@@ -430,26 +431,26 @@
 <<set $outside to 0>><<set $location to "school">><<schooleffects>><<effects>>
 
 /* overrides random outcome if it's too late for anyone else to be at school, or if the pc meets conditions for unlocking Harper's therapy but hasn't yet done so */
-<<if Time.hour gte 17 or ($trauma gt ($traumamax / 10) * 2 and !$harper_appointments.enabled and !$schoolPsych)>>
+<<if Time.hour gte 17 or ($trauma gt ($traumamax / 10) * 2 and !$harper.appointments.status)>>
 	<<set _infirmaryVisitor to "nurse">>
 <<else>>
 	<<set _possibleVisitors to []>>
 	<<set _possibleVisitors.push("none")>>
 	<<set _possibleVisitors.push("nurse")>>
 
-	<<if $dorenintro gte 1 and ["morning","lunch","third","afternoon"].includes($schoolstate)>>
+	<<if Memories.Doren.has("tookPcToFlat") and ["morning","lunch","third","afternoon"].includes($schoolstate)>>
 		<<set _possibleVisitors.push("Doren")>>
 	<</if>>
-	<<if $soup_kitchen_init gte 1 and ["morning","lunch","second","afternoon"].includes($schoolstate)>>
+	<<if Memories.River.has("firstSoupKitchenMeeting") and ["morning","lunch","second","afternoon"].includes($schoolstate)>>
 		<<set _possibleVisitors.push("River")>>
 	<</if>>
-	<<if $museumhorseintro gte 1 and ["morning","lunch","fourth","afternoon"].includes($schoolstate)>>
+	<<if $museum.demonstrations.horseDemonstration is "agreed" and ["morning","lunch","fourth","afternoon"].includes($schoolstate)>>
 		<<set _possibleVisitors.push("Winter")>>
 	<</if>>
 	<<if C.npc.Robin.init is 1 and C.npc.Robin.trauma lte 10>>
 		<<set _possibleVisitors.push("Robin")>>
 	<</if>>
-	<<if $kylarenglish gte 1 and C.npc.Kylar.state isnot "prison">>
+	<<if $kylar.romance and C.npc.Kylar.state isnot "prison">>
 		<<set _possibleVisitors.push("Kylar")>>
 	<</if>>
 	<<if C.npc.Whitney.init is 1 and C.npc.Whitney.state isnot "dungeon">>
@@ -488,7 +489,7 @@
 			<br><br>
 			양호교사가 미간을 찌푸린 채 <<his>> 수첩에 무언가를 적는다. "많이 힘든 시간을 보낸 것 같구나, 얘야."
 
-			<<if !$harper_appointments.enabled and !$schoolPsych>><<set $schoolPsych to 1>>
+			<<if !$harper.appointments.status>><<set $harper.appointments.status to "referredBySchoolNurse">>
 				<br><br>
 				<<He>>【은는】 <<his>> 책상 서랍을 뒤지더니 작은 카드를 건넨다. 위쪽에는 "하퍼 의사 - 정신과 전문의"라고 선명한 글씨로 새겨져 있다. 그 아래에는 나이팅게일 가에 있는 시립 병원 주소가 적혀 있다.
 				<br><br>
@@ -612,9 +613,9 @@
 		<br><br>
 
 		<<if C.npc.Robin.dom gte 20>>
-			"걱정했잖아, 알면서." <<He>>【은는】 당신의 손을 <<his>> 손으로 잡고 부드럽게 쥔다. <<takeHandholdingVirginity "Robin" `($robinromance is 1 ?'romantic':'consensual')` null true>>
+			"걱정했잖아, 알면서." <<He>>【은는】 당신의 손을 <<his>> 손으로 잡고 부드럽게 쥔다. <<holdHands "Robin" `($robin.romance ?'romantic':'consensual')` null true>>
 		<<else>>
-			"네가 괜찮아서 다행이야." <<he>>【이가】 <<if $robinromance is 1 or $robinbreakup>><<his>> 머리를 당신의 어깨에 기대고<<else>>당신의 어깨에 손을 얹고<</if>> 한숨을 쉰다.
+			"네가 괜찮아서 다행이야." <<he>>【이가】 <<if $robin.romance or $robinbreakup>><<his>> 머리를 당신의 어깨에 기대고<<else>>당신의 어깨에 손을 얹고<</if>> 한숨을 쉰다.
 		<</if>>
 		"무슨 일이야?"
 		<br><br>
@@ -662,11 +663,10 @@
 		<</if>>
 	<<case "Kylar">>
 		<<npc Kylar>><<person1>>
-		<<run statusCheck("Kylar")>>
 		무언가에 걸려 넘어질 뻔한다. 몸을 바로 세우자, 카일라가 바닥에서 튀어나오듯 일어선다. <<his>> 팔 아래에는 스케치북이 끼워져 있다. 당신은 놀라서 숨을 헐떡인다.
 		<br><br>
 
-		<<if _kylarStatus.includes("Rage")>>
+		<<if kylarStatus("Rage")>>
 			"무슨 일이야? 누구랑 있었어? 걔네가 너한테 이런 짓을 한 거야? 누구야?"
 			<br>
 			<<His>> 숨이 거칠어지고, 질문할 때마다 조금씩 더 가까이 다가온다. 양호교사가 <<him>>【을를】 당신에게서 억지로 떼어내야 했다. <<He>>【은는】 밖에서 기다리라는 말을 듣는다. <<he>>【은는】 마지못해 따른다.
@@ -686,7 +686,7 @@
 			<br>
 			<<link [[저항한다|School Infirmary Kylar Refuse]]>><<npcincr Kylar rage 3>><</link>><<gksuspicion>>
 			<br>
-		<<elseif _kylarStatus.includes("Sus")>>
+		<<elseif kylarStatus("Sus")>>
 			"노-놀라지 마! 나야!" <<he>>【이가】 외치고는, 시무룩한 표정으로 고개를 돌린다. "아니면 다른 사람이랑 같이 있는 게 더 좋은가, 네가 자는 걸 지켜보는 거..."
 			<br><br>
 
@@ -750,15 +750,15 @@
 			<br><br>
 
 			<<if hasSexStat("promiscuity", 5)>>
-				<<link [[커튼을 열어놓고 섹스하자고 제안한다|School Infirmary Whitney Sex Open]]>><<set $sexstart to 1>><<trauma 3>><<npcincr Whitney love 1>><<npcincr Whitney dom 1>><</link>><<promiscuous5>><<gtrauma>><<glove>><<gdom>>
+				<<link [[커튼을 열어놓고 섹스하자고 제안한다|School Infirmary Whitney Sex Open]]>><<set $sexstart to 1>><<trauma 3>><<npcincr Whitney love 1>><<npcincr Whitney dom 1>><</link>><<promiscuityLabel 5>><<gtrauma>><<glove>><<gdom>>
 				<br>
 			<</if>>
 			<<if hasSexStat("promiscuity", 4)>>
-				<<link [[커튼 뒤에서 섹스하자고 제안한다|School Infirmary Whitney Sex Closed]]>><<set $sexstart to 1>><<npcincr Whitney dom 1>><</link>><<promiscuous4>><<gdom>>
+				<<link [[커튼 뒤에서 섹스하자고 제안한다|School Infirmary Whitney Sex Closed]]>><<set $sexstart to 1>><<npcincr Whitney dom 1>><</link>><<promiscuityLabel 4>><<gdom>>
 				<br>
 			<</if>>
 			<<if $whitneyromance is 1>>
-				<<link [[사랑스럽게 따른다|School Infirmary Whitney Oral]]>><<set $sexstart to 1>><<npcincr Whitney love 1>><<npcincr Whitney dom 1>><</link>><<promiscuous1>><<glove>><<gdom>>
+				<<link [[사랑스럽게 따른다|School Infirmary Whitney Oral]]>><<set $sexstart to 1>><<npcincr Whitney love 1>><<npcincr Whitney dom 1>><</link>><<promiscuityLabel 1>><<glove>><<gdom>>
 				<br>
 			<</if>>
 			<<link [[마지못해 따른다|School Infirmary Whitney Oral]]>><<set $molestationstart to 1>><<trauma 6>><<stress 6>><<npcincr Whitney dom 1>><</link>><<gtrauma>><<gstress>><<gdom>>
@@ -798,13 +798,13 @@
 	도렌은 당신을 교실까지 바래다주며 가까이 붙어 걷는다. <<he>>【은는】 대화가 필요하면 방과 후에 찾아오라고 말하고는, 당신을 문 안으로 부드럽게 밀어 넣는다.
 	<br><br>
 
-	<<if C.npc.Kylar.state is "active" and $kylarenglish gte 1>>
+	<<if C.npc.Kylar.state is "active" and $kylar.romance>>
 		교실 뒤편에 앉아 있는 카일라가 보인다. <<nnpc_His "Kylar">> 눈이 당신을 보자 동그래진다. 미소를 지으며, <<nnpc_he "Kylar">>【은는】 자기 옆에 앉으라고 손짓한다.
 		<br><br>
 
-		<<link [[카일라 옆에 앉는다|School Infirmary Doren 2]]>><<set $kylarenglishstate to "active">><<set $phase to 0>><<npcincr Kylar love 1>><<npcincr Kylar rage -1>><</link>><<glove>><<lksuspicion>>
+		<<link [[카일라 옆에 앉는다|School Infirmary Doren 2]]>><<set $kylar.school.englishClassStatus to "nextToPc">><<set $phase to 0>><<npcincr Kylar love 1>><<npcincr Kylar rage -1>><</link>><<glove>><<lksuspicion>>
 		<br>
-		<<link [[다른 곳에 앉는다|School Infirmary Doren 2]]>><<set $kylarenglishstate to "watching">><<set $phase to 1>><<npcincr Kylar love -5>><<npcincr Kylar rage 5>><</link>><<lllove>><<ggksuspicion>>
+		<<link [[다른 곳에 앉는다|School Infirmary Doren 2]]>><<set $kylar.school.englishClassStatus to "acrossRoom">><<set $phase to 1>><<npcincr Kylar love -5>><<npcincr Kylar rage 5>><</link>><<lllove>><<ggksuspicion>>
 		<br>
 	<<else>>
 		빈 책상을 찾아 자리에 앉는다.
@@ -830,9 +830,8 @@
 <<if $phase is 1>>
 	당신은 카일라를 무시하고 <<nnpc_his "Kylar">>에게서 멀리 떨어진 자리를 찾는다. 이 각도에서는 <<nnpc_him "Kylar">>【이가】 보이지 않지만, <<nnpc_he "Kylar">>【은는】 빤히 쳐다보고 있다는 것을 안다.<<stress 2>><<gstress>>
 <<else>>
-	<<run statusCheck("Kylar")>>
 	당신은 카일라 옆에 자리를 잡는다.
-	<<if _kylarStatus.includes("Rage")>>
+	<<if kylarStatus("Rage")>>
 		<<nnpc_He "Kylar">>【은는】 즉시 질문 공세를 퍼붓는다. 어디 있었는지, 왜 늦었는지, 누구와 함께 있었는지. 당신이 대답하기도 전에, 도렌이 강의를 시작하며 당신의 주의를 교실 앞으로 끈다.
 		<br><br>
 
@@ -877,7 +876,7 @@
 <</if>>
 
 :: School Infirmary Winter
-<<set $outside to 0>><<set $location to "school">><<schooleffects>><<effects>><<run statusCheck("Robin")>>
+<<set $outside to 0>><<set $location to "school">><<schooleffects>><<effects>><<run getRobinLocation()>>
 
 <<if $phase is 1>>
 	윈터는 교실로 걸어가는 동안 당신과 조용히 대화를 나눈다. <<He>>【은는】 주로 말을 하는 쪽이다. 도착하자, <<he>>【은는】 문을 열어주고 당신에게 들어가라고 손짓한다.
@@ -885,7 +884,7 @@
 
 	<<if _robin_location is "school">>
 		교실 앞쪽에 앉아 있는 로빈이 보인다. 당신이 <<nnpc_him "Robin">> 옆에 앉자 <<nnpc_His "Robin">> 눈이 빛난다. <<nnpc_He "Robin">>【은는】 <<nnpc_his "Robin">> 입을 열어 말하려 하지만, 윈터의 목소리에 <<nnpc_him "Robin">> 입을 다문다.
-		<<set $robinhistory to "seat">>
+		<<set $robin.school.historyClassStatus to "nextToPc">>
 	<<else>>
 		빈 책상을 찾아 자리에 앉는다.
 	<</if>>
@@ -904,7 +903,7 @@
 :: School Infirmary Robin Accept
 <<set $outside to 1>><<set $location to "town">><<schooleffects>><<effects>>
 
-당신은 학교를 나와 로빈과 함께 마을을 걷는다<<if $robinromance is 1>>, <<his>> 팔을 당신의 팔에 건 채로<</if>>.
+당신은 학교를 나와 로빈과 함께 마을을 걷는다<<if $robin.romance>>, <<his>> 팔을 당신의 팔에 건 채로<</if>>.
 <br><br>
 
 <<if C.npc.Robin.dom gte 40>>
@@ -971,7 +970,7 @@
 	당신이 들어서도 윈터는 고개를 들지 않는다. <<He>>【은는】 말없이 두 사람에게 앉으라고 손짓한다. 윈터가 <<nnpc_his "Winter">> 강의를 계속하는 동안 당신은 로빈 옆에 자리를 잡는다.
 	<br><br>
 
-	<<link [[다음|History Lesson]]>><<endevent>><<set $robinhistory to "seat">><</link>>
+	<<link [[다음|History Lesson]]>><<endevent>><<set $robin.school.historyClassStatus to "nextToPc">><</link>>
 	<br>
 <<else>>
 	로빈이 고개를 끄덕인다. "괜찮아. 윈터 선생님께 네가 아프다고 말해줄게." <<He>>【은는】 얼굴을 찌푸린다. "네가 곤란해지지 않았으면 좋겠는데..."
@@ -987,7 +986,6 @@
 :: School Infirmary Kylar Accept
 <<set $outside to 1>><<set $location to "town">><<schooleffects>><<effects>>
 <<speechresolve>>
-<<run statusCheck("Kylar")>>
 
 <<switch _speechAttitudeResolved>>
 <<case "meek">>
@@ -1014,11 +1012,11 @@
 당신이 말을 끝내기도 전에, 카일라가 당신의 팔을 잡고 복도를 내려가기 시작한다. 당신은 아직 어지러워서, <<he>>【은는】 거의 당신을 끌고 간다. 당신은 따라가기 위해 비틀거린다.
 <br><br>
 
-<<if _kylarStatus.includes("MaxRage")>>
+<<if kylarStatus("MaxRage")>>
 	<<His>> 팔을 잡은 손아귀는 거의 고통스러울 정도로 세게 당신을 마을로 이끈다. <<He>>【은는】 언제라도 폭발할 것처럼 보인다. 행인들은 두 사람을 멀리 피하며, 걱정스러운 시선을 당신 쪽으로 보낸다.<<stress 6>><<gstress>>
-<<elseif _kylarStatus.includes("Rage")>>
+<<elseif kylarStatus("Rage")>>
 	<<His>> 팔을 잡은 손아귀는 거의 고통스러울 정도로 세게 당신을 마을로 이끈다. <<His>> 눈은 불안하게 거리를 훑는다. "사람이 너무 많아." <<he>>【이가】 중얼거린다. <<He>>【은는】 그들의 시선을 피해 당신을 골목 사이로 끌고 간다.<<stress 4>><<gstress>>
-<<elseif _kylarStatus.includes("Sus")>>
+<<elseif kylarStatus("Sus")>>
 	<<He>>【은는】 당신과 함께 걷는 것을 기뻐하지만, 행인이 지나갈 때마다 긴장한다. <<He>>【은는】 <<his>> 숨소리 아래로 무언가 중얼거리지만, 당신은 알아들을 수 없다.<<stress 2>><<gstress>>
 <<else>>
 	<<He>>【은는】 당신과 함께 걷는 것을 기뻐하며, 걸을 때 당신의 팔에 몸을 비빈다.
@@ -1028,7 +1026,7 @@
 	<br><br>
 
 	<<set _kylarWalkHandhold to true>>
-	<<link [[카일라의 손을 잡는다|School Infirmary Kylar Walk]]>><<set $phase to 1>><<npcincr Kylar love 1>><<npcincr Kylar lust 1>><<npcincr Kylar rage -3>><</link>><<glove>><<glust>><<lksuspicion>><<handholdingvirginitywarning>><<NPCvirginitywarning "Kylar" "handholding">>
+	<<link [[카일라의 손을 잡는다|School Infirmary Kylar Walk]]>><<set $phase to 1>><<npcincr Kylar love 1>><<npcincr Kylar lust 1>><<npcincr Kylar rage -3>><</link>><<glove>><<glust>><<lksuspicion>><<handholdingvirginitywarning>><<NPCVirginityWarning "Kylar" "handholding">>
 	<br>
 	<<link [[그냥 계속 걷는다|School Infirmary Kylar Walk]]>><<set $phase to 0>><</link>>
 	<br>
@@ -1042,11 +1040,11 @@
 <</if>>
 
 :: School Infirmary Kylar Walk
-<<set $outside to 1>><<schooleffects>><<effects>><<run statusCheck("Kylar")>>
+<<set $outside to 1>><<schooleffects>><<effects>>
 
 <<if $phase is 1>>
 	당신은 카일라의 팔에 당신의 팔을 감고 <<his>> 손을 잡는다. 그 손이 당신의 손을 꽉 쥔다.
-	<<takeHandholdingVirginity "Kylar" "romantic" null true>>
+	<<holdHands "Kylar" "romantic" null true>>
 	당신은 <<him>>【을를】 힐끗 본다. <<He>>【은는】 당신에게서 시선을 돌리고 있지만, <<he>>【은는】 웃고 있다.
 	<br><br>
 <</if>>
@@ -1094,9 +1092,9 @@
 	<br><br>
 
 	<<He>>【은는】 정문 너머로 사라진다,
-	<<if _kylarStatus.includes("Rage")>>
+	<<if kylarStatus("Rage")>>
 		<<his>> 숨소리 아래로 중얼거리며
-	<<elseif _kylarStatus.includes("Sus")>>
+	<<elseif kylarStatus("Sus")>>
 		<<his>> 어깨 너머로 쳐다보며
 	<<else>>
 		당신에게 손을 흔들며
@@ -1111,9 +1109,8 @@
 :: School Infirmary Kylar Refuse
 <<set $outside to 0>><<set $location to "school">><<schooleffects>><<effects>>
 <<speechresolve>>
-<<run statusCheck("Kylar")>>
 
-<<if _kylarStatus.includes("Rage")>>
+<<if kylarStatus("Rage")>>
 	카일라의 눈이 가늘어진다. <<He>>【은는】 한 걸음 더 다가온다. 당신은 벽에 등을 기댄다. "어서," <<he>>【이가】 반복한다. "산책하러 가자."<<stress 2>><<gstress>>
 	<br><br>
 
@@ -1148,7 +1145,7 @@
 	<br><br>
 
 	당신은 재빨리 반대 방향으로 떠난다.
-<<elseif _kylarStatus.includes("Sus")>>
+<<elseif kylarStatus("Sus")>>
 	카일라는 입을 삐죽거리지만, 소란을 피우지는 않는다. "알았어." <<he>>【이가】 씁쓸한 어조로 말한다. "다음에 보자."
 	<br><br>
 
@@ -1186,7 +1183,7 @@
 	카일라는 <<nnpc_him "Doren">>【을를】 무시하고 당신을 교실 뒤편으로 이끈다. 당신은 빈 책상 한 쌍을 찾아 카일라 옆에 앉는다.
 	<br><br>
 
-	<<link [[다음|English Lesson]]>><<endevent>><<set $kylarenglishstate to "active">><</link>>
+	<<link [[다음|English Lesson]]>><<endevent>><<set $kylar.school.englishClassStatus to "nextToPc">><</link>>
 	<br>
 <</if>>
 
@@ -1257,7 +1254,7 @@
 	<<default>>
 		"내 입으로 충분하겠어?" 당신은 교태 섞인 목소리로 물으며 다리를 살짝 벌린다.
 	<</switch>>
-	<<promiscuity5>>
+	<<promiscuityMessage 5>>
 
 	휘트니는 활짝 웃으며 침대 위로 당신과 합류한다. <<his>> 친구들 앞에서 섹스를 한다는 생각에 당신의 심장은 기대로 두근거린다.
 	<br><br>
@@ -1375,7 +1372,7 @@
 	<<default>>
 		"커튼 치자, 그럼 훨씬 더 좋은 시간을 보여줄게." 당신은 말한다.
 	<</switch>>
-	<<promiscuity4>>
+	<<promiscuityMessage 4>>
 
 	휘트니는 미소를 지으며 침대 위로 당신과 합류한다. 커튼 뒤에 숨자, 두 사람은 본론으로 들어간다.
 	<br><br>
@@ -1476,7 +1473,7 @@
 	<<enable_rescue>>
 	<<maninit>>
 
-	당신은 휘트니에게 요염한 미소를 지으며 봉사할 준비가 되었다는 듯 <<him>>에게 혀를 보여준다. <<promiscuity1>>
+	당신은 휘트니에게 요염한 미소를 지으며 봉사할 준비가 되었다는 듯 <<him>>에게 혀를 보여준다. <<promiscuityMessage 1>>
 
 	당신의 반응에 만족한 휘트니는 가까이 다가와 당신의 머리를 <<his>> 가랑이 쪽으로 이끈다.
 	<br><br>
@@ -1606,28 +1603,28 @@
 침대 옆에는 흰 가운을 입은 사람이 다른 흐릿한 인물과 이야기하고 있다. 머리가 여전히 멍해서, 그들이 무슨 말을 하는지 알아들을 수 없다.
 <br><br>
 
-두 사람은 한동안 이야기를 나누다가 한 명이 떠나고, 다른 한 명이 돌아선다. 시야가 점차 맑아지면서 그 <<personsimple>>의 모습을 제대로 볼 수 있게 된다.
+두 사람은 한동안 이야기를 나누다가 한 명이 떠나고, 다른 한 명이 돌아선다. 시야가 점차 맑아지면서 그 <<personSimple>>의 모습을 제대로 볼 수 있게 된다.
 
-<<if !$harperSeen.includes("hospital")>>
+<<if !Memories.Harper.has("metAsDoctor")>>
 	<br><br>
 
-	<<if $harperSeen.includes("livestock")>>
+	<<if Memories.Harper.has("metAtRemysFarm")>>
 		농장에 있던 의사다. 당신에게 실험을 했던 그 사람.
-	<<elseif $harperSeen.includes("party")>>
+	<<elseif Memories.Harper.has("metAtAverysParty")>>
 		에이버리의 파티에 있던 의사다. 분홍색 가루를 가지고 있던 그 사람.
 	<</if>>
 
 	<<He>>【이가】 당신을 보며 미소 짓는다. "안녕하세요, 저는 하퍼 의사입니다." <<he>>【이가】 말한다.
 
-	<<if $harperSeen.includes("livestock")>>
+	<<if Memories.Harper.has("metAtRemysFarm")>>
 		<<his>> 얼굴에는 알아보는 기색이 없다. <<He>>【은는】 손에 클립보드를 들고 당신의 침대 옆에 앉는다.
-	<<elseif $harperSeen.includes("party")>>
+	<<elseif Memories.Harper.has("metAtAverysParty")>>
 		<<He>>【은는】 순진한 미소를 지으며 손에 클립보드를 들고 당신의 침대 옆에 앉는다.
 	<<else>>
 		<<He>>【은는】 당신의 침대 옆에 앉아 <<his>> 금발 앞머리를 눈가에서 치운다. <<He>>【은는】 의사치고는 젊어 보이며, 25살을 넘지 않은 것 같다. <<He>>【은는】 손에 클립보드를 들고 있다.
 	<</if>>
 
-	<<set $harperSeen.pushUnique("hospital")>>
+	<<run Memories.Harper.add("metAsDoctor")>>
 <<else>>
 	하퍼 의사다. <<He>>【은는】 <<his>> 클립보드를 꺼내며 미소 짓는다.
 <</if>>

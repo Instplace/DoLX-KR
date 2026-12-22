@@ -185,7 +185,7 @@ function rollFishPopulation(location) {
 window.rollFishPopulation = rollFishPopulation;
 
 /**
- * Rolls a fish for a given location, taking into account everything that contributes to the weights of the different fish, and generates the the size of the fish that gets rolled.
+ * Rolls a fish for a given location, taking into account everything that contributes to the weights of the different fish, and generates the size of the fish that gets rolled.
  *
  * @param {FishingLocationKey} bus
  * @returns {FishingHookedFish}
@@ -360,6 +360,17 @@ function numberOfFishCaught() {
 	return Object.values(V.fishing.record).reduce((sum, r) => sum + r.numCaught, 0);
 }
 window.numberOfFishCaught = numberOfFishCaught;
+
+/**
+ * The number of fish of a given type the player has caught in all time
+ *
+ * @param {FishingFishKey} fishKey
+ * @returns {number}
+ */
+function numberOfFishCaughtOfType(fishKey) {
+	return V.fishing.record[fishKey]?.numCaught ?? 0;
+}
+window.numberOfFishCaughtOfType = numberOfFishCaughtOfType;
 
 /**
  * Whether the player has a fishing rod in hand or stored in a wardrobe

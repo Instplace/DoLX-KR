@@ -3,44 +3,20 @@
 
 <<widget "exitclothingshop">>
 	<div class="button-back-to-shop div-link">
-		<<if $clothes_choice and $shopDefaults.alwaysBackToShopButton is false>>
+		<<if $clothes_choice and !$shopDefaults.alwaysShowBackToShop>>
 			<<link "뒤로">><<unset $clothes_choice>><<updateclotheslist>><<set $retrieveShopCustomColor to {}>><</link>>
 		<<else>>
-			<<link "상점으로 돌아가기">><<unset $clothes_choice>><<updateclothingshop>><<set _shopNameFilter to "">><<set $retrieveShopCustomColor to {}>><</link>>
+			<<link "상점으로 돌아가기">><<unset $clothes_choice>><<updateclothingshop>><<set $retrieveShopCustomColor to {}>><</link>>
 		<</if>>
 	</div>
 <</widget>>
 
-/*
-	args[0] should be "clothing", "forest" or "school"
-	args[1] is a slot: "upper", "lower", "under_upper", etc.
-	args[2] should be "outfits" or missing. Combination of "over_upper", "upper" or "under_upper" in args[1] with "outfits" provides respective outfits category
-*/
 <<widget "clothingShopv2">>
 	<br>
 	<<exitclothingshop>>
-	<<if _args[0]>>
-		<<set _shopLocation to _args[0]>>
-	<</if>>
-	<<if _args[1]>>
-		<<set $clothingShopSlot to _args[1]>>
-	<</if>>
-	<<set _outfits to _args[2] == "both" ? "both" : (_args[2] == "outfits" or _args[2] == true)>>
 
-	<<if $shopClothingFilter is undefined>>
-		<<shopClothingFilterReset>>
-	<</if>>
 	<<if $shopItemsPerPage is undefined>>
 		<<set $shopItemsPerPage = 12>>
-	<</if>>
-
-	<<if $shopClothingFilter.active>>
-		<span class="green">현재 필터가 활성화되어 있습니다!</span>
-		<<link "초기화">>
-			<<shopClothingFilterReset>>
-			<<updateclotheslist>>
-		<</link>>
-		<br><br>
 	<</if>>
 	<!-- Details about the selected item -->
 	<div class="clothing-details">
@@ -48,191 +24,18 @@
 	</div>
 
 	<!-- Category tabs at the top of the list -->
-	<<set _iconName to clothingSlotToIconName($clothingShopSlot, _outfits)>>
-	<<shopCategoryTabs _iconName>>
+	<<shopCategoryTabs `clothingSlotToIconName($clothingShopSlot, getShopView().showOutfitsOnly)`>>
 
-	<!-- Search bar + items per page options-->
-	<<if !_shopNameFilter>>
-		<<set _shopNameFilter to "">>
-	<</if>>
-	<span class="optionsBar">
-		<span class="searchGroup">
-			<label class="searchBar">
-				검색: <<textbox "_shopNameFilterTextbox" _shopNameFilter>>
-			</label>
-			<<button "비우기">>
-				<<set _shopNameFilter to "">>
-				<<shopCategoryReplace `clothingSlotToIconName($clothingShopSlot, _outfits)`>>
-			<</button>>
-		</span>
-			<label class="itemsPerPageLabel">
-		페이지당 아이템 수:
-			<<listbox "$shopItemsPerPage" autoselect>>
-				<<optionsfrom [4, 8, 12, 16, 24, 32]>>
-			<</listbox>>
-			</label>
-	</span>
-	<<set _unavailableItems to !!earSlimeCorruptionClothes() or ($earSlime.forcedCommando and $earSlime.forcedCommando gte 0) or ($earSlime.forcedDressing and $earSlime.forcedDressing.days) or playerBellySize() gte 12 or $location is "forest_shop" or hypnosisTrait("crossdressing") gte 4>>
+	<div id="shopSearchRow" class="clothingListControls no-numberify"><<shopSearchRow>></div>
+	<<set _unavailableItems to !!earSlimeCorruptionClothes() or ($earSlime.forcedCommando and $earSlime.forcedCommando gte 0) or ($earSlime.forcedDressing?.days) or playerBellySize() gte 12 or $location is "forest_shop" or hypnosisTrait("crossdressing") gte 4>>
 	<<if _unavailableItems>>
-		<label><<checkbox "$shopClothingFilter.availableOnly" false true autocheck>> 이용할 수 없는 아이템 숨기기</label>
+		<label class="shopHideToggle"><<checkbox "$shopDefaults.hideUnavailable" false true autocheck>> 이용할 수 없는 아이템 숨기기</label>
 		<<if $location is "forest_shop">>
-			<label><<checkbox "$shopClothingFilter.unavailableOnly" false true autocheck>> 구매 가능한 아이템 숨기기</label>
+			<label class="shopHideToggle"><<checkbox "$shopDefaults.hideAvailable" false true autocheck>> 구매 가능한 아이템 숨기기</label>
 		<</if>>
-	<<else>>
-		<<set $shopClothingFilter.available to false>>
-	<</if>>
-	<<run $(() => {
-		var shopTimer = null;
-				$('#textbox--shopnamefiltertextbox').on('input change', e => {
-			T.shopNameFilter = shopSearchReplacer(e.target.value);
-			clearTimeout(shopTimer);
-			shopTimer = setTimeout(updateShop, 300);
-		});
-		$('#checkbox-shopclothingfilteravailableonly').on('change', e => {
-			updateShop();
-		});
-		$('#checkbox-shopclothingfilterunavailableonly').on('change', e => {
-			updateShop();
-		});
-		$('.itemsPerPageLabel select').on('change', e => {
-		$shopPage = 0;
-			updateShop();
-		});
-		var updateShop = () => {
-			new Wikifier (null, "<<shopCategoryReplace `clothingSlotToIconName($clothingShopSlot, _outfits)`>>");
-			$('#textbox--shopnamefiltertextbox').focus();
-		}
-	})>>
-
-	<!-- List of clothes -->
-	<<set _items = setup.clothes[$clothingShopSlot].filter(x => x.shop.includes(_shopLocation) and x.outfitSecondary is undefined
-		and ($clothingShopSlot === 'all'
-			or
-			_outfits === "both"
-			or
-			(_outfits and x.outfitPrimary isnot undefined and Object.keys(x.outfitPrimary).some(secSlot => secSlot.includes("lower")))
-			or
-			(!_outfits and (x.outfitPrimary is undefined or Object.keys(x.outfitPrimary).every(secSlot => !secSlot.includes("lower")))))
-		and (_shopNameFilter is '' or x.name.toLowerCase().includes(_shopNameFilter.toLowerCase()) or (window.KR.lookup(x.name) || '').toLowerCase().includes(_shopNameFilter.toLowerCase()) or (x.pattern_options and x.pattern_options.some(p => p.toLowerCase().includes(_shopNameFilter.toLowerCase()) or (window.KR.lookup(p) || '').toLowerCase().includes(_shopNameFilter.toLowerCase()))))
-		and !(x.slot === "genitals" and x.type.includes("cage") and x.gender === "m" and !V.player.penisExist)
-		and (!V.shopClothingFilter.availableOnly or !(
-			(setup.clothingLayer.torso.includes(V.clothingShopSlot) and x.reveal < earSlimeCorruptionClothes() and !x.type.includesAny("school", "event")) or
-			(V.earSlime.forcedDressing and V.earSlime.forcedDressing.days gt 0 and x.gender isnot V.earSlime.forcedDressing.type and x.gender isnot "n" and !x.type.includesAny("event")) or
-			(playerBellySize() >= 12 and x.type.includes("constricting")) or
-			$specialClothes.find(item => item.name === x.name)?.unlocked is 0 or
-			(hypnosisTrait("crossdressing") gte 4 and x.gender is V.player.gender)
-		))
-		and ($location isnot "forest_shop" or !V.shopClothingFilter.unavailableOnly or $specialClothes.find(item => item.name === x.name)?.unlocked is 0)
-	)>>
-	<<set _items = applyClothingShopFilters(_items)>>
-
-	<<set _maxPage = Math.ceil(filterShopGroup(_items).length / $shopItemsPerPage)>>
-	<!-- Makes sure $shopPage is never showing a blank page -->
-	<<if $shopPage gte _maxPage>>
-		<<set $shopPage to 0>>
 	<</if>>
 
-	<div id="shop-list-pages" class="shop-list-pages">
-		<!-- Generate current page immediately -->
-		<<set _startingShopPage to $shopPage>>
-		<<generateshoppage _startingShopPage>>
-
-		<!-- Generate other pages in background after a delay, so that shop can be displayed sooner -->
-		<!-- Having all pages loaded allows for very fast shop catalogue navigation -->
-		<!-- Generate via <<repeat>> one by one to not cause a lag spike -->
-		<<timed 0.2s>>
-			<<set _ppre = _startingShopPage - 1>>
-			<<repeat 0.1s>>
-				<<if document.getElementById("shop-list-pages") eq null or _ppre lt 0>>
-					<<stop>>
-				<</if>>
-				<!-- Prepend pages before the current page -->
-				<<prepend '#shop-list-pages'>>
-					<<generateshoppage _ppre>>
-				<</prepend>>
-				<<set _ppre-->>
-			<</repeat>>
-			<!-- Append pages after the current page -->
-			<<set _papp = _startingShopPage + 1>>
-			<<repeat 0.1s>>
-				<<if document.getElementById("shop-list-pages") eq null or _papp gte _maxPage>>
-					<<stop>>
-				<</if>>
-				<<append '#shop-list-pages'>>
-					<<generateshoppage _papp>>
-				<</append>>
-				<<set _papp++>>
-			<</repeat>>
-		<</timed>>
-	</div>
-
-	<!-- Pages -->
-	<div id="shop-pagination" class="shop-pagination">
-		<<set _disabled = $shopPage > 0 ? "" : "disabled">>
-		<div @class="'div-link btn-pagination prev ' + _disabled">
-			<<link "이전">>
-				<<if $shopPage > 0>>
-					<<set $shopPage -= 1>>
-					<<clothingshopChangePage>>
-				<</if>>
-			<</link>>
-			<div class="btn-pagination-arrow">〈</div>
-		</div>
-		<div class="shop-pages no-numberify">
-			<<for _i = 0; _i < _maxPage; _i++>>
-				<<capture _i>>
-					<<set _active = _i == $shopPage ? "active" : "">>
-					<div @class="'div-link page ' + _active">
-						<<link "">>
-							<<set $shopPage = _i>>
-							<<clothingshopChangePage>>
-						<</link>>
-					</div>
-				<</capture>>
-			<</for>>
-		</div>
-		<div class="shop-pages-number hidden">
-			<<print ($shopPage + 1) + " / " + _maxPage>>
-		</div>
-		<<set _disabled = $shopPage < _maxPage - 1 ? "" : "disabled">>
-		<div @class="'div-link btn-pagination next ' + _disabled">
-			<<link "다음">>
-				<<if $shopPage < _maxPage - 1>>
-					<<set $shopPage += 1>>
-					<<clothingshopChangePage>>
-				<</if>>
-			<</link>>
-			<div class="btn-pagination-arrow">〉</div>
-		</div>
-	</div>
-
-	<!-- Attach screen resize listener to replace circles in paginator with numbers when not enough space (22px per one circle is min) -->
-	<<run $(window).off('resize.shopPagination').on('resize.shopPagination', () => {
-		let pagination = $('#shop-pagination');
-		let pages = $(pagination).find('.shop-pages');
-		let buttons = $(pagination).find('.btn-pagination');
-		let isEnoughSpace = (pagination.width() - buttons.outerWidth() * 2 - 32) / pages.children().length >= 22;
-
-		pages.toggleClass('hidden', !isEnoughSpace);
-		pagination.find('.shop-pages-number').toggleClass('hidden', isEnoughSpace);
-	})>>
-
-	<!-- Filters -->
-	<div class="filters-button no-numberify div-link">
-		<<if $options.images is 1>>
-			<span class="button-icon"><img src="img/ui/filter.png"></span>
-		<<else>>
-			필터
-		<</if>>
-		<<link "">>
-			<<replace '#filters'>><<loadFiltersMenu>><</replace>>
-			<<run linkifyDivs('#filters')>>
-			<<toggleclass '#filters' 'hidden'>>
-		<</link>>
-	</div>
-	<div id="filters" class="no-click-overlay no-numberify hidden" onclick="$(this).addClass('hidden')">
-		<!-- Don't load filters menu right away to not slow down shop loading -->
-	</div>
+	<div id="shopItemList"><<clothingShopList>></div>
 
 	<!-- Options -->
 	<div class="clothingshop-options-button no-numberify div-link">
@@ -248,11 +51,10 @@
 		<</link>>
 	</div>
 	<div id="shop-options" class="no-click-overlay no-numberify hidden" onclick="$(this).addClass('hidden')">
-		<!-- Don't load options menu right away to not slow down shop loading -->
 	</div>
 
 	<!-- Help / Legend button -->
-	<<if !$shopDefaults.noHelp>>
+	<<if !$shopDefaults.hideHelp>>
 		<div class="shop-legend-button no-numberify div-link">
 			<<if $options.images is 1>>
 				<span class="button-icon"><img src="img/ui/help.png"></span>
@@ -267,43 +69,122 @@
 		<<clothingShopLegend>>
 	<</if>>
 
-	<!-- Finishing JS logic -->
 	<<run linkifyDivs('#clothingShop-div')>>
 	<<numberify '#clothingShop-div'>>
-	<<run $(() => {
-		_maxW = Math.max($('.btn-pagination.next').width(), $('.btn-pagination.prev').width());
-		$('.btn-pagination.prev').width(_maxW);
-		$('.btn-pagination.next').width(_maxW);
-	})>>
 <</widget>>
 
-<<widget "clothingshopChangePage">>
-	<!-- Make selected page visible -->
-	<<run $('#shop-list-pages > div.clothing-shop-page').addClass('hidden no-numberify')>>
-	<<run $('#shop-list-pages > div.clothing-shop-page:nth-of-type(' + ($shopPage + 1) + ')').removeClass('hidden no-numberify')>>
+<<widget "shopSearchRow">>
+	<<set _shopPanelOptions to getShopFilterOptions()>>
+	<div class="clothingSearchLine">
+		<label class="clothingSearchBox">검색: <input type="text" id="shopSearchInput" class="clothingSearchInput" @value="getShopView().search" maxlength="40"></label>
+		<div class="clothingSearchRow">
+			<details id="shopSortDropdown" class="clothingFilterDropdown no-numberify">
+				<summary>
+					<span class="clothingFilterDropdownText"><<print getClothingSortDropdownText(getShopView().sort)>></span>
+				</summary>
+				<div class="clothingFilterMenu">
+					<<clothingSortChoices `getShopView().sort` `shopSortProperties`>>
+				</div>
+			</details>
+			<button type="button" id="shopFilterPanelButton" @class="'clothingFilterPanelButton' + (getShopView().isPanelOpen ? ' open' : '')"><<print getClothingFilterPanelButtonText(getShopView(), shopPanelFilters)>></button>
+			<details id="shopClothingSetDropdown" class="clothingFilterDropdown no-numberify">
+				<summary>
+					<span class="clothingFilterDropdownText"><<print getClothingSetDropdownText(getShopView().clothingSetIndex)>></span>
+				</summary>
+				<div class="clothingFilterMenu">
+					<<clothingSetChoices `getShopView()` `Array.from($outfit.keys())`>>
+				</div>
+			</details>
+			<button type="button" id="shopClearFilters" class="clothingFilterClearButton">필터 초기화</button>
+		</div>
+	</div>
+	<div id="shopFilterPanel" @class="'clothingFilterPanel' + (getShopView().isPanelOpen ? '' : ' hidden')">
+		<<for _shopPanelField range shopPanelFilters>>
+			<div class="clothingFilterSection" @data-filter="_shopPanelField">
+				<span class="clothingFilterSectionLabel"><<print clothingFilterLabels[_shopPanelField]>><<if _shopPanelField is "traits">><<clothingTraitMatchDropdown>><</if>></span>
+				<div @class="'clothingFilterSectionChoices' + (['reveal', 'warmth'].includes(_shopPanelField) ? '' : ' clothingFilterColumns')">
+					<<clothingFilterChoices _shopPanelField `getShopView()` `_shopPanelOptions[_shopPanelField]`>>
+				</div>
+			</div>
+		<</for>>
+	</div>
+<</widget>>
 
-	<!-- Highlight selected page indicator -->
-	<<run $('#shop-pagination > .shop-pages > div.page').removeClass('active')>>
-	<<run $('#shop-pagination > .shop-pages > div.page:nth-of-type(' + ($shopPage + 1) + ')').addClass('active')>>
+<<widget "clothingShopList">>
+	<!-- List of clothes -->
+	<<set _items = setup.clothes[$clothingShopSlot].filter(x => x.shop.includes($shopName) and x.outfitSecondary is undefined
+		and ($clothingShopSlot === 'all' or getShopView().showOutfitsOnly === "both" or isShopOutfit(x) is getShopView().showOutfitsOnly)
+		and !(x.slot === "genitals" and x.type.includes("cage") and x.gender === "m" and !V.player.penisExist)
+		and (!V.shopDefaults.hideUnavailable or !(
+			(setup.clothingLayer.torso.includes(x.slot) and x.reveal < earSlimeCorruptionClothes() and !x.type.includesAny("school", "event")) or
+			(V.earSlime.forcedDressing and V.earSlime.forcedDressing.days gt 0 and x.gender isnot V.earSlime.forcedDressing.type and x.gender isnot "n" and !x.type.includesAny("event")) or
+			(playerBellySize() >= 12 and x.type.includes("constricting")) or
+			$specialClothes.find(item => item.name === x.name)?.unlocked is 0 or
+			(hypnosisTrait("crossdressing") gte 4 and x.gender is V.player.gender)
+		))
+		and ($location isnot "forest_shop" or !V.shopDefaults.hideAvailable or $specialClothes.find(item => item.name === x.name)?.unlocked is 0)
+	)>>
+	<<set _items to getShopVisibleItems(_items)>>
 
-	<!-- Activate/deactivate Prev/Next buttons -->
-	<<run $('#shop-pagination > .btn-pagination.prev').toggleClass('disabled', $shopPage <= 0)>>
-	<<run $('#shop-pagination > .btn-pagination.next').toggleClass('disabled', $shopPage >= _maxPage - 1)>>
+	<!-- Makes sure $shopPage is never showing a blank page -->
+	<<run setShopPageBounds(getListPageBounds(filterShopGroup(_items).length, $shopPage, $shopItemsPerPage))>>
 
-	<!-- Re-generate keyboard shortcuts -->
-	/*<<run Links.generateLinkNumbers($('#clothingShop-div'))>>*/
+	<div class="clothingListBar no-numberify">
+		<<clothingItemsPerPage "$shopItemsPerPage" `shopItemsPerPageOptions`>>
+		<span id="shopPager"><<shopPager>></span>
+	</div>
 
-	<!-- Change page number text on small screens -->
-	<<replace '#shop-pagination > .shop-pages-number'>><<print ($shopPage + 1) + " / " + _maxPage>><</replace>>
+	/* Each render is numbered, so the background pages of an earlier render stop once the list is redrawn. */
+	<<set _shopListRender to startShopListRender()>>
+	<div id="shop-list-pages" class="shop-list-pages" @data-render="_shopListRender">
+		<!-- Generate current page immediately -->
+		<<set _startingShopPage to $shopPage>>
+		<<generateshoppage _startingShopPage>>
+
+		<!-- Generate other pages in background after a delay, so that shop can be displayed sooner -->
+		<!-- Having all pages loaded allows for very fast shop catalogue navigation -->
+		<!-- Generate via <<repeat>> one by one to not cause a lag spike -->
+		<<capture _shopListRender>>
+			<<timed 0.2s>>
+				<<set _prependPage = _startingShopPage - 1>>
+				<<repeat 0.1s>>
+					<<if $("#shop-list-pages").attr("data-render") isnot String(_shopListRender) or _prependPage lt 0>>
+						<<stop>>
+					<</if>>
+					<<prepend '#shop-list-pages'>>
+						<<generateshoppage _prependPage>>
+					<</prepend>>
+					<<set _prependPage-->>
+				<</repeat>>
+				<<set _appendPage = _startingShopPage + 1>>
+				<<repeat 0.1s>>
+					<<if $("#shop-list-pages").attr("data-render") isnot String(_shopListRender) or _appendPage gte getShopView().pageCount>>
+						<<stop>>
+					<</if>>
+					<<append '#shop-list-pages'>>
+						<<generateshoppage _appendPage>>
+					<</append>>
+					<<set _appendPage++>>
+				<</repeat>>
+			<</timed>>
+		<</capture>>
+	</div>
+
+	<<numberify '#shopItemList'>>
+<</widget>>
+
+<<widget "shopPager">>
+	<<clothingPager $shopPage _shopPageCount>>
 <</widget>>
 
 <<widget "generateshoppage">>
 	<<set _page = _args[0]>>
 	<<set _itemGroups to []>>
-	<<set _itemsOnPage = filterShopGroup(_items)>>
-	<<set _itemsOnPage = _itemsOnPage.slice(_page * $shopItemsPerPage, (_page + 1) * $shopItemsPerPage)>>
+	<<set _shopGroupedItems to filterShopGroup(_items)>>
+	<<set _shopBuiltPageBounds to getListPageBounds(_shopGroupedItems.length, _page, $shopItemsPerPage)>>
+	<<set _itemsOnPage to _shopGroupedItems.slice(_shopBuiltPageBounds.start, _shopBuiltPageBounds.end)>>
 	<<set _hidden = _page == $shopPage ? "" : " hidden">>
-	<<set _compact = $shopDefaults.compactMode ? "compact" : "">>
+	<<set _compact = $shopDefaults.compactModeEnabled ? "compact" : "">>
 
 	<<set _colCustomPrimary = getCustomColourStyle('primary')>>
 	<<set _colCustomSecondary = getCustomColourStyle('secondary')>>
@@ -321,7 +202,7 @@
 				<div @class="'clothing-icon ' + _compact">
 					<<if $options.images is 1 and _itemData.shopGroup and _items.reduce((prev, curr) => {
 						if (!curr.shopGroup) return prev;
-						if (curr.shopGroup === _itemData.shopGroup) return prev + 1;
+						if (curr.slot === _itemData.slot && curr.shopGroup === _itemData.shopGroup) return prev + 1;
 						return prev;
 					},0) gt 1>><div class='fa-icon fa-plus clothing-icon-plus'></div>
 					<</if>>
@@ -356,7 +237,7 @@
 						<!-- Gender icon -->
 						<<if _item.gender isnot "n">>
 							<span class="clothing-gender">
-								<<if $shopDefaults.compactMode>>
+								<<if $shopDefaults.compactModeEnabled>>
 									<<if _item.gender is "m">>
 										<div class="male"></div>
 									<<elseif _item.gender is "f">>
@@ -383,7 +264,7 @@
 				</div>
 
 				<div @class="'clothing-body ' + _compact">
-					<<if !$shopDefaults.compactMode>>
+					<<if !$shopDefaults.compactModeEnabled>>
 						<div class="pricetag-placeholder"></div>
 					<</if>>
 					<span class="clothing-name">
@@ -391,17 +272,17 @@
 								<span class="lblue">_itemData.name_cap</span><span class="black"> | 잠김</span>
 							<<else>>
 								<<set _csslot = $_realSlot>>
-								<<capture _item _itemData _shopLocation _csslot _outfits>>
+								<<capture _item _itemData _csslot>>
 								<<link _itemData.name_cap>>
 									<<set $clothes_choice = clothesIndex(_csslot,_item)>>
 									<<set $clothes_choice_reveal = _item.reveal>>
 									<<set $clothes_choice_integrity = _itemData.integrity_max>>
-									<<if _outfits isnot "both" and ["over_upper", "upper", "under_upper"].includes(_csslot) and _itemData.outfitPrimary and Object.keys(_itemData.outfitPrimary).some(secSlot => secSlot.includes("lower"))>><<set _outfits to true>><</if>>
+									<<set $shopItemSlot to _csslot>>
 									<<unset $colouraction>>
 									<<unset $accessorycolouraction>>
 									<<unset $patternaction>>
 									<<run window.scrollTo(0, 0)>>
-									<<updateclotheslist _shopLocation _csslot _outfits>>
+									<<updateclotheslist>>
 								<</link>>
 							<</capture>>
 							<<set $_count to getOwnedClothingCount(_item.index, $_realSlot)>>
@@ -434,7 +315,7 @@
 						<!-- Price tag -->
 						<span class="clothing-price"><<printprice `getClothingCost(_item, $_realSlot)` true>></span>
 						<!-- Integrity, Reveal and Warmth indicators -->
-						<<if !$shopDefaults.compactMode>>
+						<<if !$shopDefaults.compactModeEnabled>>
 							<<set $_intInf = getIntegrityInfo(_item.integrity_max)>>
 							<<set $_tooltip to `<span class="black">옷 내구도:</span> <i class="${$_intInf[1]} normal">${_item.integrity_max}</i>`>>
 							<div class="clothing-integrity" @tooltip="$_tooltip">
@@ -475,7 +356,7 @@
 								<</for>>
 							</div>
 						<</if>>
-						<<if !$shopDefaults.noTraits>>
+						<<if !$shopDefaults.hideTraits>>
 							<!-- Trait icons -->
 							<div class="clothing-traits">
 								<<for _i, _trait range _item.type>>
@@ -484,7 +365,7 @@
 							</div>
 						<</if>>
 					<</if>>
-					<<if $shopDefaults.compactMode>>
+					<<if $shopDefaults.compactModeEnabled>>
 						<div class="pricetag-placeholder"></div>
 					<</if>>
 				</div>
@@ -503,17 +384,14 @@
 <</widget>>
 
 <<widget "updateclotheslist">>
-	<<set _shop = _args[0] or _shopLocation>>
-	<<set _slot = _args[1] or $clothingShopSlot>>
-	<<set _outf = _args[2] or _outfits>>
-	<<replace "#clothes-list">><<clothingShopv2 _shop _slot _outf>><</replace>>
+	<<replace "#clothes-list">><<clothingShopv2>><</replace>>
 <</widget>>
 
 <<widget "clothingtrait">>
 	<<if (_trait is "antitransparent" and $realisticTransparency is 0) or (_trait is "prey" and $preyTrait is 0) or (_trait is "silky" and $silkyTrait is 0)>>
 		<<continue>>
 	<</if>>
-	<<if $options.images is 1 and (_args[1] or _args[0] isnot "normal") and _shopLocation isnot "mirrorhair">>
+	<<if $options.images is 1 and (_args[1] or _args[0] isnot "normal")>>
 		<<set _traitObj to setup.shopDetails[_args[0]]>>
 		<<set _traitIconOverrides to { internal: "binding", shrinking: "strap-on", cage: "prison", nectarbound: "eerie", foraging: "rugged", shackle: "binding" }>>
 		<<set _traitFile to (_traitIconOverrides[_args[0]] || _args[0]).replace(/([a-z])([A-Z])/g, "$1-$2").replace(/_/g, "-").toLowerCase()>>
@@ -523,21 +401,19 @@
 		<<set $_tooltip to _traitDesc + "<br>" + _traitDetails>>
 		<span class="noDivider" @tooltip-title="_traitName" @tooltip="$_tooltip" tooltip-delay="0">
 			<img @src="'img/ui/clothes/traits/' + _traitFile + '.png'" class="clothing-trait">
+			<<if _args[2] is "name">><span class="tooltip-anchor"><<print _traitName>></span><</if>>
 		</span>
-	<<elseif _shopLocation is "mirrorhair">>
-		<<set _traitObj to setup.hairDetails[_args[0]]>>
-		<<if _args[1] is undefined>><span class="black"><<print _traitObj.desc>></span><</if>>
 	<</if>>
 <</widget>>
 
 <<widget "shopDetailsv2">>
 	<<unset _mannequinGenderOverride>>
-	<<if $clothes_choice and setup.clothes[$clothingShopSlot][$clothes_choice] is undefined>>
+	<<if $clothes_choice and setup.clothes[$shopItemSlot][$clothes_choice] is undefined>>
 		<<unset $clothes_choice>>
 
 	<<elseif $clothes_choice>>
-		<<set _temp_choice to clone(setup.clothes[$clothingShopSlot][$clothes_choice])>>
-		<<set _realSlot to ($clothingShopSlot is "all" ? _temp_choice.slot : $clothingShopSlot)>>
+		<<set _temp_choice to clone(setup.clothes[$shopItemSlot][$clothes_choice])>>
+		<<set _realSlot to $shopItemSlot>>
 		<<set _realIndex to _temp_choice.index>>
 		<<set $_special to $specialClothes.find(item => item.name === _temp_choice.name)>>
 
@@ -566,33 +442,33 @@
 		<<elseif _temp_choice.gender is "f">>
 			<span class="pink">여성용.</span>
 		<</if>>
-		<<print _temp_choice.description>> 가격은 <<printprice `getClothingCost(_temp_choice,$clothingShopSlot)`>>【이】다.
+		<<print _temp_choice.description>> 가격은 <<printprice `getClothingCost(_temp_choice,$shopItemSlot)`>>【이】다.
 		<br>
 		<<set _truewarmth = getTrueWarmth(_temp_choice)>>
 		<<print setup.WeatherDescriptions.clothingWarmth(_truewarmth)>>
 		<br><br>
-		<<shoptraits>>
+		<<shoptraits _temp_choice>>
 		<<set _slimeSlots to setup.clothingLayer.torso>>
-		<<if $earSlime.forcedCommando and $earSlime.forcedCommando gte 0 and ($clothingShopSlot is "under_lower" or (_temp_choice.outfitPrimary and _temp_choice.outfitPrimary.under_lower)) and !_temp_choice.type.includesAny("swim", "dance", "naked") and V.hypnosis_traits?.silence isnot 1>>
+		<<if $earSlime.forcedCommando and $earSlime.forcedCommando gte 0 and ($shopItemSlot is "under_lower" or (_temp_choice.outfitPrimary and _temp_choice.outfitPrimary.under_lower)) and !_temp_choice.type.includesAny("swim", "dance", "naked") and V.hypnosis_traits?.silence isnot 1>>
 			<span class="red">귀에 있는 <<slimeWord>>【이가】 당신에게 속옷을 입지 않도록 강제하고 있기 때문에, _temp_choice.name【을를】 입어 보거나 구매하는 것을 거부합니다.</span>
 			<br>
-		<<elseif hypnosisTrait("crossdressing") gte 2 and (($clothingShopSlot is "under_lower" or (_temp_choice.outfitPrimary and _temp_choice.outfitPrimary.under_lower)) or ($clothingShopSlot is "under_upper" or (_temp_choice.outfitPrimary and _temp_choice.outfitPrimary.under_upper))) and _temp_choice.gender is $player.gender and !_temp_choice.type.includesAny("event")>>
+		<<elseif hypnosisTrait("crossdressing") gte 2 and (($shopItemSlot is "under_lower" or (_temp_choice.outfitPrimary and _temp_choice.outfitPrimary.under_lower)) or ($shopItemSlot is "under_upper" or (_temp_choice.outfitPrimary and _temp_choice.outfitPrimary.under_upper))) and _temp_choice.gender is $player.gender and !_temp_choice.type.includesAny("event")>>
 			<span class="red">당신의 강박 때문에 _temp_choice.name【을를】 입어 보거나 구매할 수 없습니다. 당신은 더 <<print $player.gender is "m" ? "여성스러운" : "남성스러운">> 옷만 입을 수 있습니다.</span>
 			<br>
-		<<elseif _slimeSlots.includes($clothingShopSlot) and _temp_choice.reveal lt earSlimeCorruptionClothes() and !_temp_choice.type.includesAny("school","event") and V.hypnosis_traits?.silence isnot 1>>
+		<<elseif _slimeSlots.includes($shopItemSlot) and _temp_choice.reveal lt earSlimeCorruptionClothes() and !_temp_choice.type.includesAny("school","event") and V.hypnosis_traits?.silence isnot 1>>
 			<span class="red">귀에 있는 <<slimeWord>>【이가】 _temp_choice.name【을를】 입어 보거나 구매하는 것을 거부합니다.</span>
 			<br>
-		<<elseif $earSlime.forcedDressing and $earSlime.forcedDressing.days and _item.gender isnot $earSlime.forcedDressing.type and _item.gender isnot "n" and !_item.type.includesAny("event") and V.hypnosis_traits?.silence isnot 1>>
+		<<elseif $earSlime.forcedDressing and $earSlime.forcedDressing.days and _temp_choice.gender isnot $earSlime.forcedDressing.type and _temp_choice.gender isnot "n" and !_temp_choice.type.includesAny("event") and V.hypnosis_traits?.silence isnot 1>>
 			<span class="red">귀에 있는 <<slimeWord>>【이가】 더 <<print $earSlime.forcedDressing.type is "f" ? "여성스러운" : "남성스러운">> 옷만 허용하고 있기 때문에, _temp_choice.name【을를】 입어 보거나 구매하는 것을 거부합니다.</span>
-		<<elseif hypnosisTrait("crossdressing") gte 4 and (_temp_choice.gender is $player.gender or _temp_choice.type.includesAny("chest_bind")) and !_item.type.includesAny("event")>>
+		<<elseif hypnosisTrait("crossdressing") gte 4 and (_temp_choice.gender is $player.gender or _temp_choice.type.includesAny("chest_bind")) and !_temp_choice.type.includesAny("event")>>
 			<span class="red">당신의 강박 때문에 _temp_choice.name【을를】 입어 보거나 구매할 수 없습니다. 당신은 더 <<print $player.gender is "m" ? "여성스러운" : "남성스러운">> 옷만 입을 수 있습니다.</span>
 			<br>
 		<<else>>
-			<<if $earSlime.forcedCommando and $earSlime.forcedCommando gte 0 and !_temp_choice.type.includesAny("naked") and ($clothingShopSlot is "under_lower" or (_temp_choice.outfitPrimary and _temp_choice.outfitPrimary.under_lower)) and V.hypnosis_traits?.silence isnot 1>>
+			<<if $earSlime.forcedCommando and $earSlime.forcedCommando gte 0 and !_temp_choice.type.includesAny("naked") and ($shopItemSlot is "under_lower" or (_temp_choice.outfitPrimary and _temp_choice.outfitPrimary.under_lower)) and V.hypnosis_traits?.silence isnot 1>>
 				<span class="red">귀에 있는 <<slimeWord>>【이가】 적절한 장소가 아니면 _temp_choice.name【을를】 입어 보거나 착용하는 것을 거부합니다.</span>
 				<br>
 				<<set _wearingBlocked to true>>
-			<<elseif _slimeSlots.includes($clothingShopSlot) and _temp_choice.reveal lt earSlimeCorruptionClothes() and (_temp_choice.type.includesAny("school") and !Time.schoolDay) and !_temp_choice.type.includesAny("event") and V.hypnosis_traits?.silence isnot 1>>
+			<<elseif _slimeSlots.includes($shopItemSlot) and _temp_choice.reveal lt earSlimeCorruptionClothes() and (_temp_choice.type.includesAny("school") and !Time.schoolDay) and !_temp_choice.type.includesAny("event") and V.hypnosis_traits?.silence isnot 1>>
 				<span class="red">귀에 있는 <<slimeWord>>【이가】 오늘 학교에 가지 않는데 _temp_choice.name【을를】 입어 보거나 착용하는 것을 거부합니다.</span>
 				<br>
 				<<set _wearingBlocked to true>>
@@ -621,16 +497,24 @@
 						보조 색상:
 						<br>
 						<<printShopColourOptions "secondary">>
+						<<if _temp_choice.colour_options.length gt 1>>
+							<div id="swapShopItemColours" @class="canSwapShopItemColours() ? '' : 'hidden'">
+								<<link "색을 맞바꾼다">>
+									<<run swapShopItemColours()>>
+								<</link>>
+							</div>
+						<</if>>
 					<</if>>
 					<<if _temp_choice.pattern_options and _temp_choice.pattern_options.length gt 1>>
 						<br>
 						<<if _temp_choice.pattern_options.length gte 15>>
 							<<if _temp_choice.pattern_name>><<= _temp_choice.pattern_name.toUpperFirst()>><<else>>무늬<</if>>:
 							<br>
-							<<set _highContrast = $shopDefaults.highContrast ? "colour-name-span-highcontrast" : "colour-name-span">>
+							<<set _highContrast = $shopDefaults.highContrastEnabled ? "colour-name-span-highcontrast" : "colour-name-span">>
 							<div class="colour-options-div no-numberify pattern">
+								<<set _patternOptionsDisplay to Object.fromEntries(_temp_choice.pattern_options.map(p => [p is "random" ? "랜덤" : p is "custom" ? "커스텀" : setup.getPatternName(p), p]))>>
 								<<listbox "$patternaction" autoselect>>
-									<<optionsfrom _temp_choice.pattern_options>>
+									<<optionsfrom _patternOptionsDisplay>>
 								<</listbox>>
 								<div class="colour-button div-link">
 									<div class="bg-random">
@@ -642,7 +526,7 @@
 											<<set _colour = _temp_choice.pattern_options.filter(x => x !== "random").pluck()>>
 											<<set $patternaction = _colour>>
 
-											<<run $('.colour-options-div.pattern > .colour-button').removeClass('active').find('.bg-' + _colour).parent().addClass('active')>>
+											<<run $("#listbox-patternaction").prop("selectedIndex", _temp_choice.pattern_options.indexOf(_colour))>>
 											<<updatemannequin>>
 										<</link>>
 									</div>
@@ -664,16 +548,16 @@
 					<</if>>
 				</div>
 			</div>
-			<<run attachCustomColourHooks($clothingShopSlot)>>
+			<<run attachCustomColourHooks($shopItemSlot)>>
 
 			<!-- Check if current clothing can be unequiped -->
 			<<unset _cursedPrevent>>
 			<<set _preventSlots to []>>
-			<<if $worn[_realSlot].cursed is 1>>
+			<<if $worn[$shopItemSlot].cursed is 1>>
 				<<set _cursedPrevent to true>>
-				<<run _preventSlots.push(_realSlot)>>
+				<<run _preventSlots.push($shopItemSlot)>>
 			<</if>>
-			<<set _wardrobeSlots to [_realSlot]>>
+			<<set _wardrobeSlots to [$shopItemSlot]>>
 			<<if _temp_choice.outfitPrimary isnot undefined>>
 				<<for _slot, _name range _temp_choice.outfitPrimary>>
 					<<run _wardrobeSlots.push(_slot)>>
@@ -697,7 +581,9 @@
 			<</if>>
 
 			<span>보온성:</span>
-			<<warmthscale>>
+			<div class="py-2">
+				<<warmthscale>>
+			</div>
 			<div id="warmth-description">
 				<<warmth_description>>
 			</div>
@@ -705,15 +591,15 @@
 			<<if !$options.images and _temp_choice.shopGroup>>
 				<br>
 				<<link "이전 스타일">>
-					<<set _groupIndex to _itemGroups[_temp_choice.shopGroup].indexOf($clothes_choice)>>
-					<<set _groupIndexMax to _itemGroups[_temp_choice.shopGroup].length - 1>>
-					<<set $clothes_choice to _groupIndex gt 0 ? _itemGroups[_temp_choice.shopGroup][_groupIndex - 1] : _itemGroups[_temp_choice.shopGroup][_groupIndexMax]>>
+					<<set _groupIndex to _itemGroups[$shopItemSlot][_temp_choice.shopGroup].indexOf($clothes_choice)>>
+					<<set _groupIndexMax to _itemGroups[$shopItemSlot][_temp_choice.shopGroup].length - 1>>
+					<<set $clothes_choice to _groupIndex gt 0 ? _itemGroups[$shopItemSlot][_temp_choice.shopGroup][_groupIndex - 1] : _itemGroups[$shopItemSlot][_temp_choice.shopGroup][_groupIndexMax]>>
 					<<replace ".clothing-details">><<shopDetailsv2>><</replace>>
 					<<run linkifyDivs('.clothing-details')>>
 				<</link>> |
 				<<link "다음 스타일">>
-					<<set _groupIndex to _itemGroups[_temp_choice.shopGroup].indexOf($clothes_choice)>>
-					<<set $clothes_choice to _itemGroups[_temp_choice.shopGroup][_groupIndex + 1] ? _itemGroups[_temp_choice.shopGroup][_groupIndex + 1] : _itemGroups[_temp_choice.shopGroup][0]>>
+					<<set _groupIndex to _itemGroups[$shopItemSlot][_temp_choice.shopGroup].indexOf($clothes_choice)>>
+					<<set $clothes_choice to _itemGroups[$shopItemSlot][_temp_choice.shopGroup][_groupIndex + 1] ? _itemGroups[$shopItemSlot][_temp_choice.shopGroup][_groupIndex + 1] : _itemGroups[$shopItemSlot][_temp_choice.shopGroup][0]>>
 					<<replace ".clothing-details">><<shopDetailsv2>><</replace>>
 					<<run linkifyDivs('.clothing-details')>>
 				<</link>>
@@ -735,20 +621,20 @@
 			<br>
 			<<shopBuyItemStatus _wardrobeSlots>>
 			<<set _totalSpaceLeft to _spaceLeft + (typeof _handbagSpaceLeft === "number" ? _handbagSpaceLeft : 0)>>
-			<<if ["earrings"].includes($clothingShopSlot) and !$ears_pierced>>
+			<<if ["earrings"].includes($shopItemSlot) and !$ears_pierced>>
 				<span class="purple">귀를 뚫지 않으면 귀걸이를 착용할 수 없습니다.</span>
 			<<elseif _totalSpaceLeft < 1>>
 				<span class="red">옷장이 꽉 찼습니다.</span>
 				<br>
 			<<elseif (Time.dayState is "night" and $shopName isnot "forest") or _shopCloseOverride>>
-				<<set _paymentBase to getClothingCost(_temp_choice,$clothingShopSlot)>>
+				<<set _paymentBase to getClothingCost(_temp_choice,$shopItemSlot)>>
 				<<set _paymentCost to (setup.inflation ? setup.inflation.price(_paymentBase) : _paymentBase)>>
 				<<set _paymentExtraBase to Math.ceil(_paymentBase * 1.25)>>
 				<<set _paymentExtraCost to (setup.inflation ? setup.inflation.price(_paymentExtraBase) : _paymentExtraBase)>>
 				<<set _paymentGoods to ($shopName is "jewellery" or $shopName is "luxury_jewellery") ? "보석" : "옷">>
 				<<set _allowTrespassPayment to ["clothing", "jewellery", "luxury_jewellery"].includes($shopName)>>
 				<<if $clothingShop.stolenClothes lte 20>>
-					<<if $worn[_realSlot].cursed is 1>>
+					<<if $worn[$shopItemSlot].cursed is 1>>
 						<<printcursed>>
 					<<elseif _preggyPrevent>>
 						<<printpreggy _temp_choice>>
@@ -756,8 +642,8 @@
 						<span class="red">훔치기엔 너무 무겁습니다!</span>
 					<<elseif !_wearingBlocked>>
 						<<link "훔쳐서 입기">>
-							<<clothingReset _realSlot>>
-							<<shopbuyv2 _realSlot "steal" "wear" _realIndex>><<crimeUp `getClothingCost(_temp_choice,$clothingShopSlot) / 100` "thievery">>
+							<<clothingReset $shopItemSlot>>
+							<<shopbuyv2 $shopItemSlot "steal" "wear" _realIndex>><<crimeUp `getClothingCost(_temp_choice,$shopItemSlot) / 100` "thievery">>
 							<<if $shopName is "adult">>
 								<<set $adultShop.stolenClothes++>>
 								<<set $adultShop.totalStolenClothes++>>
@@ -765,7 +651,7 @@
 								<<set $clothingShop.stolenClothes++>>
 								<<set $clothingShop.totalStolenClothes++>>
 							<</if>>
-							<<if $shopDefaults.disableReturn is false>>
+							<<if !$shopDefaults.stayOnItemAfterBuying>>
 								<<unset $clothes_choice>>
 							<</if>>
 							<<updateclotheslist>>
@@ -773,7 +659,7 @@
 							<<updatesidebarmoney>>
 							<<updatesidebardescription>>
 							<<updateallure>>
-							<<if $shopDefaults.disableReturn>>
+							<<if $shopDefaults.stayOnItemAfterBuying>>
 								<<updatewarmthscale>>
 								<<updatewarmthdescription>>
 							<</if>>
@@ -799,8 +685,8 @@
 					<</if>>
 					<<if !_heavyPrevent>>
 						<<link "훔쳐서 집에 가져가기">>
-							<<clothingReset _realSlot>>
-							<<shopbuyv2 _realSlot "steal" "send" _realIndex>><<crimeUp `getClothingCost(_temp_choice,$clothingShopSlot) / 100` "thievery">>
+							<<clothingReset $shopItemSlot>>
+							<<shopbuyv2 $shopItemSlot "steal" "send" _realIndex>><<crimeUp `getClothingCost(_temp_choice,$shopItemSlot) / 100` "thievery">>
 							<<if $shopName is "adult">>
 								<<set $adultShop.stolenClothes++>>
 								<<set $adultShop.totalStolenClothes++>>
@@ -808,7 +694,7 @@
 								<<set $clothingShop.stolenClothes++>>
 								<<set $clothingShop.totalStolenClothes++>>
 							<</if>>
-							<<if $shopDefaults.disableReturn is false>>
+							<<if !$shopDefaults.stayOnItemAfterBuying>>
 								<<unset $clothes_choice>>
 							<</if>>
 							<<updateclotheslist>>
@@ -837,7 +723,7 @@
 					<span class="red">더 이상 옷을 들고 갈 수 없습니다.</span> 먼저 옷장에 넣어두어야 합니다.
 					<br>
 				<</if>>
-			<<elseif setup.hbsc.paymentBalance("clothes") >= (setup.inflation ? setup.inflation.spendPrice(getClothingCost(_temp_choice,$clothingShopSlot), "clothes") : getClothingCost(_temp_choice,$clothingShopSlot))>>
+			<<elseif setup.hbsc.paymentBalance("clothes") >= (setup.inflation ? setup.inflation.spendPrice(getClothingCost(_temp_choice,$shopItemSlot), "clothes") : getClothingCost(_temp_choice,$shopItemSlot))>>
 				<<if _cursedPrevent>>
 					<<printcursed>>
 				<<elseif _preggyPrevent>>
@@ -852,10 +738,10 @@
 								사서 입기
 							<<else>>
 								<<link "사서 입기">>
-									<<clothingReset _realSlot>>
-									<<shopbuyv2 _realSlot "buy" "wear" _realIndex>>
-									<<money `-getClothingCost(_temp_choice,$clothingShopSlot)` "clothes">>
-									<<if $shopDefaults.disableReturn is "false">>
+									<<clothingReset $shopItemSlot>>
+									<<shopbuyv2 $shopItemSlot "buy" "wear" _realIndex>>
+									<<money `-getClothingCost(_temp_choice,$shopItemSlot)` "clothes">>
+									<<if !$shopDefaults.stayOnItemAfterBuying>>
 										<<unset $clothes_choice>>
 									<</if>>
 									<<updateclotheslist>>
@@ -864,13 +750,13 @@
 									<<updatesidebarmoney>>
 									<<updatesidebardescription>>
 									<<updateallure>>
-									<<if $shopDefaults.disableReturn>>
+									<<if $shopDefaults.stayOnItemAfterBuying>>
 										<<updatewarmthscale>>
 										<<updatewarmthdescription>>
 									<</if>>
 									<<run updateMoment()>>
 								<</link>>
-								(<<printprice `getClothingCost(_temp_choice,$clothingShopSlot)`>>)
+								(<<printprice `getClothingCost(_temp_choice,$shopItemSlot)`>>)
 							<</if>>
 						</div>
 					</div>
@@ -888,11 +774,11 @@
 			<</if>>
 
 			<<if _spaceLeft < 1>>
-			<<elseif _cursedPrevent != true and _preggyPrevent != true and !_wearingBlocked and $tryOn.tryingOn and (!["earrings"].includes($clothingShopSlot) or $ears_pierced)>>
+			<<elseif _cursedPrevent != true and _preggyPrevent != true and !_wearingBlocked and $tryOn.tryingOn and (!["earrings"].includes($shopItemSlot) or $ears_pierced)>>
 				<div class="try-buttons">
 					<div class="try-button div-link">
 						<<link "입어보기">>
-							<<shopbuyv2 _realSlot "try" null _realIndex>>
+							<<shopbuyv2 $shopItemSlot "try" null _realIndex>>
 							<<updateclotheslist>>
 							<<exposure>>
 							<<updatesidebarimg true>>
@@ -903,10 +789,10 @@
 							<<run updateMoment()>>
 						<</link>>
 					</div>
-					<<if $tryOn.tryingOn[$clothingShopSlot] isnot null>>
+					<<if $tryOn.tryingOn[$shopItemSlot] isnot null>>
 						<div class="try-button div-link">
 							<<link "돌아가기">>
-								<<shopbuyv2 _realSlot "return" null _realIndex>>
+								<<shopbuyv2 $shopItemSlot "return" null _realIndex>>
 								<<updatesidebarimg>>
 								<<updateclotheslist>>
 								<<exposure>>
@@ -918,34 +804,38 @@
 							<</link>>
 						</div>
 					<</if>>
-					<<if $worn[$clothingShopSlot].name is _temp_choice.name and isConnectedToHood($clothingShopSlot)>>
+					<<if $worn[$shopItemSlot].name is _temp_choice.name and isConnectedToHood($shopItemSlot)>>
 						<!-- If selected item is a hood or selected item has a secondary hood piece -->
 						<div class="try-button div-link"><<toggleHoodLink "shop">></div>
 						<br>
 					<</if>>
-					<<if _temp_choice.variable is $worn[$clothingShopSlot].variable and _temp_choice.altposition>>
-						<div class="try-button div-link toggleAltLink"><<toggleAltLink $clothingShopSlot "shop">></div>
+					<<if _temp_choice.variable is $worn[$shopItemSlot].variable and _temp_choice.altposition>>
+						<div class="try-button div-link toggleAltLink"><<toggleAltLink $shopItemSlot "shop">></div>
 						<br>
 					<</if>>
-					<<if ["upper"].includes($clothingShopSlot) and $worn.lower.name isnot "naked" and $worn.upper.outfitPrimary is undefined and !setup.clothes.upper[clothesIndex("upper",$worn.upper)].notuck>>
+					<<if ["upper"].includes($shopItemSlot) and $worn.lower.name isnot "naked" and $worn.upper.outfitPrimary is undefined and !setup.clothes.upper[clothesIndex("upper",$worn.upper)].notuck>>
 						<div class="try-button div-link"><<toggleUpperTuck>></div>
 						<br>
 					<</if>>
-					<<if ["face"].includes($clothingShopSlot) and $worn[$clothingShopSlot].name is _temp_choice.name>>
+					<<if ["face"].includes($shopItemSlot) and $worn[$shopItemSlot].name is _temp_choice.name>>
 						<div class="try-button div-link"><<toggleFaceLayer "shop">></div>
+						<br>
+					<</if>>
+					<<if ["upper"].includes($shopItemSlot) and $worn.lower.name isnot "naked" and (setup.clothes.lower[clothesIndex("lower",$worn.lower)].outfitSecondary and setup.clothes.lower[clothesIndex("lower",$worn.lower)]?.outfitSecondary[1] is $worn.upper.name) and _temp_choice.altposition and $worn.lower.altposition>>
+						<div class="try-button div-link toggleAltLink"><<toggleAltLink "lower" "shop">></div>
 						<br>
 					<</if>>
 					<<if ["lower"].includes($clothingShopSlot) and $worn.feet.name isnot "naked" and $worn.lower.name isnot "naked" and !setup.clothes.feet[clothesIndex("feet",$worn.feet)].notuck and !setup.clothes.lower[clothesIndex("lower",$worn.lower)].notuck>>
 						<div class="try-button div-link"><<toggleLowerTuck>></div>
 					<</if>>
-					<<if ["lower"].includes($clothingShopSlot) and $player.bodyshape is "soft" and $worn.lower.name isnot "naked" and (!setup.clothes.lower[clothesIndex("lower",$worn.lower)].outfitSecondary or setup.clothes.lower[clothesIndex("lower",$worn.lower)]?.outfitSecondary[1] isnot $worn.upper.name)>>
+					<<if ["lower"].includes($shopItemSlot) and $player.bodyshape is "soft" and $worn.lower.name isnot "naked" and (!setup.clothes.lower[clothesIndex("lower",$worn.lower)].outfitSecondary or setup.clothes.lower[clothesIndex("lower",$worn.lower)]?.outfitSecondary[1] isnot $worn.upper.name)>>
 						<div class="try-button div-link"><<toggleBellyTuck>></div>
 					<</if>>
-					<<if ["rings"].includes($clothingShopSlot) and $worn[$clothingShopSlot].name is _temp_choice.name>>
+					<<if ["rings"].includes($shopItemSlot) and $worn[$shopItemSlot].name is _temp_choice.name>>
 						<div class="try-button div-link"></div>
 						<br>
 					<</if>>
-					<<if _temp_choice.variable is $worn[$clothingShopSlot].variable and _temp_choice.altsleeve and !($worn.upper.variable is "schoolcardigan" and $worn.upper.altposition isnot "alt")>>
+					<<if _temp_choice.variable is $worn[$shopItemSlot].variable and canRollSleeves(_temp_choice, $worn.upper.altposition)>>
 						<div class="try-button div-link"><<toggleAltSleeve>></div>
 						<br>
 					<</if>>
@@ -956,7 +846,7 @@
 <</widget>>
 
 <<widget "printbuysendtohandbag">>
-	<<set _clothingCost = getClothingCost(_temp_choice, $clothingShopSlot)>>
+	<<set _clothingCost = getClothingCost(_temp_choice, $shopItemSlot)>>
 	<<set _clothingTotal = (setup.inflation ? setup.inflation.spendPrice(_clothingCost * $buyMultiple, "clothes") : _clothingCost * $buyMultiple)>>
 	<<set _canAfford = (setup.hbsc.paymentBalance("clothes") >= _clothingTotal and $wardrobes.inventory.space - getWardrobeItemCount("inventory") >= $buyMultiple) ? "" : "disabled">>
 	<div id="send-to-handbag" class="buy-button">
@@ -966,7 +856,7 @@
 					<<clothingReset _realSlot>>
 					<<shopbuyv2 _realSlot "buy" "handbag" _realIndex $buyMultiple>>
 					<<money `-_clothingCost * $buyMultiple` "clothes">>
-					<<if $shopDefaults.disableReturn is false>>
+					<<if !$shopDefaults.stayOnItemAfterBuying>>
 						<<unset $clothes_choice>>
 					<</if>>
 					<<updateclotheslist>>
@@ -985,7 +875,7 @@
 		<!-- <<run $(() => { $('#buy-multiple-handbag-slider input').on('change', () => { new Wikifier (null, "<<updateclotheslist>>") }); })>> -->
 		<<run $(() => {
 			$('#buy-multiple-handbag-slider input').on('input change', () => {
-				let cost = getClothingCost(_temp_choice, $clothingShopSlot);
+				let cost = getClothingCost(_temp_choice, $shopItemSlot);
 				let el = $('#buy-send > #send-to-handbag.buy-button > .buy-button-inner > a');
 				let text = el.text().split(' ');
 				text.pop();
@@ -1015,17 +905,17 @@
 <</widget>>
 
 <<widget "printbuysendhome">>
-	<<set _clothingCost = getClothingCost(_temp_choice, $clothingShopSlot)>>
+	<<set _clothingCost = getClothingCost(_temp_choice, $shopItemSlot)>>
 	<<set _clothingTotal = (setup.inflation ? setup.inflation.spendPrice(_clothingCost * $buyMultiple, "clothes") : _clothingCost * $buyMultiple)>>
 	<<set _canAfford = (setup.hbsc.paymentBalance("clothes") >= _clothingTotal and _spaceLeft >= $buyMultiple) ? "" : "disabled">>
 	<div id="send-home" class="buy-button">
 		<div @class="'buy-button-inner buy-multiple div-link ' + _canAfford">
 			<<link `'구매하고 <<if $wardrobes.shopReturn is "wardrobe">>집<<else>><<print window.KR.getWardrobeNameKr($wardrobes[$wardrobes.shopReturn].name)>><</if>>【으로로】 보내기 × ' + $buyMultiple`>>
 				<<if setup.hbsc.paymentBalance("clothes") >= _clothingTotal and _spaceLeft >= $buyMultiple>>
-					<<clothingReset _realSlot>>
-					<<shopbuyv2 _realSlot "buy" "send" _realIndex $buyMultiple>>
+					<<clothingReset $shopItemSlot>>
+					<<shopbuyv2 $shopItemSlot "buy" "send" _realIndex $buyMultiple>>
 					<<money `-_clothingCost * $buyMultiple` "clothes">>
-					<<if $shopDefaults.disableReturn is false>>
+					<<if !$shopDefaults.stayOnItemAfterBuying>>
 						<<unset $clothes_choice>>
 					<</if>>
 					<<updateclotheslist>>
@@ -1044,7 +934,7 @@
 		<!-- <<run $(() => { $('#buy-multiple-slider input').on('change', () => { new Wikifier (null, "<<updateclotheslist>>") }); })>> -->
 		<<run $(() => {
 			$('#buy-multiple-slider input').on('input change', () => {
-				let cost = getClothingCost(_temp_choice, $clothingShopSlot);
+				let cost = getClothingCost(_temp_choice, $shopItemSlot);
 				let el = $('#buy-send > #send-home.buy-button > .buy-button-inner > a');
 				let text = el.text().split(' ');
 				text.pop();
@@ -1069,24 +959,24 @@
 
 	<!-- Reset colour to default if invalid -->
 	<<if _args[0] == "pattern" and !$patternaction>>
-		<<set $patternaction = setup.clothes[$clothingShopSlot][$clothes_choice][_colourType][0]>>
+		<<set $patternaction = setup.clothes[$shopItemSlot][$clothes_choice][_colourType][0]>>
 	<<elseif _args[0] == "secondary" and !$accessorycolouraction>>
-		<<if setup.clothes[$clothingShopSlot][$clothes_choice][_colourType].includes($shopDefaults.secColor)>>
+		<<if setup.clothes[$shopItemSlot][$clothes_choice][_colourType].includes($shopDefaults.secColor)>>
 			<<set $accessorycolouraction = $shopDefaults.secColor>>
 		<<else>>
-			<<set $accessorycolouraction = setup.clothes[$clothingShopSlot][$clothes_choice][_colourType][0]>>
+			<<set $accessorycolouraction = setup.clothes[$shopItemSlot][$clothes_choice][_colourType][0]>>
 		<</if>>
 	<<elseif !$colouraction>>
-		<<if setup.clothes[$clothingShopSlot][$clothes_choice][_colourType].includes($shopDefaults.color)>>
+		<<if setup.clothes[$shopItemSlot][$clothes_choice][_colourType].includes($shopDefaults.color)>>
 			<<set $colouraction = $shopDefaults.color>>
 		<<else>>
-			<<set $colouraction = setup.clothes[$clothingShopSlot][$clothes_choice][_colourType][0]>>
+			<<set $colouraction = setup.clothes[$shopItemSlot][$clothes_choice][_colourType][0]>>
 		<</if>>
 	<</if>>
 	<<set _acc = _args[0] == "pattern" ? "pattern" : _args[0] == "secondary" ? "secondary" : "primary">>
 
 	<!-- Generate button for each colour -->
-	<<set _highContrast = $shopDefaults.highContrast ? "colour-name-span-highcontrast" : "colour-name-span">>
+	<<set _highContrast = $shopDefaults.highContrastEnabled ? "colour-name-span-highcontrast" : "colour-name-span">>
 	<div @class="'colour-options-div no-numberify ' + _acc">
 		<<for _buttonName range _temp_choice[_colourType]>>
 			<<set _active = (_acc is "pattern" ? $patternaction : _acc is "secondary" ? $accessorycolouraction : $colouraction) is _buttonName ? "active" : "">>
@@ -1137,7 +1027,8 @@
 								<<addclass `".custom-colour." + _acc` "hidden">>
 							<</if>>
 							<!-- Move .active class to the button that was pressed -->
-							<<run $('.colour-options-div.' + _acc + ' > .colour-button').removeClass('active').find('.bg-' + _colour).parent().addClass('active')>>
+							<<run $('.colour-options-div.' + _acc + ' > .colour-button').removeClass('active').find('.bg-' + _colour.replace(/ /g, '-')).parent().addClass('active')>>
+							<<run $("#swapShopItemColours").toggleClass("hidden", !canSwapShopItemColours())>>
 							<<updatemannequin>>
 						<</link>>
 					<</capture>>
@@ -1155,7 +1046,7 @@
 			<<run $(() => { $('.colour-options-div.secondary > .colour-button > .bg-' + $shopDefaults.secColor + ' > a').click(); })>>
 		<</if>>
 		<<if _acc == "pattern" and $patternaction is undefined>>
-			<<run $(() => { $('.colour-options-div.pattern > .colour-button > .bg-' + setup.clothes[$clothingShopSlot][$clothes_choice][_colourType].pattern_options[0] + ' > a').click(); })>>
+			<<run $(() => { $('.colour-options-div.pattern > .colour-button > .bg-' + setup.clothes[$shopItemSlot][$clothes_choice][_colourType].pattern_options[0] + ' > a').click(); })>>
 		<</if>>
 	</div>
 
@@ -1187,8 +1078,7 @@
 				<div class="presets-dropdown">
 					<<if _preset_choice is undefined>><<set _preset_choice = {}>><</if>>
 					<<listbox "_preset_choice[_acc]" autoselect>>
-							<!-- Just... don't try to understand the next line. In short, it adds [L] to legacy preset names in dropdown -->
-						<<optionsfrom {...{'---': '---'}, ...Object.keys($customColors.presets).reduce((acc, val) => ({...acc, [($customColors.presets[val].ver >= 2 ? '' : '[L] ') + val]: val }), {})}>>
+						<<optionsfrom getColourPresetOptions()>>
 					<</listbox>>
 					<<set _delDisabled = Object.keys($customColors.presets).includes(_preset_choice[_acc]) ? "" : "disabled">>
 					<div @class="'delete-preset div-link ' + _delDisabled">
@@ -1346,7 +1236,7 @@
 
 <<widget "mannequin">>
 	<<if $options.images is 1>>
-		<<set _slot = _args[0] or _realSlot>>
+		<<set _slot = _args[0] or $shopItemSlot>>
 		<<set _index = _args[1] or _realIndex>>
 		<<set _item = setup.clothes[_slot][_index]>>
 
@@ -1371,7 +1261,7 @@
 			<<if _mannequinGenderOverride>>
 				<<set _mannequinGender to _mannequinGenderOverride>>
 			<<else>>
-				<<if $shopDefaults.mannequinGenderFromClothes and _item.gender != "n">>
+				<<if $shopDefaults.useClothingGenderForMannequin and _item.gender != "n">>
 					<<set _mannequinGender to _item.gender>>
 				<<else>>
 					<<if $shopDefaults.mannequinGender is "same">>
@@ -1489,15 +1379,15 @@
 				</div>
 				<<if _temp_choice.shopGroup and Array.isArray(_items) and _items.reduce((prev, curr) => {
 						if (!curr.shopGroup) return prev;
-						if (curr.shopGroup === _temp_choice.shopGroup) return prev + 1;
+						if (curr.slot === _temp_choice.slot && curr.shopGroup === _temp_choice.shopGroup) return prev + 1;
 						return prev;
 					},0) gt 1>>
 					<div class="mannequin-buttons-right no-numberify">
-						<<set _groupIndex to _itemGroups[_temp_choice.shopGroup].indexOf($clothes_choice)>>
+						<<set _groupIndex to _itemGroups[$shopItemSlot][_temp_choice.shopGroup].indexOf($clothes_choice)>>
 						<<link "<span class='fa-icon fa-left-arrow'></span>">>
-							<<set _groupIndex to _itemGroups[_temp_choice.shopGroup].indexOf($clothes_choice)>>
-							<<set _groupIndexMax to _itemGroups[_temp_choice.shopGroup].length - 1>>
-							<<set $clothes_choice to _groupIndex gt 0 ? _itemGroups[_temp_choice.shopGroup][_groupIndex - 1] : _itemGroups[_temp_choice.shopGroup][_groupIndexMax]>>
+							<<set _groupIndex to _itemGroups[$shopItemSlot][_temp_choice.shopGroup].indexOf($clothes_choice)>>
+							<<set _groupIndexMax to _itemGroups[$shopItemSlot][_temp_choice.shopGroup].length - 1>>
+							<<set $clothes_choice to _groupIndex gt 0 ? _itemGroups[$shopItemSlot][_temp_choice.shopGroup][_groupIndex - 1] : _itemGroups[$shopItemSlot][_temp_choice.shopGroup][_groupIndexMax]>>
 							<<replace ".clothing-details">><<shopDetailsv2>><</replace>>
 							<<run linkifyDivs('.clothing-details')>>
 							/* The below widget ends up breaking the shop list when clicking fast enough */
@@ -1505,8 +1395,8 @@
 						<</link>>
 						_groupIndex
 						<<link "<span class='fa-icon fa-right-arrow'></span>">>
-							<<set _groupIndex to _itemGroups[_temp_choice.shopGroup].indexOf($clothes_choice)>>
-							<<set $clothes_choice to _itemGroups[_temp_choice.shopGroup][_groupIndex + 1] ? _itemGroups[_temp_choice.shopGroup][_groupIndex + 1] : _itemGroups[_temp_choice.shopGroup][0]>>
+							<<set _groupIndex to _itemGroups[$shopItemSlot][_temp_choice.shopGroup].indexOf($clothes_choice)>>
+							<<set $clothes_choice to _itemGroups[$shopItemSlot][_temp_choice.shopGroup][_groupIndex + 1] ? _itemGroups[$shopItemSlot][_temp_choice.shopGroup][_groupIndex + 1] : _itemGroups[$shopItemSlot][_temp_choice.shopGroup][0]>>
 							<<replace ".clothing-details">><<shopDetailsv2>><</replace>>
 							<<run linkifyDivs('.clothing-details')>>
 							/* The below widget ends up breaking the shop list when clicking fast enough */
@@ -1558,155 +1448,6 @@
 	<</if>>
 <</widget>>
 
-<<widget "loadFiltersMenu">>
-	<div class="filters-div" onclick="event.stopPropagation()">
-		<div id="filter-buttons" class="filter-buttons-div">
-			<div class="filter-button button-apply div-link">
-				<<link "적용 후 닫기">>
-					<<set $shopClothingFilter.active = true>>
-					<<set $shopPage to 0>>
-					<<addclass '#filters' 'hidden'>>
-					<<updateclotheslist>>
-					<<run updateMoment()>>
-				<</link>>
-			</div>
-			<div class="filter-button button-reset div-link">
-				<<link "모두 초기화 후 닫기">>
-					<<shopClothingFilterReset>>
-					<<updateclotheslist>>
-					<<run updateMoment()>>
-				<</link>>
-			</div>
-			<div class="filter-button button-toggle-traits div-link">
-				<<link "모든 특성 선택 / 선택 해제">>
-					<<run toggleAllTraitsFilter()>>
-				<</link>>
-			</div>
-		</div>
-		<div class="filters">
-			<div id="filter-gender" class="filter-block">
-				<<if typeof $shopClothingFilter.gender isnot "object">>
-					<<set $shopClothingFilter.gender = { female: true, neutral: true, male: true }>>
-				<</if>>
-
-				<span class="bold gold">성별</span>
-				<label><<checkbox "$shopClothingFilter.gender.female" false true autocheck>> 여성</label>
-				<label><<checkbox "$shopClothingFilter.gender.neutral" false true autocheck>> 남녀공용</label>
-				<label><<checkbox "$shopClothingFilter.gender.male" false true autocheck>> 남성</label>
-			</div>
-
-			<div id="filter-reveal" class="filter-block">
-				<<filterreveal>>
-			</div>
-
-			<div id="filter-warmth" class="filter-block">
-				<<if $shopClothingFilter.warmth is undefined>>
-					<<set $shopClothingFilter.warmth = { from: 0, to: 50 }>>
-				<</if>>
-
-				<span class="bold gold">보온성</span>
-				<div class="filter-warmth-fromto">
-					<label>최소 <<numberbox "$shopClothingFilter.warmth.from" $shopClothingFilter.warmth.from>></label>
-					<label>최대 <<numberbox "$shopClothingFilter.warmth.to" $shopClothingFilter.warmth.to>></label>
-				</div>
-			</div>
-
-			<div id="filter-sort" class="filter-block">
-				<<if $shopClothingFilter.sorting is undefined>>
-					<<set $shopClothingFilter.sorting = { prop: "price", order: 'asc', enabled: false }>>
-				<</if>>
-
-				<span class="bold gold">정렬</span>
-				<div class="filter-sorting">
-					<label>
-						정렬 기준
-						<<listbox "$shopClothingFilter.sorting.prop" autoselect>>
-							<<option "가격" "price">>
-							<<option "방어도" "protection">>
-							<<option "노출도" "reveal">>
-							<<option "보온성" "warmth">>
-						<</listbox>>
-					</label>
-					<label>
-						순서
-						<<listbox "$shopClothingFilter.sorting.order" autoselect>>
-							<<option "오름차순" "asc">>
-							<<option "내림차순" "desc">>
-						<</listbox>>
-					</label>
-					<label>
-						<<checkbox "$shopClothingFilter.sorting.enabled" false true autocheck>>
-						활성화
-					</label>
-				</div>
-			</div>
-
-			<div id="filter-outfit" class="filter-block">
-				<<if $shopClothingFilter.outfit is undefined>>
-					<<set $shopClothingFilter.outfit = { index: "none" }>>
-				<</if>>
-				<<if $shopClothingFilter.outfit.index isnot "none" and $shopClothingFilter.outfit.index gte $outfit.length>>
-					<!-- shouldn't be possible since this ideally gets reset whenever we leave the shop, but I'll futureproof here - better safe than sorry -->
-					<<set $shopClothingFilter.outfit.index = "none">>
-				<</if>>
-
-				<span class="bold gold">복장 필터</span>
-				<div class="filter-outfit">
-					<label>
-					복장:
-					<<listbox "$shopClothingFilter.outfit.index" autoselect>>
-						<<optionsfrom getFilterOutfitOptions()>>
-					<</listbox>>
-					</label>
-				</div>
-			</div>
-
-			<div id="filter-traits" class="filter-block">
-				<span class="bold gold">특성</span>
-				<div class="traits-list">
-					<<set _traitsInThisShop = [...new Set(Object.keys(setup.clothes).flatMap(x => setup.clothes[x]).filter(x => x.shop.includes(_shopLocation)).flatMap(x => x.type))]>>
-					<<for _trait range _traitsInThisShop.sort()>>
-						<<set _traitObj to setup.shopDetails[_trait]>>
-						<div class="filters-trait-row">
-							<label>
-								<<set _checked = $shopClothingFilter.traits.includes(_trait) ? 'checked="checked"' : ''>>
-								<<clothingtrait _trait 'display_normal'>>
-								<<print '<input type="checkbox" @id="_trait" @value="_trait" ' + _checked + ' onclick="window.shopClothingFilterToggleTrait(this.value)">'>>
-								<<if !_traitObj.desc>>
-									<<print _traitObj.name>>
-								<<else>>
-									<<set _traitDesc to `<span class="black">` + _traitObj.desc + `</span>`>>
-									<<set _traitDetails to `<i class="green normal">` + (_traitObj.details isnot "none" ? " " + _traitObj.details : "") + `</i>`>>
-									<<set $_tooltip to _traitDesc + "<br>" + _traitDetails>>
-									<div class="tooltip-anchor" @tooltip="$_tooltip">
-										_traitObj.name
-									</div>
-								<</if>>
-							</label>
-						</div>
-					<</for>>
-				</div>
-			</div>
-		</div>
-	</div>
-<</widget>>
-
-<<widget "filterreveal">>
-	<<if $shopClothingFilter.reveal.from is undefined>>
-		<<set $shopClothingFilter.reveal.from = 0>>
-	<</if>>
-	<<if $shopClothingFilter.reveal.to is undefined>>
-		<<set $shopClothingFilter.reveal.to = 9999>>
-	<</if>>
-	<span class="bold gold">노출도</span>
-	<div class="filter-reveal-fromto">
-		<label>최소 <<listbox "$shopClothingFilter.reveal.from" autoselect>><<optionsfrom getFilterRevealOptions('from')>><</listbox>></label>
-		<label>최대 <<listbox "$shopClothingFilter.reveal.to" autoselect>><<optionsfrom getFilterRevealOptions('to')>><</listbox>></label>
-	</div>
-
-	<<run $(() => { $('#filter-reveal select').on('change', (e) => { new Wikifier(null, "<<replace '#filter-reveal'>><<filterreveal>><</replace>>"); }) })>>
-<</widget>>
-
 <<widget "loadShopOptions">>
 	<div class="options-div" onclick="event.stopPropagation()">
 		<div id="options-buttons" class="options-buttons-div">
@@ -1744,13 +1485,13 @@
 			<br><hr>
 
 			<label>
-				<<checkbox "$shopDefaults.disableReturn" false true autocheck>>
+				<<checkbox "$shopDefaults.stayOnItemAfterBuying" false true autocheck>>
 				아이템을 구매한 후 카탈로그로 돌아가지 않습니다.
 			</label>
 			<br><hr>
 
 			<label>
-				<<checkbox "$shopDefaults.alwaysBackToShopButton" false true autocheck>>
+				<<checkbox "$shopDefaults.alwaysShowBackToShop" false true autocheck>>
 				항상 "상점으로 돌아가기" 버튼을 표시합니다.
 			</label>
 			<br><hr>
@@ -1768,17 +1509,9 @@
 			</label>
 			<br><hr>
 
-			<label>
-				카탈로그 각 페이지의 아이템 수:
-				<<listbox "$shopItemsPerPage" autoselect>>
-					<<optionsfrom [4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32]>>
-				<</listbox>>
-			</label>
-			<br><hr>
-
 			<div class="high-contrast-example">
 				<label>
-					<<checkbox "$shopDefaults.highContrast" false true autocheck>>
+					<<checkbox "$shopDefaults.highContrastEnabled" false true autocheck>>
 					색상 버튼에 고대비 텍스트 사용.
 				</label>
 				&nbsp;&nbsp;예시:&nbsp;&nbsp;
@@ -1789,7 +1522,7 @@
 			<hr>
 
 			<label>
-				<<checkbox "$shopDefaults.mannequinGenderFromClothes" false true autocheck>>
+				<<checkbox "$shopDefaults.useClothingGenderForMannequin" false true autocheck>>
 				마네킹의 성별을 의류 아이템과 동일하게 설정 (남녀공용인 경우 아래 설정을 따름).
 			</label>
 			<br>
@@ -1812,17 +1545,17 @@
 			<br><hr>
 
 			<label>
-				<<checkbox "$shopDefaults.compactMode" false true autocheck>>
+				<<checkbox "$shopDefaults.compactModeEnabled" false true autocheck>>
 				적은 정보를 표시하여 카탈로그를 더 작게 만듭니다.
 			</label>
 			<br>
 			<label>
-				<<checkbox "$shopDefaults.noTraits" false true autocheck>>
+				<<checkbox "$shopDefaults.hideTraits" false true autocheck>>
 				의류 특성 아이콘 숨기기.
 			</label>
 			<br>
 			<label>
-				<<checkbox "$shopDefaults.noHelp" false true autocheck>>
+				<<checkbox "$shopDefaults.hideHelp" false true autocheck>>
 				카탈로그에 도움말 / 범례 버튼을 표시하지 않습니다.
 			</label>
 		</div>
@@ -1852,10 +1585,6 @@
 			<div class="legend-2em">
 				<img src="img/ui/options.png">
 				옷 가게 옵션.
-			</div>
-			<div class="legend-2em">
-				<img src="img/ui/filter.png">
-				옷 가게 필터.
 			</div>
 			<br>
 		<<else>>
@@ -1893,12 +1622,33 @@
 <</widget>>
 
 <<widget "warmthscale">>
-	<div class="warmth-scale-container">
-		<div class="warmth-scale-div"></div>
-		<img id="warmthIndicator" class="warmth-indicator" src="img/ui/clothes/warmth-indicator.png" />
-		<img id="warmthIndicatorNew" class="warmth-indicator-arrow" src="img/ui/clothes/small-arrow.png" />
-	</div>
-	<<updatewarmthscale>>
+	<div class="warmth-scale-container"><<warmthScaleBar>></div>
+<</widget>>
+
+<<widget "warmthScaleBar">>
+	<<set $_warmthNow to Weather.BodyTemperature.getWarmth()>>
+	<<set $_warmthWithChoice to getWarmthWithShopChoice(_realIndex)>>
+	<<set $_comfortableMin to Weather.tempSettings.comfortableBodyTemperature.min>>
+	<<set $_comfortableMax to Weather.tempSettings.comfortableBodyTemperature.max>>
+	<<set $_comfortableMinWarmth to getTargetWarmth($_comfortableMin)>>
+	<<set $_comfortableMaxWarmth to getTargetWarmth($_comfortableMax)>>
+	<div class="warmth-scale-div"></div>
+	<div class="warmth-scale-dim warmth-scale-dim-cold" @style="'width: ' + getWarmthScalePercent($_comfortableMin) + '%'"></div>
+	<div class="warmth-scale-dim warmth-scale-dim-hot" @style="'left: ' + getWarmthScalePercent($_comfortableMax) + '%; width: ' + (100 - getWarmthScalePercent($_comfortableMax)) + '%'"></div>
+	<<if $_comfortableMinWarmth isnot null>>
+		<span class="warmth-zone-label orange" @style="'left: ' + getWarmthScalePercent($_comfortableMin) + '%'"><<print $_comfortableMinWarmth>></span>
+	<</if>>
+	<<if $_comfortableMaxWarmth isnot null>>
+		<span class="warmth-zone-label orange" @style="'left: ' + getWarmthScalePercent($_comfortableMax) + '%'"><<print $_comfortableMaxWarmth>></span>
+	<</if>>
+	<img class="warmth-indicator" src="img/ui/clothes/warmth-indicator.png" @style="'left: ' + getWarmthIndicatorPercent($_warmthNow) + '%'" @tooltip="($_warmthWithChoice is $_warmthNow ? '보온성: ' : '새 보온성: ') + $_warmthWithChoice" tooltip-delay="200" />
+	<<if $_warmthWithChoice isnot $_warmthNow>>
+		<img class="warmth-indicator-arrow" src="img/ui/clothes/small-arrow.png" @style="'left: ' + getWarmthIndicatorPercent($_warmthWithChoice) + '%'" />
+	<</if>>
+<</widget>>
+
+<<widget "updatewarmthscale">>
+	<<replace ".warmth-scale-container">><<warmthScaleBar>><</replace>>
 <</widget>>
 
 <<widget "updatewarmthdescription">>

@@ -62,7 +62,7 @@ declare global {
 		 *
 		 * Magic numbers that appear in only 1 function will stay in the function, with a comment marking their current value and where they are used.
 		 *
-		 * The "$wraith.will" variable will need to be adjusted to depend on a proportion of V.willpowermax.
+		 * The "$ivoryWraith.possession.holdOnPc" variable will need to be adjusted to depend on a proportion of V.willpowermax.
 		 */
 		stats: {
 			drunk: {
@@ -400,10 +400,6 @@ declare global {
 		// 		max: number,
 		// 		min: number,
 		// 	},
-		// 	pimp: {
-		// 		max: number,
-		// 		min: number,
-		// 	},
 		// 	pregnancy: {
 		// 		max: number,
 		// 		min: number,
@@ -519,6 +515,9 @@ declare global {
 	interface ArrayConstructor {
 		between(min: number, max: number): boolean;
 	}
+
+	/** A point in game time as `Time.date.timeStamp`: seconds since midnight on 1 January, 1 AD. */
+	export type TimeStamp = number;
 }
 
 export {};

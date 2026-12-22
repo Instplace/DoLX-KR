@@ -1,3 +1,4 @@
+
 :: Doctor Harper's Office
 <<set $outside to 0>>
 <<set $location to "hospital">>
@@ -5,61 +6,61 @@
 <<npc Harper>><<person1>>
 
 <<set $sexStats.pills["pills"]["Dr Harper\'s prescription"].owned to 14>>
-<<if $asyluminnocence is 1>>
+<<if Memories.Harper.has("finishedPcsAsylumTreatment")>>
 	<<set $sexStats.pills["pills"]["asylum\'s prescription"].owned to 14>>
 <</if>>
-<<if $schoolPsych>>
-	<<set $harper_appointments.enabled to true>><<unset $schoolPsych>>
+<<if $harper.appointments.status is "referredBySchoolNurse">>
+	<<set $harper.appointments.status to "weekly">>
 <</if>>
 
-문을 두드리자, 문 저편에서 <<if !$harperSeen.includes("hospital")>>한 <<personsimple>>의<<else>>하퍼의<</if>> 목소리가 들린다. "들어오세요." 당신은 안으로 들어간다.
+문을 두드리자, 문 저편에서 <<if !Memories.Harper.has("metAsDoctor")>>한 <<personSimple>>의<<else>>하퍼의<</if>> 목소리가 들린다. "들어오세요." 당신은 안으로 들어간다.
 <br><br>
 
 <<if playerHasAutismSpectrum() and autismDiagnosed() and !$daily.autismCheckup>>
 	<!-- Autism Spectrum: weekly check-up follows events since the last visit and replaces the normal appointment that week. -->
 	<<set $daily.autismCheckup to 1>>
 	<<include "Autism Checkup">>
-<<elseif !$harper_appointments.hypnosis_intro>>
+<<elseif !Memories.Harper.has("firstAppointment")>>
 	<<include "Doctor Harper's Office Intro">>
 <<else>>
 	<<cleareventpool>>
 
-	<<if $harper_appointments.last isnot "hypnosis">>
+	<<if $harper.appointments.lastType isnot "hypnosis">>
 		<<addinlineevent "harper hypnosis">>
-			<<set $harper_appointments.last to "hypnosis">>
+			<<set $harper.appointments.lastType to "hypnosis">>
 			<<include "Doctor Harper's Office Hypnosis">>
 		<</addinlineevent>>
 	<</if>>
 
-	<<if $harper_appointments.exam is 3>>
+	<<if $harper.appointments.examStage is 3>>
 		<<set _weight to (1/3)>>
 	<<else>>
 		<<set _weight to 1>>
 	<</if>>
-	<<if ($harper_appointments.exam is 0 or $harper_appointments.exam is 3) and $harper_appointments.last isnot "exam">>
+	<<if ($harper.appointments.examStage is 0 or $harper.appointments.examStage is 3) and $harper.appointments.lastType isnot "exam">>
 		<<addinlineevent "harper exam 1" _weight>>
-			<<set $harper_appointments.last to "exam">>
+			<<set $harper.appointments.lastType to "exam">>
 			<<include "Doctor Harper's Office Exam 1">>
 		<</addinlineevent>>
 	<</if>>
 
-	<<if ($harper_appointments.exam is 1 or $harper_appointments.exam is 3) and $harper_appointments.last isnot "exam">>
+	<<if ($harper.appointments.examStage is 1 or $harper.appointments.examStage is 3) and $harper.appointments.lastType isnot "exam">>
 		<<addinlineevent "harper exam 2" _weight>>
-			<<set $harper_appointments.last to "exam">>
+			<<set $harper.appointments.lastType to "exam">>
 			<<include "Doctor Harper's Office Exam 2">>
 		<</addinlineevent>>
 	<</if>>
 
-	<<if ($harper_appointments.exam is 2 or $harper_appointments.exam is 3) and $harper_appointments.last isnot "exam">>
+	<<if ($harper.appointments.examStage is 2 or $harper.appointments.examStage is 3) and $harper.appointments.lastType isnot "exam">>
 		<<addinlineevent "harper exam 3" _weight>>
-			<<set $harper_appointments.last to "exam">>
+			<<set $harper.appointments.lastType to "exam">>
 			<<include "Doctor Harper's Office Exam 3">>
 		<</addinlineevent>>
 	<</if>>
 
-	<<if beastSexEnabledForType("dog") and $harper_appointments.last isnot "dog">>
+	<<if beastSexEnabledForType("dog") and $harper.appointments.lastType isnot "dog">>
 		<<addinlineevent "harper dog">>
-			<<set $harper_appointments.last to "dog">>
+			<<set $harper.appointments.lastType to "dog">>
 			<<include "Doctor Harper's Office Dog">>
 		<</addinlineevent>>
 	<</if>>
@@ -68,13 +69,13 @@
 <</if>>
 
 :: Doctor Harper's Office Intro
-<<set $harper_appointments.hypnosis_intro to true>>
+<<run Memories.Harper.add("firstAppointment")>>
 
 <<He>>【은는】 컴퓨터 앞 책상에 앉아 있다.
-<<if !$harperSeen.includes("hospital")>>
-	<<if $harperSeen.includes("livestock")>>
+<<if !Memories.Harper.has("metAsDoctor")>>
+	<<if Memories.Harper.has("metAtRemysFarm")>>
 		농장에 있던 의사다. 당신에게 실험을 했던 그 사람.
-	<<elseif $harperSeen.includes("party")>>
+	<<elseif Memories.Harper.has("metAtAverysParty")>>
 		에이버리의 파티에 있던 의사다. 분홍색 가루를 가지고 있던 그 사람.
 	<<else>>
 		<<He>>【은는】 당신이 들어서자 눈에서 금발 앞머리를 치우며 고개를 든다. <<He>>【은는】 의사치고는 젊어 보인다. 스물다섯 살도 안 되어 보인다.
@@ -82,7 +83,7 @@
 
 	"안녕하세요, 하퍼 의사입니다. 자, 앉으세요." <<he>>【이가】 말한다.
 
-	<<if $harperSeen.includes("livestock")>>
+	<<if Memories.Harper.has("metAtRemysFarm")>>
 		<<his>> 얼굴에는 알아보는 기색이 없다. 당신은 망설이지만, 어쨌든 자리에 앉는다. 지금은 외딴 농장이 아니라 붐비는 병원 안이다.
 	<<else>>
 		당신은 그렇게 한다.
@@ -90,7 +91,7 @@
 	<br><br>
 
 	"기다리고 있었습니다. 학교에서 공황 발작이 있었다고 들었는데요?" 당신은 고개를 끄덕인다. <<he>>【은는】 쳐다보지도 않고 고개를 끄덕인다.
-	<<set $harperSeen.pushUnique("hospital")>>
+	<<run Memories.Harper.add("metAsDoctor")>>
 <<else>>
 	<<He>>【은는】 화면에서 눈을 떼고 말한다. "오셨군요." <<He>>【은는】 당신에게 앉으라고 손짓하고, 당신은 그렇게 한다. "걱정 마세요, 오늘은 그다지 침습적인 건 하지 않을 겁니다."
 	<br><br>
@@ -133,8 +134,8 @@
 <</if>>
 
 :: Doctor Harper's Office Exam 1
-<<if $harper_appointments.exam is 0>>
-	<<set $harper_appointments.exam to 1>>
+<<if $harper.appointments.examStage is 0>>
+	<<set $harper.appointments.examStage to 1>>
 <</if>>
 <<upperstrip>><<lowerstrip>>
 
@@ -169,8 +170,8 @@
 <<link [[다음|Doctor Harper's Office Exam]]>><<set $phase to 1>><</link>>
 
 :: Doctor Harper's Office Exam 2
-<<if $harper_appointments.exam is 1>>
-	<<set $harper_appointments.exam to 2>>
+<<if $harper.appointments.examStage is 1>>
+	<<set $harper.appointments.examStage to 2>>
 <</if>>
 <<strip>>
 
@@ -189,8 +190,8 @@
 <<link [[다음|Doctor Harper's Office Exam]]>><<set $phase to 1>><</link>>
 
 :: Doctor Harper's Office Exam 3
-<<if $harper_appointments.exam is 2>>
-	<<set $harper_appointments.exam to 3>>
+<<if $harper.appointments.examStage is 2>>
+	<<set $harper.appointments.examStage to 3>>
 <</if>>
 <<strip>>
 
@@ -219,18 +220,18 @@
 	<<generateBEAST 3 dog undefined undefined "monster">>
 <</if>>
 
-<<if !$harper_appointments.dog_intro>>
+<<if !Memories.Harper.has("firstTherapyDog")>>
 	"자, 앉아서 새 친구를 만나보세요." <<he>>【이가】 말한다.
 <<else>>
 	"앉으세요. 오늘 만날 또 다른 새 친구가 있습니다."
 <</if>>
 
-하퍼가 잔뜩 흥분한 <<beasttype 2>> 한 마리와 <<bhis>> 주인인, 불안해 보이는 <<person2>><<personsimple>> <<person3>>【을를】 가리키자 당신은 그대로 앉는다.
-<<if !$harper_appointments.dog_intro>>
-	<<set $harper_appointments.dog_intro to true>>
+하퍼가 잔뜩 흥분한 <<beasttype 2>> 한 마리와 <<bhis>> 주인인, 불안해 보이는 <<person2>><<personSimple>> <<person3>>【을를】 가리키자 당신은 그대로 앉는다.
+<<if !Memories.Harper.has("firstTherapyDog")>>
+	<<run Memories.Harper.add("firstTherapyDog")>>
 	"<<He>>【은는】 불안 증세에 도움을 주기 위한 치료견입니다."
-<<elseif $harper_appointments.scold>>
-	<<unset $harper_appointments.scold>>
+<<elseif $harper.appointments.willWarnDogNotForIntimacy>>
+	<<unset $harper.appointments.willWarnDogNotForIntimacy>>
 	"<<He>>【은는】 불안 증세에 도움을 주기 위한 치료견입니다. <span class="red">성적인 목적이 아니고요.</span>"
 <</if>>
 
@@ -243,7 +244,7 @@
 <<bhe>>【은는】 주인 손에 들린 목줄을 잡아당긴다. <<bHis>> 꼬리는 쉴 새 없이 흔들린다.
 <br><br>
 
-"자, 어서 <<him>>【을를】 쓰다듬어 주세요. 기분이 나아질 겁니다." 하퍼가 말한다. <<person1>><<He>>【은는】 <<person2>><<personsimple>>에게 더 가까이 오라고 신호를 보내고, <<person3>><<beasttype 2>>【은는】 신이 나서 당신의 무릎에 <<bhis>> 머리를 올린다.
+"자, 어서 <<him>>【을를】 쓰다듬어 주세요. 기분이 나아질 겁니다." 하퍼가 말한다. <<person1>><<He>>【은는】 <<person2>><<personSimple>>에게 더 가까이 오라고 신호를 보내고, <<person3>><<beasttype 2>>【은는】 신이 나서 당신의 무릎에 <<bhis>> 머리를 올린다.
 
 <br><br>
 <<speechresolve>>
@@ -327,7 +328,7 @@
 <<hypnotised 1>>
 <<set $trance to 1>>
 
-당신은 무아지경 속으로 더 깊이 빠져든다. <span class="green"><<if $harper_appointments.hypnosis is 0 and $harper_appointments.dog is 0>>이렇게 평온한 기분은 처음이다.<<else>>익숙한 평온의 상태로 돌아간다.<</if>></span> 하퍼의 목소리가 당신을 향해 흘러들어오는 것이 들린다.
+당신은 무아지경 속으로 더 깊이 빠져든다. <span class="green"><<if $harper.appointments.hypnosisStage is 0 and $harper.appointments.dogStage is 0>>이렇게 평온한 기분은 처음이다.<<else>>익숙한 평온의 상태로 돌아간다.<</if>></span> 하퍼의 목소리가 당신을 향해 흘러들어오는 것이 들린다.
 <<if $hypnosis_traits.devotion gte 5 and !$gwylan?.timer?.nobody gte Time.date.timeStamp>>
 	"아주 좋아요. 자, 다음에 이 모든 게 벅차게 느껴질 땐..." <span class="purple"><<his>> 목소리가 방의 나머지 풍경과 함께 희미해진다. 방금 전까지 하퍼가 있던 자리에 누군가가 서 있다.</span>
 	<br><br>
@@ -365,10 +366,10 @@
 
 	<<cleareventpool>>
 
-	<<if $harper_appointments.hypnosis is 0>>
+	<<if $harper.appointments.hypnosisStage is 0>>
 		<<addinlineevent "harper trance 0 implant idea">>
-			<<if $harper_appointments.hypnosis is 0>>
-				<<set $harper_appointments.hypnosis to 1>>
+			<<if $harper.appointments.hypnosisStage is 0>>
+				<<set $harper.appointments.hypnosisStage to 1>>
 			<</if>>
 
 			"제가 이 펜을 떨어뜨리면, 깨어날 겁니다."
@@ -383,7 +384,7 @@
 		<</addinlineevent>>
 	<</if>>
 
-	<<if $harper_appointments.hypnosis is 1 or $harper_appointments.hypnosis is 5>>
+	<<if $harper.appointments.hypnosisStage is 1 or $harper.appointments.hypnosisStage is 5>>
 		<<addinlineevent "harper trance 1 nude model">>
 			<<He>>【이가】 <<his>> 책상 서랍을 뒤져 카메라를 꺼낸다. "자, 옷을 벗으세요."
 			<br><br>
@@ -394,7 +395,7 @@
 		<</addinlineevent>>
 	<</if>>
 
-	<<if $harper_appointments.hypnosis is 2 or $harper_appointments.hypnosis is 5>>
+	<<if $harper.appointments.hypnosisStage is 2 or $harper.appointments.hypnosisStage is 5>>
 		<<addinlineevent "harper trance 2 nude pose">>
 			<<He>>【이가】 창가로 성큼성큼 걸어간다. <<He>>【이가】 창문을 열자, <<generate2>><<person2>><<person>>【이가】 커다란 카메라와 삼각대를 들고 안으로 들어온다.
 			<br><br>
@@ -408,8 +409,8 @@
 		<</addinlineevent>>
 	<</if>>
 
-	<<if $harper_appointments.hypnosis gte 3>>
-		<<set _weight to Math.clamp($harper_appointments.hypnosis - 2, 1, 2)>>
+	<<if $harper.appointments.hypnosisStage gte 3>>
+		<<set _weight to Math.clamp($harper.appointments.hypnosisStage - 2, 1, 2)>>
 		<<addinlineevent "harper trance 3 and 4 larger audience" _weight>>
 			<<He>>【은는】 창가로 성큼성큼 걸어가 창문을 연다. <<generate2>><<person2>><<person>>【이가】 커다란 카메라와 삼각대를 들고 창문을 넘어 들어온다. <<generate3>><<generate4>><<generate5>><<generate6>>그 뒤를 네 명이 바짝 따라 들어온다. <<person3>><<person>>, <<person4>><<person>>, <<person5>><<person>>, 그리고 <<person6>><<person>>【이】다.
 			<br><br>
@@ -417,8 +418,8 @@
 			<<person2>>그 <<person>>【이가】 카메라를 설치하는 동안, 다른 네 명은 하퍼에게 돈을 건네기 시작한다.<<person1>> <<He>>【이가】 돈을 세고는, <<his>> 서랍에 숨긴 후 당신을 향해 돌아선다. "옷을 벗으세요." <<he>>【이가】 부드럽게 말한다.
 			<br><br>
 
-			<<if $harper_appointments.hypnosis lte 4>>
-				<<set $phase2 to ($harper_appointments.hypnosis - 3)>>
+			<<if $harper.appointments.hypnosisStage lte 4>>
+				<<set $phase2 to ($harper.appointments.hypnosisStage - 3)>>
 			<<else>>
 				<<set $phase2 to random(0, 1)>>
 			<</if>>
@@ -438,7 +439,7 @@
 <<hypnotised 1>>
 <<set $trance to 1>>
 
-당신은 무아지경 속으로 더 깊이 빠져든다. <span class="green"><<if $harper_appointments.hypnosis is 0 and $harper_appointments.dog is 0>>이렇게 평온한 기분은 처음이다.<<else>>익숙한 평온의 상태로 돌아간다.<</if>></span> 하퍼의 목소리가 당신을 향해 흘러들어오는 것이 들린다.
+당신은 무아지경 속으로 더 깊이 빠져든다. <span class="green"><<if $harper.appointments.hypnosisStage is 0 and $harper.appointments.dogStage is 0>>이렇게 평온한 기분은 처음이다.<<else>>익숙한 평온의 상태로 돌아간다.<</if>></span> 하퍼의 목소리가 당신을 향해 흘러들어오는 것이 들린다.
 <<if $hypnosis_traits.devotion gte 5 and !($gwylan?.timer?.nobody gte Time.date.timeStamp)>>
 	"아주 좋아요. 자, 다음에 이 모든 게 벅차게 느껴질 땐..." <span class="purple"><<his>> 목소리가 방의 나머지 풍경과 함께 희미해진다. 방금 전까지 하퍼가 있던 자리에 누군가가 서 있다.</span>
 	<br><br>
@@ -476,9 +477,9 @@
 
 	<<cleareventpool>>
 
-	<<if $harper_appointments.dog is 0>>
+	<<if $harper.appointments.dogStage is 0>>
 		<<addinlineevent "harper dog 0 - lewd thoughts">>
-			<<set $harper_appointments.dog to 1>>
+			<<set $harper.appointments.dogStage to 1>>
 
 			"제가 이 펜을 떨어뜨리면, 깨어날 겁니다."
 			<br><br>
@@ -492,9 +493,9 @@
 		<</addinlineevent>>
 	<</if>>
 
-	<<if $harper_appointments.dog is 1 or $harper_appointments.dog is 5>>
+	<<if $harper.appointments.dogStage is 1 or $harper.appointments.dogStage is 5>>
 		<<addinlineevent "harper dog 1 - handjob intro">>
-			<<He>><<person2>><<personsimple>>에게 손짓하자, <<he>>【은는】 <<his>> 폰을 꺼내다 목줄을 거의 놓칠 뻔한다. "이제 <<person3>><<his>> <<npcGenitals 2 "simple">>【을를】 문지르세요. 당신은 <<him>>【을를】 행복하게 해주고 싶을 겁니다."
+			<<He>><<person2>><<personSimple>>에게 손짓하자, <<he>>【은는】 <<his>> 폰을 꺼내다 목줄을 거의 놓칠 뻔한다. "이제 <<person3>><<his>> <<npcGenitals 2 "simple">>【을를】 문지르세요. 당신은 <<him>>【을를】 행복하게 해주고 싶을 겁니다."
 			<br><br>
 
 			<<link [[<<him>>【을를】 행복하게 해준다 (0:10)|Doctor Harper's Office Dog Happy]]>><<npcincr Harper dom 5>><</link>>
@@ -503,14 +504,14 @@
 		<</addinlineevent>>
 	<</if>>
 
-	<<if $harper_appointments.dog gte 2>>
-		<<set _weight to Math.clamp($harper_appointments.dog - 1, 1, 3)>>
+	<<if $harper.appointments.dogStage gte 2>>
+		<<set _weight to Math.clamp($harper.appointments.dogStage - 1, 1, 3)>>
 		<<addinlineevent "harper dog progress 2 plus" _weight>>
-			<<He>><<person2>><<personsimple>>에게 손짓하자, <<he>>【은는】 <<his>> 폰을 꺼내다 목줄을 거의 놓칠 뻔한다. 하퍼는 <<person1>><<his>> 책상 서랍을 뒤져 <<his>> 카메라를 꺼낸다. "이제 옷을 벗으세요."
+			<<He>><<person2>><<personSimple>>에게 손짓하자, <<he>>【은는】 <<his>> 폰을 꺼내다 목줄을 거의 놓칠 뻔한다. 하퍼는 <<person1>><<his>> 책상 서랍을 뒤져 <<his>> 카메라를 꺼낸다. "이제 옷을 벗으세요."
 			<br><br>
 
-			<<if $harper_appointments.dog lte 4>>
-				<<set $phase2 to $harper_appointments.dog - 2>>
+			<<if $harper.appointments.dogStage lte 4>>
+				<<set $phase2 to $harper.appointments.dogStage - 2>>
 			<<else>>
 				<<set $phase2 to random(0, 2)>>
 			<</if>>
@@ -536,7 +537,7 @@
 		하퍼는 재빨리 <<person1>><<his>> 등 뒤로 카메라를 숨긴다.
 	<</if>>
 
-	<<person2>><<personsimple>>【은는】 시간이 바뀐 것을 눈치채지 못하고, 손에 목줄을 쥔 채로 <<his>> 휴대폰을 떨어뜨린다.
+	<<person2>><<personSimple>>【은는】 시간이 바뀐 것을 눈치채지 못하고, 손에 목줄을 쥔 채로 <<his>> 휴대폰을 떨어뜨린다.
 	<br><br>
 
 	하퍼는 <<person1>><<his>> 목소리 톤을 바꾸지 않는다. "오늘은 이만하면 됐습니다." <<He>>【은는】 당신이 <<beasttype 2>>【을를】 몇 번 더 쓰다듬게 놔둔다. "기억하세요, <<person3>><<hes>> 당신을 돕기 위해 여기 있는 겁니다. 친밀감을 위해서가 아닙니다." <<person1>><<He>>【은는】 당신을 위해 문을 열어준다. "다음 주 같은 시간에 뵙겠습니다. 몸조리 잘하세요."
@@ -555,15 +556,15 @@
 <<effects>>
 <<pass 10>>
 <<hypnotised 1>>
-<<if $harper_appointments.dog is 1>>
-	<<set $harper_appointments.dog to 2>>
+<<if $harper.appointments.dogStage is 1>>
+	<<set $harper.appointments.dogStage to 2>>
 <</if>>
-<<famebestiality 5 "vid">>
+<<famebestiality 5>>
 
 당신의 손이 점점 아래로 내려가 마침내 <<beasttype 2>>의 <<npcGenitals 2 "simple">>에 닿는다. <<person3>><<bHe>>【은는】 더 흥분하자 당신의 얼굴을 핥기 시작한다. 곧 <<bhis>> <<npcGenitals 2>>【이가】 <<= npcGenitalWord(2, "완전히 발기한다.", "축축하게 젖는다.")>> "아주 좋아요. 이제 <<bhim>>【을를】 끝내주세요."
 <br><br>
 
-다음 몇 분 동안, <<person2>><<personsimple>>【은는】 당신이 <<beasttype 2>>【을를】 음란하게 즐겁게 해주는 모습을 <<his>> 휴대폰으로 녹화한다. 어느 순간 <<beasttype 2>>【은는】 욕정으로 으르렁거리며 당신에게 올라타려 한다. <<person3>><<bHe>>【은는】 거의 성공할 뻔했지만, <<bhis>> 주인이 <<bhim>>【을를】 끌어당겨 떼어놓는다.
+다음 몇 분 동안, <<person2>><<personSimple>>【은는】 당신이 <<beasttype 2>>【을를】 음란하게 즐겁게 해주는 모습을 <<his>> 휴대폰으로 녹화한다. 어느 순간 <<beasttype 2>>【은는】 욕정으로 으르렁거리며 당신에게 올라타려 한다. <<person3>><<bHe>>【은는】 거의 성공할 뻔했지만, <<bhis>> 주인이 <<bhim>>【을를】 끌어당겨 떼어놓는다.
 <br><br>
 
 얼마 지나지 않아, <<beasttype 2>>【은는】 당신의 손에 사정한다.
@@ -582,7 +583,7 @@
 <<handskill 1>>
 <br><br>
 
-<<bHe>>【은는】 혀를 입 밖으로 내민 채 헐떡이며 마지막으로 몇 번 경련한다. <<person2>><<personsimple>>【은는】 <<his>> 휴대폰을 집어넣고 흥분한 <<beasttype 2>>【을를】 뒤로 끌어당겨 당신에게서 몇 걸음 떨어진 곳에 앉힌다. 하퍼는 <<person1>><<his>> 펜을 바닥에 떨어뜨리고 당신을 현실로 되돌린다.
+<<bHe>>【은는】 혀를 입 밖으로 내민 채 헐떡이며 마지막으로 몇 번 경련한다. <<person2>><<personSimple>>【은는】 <<his>> 휴대폰을 집어넣고 흥분한 <<beasttype 2>>【을를】 뒤로 끌어당겨 당신에게서 몇 걸음 떨어진 곳에 앉힌다. 하퍼는 <<person1>><<his>> 펜을 바닥에 떨어뜨리고 당신을 현실로 되돌린다.
 <br><br>
 
 <<He>>【은는】 당신에게 미소 짓는다. "오늘은 성공적이었습니다. 잘했어요." <<He>>【은는】 당신이 <<beasttype 2>>【을를】 몇 번 더 쓰다듬게 해준 뒤, 당신을 위해 문을 열어준다. "다음 주 같은 시간에 뵙겠습니다. 몸조리 잘하세요."
@@ -595,22 +596,22 @@
 <<pass 10>>
 <<hypnotised 1>>
 <<clothesstrip>>
-<<set $harper_appointments.uncomfortable to $uncomfortable.nude>>
+<<set $harper.appointments.pcWasUncomfortableNude to $uncomfortable.nude>>
 <<set $uncomfortable.nude to false>>
 <<set _famegain to (15 + $phase2 * 15)>>
-<<famebestiality _famegain "vid">>
-<<fameexhibitionism _famegain "vid">>
+<<famebestiality _famegain>>
+<<fameexhibitionism _famegain>>
 
 당신은 옷을 벗고 라운지 의자에 다시 앉는다. <<beasttype 2>>【은는】 흥분해서 짖지만, 당신은 여전히 넋이 나간 상태다.
 
 <<if $phase2 is 0>>
-	<<if $harper_appointments.dog is 2>>
-		<<set $harper_appointments.dog to 3>>
+	<<if $harper.appointments.dogStage is 2>>
+		<<set $harper.appointments.dogStage to 3>>
 	<</if>>
 
 	<<include "Doctor Harper's Office Dog Strip Licking">>
 
-	<<bhis>>【이가】 갑자기 당신에게 올라타려고 하지만, 하퍼가 <<person2>><<personsimple>>에게 <<beasttype 2>><<bhim>>【을를】 제지하라고 신호를 보낸다. <<person2>><<personsimple>>【은는】 <<person3>><<person3>> 실망에도 불구하고, 엄청난 노력 끝에 <<beasttype 2>>【을를】 당신에게서 간신히 떼어낸다.
+	<<beasttype 2>>【이가】 갑자기 당신에게 올라타려고 하지만, 하퍼가 <<person2>><<personSimple>>에게 <<person3>><<bhim>>【을를】 제지하라고 신호를 보낸다. <<person3>><<bhis>> 실망에도 불구하고, 엄청난 노력 끝에 <<person2>><<personSimple>>【은는】 <<beasttype 2>>【을를】 당신에게서 간신히 떼어낸다.
 
 	<<if $NPCList[2].monster is "monster">>
 		"친구가 짝짓기하고 싶어 해." <<beasttype 2>>【이가】 낑낑거린다.
@@ -619,21 +620,21 @@
 	<</if>>
 	<br><br>
 
-	<<person2>><<personsimple>>【이가】 <<his>> <<beasttype 2>>【을를】 진정시킨 후, 당신의 나체를 몇 장 더 찍는다.
+	<<person2>><<personSimple>>【이가】 <<his>> <<beasttype 2>>【을를】 진정시킨 후, 당신의 나체를 몇 장 더 찍는다.
 <</if>>
 
 <<if $phase2 is 1>>
-	<<if $harper_appointments.dog is 3>>
-		<<set $harper_appointments.dog to 4>>
+	<<if $harper.appointments.dogStage is 3>>
+		<<set $harper.appointments.dogStage to 4>>
 	<</if>>
 
-	<<if $harper_appointments.hypnosis is 4 and $NPCList[2].penis isnot "none">><span class="blue">당신은 어렴풋이 <<bhis>> <<npcGenitals 2>>【을를】 알아차린다.</span><</if>> 당신이 자리를 잡자 하퍼가 말한다. "아주 좋아요. 이제 <<person3>><<his>> <<npcGenitals 2 "simple">>【을를】 잡고 혀를 사용해서 <<him>>【을를】 기쁘게 해주세요." 마치 명령을 받은 것처럼, <<beasttype 2>>【은는】 몸을 굴려 당신이 <<bhis>> <<npcGenitals 2>>【을를】 잘 볼 수 있도록 한다.
+	<<if $harper.appointments.hypnosisStage is 4 and $NPCList[2].penis isnot "none">><span class="blue">당신은 어렴풋이 <<bhis>> <<npcGenitals 2>>【을를】 알아차린다.</span><</if>> 당신이 자리를 잡자 하퍼가 말한다. "아주 좋아요. 이제 <<person3>><<his>> <<npcGenitals 2 "simple">>【을를】 잡고 혀를 사용해서 <<him>>【을를】 기쁘게 해주세요." 마치 명령을 받은 것처럼, <<beasttype 2>>【은는】 몸을 굴려 당신이 <<bhis>> <<npcGenitals 2>>【을를】 잘 볼 수 있도록 한다.
 	<br><br>
 
 	당신은 무릎을 꿇고 <<bhis>> <<npcGenitals 2 "simple">> 위에 자세를 잡는다. <<beasttype 2>>【은는】 매우 흥분했지만, 당신의 손가락이 <<bhis>> <<npcGenitals 2 "simple">>에 닿자 금세 진정한다. <<if $NPCList[2].penis isnot "none">><<bhis>> <<npcGenitals 2 "simple">>【을를】 붙잡고, 전체 길이를 따라 섬세하게 핥기 시작한다.<<else>>당신은 혀로 <<bhis>> 입술을 벌리며 <<bhis>> <<npcGenitals 2 "simple">>【을를】 섬세하게 핥기 시작한다.<</if>>
 	<br><br>
 
-	다음 몇 분 동안, <<person2>><<personsimple>>【은는】 당신이 <<beasttype 2>>【을를】 음란하게 즐겁게 해주는 동안 <<his>> 휴대폰으로 녹화한다.
+	다음 몇 분 동안, <<person2>><<personSimple>>【은는】 당신이 <<beasttype 2>>【을를】 음란하게 즐겁게 해주는 동안 <<his>> 휴대폰으로 녹화한다.
 	<br><br>
 
 	<<person3>><<bHe>>의 숨이 가빠지기 시작하고, <<bhis>> <<npcGenitals 2 "simple">>【은는】 <<= npcGenitalWord(2, "당신의 혀에 닿아 움찔거린다.", "핥을 때마다 떨린다.")>>
@@ -651,7 +652,7 @@
 	<<oralskill 1>>
 	<br><br>
 
-	<<bHe>>【은는】 마지막으로 몇 번 더 움찔거리며 혀를 내밀고 헐떡인다. <<person2>><<personsimple>>【은는】 <<his>> 휴대폰을 집어넣고 흥분한 <<beasttype 2>>【을를】 일으켜 세워 당신에게서 몇 걸음 떨어진 곳에 앉힌다.
+	<<bHe>>【은는】 마지막으로 몇 번 더 움찔거리며 혀를 내밀고 헐떡인다. <<person2>><<personSimple>>【은는】 <<his>> 휴대폰을 집어넣고 흥분한 <<beasttype 2>>【을를】 일으켜 세워 당신에게서 몇 걸음 떨어진 곳에 앉힌다.
 <</if>>
 
 <<if $phase2 lte 1>>
@@ -663,15 +664,15 @@
 
 	<<link [[사무실을 나간다|Hospital Foyer]]>>
 		<<set $trance to 0>>
-		<<set $uncomfortable.nude to $harper_appointments.uncomfortable>>
-		<<unset $harper_appointments.uncomfortable>>
+		<<set $uncomfortable.nude to $harper.appointments.pcWasUncomfortableNude>>
+		<<unset $harper.appointments.pcWasUncomfortableNude>>
 		<<clotheson>><<endevent>>
 	<</link>>
 <</if>>
 
 <<if $phase2 is 2>>
-	<<if $harper_appointments.dog is 4>>
-		<<set $harper_appointments.dog to 5>>
+	<<if $harper.appointments.dogStage is 4>>
+		<<set $harper.appointments.dogStage to 5>>
 	<</if>>
 
 	<<include "Doctor Harper's Office Dog Strip Licking">>
@@ -810,12 +811,12 @@
 <<clearNPC "harper_dog">>
 
 <<if _knotted>>
-	<<set $harper_appointments.knottarget to _knotted>>
+	<<set $harper.appointments.whereDogKnottedPc to _knotted>>
 
-	하퍼는 충격과 경외가 뒤섞인 표정으로 바라본다. "<<person3>><<him>>【을를】 떼어내." 잠시 후 <<person1>><<he>>【이가】 차분하게 말한다. <<person2>><<personsimple>>【은는】 성급하게 <<beasttype 2>>【을를】 당신에게서 떼어내려 한다. 하지만, <span class="red">당신과 <<beasttype 2>>【은는】 단단히 결합되어 있다.</span>
+	하퍼는 충격과 경외가 뒤섞인 표정으로 바라본다. "<<person3>><<him>>【을를】 떼어내." 잠시 후 <<person1>><<he>>【이가】 차분하게 말한다. <<person2>><<personSimple>>【은는】 성급하게 <<beasttype 2>>【을를】 당신에게서 떼어내려 한다. 하지만, <span class="red">당신과 <<beasttype 2>>【은는】 단단히 결합되어 있다.</span>
 	<br><br>
 
-	<<beasttype 2>>【이가】 계속해서 당신에게 허릿짓을 하자 <<person2>><<persons>> 눈이 공포와 흥분이 뒤섞인 채 커진다. "더 세게 해봐." 하퍼가 <<person1>><<his>> 단호한 목소리로 말한다. 당황한 <<person2>><<personsimple>>【은는】 더 세게 잡아당기지만 소용없다. <<beasttype 2>>【이가】 으르렁거리자 당신은 고통에 비명을 지른다. 당신의 무아지경이 희미해지기 시작한다.<<arousal 120>><<pain 3>><<ggarousal>><<gpain>>
+	<<beasttype 2>>【이가】 계속해서 당신에게 허릿짓을 하자 <<person2>><<persons>> 눈이 공포와 흥분이 뒤섞인 채 커진다. "더 세게 해봐." 하퍼가 <<person1>><<his>> 단호한 목소리로 말한다. 당황한 <<person2>><<personSimple>>【은는】 더 세게 잡아당기지만 소용없다. <<beasttype 2>>【이가】 으르렁거리자 당신은 고통에 비명을 지른다. 당신의 무아지경이 희미해지기 시작한다.<<arousal 120>><<pain 3>><<ggarousal>><<gpain>>
 	<br><br>
 
 	당신의 정신이 점점 또렷해지는 것을 알아챈 하퍼는 <<person1>><<his>> 펜을 잡는다. "펜에 집중하세요." <<he>>【이가】 말한다. "우주에는 이 펜과 제 목소리, 그리고 당신의 숨소리 외에는 아무것도 없습니다."
@@ -825,10 +826,10 @@
 	<br>
 	<<link [[저항한다|Doctor Harper's Office Dog Focus]]>><<set $phase to 1>><</link>><<willpowerdifficulty 1 `200 * ($hypnosis_traits.deviancy || 1)`>>
 <<else>>
-	"그만하면 됐어." 하퍼가 말한다. <<person3>>"<<bHe>>【이가】 너무 무리하면 안 돼." <<person2>><<personsimple>>【은는】 마지못해 <<his>> <<beasttype 2>>【을를】 당신에게서 떼어낸다.
+	"그만하면 됐어." 하퍼가 말한다. <<person3>>"<<bHe>>【이가】 너무 무리하면 안 돼." <<person2>><<personSimple>>【은는】 마지못해 <<his>> <<beasttype 2>>【을를】 당신에게서 떼어낸다.
 	<br><br>
 
-	상당한 노력 끝에, <<personsimple>>【은는】 하퍼를 만족시킬 만큼 <<his>> <<beasttype 2>>【을를】 진정시킨다. 만족스러운 고갯짓과 함께 몇 장의 사진을 더 찍은 후<<if _cum>> 당신의 음란한 모습을<</if>>, 하퍼는 당신에게 옷을 입으라고 말한다. 하퍼와 <<personsimple>>【이가】 지켜보는 가운데 당신은 로봇처럼 움직여 옷을 입는다. 옷을 다 입자, <<person1>><<he>>【은는】 <<his>> 펜을 바닥에 떨어뜨려 당신을 현실로 되돌린다.
+	상당한 노력 끝에, <<personSimple>>【은는】 하퍼를 만족시킬 만큼 <<his>> <<beasttype 2>>【을를】 진정시킨다. 만족스러운 고갯짓과 함께 몇 장의 사진을 더 찍은 후<<if _cum>> 당신의 음란한 모습을<</if>>, 하퍼는 당신에게 옷을 입으라고 말한다. 하퍼와 <<personSimple>>【이가】 지켜보는 가운데 당신은 로봇처럼 움직여 옷을 입는다. 옷을 다 입자, <<person1>><<he>>【은는】 <<his>> 펜을 바닥에 떨어뜨려 당신을 현실로 되돌린다.
 	<br><br>
 
 	<<He>>【은는】 얼굴을 붉히며 당신에게 미소 짓는다. "오늘은 성공적이었습니다. 잘했어요." <<He>>【은는】 당신이 <<beasttype 2>>【을를】 몇 번 더 쓰다듬게 해준 뒤, 문을 열어준다. "다음 주 같은 시간에 뵙겠습니다. 잘 가세요."
@@ -836,8 +837,8 @@
 
 	<<link [[진료실을 나간다|Hospital Foyer]]>>
 		<<set $trance to 0>>
-		<<set $uncomfortable.nude to $harper_appointments.uncomfortable>>
-		<<unset $harper_appointments.uncomfortable>>
+		<<set $uncomfortable.nude to $harper.appointments.pcWasUncomfortableNude>>
+		<<unset $harper.appointments.pcWasUncomfortableNude>>
 		<<clotheson>><<endevent>>
 	<</link>>
 <</if>>
@@ -858,8 +859,8 @@
 
 <<if $phase is 1 and $willpowerSuccess>>
 	<<set $trance to 0>>
-	<<set $uncomfortable.nude to $harper_appointments.uncomfortable>>
-	<<unset $harper_appointments.uncomfortable>>
+	<<set $uncomfortable.nude to $harper.appointments.pcWasUncomfortableNude>>
+	<<unset $harper.appointments.pcWasUncomfortableNude>>
 
 	하퍼 의사는 당신이 최면 상태에서 깨어나는 모습을 지켜보던 <<person1>><<he>>【와과】 함께 당황한다.
 	<br><br>
@@ -883,27 +884,27 @@
 	<br>
 	<<link [[부인한다|Doctor Harper's Office Dog Wake]]>><<set $phase to 1>><<stress 8>><<trauma 8>><</link>><<ggstress>><<ggtrauma>>
 	<br>
-	<<link [[과시한다|Doctor Harper's Office Dog Wake]]>><<set $phase to 2>><<stress -8>><<trauma -8>><</link>><<deviant5>><<llstress>><<lltrauma>>
+	<<link [[과시한다|Doctor Harper's Office Dog Wake]]>><<set $phase to 2>><<stress -8>><<trauma -8>><</link>><<deviancyLabel 5>><<llstress>><<lltrauma>>
 <<else>>
 	<<set $trance to 1>>
 	<<hypnotised 1>>
 
-	당신의 <<if $harper_appointments.knottarget is "vagina">><<pussy>><<elseif $harper_appointments.knottarget is "anus">><<bottom>><<else>>입<</if>> 안에 매듭이 박혀 있어 펜에 집중하기 어렵지만, 의사의 재촉에 당신은 다시 최면 상태로 빠져든다.
+	당신의 <<if $harper.appointments.whereDogKnottedPc is "vagina">><<pussy>><<elseif $harper.appointments.whereDogKnottedPc is "anus">><<bottom>><<else>>입<</if>> 안에 매듭이 박혀 있어 펜에 집중하기 어렵지만, 의사의 재촉에 당신은 다시 최면 상태로 빠져든다.
 	<br><br>
 
-	하퍼는 매듭이 줄어들기를 기다리는 동안 몇 분간 당신의 최면 상태를 유지한다. <<person1>><<He>>【은는】 어째선지 당신의 마음이 흐트러질 때마다 알아채고 다시 집중하게 만든다. 마침내 매듭이 충분히 줄어들어 <<beasttype 2>>【이가】 빠져나온다. <<if $harper_appointments.knottarget is "mouth">>당신이 기침하자, 약간의 정액이 턱을 타고 흘러내린다<<else>>당신의 <<if $harper_appointments.knottarget is "vagina">><<pussy>><<else>><<bottom>><</if>>에서 소량의 정액이 흘러나온다<</if>>.
+	하퍼는 매듭이 줄어들기를 기다리는 동안 몇 분간 당신의 최면 상태를 유지한다. <<person1>><<He>>【은는】 어째선지 당신의 마음이 흐트러질 때마다 알아채고 다시 집중하게 만든다. 마침내 매듭이 충분히 줄어들어 <<beasttype 2>>【이가】 빠져나온다. <<if $harper.appointments.whereDogKnottedPc is "mouth">>당신이 기침하자, 약간의 정액이 턱을 타고 흘러내린다<<else>>당신의 <<if $harper.appointments.whereDogKnottedPc is "vagina">><<pussy>><<else>><<bottom>><</if>>에서 소량의 정액이 흘러나온다<</if>>.
 	<br><br>
 
-	<<person2>><<personsimple>>【이가】 <<his>> <<beasttype 2>>【을를】 진정시킨 후, <<he>>【은는】 <<if $harper_appointments.knottarget is "mouth">>당신의 입과 턱에서<<else>>당신의 <<if $harper_appointments.knottarget is "vagina">><<pussy>><<else>><<bottom>><</if>>에서<</if>> 흘러내리는 정액 사진을 몇 장 찍는다. 하퍼도 똑같이 한 다음, 카메라를 치우고 옷을 입으라고 말한다. 하퍼와 <<person2>><<personsimple>>【이가】 지켜보는 가운데 당신은 로봇 같은 동작으로 옷을 입는다. 당신이 옷을 다 입자, 하퍼<<person1>>【은는】 <<his>> 펜을 바닥에 떨어뜨려 당신을 현실로 되돌린다.
+	<<person2>><<personSimple>>【이가】 <<his>> <<beasttype 2>>【을를】 진정시킨 후, <<he>>【은는】 <<if $harper.appointments.whereDogKnottedPc is "mouth">>당신의 입과 턱에서<<else>>당신의 <<if $harper.appointments.whereDogKnottedPc is "vagina">><<pussy>><<else>><<bottom>><</if>>에서<</if>> 흘러내리는 정액 사진을 몇 장 찍는다. 하퍼도 똑같이 한 다음, 카메라를 치우고 옷을 입으라고 말한다. 하퍼와 <<person2>><<personSimple>>【이가】 지켜보는 가운데 당신은 로봇 같은 동작으로 옷을 입는다. 당신이 옷을 다 입자, 하퍼<<person1>>【은는】 <<his>> 펜을 바닥에 떨어뜨려 당신을 현실로 되돌린다.
 	<br><br>
 
 	<<He>>【은는】 얼굴을 붉히며 당신에게 미소 짓는다. "오늘은 성공적이었습니다. 잘했어요." <<He>>【은는】 당신이 <<beasttype 2>>【을를】 몇 번 더 쓰다듬게 해준 뒤, 문을 열어준다. "다음 주 같은 시간에 봅시다. 잘 가요." 당신은 이상하게 기운이 빠지는 것을 느낀다.
 	<br><br>
 
 	<<link [[진료실을 나간다|Hospital Foyer]]>>
-		<<set $uncomfortable.nude to $harper_appointments.uncomfortable>>
-		<<unset $harper_appointments.uncomfortable>>
-		<<unset $harper_appointments.knottarget>>
+		<<set $uncomfortable.nude to $harper.appointments.pcWasUncomfortableNude>>
+		<<unset $harper.appointments.pcWasUncomfortableNude>>
+		<<unset $harper.appointments.whereDogKnottedPc>>
 		<<set $trance to 0>>
 		<<clotheson>>
 		<<endevent>>
@@ -915,7 +916,7 @@
 <<person3>>
 <<speechresolve>>
 <<if $phase is 0>>
-	<<if $harper_appointments.knottarget is "mouth">>
+	<<if $harper.appointments.whereDogKnottedPc is "mouth">>
 		<<beasttype 2>>의 <<npcGenitals 2 "simple">>【이가】 입을 채우고 있어 말도, 눈을 돌리지도 못한다. 대신 눈을 질끈 감는다. 너무 부끄러워서 둘 중 어느 쪽도 쳐다볼 수 없다.
 	<<else>>
 		<<switch _speechAttitudeResolved>>
@@ -934,7 +935,7 @@
 		<</switch>>
 	<</if>>
 <<elseif $phase is 1>>
-	<<if $harper_appointments.knottarget is "mouth">>
+	<<if $harper.appointments.whereDogKnottedPc is "mouth">>
 		<<beasttype 2>>의 <<npcGenitals 2 "simple">>【이가】 입에 물려 있어 말을 할 수 없다. 당신이 할 수 있는 건 그들을 노려보는 것뿐이다.
 	<<else>>
 		<<switch _speechAttitudeResolved>>
@@ -952,7 +953,7 @@
 	<</if>>
 <<else>>
 	<<person3>>
-	<<if $harper_appointments.knottarget is "mouth">>
+	<<if $harper.appointments.whereDogKnottedPc is "mouth">>
 		<<beasttype 2>>의 <<npcGenitals 2 "simple">>【이가】 입을 채우고 있어 말은 할 수 없지만, 기다리는 동안 기분 좋게 콧노래를 흥얼거리는 것까지 막지는 못한다.
 	<<else>>
 		<<switch _speechAttitudeResolved>>
@@ -972,12 +973,12 @@
 	<</if>>
 	<br><br>
 
-	<<deviancy5>>
+	<<deviancyMessage 5>>
 <</if>>
 
 <<if $phase isnot 2>>
-	<<set $harper_appointments.scold to true>>
-	<<person2>><<personsimple>>【이가】 당신에게서 <<beasttype 2>>【을를】 떼어내려 하지만, 당신들은 여전히 단단히 결합된 상태다.
+	<<set $harper.appointments.willWarnDogNotForIntimacy to true>>
+	<<person2>><<personSimple>>【이가】 당신에게서 <<beasttype 2>>【을를】 떼어내려 하지만, 당신들은 여전히 단단히 결합된 상태다.
 	<<if $phase is 0>>
 		당신은 <<beasttype 2>>에게 억지로 몸을 들이밀고 그걸로 가버린 것에 대해 수치심을 느낀다.
 	<<else>>
@@ -1023,25 +1024,25 @@
 	<</if>>
 	<br><br>
 
-	마침내 <<beasttype 2>>의 <<npcGenitals 2 "simple">>【이가】 빠져나온다<<if $harper_appointments.knottarget isnot "mouth">> 철퍽, 소리를 내며<</if>>, 그리고 <<if $harper_appointments.knottarget is "mouth">>당신은 정액을 조금 토해낸다<<else>>정액이 당신의 <<if $harper_appointments.knottarget is "vagina">><<pussy>><<else>><<bottom>><</if>>에서 흘러나온다<</if>>.
+	마침내 <<beasttype 2>>의 <<npcGenitals 2 "simple">>【이가】 빠져나온다<<if $harper.appointments.whereDogKnottedPc isnot "mouth">> 철퍽, 소리를 내며<</if>>, 그리고 <<if $harper.appointments.whereDogKnottedPc is "mouth">>당신은 정액을 조금 토해낸다<<else>>정액이 당신의 <<if $harper.appointments.whereDogKnottedPc is "vagina">><<pussy>><<else>><<bottom>><</if>>에서 흘러나온다<</if>>.
 	<br><br>
 
 	"옷 입어요." 하퍼가 말한다. 당신은 <<his>> 재촉이 없어도 서둘러 옷을 바로잡는다. "오늘은 여기까지 하죠. 다음 주 같은 시간에 봅시다." <<He>>【은는】 당신을 방에서 서둘러 내보내고 등 뒤에서 재빨리 문을 닫는다.
 <<else>>
-	하퍼와 <<person2>><<personsimple>>【이가】 당신을 빤히 쳐다본다. 하퍼가 먼저 정신을 차리고 <<person1>><<his>> 클립보드에 미친 듯이 메모하기 시작한다.
+	하퍼와 <<person2>><<personSimple>>【이가】 당신을 빤히 쳐다본다. 하퍼가 먼저 정신을 차리고 <<person1>><<his>> 클립보드에 미친 듯이 메모하기 시작한다.
 	<br><br>
 
-	하퍼가 당신의 최근 행동에 대해 건설적인 비판을 하지만, 당신에게서 흠을 거의 찾지 못하는 가운데 짜릿한 5분이 흐른다. 당신은 고개를 끄덕이며 미소 짓는다<<if $harper_appointments.knottarget is "mouth">> 할 수 있는 한 최선을 다해<</if>> 몸을 빼내려 애쓰면서.
+	하퍼가 당신의 최근 행동에 대해 건설적인 비판을 하지만, 당신에게서 흠을 거의 찾지 못하는 가운데 짜릿한 5분이 흐른다. 당신은 고개를 끄덕이며 미소 짓는다<<if $harper.appointments.whereDogKnottedPc is "mouth">> 할 수 있는 한 최선을 다해<</if>> 몸을 빼내려 애쓰면서.
 	<br><br>
 
-	마침내 <<beasttype 2>>의 <<npcGenitals 2 "simple">>【이가】 빠져나온다<<if $harper_appointments.knottarget isnot "mouth">> 철퍽, 소리를 내며<</if>>, 그리고 <<if $harper_appointments.knottarget is "mouth">>당신은 정액을 조금 토해낸 뒤 입술을 핥는다<<else>>정액이 당신의 <<if $harper_appointments.knottarget is "vagina">><<pussy>><<else>><<bottom>><</if>>에서 흘러나온다<</if>>.
+	마침내 <<beasttype 2>>의 <<npcGenitals 2 "simple">>【이가】 빠져나온다<<if $harper.appointments.whereDogKnottedPc isnot "mouth">> 철퍽, 소리를 내며<</if>>, 그리고 <<if $harper.appointments.whereDogKnottedPc is "mouth">>당신은 정액을 조금 토해낸 뒤 입술을 핥는다<<else>>정액이 당신의 <<if $harper.appointments.whereDogKnottedPc is "vagina">><<pussy>><<else>><<bottom>><</if>>에서 흘러나온다<</if>>.
 	<br><br>
 
 	"옷 입어요." 하퍼가 말한다. 당신은 천천히 옷을 바로잡는다. <<He>>【이가】 얼굴을 붉히며 당신에게 미소 짓는다. "오늘은..." <<He>>【은는】 잠시 생각하다 말을 잇는다. "...성공적이었습니다. 잘했어요." <<He>>【은는】 당신이 <<beasttype 2>>【을를】 몇 번 더 쓰다듬게 해준 뒤, 문을 열어준다. "다음 주 같은 시간에 봅시다. 잘 지내요."
 <</if>>
 <br><br>
 
-<<unset $harper_appointments.knottarget>>
+<<unset $harper.appointments.whereDogKnottedPc>>
 <<link [[사무실을 나간다|Hospital Foyer]]>><<set $trance to 0>><<clotheson>><<endevent>><</link>>
 
 :: Doctor Harper's Office Camera Resist
@@ -1078,12 +1079,12 @@
 <<pass 20>>
 <<hypnotised 1>>
 <<strip>>
-<<if $harper_appointments.hypnosis is 1>>
-	<<set $harper_appointments.hypnosis to 2>>
+<<if $harper.appointments.hypnosisStage is 1>>
+	<<set $harper.appointments.hypnosisStage to 2>>
 <</if>>
 
 당신은 옷을 벗는다. 희미한 저항의 불꽃은 안개를 뚫고 나올 수 없다. "아주 좋아요." 하퍼가 말한다. <<his>> 목소리에는 여전히 부드러움이 남아있지만, 이제 뚜렷한 떨림도 섞여 있다. "계속 숨에 집중하세요." <<He>>【은는】 카메라를 들고 당신 주위를 돌기 시작한다. <<he>>【이가】 잠시 멈출 때마다 딸깍하는 소리가 난다.
-<<fameexhibitionism 10 "pic">>
+<<fameexhibitionism 10>>
 <br><br>
 
 이것이 몇 분간 계속된다. <<He>>【은는】 카메라를 다시 서랍에 넣는다. "옷 다시 입으세요." <<he>>【이가】 다시 자리에 앉아 한숨을 쉬며 말한다. 하퍼가 지켜보는 동안 당신은 로봇처럼 움직여 옷을 입는다. 그 후, <<he>>【은는】 바닥에 <<his>> 펜을 떨어뜨려 당신을 현실로 되돌려 놓는다.
@@ -1099,15 +1100,15 @@
 <<pass 20>>
 <<hypnotised 1>>
 <<strip>>
-<<if $harper_appointments.hypnosis is 2>>
-	<<set $harper_appointments.hypnosis to 3>>
+<<if $harper.appointments.hypnosisStage is 2>>
+	<<set $harper.appointments.hypnosisStage to 3>>
 <</if>>
 
 당신은 옷을 벗는다. 그러자 카메라 앞면에서 녹색 불빛이 깜빡이며 나타난다. 완전히 나체가 되자 하퍼가 말한다. "아주 좋습니다. 다음은, 제자리에서 한 바퀴 돌아보세요..."
 <br><br>
 
 다음 몇 분 동안 당신은 하퍼의 지시를 따른다. 당신은 돌고, 몸을 숙이고, 카메라 렌즈를 향해 수많은 포즈를 취하며, 피부 한 뼘도 남김없이 탐색당한다.
-<<fameexhibitionism 50 "vid">>
+<<fameexhibitionism 50>>
 <br><br>
 
 <<person2>><<person>>【은는】 하퍼와 시선을 교환하고, 녹색 불빛이 꺼진다. <<He>>【은는】 장비를 해체하기 시작하고, 하퍼<<person1>>【은는】 자신의 카메라를 꺼내 사진을 찍기 시작한다.
@@ -1128,14 +1129,14 @@
 <<strip>>
 
 <<if $phase2 is 0>>
-	<<if $harper_appointments.hypnosis is 3>>
-		<<set $harper_appointments.hypnosis to 4>>
+	<<if $harper.appointments.hypnosisStage is 3>>
+		<<set $harper.appointments.hypnosisStage to 4>>
 	<</if>>
 
 	당신은 옷을 벗는다. 그러자 카메라 앞면에서 녹색 불빛이 깜빡이며 나타난다. 완전히 나체가 되자 하퍼가 말한다. "아주 좋습니다. 다음은, 제자리에서 한 바퀴 돌아보세요..."
 	<br><br>
 
-	다음 몇 분 동안 당신은 하퍼의 지시를 따른다. 당신은 돌고, 몸을 숙이고, 카메라 렌즈를 향해 수많은 포즈를 취하며, 피부 한 뼘도 남김없이 탐색당한다. 관객들은 점점 더 당황한 표정으로 골똘히 지켜본다. <<person3>><<person>>【은는】 <<his>> 휴대폰을 꺼내 촬영하기 시작한다.<<fameexhibitionism 50 "vid">>
+	다음 몇 분 동안 당신은 하퍼의 지시를 따른다. 당신은 돌고, 몸을 숙이고, 카메라 렌즈를 향해 수많은 포즈를 취하며, 피부 한 뼘도 남김없이 탐색당한다. 관객들은 점점 더 당황한 표정으로 골똘히 지켜본다. <<person3>><<person>>【은는】 <<his>> 휴대폰을 꺼내 촬영하기 시작한다.<<fameexhibitionism 50>>
 	<br><br>
 
 	<<person2>><<person>>【은는】 하퍼와 시선을 교환하고, 녹색 불빛이 꺼진다. <<He>>【은는】 장비를 해체하기 시작하고, 하퍼<<person1>>【은는】 자신의 카메라를 꺼내 사진을 찍기 시작한다.
@@ -1151,14 +1152,14 @@
 <</if>>
 
 <<if $phase2 is 1>>
-	<<if $harper_appointments.hypnosis is 4>>
-		<<set $harper_appointments.hypnosis to 5>>
+	<<if $harper.appointments.hypnosisStage is 4>>
+		<<set $harper.appointments.hypnosisStage to 5>>
 	<</if>>
 
 	당신은 옷을 벗는다. 그러자 카메라 앞면에서 녹색 불빛이 깜빡이며 나타난다. 완전히 나체가 되자 하퍼가 말한다. "아주 좋습니다. 다음은, 제자리에서 한 바퀴 돌아보세요..."
 	<br><br>
 
-	다음 몇 분 동안 당신은 하퍼의 지시를 따른다. 돌고, 몸을 숙이고, 등을 휘며 렌즈를 향해 포즈를 연달아 취하고, 피부 한 뼘도 남김없이 드러낸다. 관객들은 얼굴이 붉어지고 안절부절못하며 골똘히 지켜본다. <<person3>><<person>>【은는】 <<his>> 휴대폰을 꺼내 촬영하기 시작한다.<<fameexhibitionism 50 "vid">>
+	다음 몇 분 동안 당신은 하퍼의 지시를 따른다. 돌고, 몸을 숙이고, 등을 휘며 렌즈를 향해 포즈를 연달아 취하고, 피부 한 뼘도 남김없이 드러낸다. 관객들은 얼굴이 붉어지고 안절부절못하며 골똘히 지켜본다. <<person3>><<person>>【은는】 <<his>> 휴대폰을 꺼내 촬영하기 시작한다.<<fameexhibitionism 50>>
 	<br><br>
 
 	<<person2>><<person>>【은는】 하퍼와 시선을 교환하고, 녹색 불빛이 꺼진다. <<He>>【은는】 장비를 해체하기 시작하고, 하퍼<<person1>>【은는】 자신의 카메라를 꺼내 사진을 찍기 시작한다.
@@ -1392,7 +1393,7 @@
 	표지판이 가리키는 방향을 따라가자 병원의 조용한 구역에 있는 어두운 문에 도착했다. 카드에 적힌 것과 같은 이름이 금속판에 하퍼 의사라고 새겨져 있다.
 	<br><br>
 
-	<<link [[다음|Doctor Harper's Office]]>><<set $daily.harperVisit to 1>><</link>>
+	<<link [[다음|Doctor Harper's Office]]>><<set $daily.harper.pcVisitedOffice to true>><</link>>
 	<br>
 <<else>>
 	접수원은 카운터 너머로 카드를 살핀다.

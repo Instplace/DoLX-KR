@@ -112,7 +112,7 @@
 	});
 })();
 
-/* globals $, V, pocketPerfumePack, pocketBagName */
+/* globals $, V, pocketPerfumePack, pocketBagName, updateMoment, UIBar */
 (() => {
 	"use strict";
 	setup.perfumeryUI?.dispose();
@@ -1421,6 +1421,8 @@
 						b.disabled = true;
 						if (blending === null || blended !== JSON.stringify(d.formula)) throw new Error("병입하기 전에 현재 배합을 블렌딩하십시오.");
 						result = api.craft(d.formula, blending, serial);
+						UIBar.update();
+						updateMoment();
 						const kept = { ...freshDraft(), filters: d.filters, layer: d.layer };
 						Object.assign(d, kept, { tab: "bottle" });
 						renderProgress();
@@ -1438,6 +1440,7 @@
 					}
 					if (action === "apply") {
 						api.apply(Number(id));
+						updateMoment();
 						notice("당신은 향수를 뿌린다. 이전에 뿌린 향은 사라진다.");
 						if (station) {
 							const uses = results.querySelector(".perf-result-uses");
@@ -1449,6 +1452,7 @@
 					}
 					if (action === "save") {
 						api.saveFormula(Number(id));
+						updateMoment();
 						notice("배합을 저장했습니다.");
 						if (station) return;
 					}
@@ -1457,13 +1461,17 @@
 						s.bottles = s.bottles.filter(x => x.id !== Number(id));
 						notice("병을 버렸습니다.");
 					}
-					if (action === "gift") notice(api.gift(Number(id)));
+					if (action === "gift") {
+						notice(api.gift(Number(id)));
+						UIBar.update();
+					}
 					if (action === "carry") {
 						const bottle = s.bottles.find(x => x.id === Number(id));
 						const packing = !bottle.packed;
 						if (!pocketPerfumePack(bottle.id, packing)) notice("넣을 자리가 없습니다. 주머니나 가방에서는 종류마다 한 칸씩 차지합니다.");
 						else notice(packing ? `${bottle.name}: ${pocketBagName()}에 넣었습니다. 주머니 메뉴에서 뿌릴 수 있습니다.` : `${bottle.name}: 보관장으로 돌려놓았습니다.`);
 					}
+					if (["forget", "discard", "gift", "carry"].includes(action)) updateMoment();
 					renderAll();
 					if (focus) focusAfter(focus);
 				} catch (error) {
@@ -1538,6 +1546,7 @@
 						if (bottle) bottle.name = t.value.trim().slice(0, 48) || m.calculate(bottle.formula).name;
 						if (result && bottle === result) root.querySelector(".perf-result-head h3").textContent = bottle.name;
 					}
+					if (t.dataset.rename || t.dataset.journalRename !== undefined) updateMoment();
 				} catch (error) {
 					notice(error.message);
 				}

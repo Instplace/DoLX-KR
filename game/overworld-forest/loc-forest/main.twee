@@ -1,3 +1,4 @@
+
 :: Forest
 
 <<location "forest">><<effects>><<wPersist "forest">><<getTarget true>><<set $bus to "forest">>
@@ -14,7 +15,7 @@
 			`<span class="red">당신은 사냥당하고 있다. 바닥에 늑대 발자국이 찍힌 것이 보인다.</span>`,
 			`<span class="red">당신은 사냥당하고 있다. 멀리서 으르렁거리는 소리가 들린다.</span>`
 		)>>
-	<<elseif $forestHunter is "Gwylan" and (hasSharpSenses() or $foresthunt gte 7 or $gwylan?.lureSong)>>
+	<<elseif $forestHunter is "Gwylan" and (hasSharpSenses() or $foresthunt gte 7 or $gwylan?.lureSongVerse)>>
 		<<if isGwylanAbsent() is "nobody">>
 			<<set $eventskip to 1>>
 			<<print either(
@@ -24,9 +25,9 @@
 				`<span class="red">아무도 당신을 사냥하고 있지 않다.</span>`
 			)>>
 		<<else>>
-			<<if $gwylan?.lureSong>>
-				<span class="red">사냥당하고 있다. <<if $gwylan.lureSong is 1>>멀리서 노랫소리가 들려온다.<</if>></span>
-				<<if $gwylan.lureSong is 1 and $islander_language gte 100>>
+			<<if $gwylan?.lureSongVerse>>
+				<span class="red">사냥당하고 있다. <<if $gwylan.lureSongVerse is 1>>멀리서 노랫소리가 들려온다.<</if>></span>
+				<<if $gwylan.lureSongVerse is 1 and $islander_language gte 100>>
 					그 언어를 알아듣는다. <span class="blue">섬 주민의 언어다.</span>
 					<br><br>
 				<<elseif $islander_language gte 100>>
@@ -41,7 +42,7 @@
 				)>>
 			<</if>>
 		<</if>>
-	<<elseif $wraith.hunt and ["Ivory Wraith", "Wraith"].includes($forestHunter)>>
+	<<elseif $ivoryWraith.hunt.progress and ["Ivory Wraith", "Ivory Wraith"].includes($forestHunter)>>
 		<<if $moonstate is "morning" and Time.hour gte 6 and Time.hour lte 20>>
 			해가 떠오르자 안도감이 밀려온다. 공포가 사라진다. <span class="blue"><i>다음 붉은 달까지는 안전합니다.</i></span>
 			<<clearWraith>>
@@ -113,12 +114,12 @@
 		숲 외곽이다. 나무들 사이로 마을이 보인다.
 		<br><br>
 
-		<<if $exposed lte 1 or $gwylanSeen?.includes("lights")>>
-			<<if $forest_shop_intro is 1>>
-				<<if $hypnosis_traits.devotion gte 5 and ($gwylanSeen?.includes("romance") or $gwylan?.timer?.petBed)>>
+		<<if $exposed lte 1 or Memories.Gwylan.has("gardenDoor")>>
+			<<if Memories.Gwylan.has("forestShopIntro")>>
+				<<if $hypnosis_traits.devotion gte 5 and (Memories.Gwylan.has("romance") or $gwylan?.timer?.petBed)>>
 					<<set _forestShopText to "숲 가장자리에 당신의 집이 자리하고 있다.">>
 					<<set _forestShopLinkText to "집">>
-				<<elseif $gwylanSeen?.includes("yearning") and isGwylanAbsent() isnot "nobody">>
+				<<elseif Memories.Gwylan.has("yearning") and isGwylanAbsent() isnot "nobody">>
 					<<set _forestShopText to "숲 가장자리에 그윌란의 가게가 자리하고 있다.">>
 					<<set _forestShopLinkText to "그윌란의 가게">>
 				<<else>>
@@ -126,7 +127,7 @@
 					<<set _forestShopLinkText to "숲속 상점">>
 				<</if>>
 				<<= _forestShopText>><br>
-				<<if $daily.gwylan.locked or Time.isBloodMoon() or C.npc.Gwylan.state is "scorned">>
+				<<if $daily.gwylan.shopLocked or Time.isBloodMoon() or C.npc.Gwylan.state is "scorned">>
 					<<shopicon "forest">><<link [[_forestShopLinkText|Forest Shop Locked]]>><<endevent>><</link>>
 				<<else>>
 					<<shopicon "forest">><<link [[_forestShopLinkText|Forest Shop Entrance]]>><<endevent>><<set $enteringForestShop to true>><</link>>
@@ -142,12 +143,10 @@
 			<br><br>
 		<</if>>
 
-		<<forestShortcuts "in">>
 		<<travelSpeedOptions>>
 		<br><br>
 		<<forestdeeper>>
-		<br><br>
-
+		<br>
 		<<forestsearch>>
 		<br><br>
 
@@ -158,11 +157,11 @@
 		<<wolficon>><<link [[울프 가 (0:10)|Wolf Street]]>><<pass 10>><<set $foresthunt to 0>><</link>>
 		<br>
 		<<nightingaleicon>><<link [[나이팅게일 가 (0:10)|Nightingale Street]]>><<pass 10>><<set $foresthunt to 0>><</link>>
-		<br>
 		<<if $temple_rank isnot undefined and $temple_rank isnot "prospective">>
-			<<templeicon "garden">><<link [[신전 정원 (0:10)|Temple Garden]]>><<pass 10>><<set $foresthunt to 0>><</link>>
 			<br>
+			<<templeicon "garden">><<link [[신전 정원 (0:10)|Temple Garden]]>><<pass 10>><<set $foresthunt to 0>><</link>>
 		<</if>>
+		<<forestShortcuts "in">>
 	<</if>>
 
 <<elseif $forest lte 20>>
@@ -196,16 +195,14 @@
 			<br><br>
 		<</if>>
 
-		<<forestShortcuts>>
 		<<travelSpeedOptions>>
 		<br><br>
 		<<forestdeeper>>
-		<br><br>
-
+		<br>
 		<<forestsearch>>
-		<br><br>
-
+		<br>
 		<<forestlessdeep>>
+		<<forestShortcuts>>
 	<</if>>
 
 <<elseif $forest lte 50>>
@@ -241,16 +238,14 @@
 		<</if>>
 		<br><br>
 
-		<<forestShortcuts "out">>
 		<<travelSpeedOptions>>
 		<br><br>
 		<<forestdeeper>>
-		<br><br>
-
+		<br>
 		<<forestsearch>>
-		<br><br>
-
+		<br>
 		<<forestlessdeep>>
+		<<forestShortcuts "out">>
 	<</if>>
 
 <<elseif $forest lte 99>>
@@ -280,7 +275,7 @@
 		<</if>>
 		<<garterCabinLink>>
 		<<petRecoveryLinks "forest">>
-		<<if $syndromewolves gte 1>>
+		<<if $wolfPack.standing.stockholm>>
 			<<if $caveHumanPregnancyDiscovered isnot 1 or !playerIsPregnant()>>
 				<<wolfcaveicon "entrance">><<link [[늑대 동굴 (0:10)|Wolf Cave Clearing]]>><<pass 10>><</link>>
 				<br>
@@ -289,12 +284,12 @@
 				<br>
 			<</if>>
 		<</if>>
-		<<if $pubtask is "forest" and $pubtask2 isnot 1>>
+		<<if $landry.blackBox.location is "forest" and !$landry.blackBox.pcHasBox>>
 			<<rng>>
 			<!-- Modified for Monster People -->
-			<<if $pubtasksetting is "bear">>
+			<<if $landry.blackBox.guardedBy is "bear">>
 				<<crimeicon "black box">><<link [[랜드리의 블랙박스를 찾는다|Forest Bear Box]]>><</link>>
-			<<elseif $pubtasksetting is "pair">>
+			<<elseif $landry.blackBox.guardedBy is "humanPair">>
 				<<crimeicon "black box">><<link [[랜드리의 블랙박스를 찾는다|Forest Box]]>><</link>>
 			<<elseif $rng gte 51>>
 				<<crimeicon "black box">><<link [[랜드리의 블랙박스를 찾는다|Forest Bear Box]]>><</link>>
@@ -316,11 +311,9 @@
 		<<travelSpeedOptions>>
 		<br><br>
 		<<forestdeeper>>
-		<br><br>
-
+		<br>
 		<<forestsearch>>
-		<br><br>
-
+		<br>
 		<<forestlessdeep>>
 	<</if>>
 
@@ -342,8 +335,7 @@
 		<<travelSpeedOptions>>
 		<br><br>
 		<<forestsearch>>
-		<br><br>
-
+		<br>
 		<<forestlessdeep>>
 	<</if>>
 <</if>>
@@ -355,10 +347,10 @@
 <<location "forest">><<effects>>
 <<beastNEWinit 1 bear>>
 
-<<if $pubtasksetting is "bear">>
+<<if $landry.blackBox.guardedBy is "bear">>
 	랜드리의 검은 상자를 찾을 수 있는 동굴로 돌아왔다. 안에서 거대한 무언가가 숨 쉬는 소리가 들린다.
 <<else>>
-	<<set $pubtasksetting to "bear">>
+	<<set $landry.blackBox.guardedBy to "bear">>
 
 	랜드리가 검은 상자를 찾을 수 있을 거라 말했던 동굴에 도착했다. 상자는 분명 안에 있을 것이다.
 	<br><br>
@@ -379,12 +371,12 @@
 :: Forest Box
 <<location "forest">><<effects>>
 
-<<if $pubtasksetting is "pair">>
+<<if $landry.blackBox.guardedBy is "humanPair">>
 	<<generate1>><<generate2>>
 	허름한 오두막이 있는 공터로 돌아왔다. <<fullGroup>>【은는】 아직 그곳에 있다.
 	"마음이 바뀌었나?" <<person1>><<person>>【이가】 말한다. "네 몸을 우리 마음대로 쓰게 해주면, 검은 상자를 주지."
 <<else>>
-	<<set $pubtasksetting to "pair">>
+	<<set $landry.blackBox.guardedBy to "humanPair">>
 
 	<<generate1>><<generate2>>
 	검은 상자가 있다는 공터에 도착했다. 중앙에는 허름한 나무 오두막이 있다.
@@ -399,11 +391,11 @@
 <br><br>
 
 <<if hasSexStat("promiscuity", 2)>>
-	<<link [[받아들인다|Forest Box Molestation]]>><<set $sexstart to 1>><</link>><<promiscuous2>>
+	<<link [[받아들인다|Forest Box Molestation]]>><<set $sexstart to 1>><</link>><<promiscuityLabel 2>>
 	<br>
 <</if>>
 <<if displayDefiantOption(500)>>
-	<<link [[공격한다|Forest Box Molestation]]>><<set $molestationstart to 1>><<set $phase to 2>><<wolfDefiant 500>><</link>><<defianttext 500>>
+	<<link [[공격한다|Forest Box Molestation]]>><<set $molestationstart to 1>><<set $phase to 2>><<wolfDefiant 500>><</link>><<defiantText 500>>
 	<br>
 <</if>>
 <<link [[거절한다|Forest Box Refuse]]>><</link>>
@@ -421,7 +413,7 @@
 	<<healthMultiplier>>
 	동굴 안으로 살금살금 들어간다. 어둠 속에서 한참을 더듬거리자, 무언가에 빛이 반짝이는 것이 보인다. 검은 상자다.
 	상자를 손에 들고 동굴을 나서려는데, 어둠 속에서 무언가가 나타난다. 뒤돌아보는 순간, <<bhe>>【이가】 당신을 덮친다.
-	<<set $pubtask2 to 1>>
+	<<set $landry.blackBox.pcHasBox to true>>
 	<br><br>
 <</if>>
 
@@ -445,7 +437,7 @@
 
 <<if $phase is 1>> /* Autoresolve when bestiality disabled */
 	<<unset $phase>>
-	<<set $pubtask2 to 1>>
+	<<set $landry.blackBox.pcHasBox to true>>
 	동굴 안으로 살금살금 들어간다. 어둠 속에서 한참을 더듬거리자, 무언가에 빛이 반짝이는 것이 보인다. 검은 상자다. 상자를 손에 들고 동굴을 나서려는데, 어둠 속에서 무언가가 나타난다. 뒤돌아보니 거대한 곰이 발톱으로 당신을 후려치려 하고 있다!<<gstress>>
 	<br><br>
 
@@ -453,6 +445,7 @@
 	<br><br>
 
 	<<tearful>> 나무에 기대 숨을 고른다.<<silently>><<beastescape>><<beastescape>><</silently>>
+	<<endcombat>>
 	<br><br>
 <<else>>
 	<<if $enemypleasure gte $enemypleasuremax>>
@@ -507,7 +500,7 @@
 	<<neutral 1>>
 	<<maninit>>
 	<<set $enemytrust += 40>>
-	<<promiscuity2>>
+	<<promiscuityMessage 2>>
 <</if>>
 
 <<effects>>
@@ -548,7 +541,7 @@
 	<<ejaculation>>
 
 	"자, 여기 있다." <<person1>><<person>>【이가】 당신 앞에 상자를 떨어뜨리며 말한다. "랜드리에게 안부 전해줘." <<tearful>> 상자를 챙겨 공터를 떠난다.
-	<<set $pubtask2 to 1>>
+	<<set $landry.blackBox.pcHasBox to true>>
 	<br><br>
 
 	<<clotheson>>
@@ -559,7 +552,7 @@
 
 <<elseif $enemyhealth lte 0>>
 	두 사람은 고통에 움찔하며 풀밭에 상자를 떨어뜨린다. <<tearful>> 상자를 움켜쥐고, 그들의 성난 고함을 뒤로한 채 공터를 달아난다.
-	<<set $pubtask2 to 1>>
+	<<set $landry.blackBox.pcHasBox to true>>
 	<br><br>
 
 	<<clotheson>>

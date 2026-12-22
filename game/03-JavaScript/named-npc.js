@@ -24,9 +24,6 @@ function statusCheck(name) {
 			case "Robin":
 				getRobinLocation();
 				break;
-			case "Kylar":
-				kylarStatusCheck(nnpc);
-				break;
 			case "Sydney":
 				sydneyStatusCheck();
 				break;
@@ -161,7 +158,7 @@ function sydneySchedule() {
 				break;
 			case 11:
 			case 12:
-				V.sydney_templeWork = Time.weekDay === 1 && V.daily.massAttended !== 1 ? "mass" : "pray";
+				V.sydney_templeWork = Time.weekDay === 1 && !V.daily.massAttended ? "mass" : "pray";
 				break;
 			case 13:
 			case 14:
@@ -358,39 +355,38 @@ function averySchedule() {
 window.averySchedule = averySchedule;
 DefineMacro("averySchedule", averySchedule);
 
-function kylarStatusCheck(kylar) {
-	const kylarStatus = [];
-	// USAGE:
-	// if Kylar's love is 50+:  <<if _kylarStatus.includes("Love")>>
-	// if Kylar's love is 0-50: <<if !_kylarStatus.includes("Love")>>
-	if (kylar.love >= 50) {
-		kylarStatus.push("Love");
-	}
-	// USAGE:
-	// if Kylar's lust is 60+:  <<if _kylarStatus.includes("Lust")>>
-	// if Kylar's lust is 0-60: <<if !_kylarStatus.includes("Lust")>>
-	if (kylar.lust >= 60) {
-		kylarStatus.push("Lust");
-	}
-	// USAGE:
-	// if Kylar's jealousy is 90+:   <<if _kylarStatus.includes("MaxRage")>>
-	if (kylar.rage >= 90) {
-		kylarStatus.push("MaxRage");
-	}
-
-	// USAGE:
-	// if Kylar's jealousy is 60+:   <<if _kylarStatus.includes("Rage")>>. Not mutually exclusive with 90+
-	// if Kylar's jealousy is 30-59: <<if _kylarStatus.includes("Sus")>>
-	// if Kylar's jealousy is 0-30:  <<if _kylarStatus.includes("Calm")>>
-	if (kylar.rage >= 60) {
-		kylarStatus.push("Rage");
-	} else if (kylar.rage >= 30) {
-		kylarStatus.push("Sus");
-	} else {
-		kylarStatus.push("Calm");
-	}
-	return (T.kylarStatus = kylarStatus);
+/**
+ * If Kylar's stats are past a threshold, checked by name.
+ * You can pass several tags to check that all of them apply, for example `kylarStatus("Love", "Lust")`.
+ * - "Love": love 50+
+ * - "Lust": lust 60+
+ * - "Calm": jealousy (rage) under 30
+ * - "Sus": jealousy 30 to 59
+ * - "Rage": jealousy 60+, so also true at 90+
+ * - "MaxRage": jealousy 90+
+ *
+ * @param {...("Love"|"Lust"|"Calm"|"Sus"|"Rage"|"MaxRage")} tags
+ * @returns {boolean}
+ */
+function kylarStatus(...tags) {
+	const { love, lust, rage } = C.npc.Kylar;
+	const thresholds = {
+		Love: love >= 50,
+		Lust: lust >= 60,
+		Calm: rage < 30,
+		Sus: rage >= 30 && rage < 60,
+		Rage: rage >= 60,
+		MaxRage: rage >= 90,
+	};
+	return tags.every(tag => {
+		if (!(tag in thresholds)) {
+			Errors.report(`kylarStatus received an unknown tag "${tag}".`);
+			return false;
+		}
+		return thresholds[tag];
+	});
 }
+window.kylarStatus = kylarStatus;
 
 function understandsBirdBehaviour() {
 	return Transformations.effectiveLevel("bird") >= 6 || V.tending >= 600;
@@ -414,12 +410,17 @@ window.edenFreedomStatus = edenFreedomStatus;
 function gwylanStatusCheck() {
 	const gwylanStatus = [];
 
-	if (V.forest_shop_intro || V.gwylan_rescue || V.gwylan_cafe_intro || V.gwylan_hunt_intro) {
+	if (
+		Memories.Gwylan.has("forestShopIntro") ||
+		Memories.Gwylan.has("forestRescue") ||
+		Memories.Gwylan.has("cafeSeen") ||
+		Memories.Gwylan.has("caughtDuringSafeHunt")
+	) {
 		gwylanStatus.push("met");
 	}
 
 	// return early if called before core vars are set
-	if (!V.gwylanTalked || !V.gwylanSeen || !V.gwylan) return (T.gwylanStatus = gwylanStatus);
+	if (!V.gwylan || C.npc.Gwylan.init !== 1) return (T.gwylanStatus = gwylanStatus);
 
 	if (V.gwylan?.timer?.lastSeen) T.gwylanLastSeenDays = Math.abs(Time.date.dayDifference(new DateTime(V.gwylan.timer.lastSeen)));
 
@@ -427,7 +428,7 @@ function gwylanStatusCheck() {
 	const unlockedSets = getUnlockedSpecialSets(V.specialClothes.filter(c => c.unlocked >= 2).map(c => c.name)).filter(set =>
 		setup.specialClothesSets[set].shop.includes("forest")
 	);
-	C.npc.Gwylan.love = Math.ceil(unlockedSets.length + V.gwylanTalked.filter(set => setup.specialClothesSets[set]?.shop.includes("forest")).length);
+	C.npc.Gwylan.love = Math.ceil(unlockedSets.length + V.gwylan.clothesTalkedAbout.filter(set => setup.specialClothesSets[set]?.shop.includes("forest")).length);
 	if (V.gwylan.wary > 1 && ["active", "scorned"].includes(C.npc.Gwylan.state)) {
 		/* If Gwylan is around, temporarily lower love if player has worked against them until amends are made */
 		C.npc.Gwylan.love -= V.gwylan.wary * 2;
@@ -437,20 +438,20 @@ function gwylanStatusCheck() {
 
 	if (
 		T.gwylanLovePercent >= 55 &&
-		V.gwylanSeen.includes("ritual_sex") &&
+		Memories.Gwylan.has("ritualSex") &&
 		C.npc.Gwylan.dom >= 20 &&
 		C.npc.Gwylan.lust >= 40 &&
 		!gwylanStatus.includes("cautious")
 	) {
 		/* Gwylan allows themselves to become comfortable with the player before yearning unlock */
-		if (!V.gwylanSeen.includes("yearning")) gwylanStatus.push("aroused");
+		if (!Memories.Gwylan.has("yearning")) gwylanStatus.push("aroused");
 		/* Gwylan is dominant over the player */
 		if (C.npc.Gwylan.dom >= 100 || V.hypnosis_traits.devotion >= 3) gwylanStatus.push("dom");
 	}
 
 	if (
 		T.gwylanLovePercent >= 65 &&
-		V.gwylanSeen.includes("yearning") &&
+		Memories.Gwylan.has("yearning") &&
 		C.npc.Gwylan.dom >= 50 &&
 		C.npc.Gwylan.lust >= 30 &&
 		C.npc.Gwylan.dom + C.npc.Gwylan.lust >= 90 &&
@@ -458,8 +459,8 @@ function gwylanStatusCheck() {
 	) {
 		/* Gwylan allows themselves to become comfortable with the player again after 'breakup' */
 		gwylanStatus.push("lust");
-		if (V.gwylanSeen.includes("partners") && C.npc.Gwylan.dom >= 100 && C.npc.Gwylan.lust >= 40 && C.npc.Gwylan.dom + C.npc.Gwylan.lust >= 160)
-			if (!V.weekly.gwylanNoHeat) {
+		if (Memories.Gwylan.has("loveInterest") && C.npc.Gwylan.dom >= 100 && C.npc.Gwylan.lust >= 40 && C.npc.Gwylan.dom + C.npc.Gwylan.lust >= 160)
+			if (!V.weekly.gwylan.noHeat) {
 				/* In heat/rut */
 				gwylanStatus.push("heat");
 			}
@@ -469,22 +470,25 @@ function gwylanStatusCheck() {
 	}
 
 	/* Event handlers */
-	if (V.avery_fate === "ascended" && V.auriga_scar >= 1 && !V.gwylanSeen.includes("auriga_scar") && V.gwylanSeen.includes("ritual_sex")) {
+	if (V.avery_fate === "ascended" && V.auriga_scar >= 1 && !Memories.Gwylan.has("aurigaScar") && Memories.Gwylan.has("ritualSex")) {
 		gwylanStatus.push("aurigaScarConfront");
 	}
 	/* Any long disappearance counts, regardless of cause */
-	if (V.badEndStats.last()?.source !== "Gwylan" && T.gwylanLastSeenDays >= 14 && V.gwylanSeen.includes("lights")) {
+	if ((V.badEndStats.last()?.source !== "Gwylan" || Memories.Gwylan.has("loveInterest")) && T.gwylanLastSeenDays >= 14 && Memories.Gwylan.has("gardenDoor")) {
 		gwylanStatus.push("reunion");
 		const reunionBadEnd = V.badEndStats.last();
 		T.gwylanReunionSource = reunionBadEnd?.trackedStart >= V.gwylan.timer.lastSeen ? reunionBadEnd.source : undefined;
 	}
 	if (
-		V.gwylanSeen.includes("romance") &&
+		// prevents badEndReady from happening before it's implemented
+		// eslint-disable-next-line no-constant-condition
+		false &&
+		Memories.Gwylan.has("romance") &&
 		(gwylanStatus.includes("aurigaScarConfront") ||
 			(C.npc.Gwylan.dom >= 125 &&
 				V.hypnosis_traits.devotion &&
 				!(V.avery_mansion && !V.avery_fate) &&
-				(gwylanStatus.includes("reunion") || V.gwylan.hunting === 3)))
+				(gwylanStatus.includes("reunion") || V.gwylan.hunting === "ritualMissedRomanceState")))
 	) {
 		gwylanStatus.push("badEndReady");
 	}
@@ -497,7 +501,7 @@ function gwylanStatusCheck() {
 		known: false,
 	};
 	if (V.settings?.transformAnimalEnabled) {
-		if (V.gwylanSeen.includes("gwylan_tf_revealed")) {
+		if (Memories.Gwylan.has("gwylanTfRevealed")) {
 			// No longer hiding it from the player
 			if (V.hallucinations >= 1) {
 				T.gwylanTF.ears = "revealed";
@@ -518,9 +522,9 @@ function gwylanStatusCheck() {
 				T.gwylanTF.tail = "visible";
 				T.gwylanTF.fangs = "visible";
 			}
-			if (V.gwylanSeen.includes("gwylan_ears")) T.gwylanTF.ears = V.hallucinations >= 1 ? "revealed" : "fake";
-			if (V.gwylanSeen.includes("gwylan_tail")) T.gwylanTF.tail = V.hallucinations >= 1 ? "revealed" : "fake";
-			if (V.gwylanSeen.includes("gwylan_fangs")) T.gwylanTF.fangs = V.hallucinations >= 1 ? "revealed" : "fake";
+			if (Memories.Gwylan.has("gwylanEarsSeen")) T.gwylanTF.ears = V.hallucinations >= 1 ? "revealed" : "fake";
+			if (Memories.Gwylan.has("gwylanTailSeen")) T.gwylanTF.tail = V.hallucinations >= 1 ? "revealed" : "fake";
+			if (Memories.Gwylan.has("gwylanFangsSeen")) T.gwylanTF.fangs = V.hallucinations >= 1 ? "revealed" : "fake";
 		}
 	}
 
@@ -535,12 +539,12 @@ function gwylanSchedule() {
 	if (V.gwylan?.timer?.nobody >= Time.date.timeStamp) {
 		return "nowhere";
 	} else if (C.npc.Gwylan.state === "scorned") {
-		if (Time.hour >= 17 && Time.hour <= 23 && !V.gwylanSeen?.includes("yearning_pub") && !V.yearningLetter && !V.daily.gwylan.preventProgress) {
+		if (Time.hour >= 17 && Time.hour <= 23 && !Memories.Gwylan.has("pubSulk") && !V.gwylan.yearningLetter && !V.daily.gwylan.preventProgress) {
 			return "pub";
 		} else {
 			return "sulking";
 		}
-	} else if (V.robin_in_forest_shop) {
+	} else if (V.robin.outings?.inForestShop) {
 		return "shop";
 	} else if (Time.hour === 5 || (Time.hour === 6 && Time.minute < 45)) {
 		return "garden"; // ToDo: Gwylan: watching Gwylan sleep or stretch in the garden during temperate weather
@@ -606,18 +610,17 @@ function npcCanHunt(npc) {
 			// Wraith events can't start at 5 AM. Would result in possession immediately ending.
 			return Time.isBloodMoon() && Time.hour !== 5;
 		case "Gwylan":
-			statusCheck("Gwylan");
 			// Hunts in the outskirts normally, but will go beyond if they are actively looking for the player
 			return (
 				V.forest > 0 &&
 				(V.forest <= 25 || V.gwylan?.hunting || T.gwylanStatus?.includesAny("reunion", "heat")) &&
 				!V.daily.gwylan.noHunt &&
-				!V.weekly.gwylanNoHunt &&
+				!V.weekly.gwylan.noHunt &&
 				!V.daily.gwylan.noTalk &&
-				!V.daily.gwylan.locked &&
+				!V.daily.gwylan.shopLocked &&
 				!T.gwylanStatus?.includes("wounded") &&
 				["shop", "garden", "nowhere"].includes(gwylanSchedule()) &&
-				(C.npc.Gwylan.init === 0 || (C.npc.Gwylan.state === "active" && V.gwylanSeen?.includes("talk_intro")))
+				(C.npc.Gwylan.init === 0 || (C.npc.Gwylan.state === "active" && Memories.Gwylan.has("findGwylanIntro")))
 			);
 		case "forest trio":
 			return npcCanHunt("Eden") || npcCanHunt("Black Wolf") || npcCanHunt("Gwylan");
@@ -628,6 +631,17 @@ function npcCanHunt(npc) {
 window.npcCanHunt = npcCanHunt;
 
 function wraithSleepEventCheck() {
-	return V.wraith.state !== "" && V.wraith.nightmare === 1 && npcCanHunt("Ivory Wraith");
+	return V.ivoryWraith.state && V.ivoryWraith.hunt.nightmare === "tonight" && npcCanHunt("Ivory Wraith");
 }
 window.wraithSleepEventCheck = wraithSleepEventCheck;
+
+/**
+ * Where Bailey is right now.
+ *
+ * @returns {BaileyLocation}
+ */
+function getBaileyLocation() {
+	if (between(Time.hour, 7, 9)) return "office";
+	return "unknown";
+}
+window.getBaileyLocation = getBaileyLocation;

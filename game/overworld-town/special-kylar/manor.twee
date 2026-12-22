@@ -1,11 +1,12 @@
+
 :: Manor Garden
 <<set $outside to 1>><<location "kylarmanor_outside">><<effects>>
 
 당신은 카일라 저택의 앞마당에 있다. 숨 막히는 잡초와 가시덤불이 잔디를 둘러싸고 있다.
 <br><br>
 
-<<if $daily.manorGarden is undefined and $kylar_parents_trust lt 100>>
-	<<choreicon "trim">><<link [[울타리를 다듬는다 (1:00)|Manor Garden Trim]]>><<kylar_parents_trust 1>><<set $daily.manorGarden to 1>><<pass 60>><</link>><<tendingdifficulty 1 1000>><<gtrust>>
+<<if !$daily.kylar.pcTrimmedManorHedges and $kylar.parentsTrust lt 100>>
+	<<choreicon "trim">><<link [[울타리를 다듬는다 (1:00)|Manor Garden Trim]]>><<kylar_parents_trust 1>><<set $daily.kylar.pcTrimmedManorHedges to true>><<pass 60>><</link>><<tendingdifficulty 1 1000>><<gtrust>>
 	<br><br>
 <</if>>
 
@@ -18,7 +19,7 @@
 
 :: Manor Hall
 <<set $outside to 0>><<location "kylarmanor">><<effects>>
-<<set _state to ($kylar_parents_trust < 100) ? "pot_messy" : "pot">>
+<<set _state to ($kylar.parentsTrust < 100) ? "pot_messy" : "pot">>
 
 당신은 카일라의 저택 현관 홀에 있다. 공기 중에 화학 약품 냄새가 남아있다. 위층에서 불길한 소리가 들린다.
 <br><br>
@@ -31,8 +32,382 @@
 <br>
 <<bedicon "parents">><<link [[부모님의 방|Manor Parents Room]]>><</link>>
 <br>
+<<bathroomicon "bath">><<link [[욕실|Manor Bathroom]]>><</link>>
+<br><br>
 
 <<getouticon>><<link [[떠난다 (0:01)|Manor Garden]]>><<pass 1>><</link>>
+<br>
+
+:: Manor Bathroom
+<<effects>>
+
+당신은 카일라의 저택에 있는 본 욕실에 있다. 변기와 욕조, 샤워기가 있지만 샤워기는 작동하지 않는다. 벽은 짙은 녹색 타일로 덮여 있다.
+<br><br>
+
+<<if C.npc.Kylar.state isnot "prison" and $kylar.parentsTrust gte 100 and Time.hour is 7>>
+	카일라가 욕조 안에 있다. <<nnpc_He "Kylar">>【은는】 다리를 끌어당긴 채 고개를 숙이고 몸을 앞으로 기울이고 있다.
+	<br><br>
+<</if>>
+
+<<if $daily.manorBathroom is undefined and $kylar.parentsTrust lt 100>>
+	<<choreicon "wash">><<link [[청소한다 (1:00)|Manor Bathroom Clean]]>><<set $daily.manorBathroom to 1>><<kylar_parents_trust 1>><<pass 60>><</link>><<housekeepingdifficulty 200 600>><<gtrust>>
+	<br>
+<</if>>
+
+<<if $kylar.parentsTrust gte 100>>
+	<<if C.npc.Kylar.state isnot "prison" and Time.hour is 7 and $daily.manorBathroom is undefined>>
+		<<if hasSexStat("exhibitionism", 3)>>
+			<<bathroomicon "bath">><<link [[카일라와 함께 목욕한다 (0:20)|Manor Bath Kylar]]>><<set $daily.manorBathroom to 1>><<strip>><<pass 20>><<stress -6>><<set $hygiene to 0>><<wash>><</link>><<exhibitionismLabel 3>>
+			<br>
+		<<else>>
+			<span class="blue">카일라와 함께 목욕할 만큼 노출증이 심하지 않다.</span>
+			<br>
+		<</if>>
+	<<else>>
+		<<bathroomicon "bath">><<link [[목욕한다 (0:20)|Manor Bath]]>><<strip>><<pass 20>><<stress -2>><<set $hygiene to 0>><<wash>><</link>>
+		<br>
+	<</if>>
+<</if>>
+<br>
+
+<<getouticon>><<link [[떠난다|Manor Hall]]>><</link>>
+<br>
+
+:: Manor Bath
+<<effects>>
+<<wearProp "soap">>
+
+당신은 옷을 벗고 욕조에 물을 받으며, 마음에 들 때까지 물 온도를 맞춘다. 물줄기가 가늘어졌다가 한 번은 세차게 뿜어져 나오기도 하지만, 물은 깨끗해 보인다.
+<br><br>
+
+당신은 물속으로 몸을 담그고 등을 기대며 몸을 씻는다.
+<br><br>
+
+<<if C.npc.Kylar.state isnot "prison">>
+	막 욕조에서 나오려는데 문이 살짝 열려 있는 것이 눈에 들어온다. 아주 좁은 틈새로 이쪽을 응시하는 눈이 보인다. 카일라의 눈이다.
+	<br><br>
+
+	<<if hasSexStat("exhibitionism", 3)>>
+		<<link [[과시한다|Manor Bath Flaunt]]>><</link>><<exhibitionismLabel 3>>
+		<br>
+		<<link [[카일라를 초대한다|Manor Bath Invite]]>><</link>><<exhibitionismLabel 3>>
+		<br>
+		<<link [[무시한다|Manor Bath Ignore]]>><</link>>
+		<br>
+	<<else>>
+		당신은 커튼을 당겨 몸을 가린다. 다시 돌아보니 카일라는 사라졌다.
+		<br><br>
+		당신은 욕조에서 나와 몸을 닦고 옷을 입는다.
+		<br><br>
+
+		<<getouticon>><<link [[다음|Manor Hall]]>><<clotheson>><</link>>
+		<br>
+	<</if>>
+<<else>>
+	당신은 욕조에서 나와 몸을 닦고 옷을 입는다.
+	<br><br>
+
+	<<getouticon>><<link [[다음|Manor Hall]]>><<clotheson>><</link>>
+	<br>
+<</if>>
+
+:: Manor Bath Ignore
+<<effects>>
+
+당신은 카일라를 무시하고 욕조에서 나와 몸을 닦고 옷을 입는다. 다시 고개를 들었을 때, <<nnpc_he "Kylar">>【은는】 이미 사라지고 없다.
+<br><br>
+
+<<getouticon>><<link [[다음|Manor Hall]]>><<clotheson>><</link>>
+<br>
+
+:: Manor Bath Flaunt
+<<effects>>
+<<npc Kylar>><<person1>>
+당신은 카일라의 시선을 눈치채지 못한 척하며 조금 더 오래 몸을 씻는다. 몸을 문지르고 이리저리 돌아 <<him>>에게 여러 각도로 보여 준다.
+<<exhibitionismMessage 3>>
+
+당신이 카일라를 흘끗 보자, 문틈은 더 넓어져 있고 카일라의 두 눈이 모두 보인다. 당신의 시선에 넋이 나갔던 <<he>>【이가】 정신을 차리고 사라진다. <<he>>【이가】 달아나며 쿵 하는 소리와 짧은 비명이 들린다.
+<br><br>
+
+당신은 욕조에서 나와 몸을 닦고 옷을 입는다.
+<br><br>
+
+<<getouticon>><<link [[다음|Manor Hall]]>><<endevent>><<clotheson>><</link>>
+<br>
+
+:: Manor Bath Invite
+<<effects>>
+<<npc Kylar>><<person1>>
+<<if $speech_attitude is "meek">>
+	"저기, 같이-"
+<<elseif $speech_attitude is "bratty">>
+	"멍하니 쳐다보지 말고-"
+<<else>>
+	"같이 들어-"
+<</if>>
+<br><br>
+당신이 말할 수 있는 건 거기까지다. 카일라가 문간에서 사라진다. <<he>>【이가】 달아나며 쿵 하는 소리와 짧은 비명이 들린다.
+<<exhibitionismMessage 3>>
+
+당신은 욕조에서 나와 몸을 닦고 옷을 입는다.
+<br><br>
+
+<<getouticon>><<link [[다음|Manor Hall]]>><<endevent>><<clotheson>><</link>>
+<br>
+
+:: Manor Bath Kylar
+<<effects>>
+
+당신은 물소리에 묻혀 욕실로 들어가 옷을 벗는다. 카일라는 가만히 있을 뿐, 눈치채지 못한다.<<exhibitionismMessage 3>>
+
+어떤 태도로 카일라와 함께할까?
+<br><br>
+<<link [[태연하게 군다|Manor Bath Nonchalant]]>><</link>>
+<br>
+<<if hasSexStat("promiscuity", 3)>>
+	<<link [[유혹한다|Manor Bath Seductive]]>><<npcincr Kylar lust 3>><</link>><<promiscuityLabel 3>><<gglust>>
+	<br>
+<<else>>
+	<span class="blue">유혹할 만큼 문란하지 않다.</span>
+	<br>
+<</if>>
+
+:: Manor Bath Nonchalant
+<<effects>>
+<<npc Kylar>><<person1>>
+당신은 소리 없이 물을 가르며 욕조에 들어가 카일라의 맞은편에 몸을 담근다. 당신의 몸이 <<his>> 피부에 스치자 <<he>>【은는】 겁에 질린 표정으로 화들짝 몸을 세운다. 당신을 알아보고도 긴장을 풀지 않지만, 얼굴에 서서히 홍조가 오른다.
+<br><br>
+
+당신은 아무 일도 없다는 듯 몸을 씻기 시작하고, 카일라는 욕조 벽에 납작하게 붙은 채 꼼짝도 하지 못한다. <<He>>【은는】 어디를 봐야 할지 모른다.
+<br><br>
+
+<<link [[<<him>>에게 씻겨 달라고 한다|Manor Bath Nonchalant Ask]]>><<pain 4>><<arousal 600>><<npcincr Kylar love 1>><<stress -6>><</link>><<gpain>><<garousal>><<glove>><<lstress>><br>
+<<link [[<<him>>【을를】 씻겨 준다|Manor Bath Nonchalant Wash]]>><<npcincr Kylar love 1>><</link>><<glove>>
+<br>
+<<link [[<<him>>【을를】 무시한다|Manor Bath Nonchalant Ignore]]>><</link>>
+<br>
+
+
+:: Manor Bath Nonchalant Ask
+<<effects>>
+
+<<if $speech_attitude is "meek">>
+	"나 좀 씻겨 줄래?" 당신이 묻는다.
+<<elseif $speech_attitude is "bratty">>
+	"저기 스펀지 있잖아." 당신이 몸을 내밀며 말한다. "그걸로 닦아."
+<<else>>
+	"나 좀 씻겨 줄 수 있어?" 당신이 묻는다.
+<</if>>
+<br><br>
+
+카일라가 열심히 고개를 끄덕이고, 떨리는 손으로 스펀지에 비누칠을 해 당신의 몸을 닦기 시작한다. <<Hes>> 좀 지나치게 몰두한다. 그래도 꼼꼼하긴 하다.
+<br><br>
+
+카일라가 스펀지를 떨어뜨리자, 당신은 그것을 신호로 욕조에서 나온다. 몸이 말끔해졌다. 당신이 밖으로 나서자 <<he>>도 서둘러 따라 나와, 같은 열정으로 당신의 몸을 닦아 준다.
+<br><br>
+
+당신은 옷을 입고 욕실을 나서며, 내내 카일라의 시선을 느낀다.
+<br><br>
+
+<<getouticon>><<link [[다음|Manor Hall]]>><<endevent>><<clotheson>><</link>>
+<br>
+
+
+:: Manor Bath Nonchalant Wash
+<<effects>>
+
+당신은 비누가 묻은 스펀지를 들고 카일라의 피부를 닦기 시작한다. 당신의 손길에 <<he>>【은는】 몸을 떨며 눈을 감지만, 감각이 너무 강한 듯 살짝 움츠러들기도 한다.
+<br><br>
+
+<<link [[부드럽게 한다|Manor Bath Nonchalant Gentle]]>><</link>>
+<br>
+<<link [[<<him>>【을를】 붙잡아 둔다|Manor Bath Nonchalant Hold]]>><<npcincr Kylar lust 1>><</link>><<glust>>
+<br>
+
+
+:: Manor Bath Nonchalant Gentle
+<<effects>>
+
+당신은 아주 가볍게 카일라를 씻기며, <<he>>【이가】 꿈틀거릴 때마다 손을 멈춘다. <<He>>【은는】 이미 꽤 깨끗하고, 쭈글쭈글해진 손가락을 보면 한동안 목욕한 모양이라 오래 걸리지 않는다.
+<br><br>
+
+씻기가 끝나자 당신은 욕조에서 나와 같은 부드러움으로 <<him>>의 물기를 닦아 준다. <<He>>【은는】 보답하고 싶은 얼굴이지만 용기를 내지 못한다.
+<br><br>
+
+<<He>>【은는】 당신이 옷을 입고 방을 나서는 동안 아무 말 없이 지켜본다.
+<br><br>
+
+<<getouticon>><<link [[다음|Manor Hall]]>><<endevent>><<clotheson>><</link>>
+<br>
+
+:: Manor Bath Nonchalant Hold
+<<effects>>
+
+당신은 카일라의 허리에 팔을 두르고 꼼짝 못 하게 붙잡아, 몸을 닦는 동안 빠져나가지 못하게 한다. 그래도 <<he>>【은는】 이미 꽤 깨끗하고, 쭈글쭈글해진 손가락을 보면 한동안 욕조에 있었던 모양이다.
+<br><br>
+
+씻기가 끝나자 당신은 욕조에서 나와 같은 부드러움으로 <<him>>의 물기를 닦아 준다. <<He>>【은는】 보답하고 싶은 얼굴이지만 용기를 내지 못한다.
+<br><br>
+
+<<He>>【은는】 당신이 옷을 입고 방을 나서는 동안 아무 말 없이 지켜본다.
+<br><br>
+
+<<getouticon>><<link [[다음|Manor Hall]]>><<endevent>><<clotheson>><</link>>
+<br>
+
+
+:: Manor Bath Nonchalant Ignore
+<<effects>>
+
+당신은 카일라가 없는 것처럼 무시하고 몸을 씻는다. <<He>>【은는】 방해되지 않으려 애쓰며, 당신이 씻는 동안 힐끔힐끔 훔쳐본다. 몸이 깨끗해지자 당신은 욕조에서 나와 몸을 닦고 옷을 입는다. 카일라는 조각상처럼 가만히 욕조에 남아 있다.
+<br><br>
+
+<<getouticon>><<link [[다음|Manor Hall]]>><<endevent>><<clotheson>><</link>>
+<br>
+
+:: Manor Bath Seductive
+<<effects>>
+<<npc Kylar>><<person1>>
+카일라는 당신이 욕실에 들어와 문을 닫는 것도 알아채지 못한다. 당신이 <<him>>에게 기대어 끌어안자 <<he>>【은는】 화들짝 놀란다.<<promiscuityMessage 3>>
+
+"깜짝 놀랐잖아." <<he>>【이가】 말한다. 당신의 손길에 몸을 떨면서도, 아마 자신도 모르게 당신에게 살짝 몸을 비빈다.
+<br><br>
+
+<<if $NPCList[0].penis isnot "none">>
+	<<link [[<<him>>에게 손으로 해 준다|Manor Bath Seductive Hand]]>><</link>><<skill_difficulty `currentSkillValue("handskill")` "손 스킬" 200 800>>
+	<br>
+<<else>>
+	<<link [[<<his>> 보지를 문지른다|Manor Bath Seductive Hand]]>><</link>><<skill_difficulty `currentSkillValue("handskill")` "손 스킬" 200 800>>
+	<br>
+<</if>>
+<<link [[추파를 던진다|Manor Bath Seductive Flirt]]>><</link>>
+<br>
+<<link [[그냥 씻는다|Manor Bath Seductive Wash]]>><</link>>
+<br>
+
+:: Manor Bath Seductive Hand
+<<effects>>
+
+<<if $NPCList[0].penis isnot "none">>
+	당신은 손을 내려 <<his>> <<print window.KR.getPenisDescKr($NPCList[0].penisdesc)>>【을를】 움켜쥔다.
+<<else>>
+	당신은 손을 내려 <<his>> 보지에 손가락을 댄다.
+<</if>>
+<<He>>【은는】 당신에게 기댔다가 멀어졌다가 다시 파고들며 몸부림친다. 당신이 짓궂은 손길을 이어 가자 <<his>> 입술에서 작은 헐떡임이 새어 나온다.
+<br><br>
+
+<<if currentSkillValue("handskill") gte random(200, 800)>>
+	<span class="green">당신의 손길에 정신을 놓은 채</span> 카일라가 몸부림치고, 절정에 다가가며 눈꺼풀이 파르르 떨린다.<<garousal>><<arousal 600>><<npcincr Kylar love 1>><<glove>>
+	<br><br>
+	<<link [[<<him>>【을를】 끝까지 몰아간다|Manor Bath Seductive Hand Finish]]>><<npcincr Kylar lust -20>><</link>><<lllust>>
+	<br>
+	<<link [[<<him>>【을를】 애태운다|Manor Bath Seductive Hand Leave]]>><<npcincr Kylar lust 1>><</link>><<glust>>
+	<br>
+<<else>>
+	카일라의 움직임이 격해진다. 당신은 주도권을 유지하려 하지만, <span class="red"><<he>>【이가】 너무 거칠어서</span> 평소답지 않은 힘으로 당신의 손에 허리를 밀어붙인다. <<He>>【은는】 절정에 이르고,
+	<<if $NPCList[0].penisdesc isnot "none">>
+		당신의 팔에 사정한다.
+	<<else>>
+		절정에 몸을 떤다.
+	<</if>>
+	<<glove>><<npcincr Kylar love 1>><<llust>><<npcincr Kylar lust -20>><<garousal>><<arousal 600>>
+	<br><br>
+
+	당신은 황홀경에 젖은 얼굴의 카일라를 욕조에 남겨 두고, 밖으로 나와 몸을 닦고 옷을 입는다.
+	<br><br>
+
+	<<getouticon>><<link [[다음|Manor Hall]]>><<endevent>><<clotheson>><</link>>
+	<br>
+<</if>>
+
+
+
+
+:: Manor Bath Seductive Hand Finish
+<<effects>>
+
+몸부림치는데도 당신은 카일라를 꼭 붙들고 가차 없는 손가락을 놀리다가, 마침내 <<he>>【이가】
+<<if $NPCList[0].penis isnot "none">>
+	몸을 떨며 <<his>> 체액이 떨어지는 물에 섞인다.
+<<else>>
+	황홀경에 빠져 당신에게 기대어 몸을 떤다.
+<</if>>
+<br><br>
+
+당신은 황홀경에 젖은 얼굴의 카일라를 욕조에 남겨 두고, 밖으로 나와 몸을 닦고 옷을 입는다.
+<br><br>
+
+<<getouticon>><<link [[다음|Manor Hall]]>><<endevent>><<clotheson>><</link>>
+<br>
+
+:: Manor Bath Seductive Hand Leave
+<<effects>>
+
+당신이 카일라에게서 몸을 떼자 <<he>>【은는】 따라와 당신의 허리를 두 팔로 감싼다.
+<br><br>
+
+"이대로 두고 가지 마." <<he>>【이가】 당신에게 매달린 채 온몸을 떨며 말한다.
+<br><br>
+
+<<link [[발로 <<him>>【을를】 끝까지 몰아간다|Manor Bath Seductive Foot]]>><<npcincr Kylar lust -20>><</link>><<lllust>>
+<br>
+<<link [[그래도 떠난다|Manor Bath Seductive Leave 2]]>><</link>>
+<br>
+
+
+:: Manor Bath Seductive Leave 2
+<<effects>>
+
+당신은 카일라를 뿌리치고, <<him>>【을를】 욕조에 혼자 둔 채 몸을 닦고 옷을 입고 방을 나선다.
+<br><br>
+
+<<getouticon>><<link [[다음|Manor Hall]]>><<endevent>><<clotheson>><</link>>
+<br>
+
+
+:: Manor Bath Seductive Foot
+<<effects>>
+
+<<if $NPCList[0].penis isnot "none">>
+	당신은 발로 <<him>>【을를】 밀어낸 뒤 <<his>> <<print window.KR.getPenisDescKr($NPCList[0].penisdesc)>>에 발을 댄다. <<He>>【은는】 당신의 움직임에 맞서 밀어붙이며 발목을 붙잡고 버티다가 당신을 넘어뜨릴 뻔한다.
+	<br><br>
+	하지만 <<he>>【이가】 끝나는 데는 오래 걸리지 않는다. <<He>>【은는】 비명을 지르며 뒤로 쓰러지고, 체액이 물에 섞이는 가운데 온몸을 떤다.
+	<br><br>
+<<else>>
+	당신은 발로 <<him>>【을를】 밀어낸 뒤 <<his>> 보지에 발을 댄다. <<He>>【은는】 당신의 움직임에 맞서 밀어붙이며 발목을 붙잡고 버티다가 당신을 넘어뜨릴 뻔한다.
+	<br><br>
+	하지만 <<he>>【이가】 끝나는 데는 오래 걸리지 않는다. <<He>>【은는】 비명을 지르며 뒤로 쓰러져 온몸을 떤다.
+	<br><br>
+<</if>>
+
+당신은 욕조에서 헐떡이는 <<him>>【을를】 두고 밖으로 나와 몸을 닦고 옷을 입는다.
+<br><br>
+
+<<getouticon>><<link [[다음|Manor Hall]]>><<endevent>><<clotheson>><</link>>
+<br>
+
+:: Manor Bath Seductive Flirt
+<<effects>>
+
+당신은 <<his>> 귀에 추파를 속삭이며 <<him>>【을를】 조금 놀리다가 제대로 몸을 씻는다. <<He>>【은는】 당신을 위해 자리를 비켜 주려고 긴장한 등을 욕조에 바짝 붙이고, 당신이 보지 않는다고 생각할 때 몰래 당신의 몸을 훔쳐본다.
+<br><br>
+
+당신은 숨이 거칠어진 <<him>>【을를】 욕조에 남겨 두고 나와 몸을 닦고 옷을 입는다.
+<br><br>
+
+<<getouticon>><<link [[다음|Manor Hall]]>><<endevent>><<clotheson>><</link>>
+<br>
+
+:: Manor Bath Seductive Wash
+<<effects>>
+
+당신은 자신에게 집중해 몸을 씻는다. 카일라는 당신에게 자리를 내주려고 욕조 벽에 바짝 붙어, 당신이 보지 않는다고 생각할 때마다 굶주린 눈으로 바라본다.
+<br><br>
+
+당신은 욕조에서 나와 몸을 닦고 옷을 입는다.
+<br><br>
+
+<<getouticon>><<link [[다음|Manor Hall]]>><<endevent>><<clotheson>><</link>>
 <br>
 
 :: Manor Parents Room
@@ -41,13 +416,13 @@
 카일라 부모님의 방은 안방처럼 보인다. 사주식 침대는 손대지 않은 채지만, 나머지 가구는 산산조각 나 있다. 나무 파편과 오래된 천 조각이 카펫 위에 널려 있다. 침대 밑에서 숨소리가 들린다.
 <br><br>
 
-<<if $daily.manorParents is undefined and $kylar_parents_trust lt 100>>
-	<<socialiseicon>><<link [[카일라의 부모를 달랜다 (1:00)|Manor Parents Room Soothe]]>><<set $daily.manorParents to 1>><<kylar_parents_trust 1>><<stress 6>><<pass 60>><</link>><<gstress>><<gtrust>>
+<<if !$daily.kylar.pcSoothedParents and $kylar.parentsTrust lt 100>>
+	<<socialiseicon>><<link [[카일라의 부모를 달랜다 (1:00)|Manor Parents Room Soothe]]>><<set $daily.kylar.pcSoothedParents to true>><<kylar_parents_trust 1>><<stress 6>><<pass 60>><</link>><<gstress>><<gtrust>>
 	<br><br>
 <</if>>
 /*
-<<if $kylar_altar_research and $kylar_altar_research.includes("tape") and !$kylar_altar_research.includes("pages")>>
-	<<link [[Show Kylar's parents the pages you found at the temple (0:10)|Manor Pages Room]]>><<set $kylar_altar_research.pushUnique("pages")>><<pass 10>><</link>>
+<<if $kylar.altar.researchDone and $kylar.altar.researchDone.includes("tape") and !$kylar.altar.researchDone.includes("pages")>>
+	<<link [[Show Kylar's parents the pages you found at the temple (0:10)|Manor Pages Room]]>><<set $kylar.altar.researchDone.pushUnique("pages")>><<pass 10>><</link>>
 	<br>
 <</if>>
  */
@@ -60,8 +435,8 @@
 당신은 카일라의 저택에 있는 실험실에 있다. 후추 같은 화학 약품 냄새가 공기를 가득 채운다.
 <br><br>
 
-<<if $daily.manorLab is undefined and $kylar_parents_trust lt 100>>
-	<<choreicon "wash">><<link [[청소한다 (1:00)|Manor Lab Clean]]>><<set $daily.manorLab to 1>><<kylar_parents_trust 1>><<pass 60>><</link>><<skill_difficulty `currentSkillValue("science")` "과학" 1 1000>><<gtrust>>
+<<if !$daily.kylar.pcCleanedManorLab and $kylar.parentsTrust lt 100>>
+	<<choreicon "wash">><<link [[청소한다 (1:00)|Manor Lab Clean]]>><<set $daily.kylar.pcCleanedManorLab to true>><<run Memories.Kylar.add("pcCleanedManorLab")>><<kylar_parents_trust 1>><<pass 60>><</link>><<skill_difficulty `currentSkillValue("science")` "과학" 1 1000>><<gtrust>>
 	<br><br>
 <</if>>
 
@@ -72,11 +447,16 @@
 <<set $outside to 0>><<location "kylarmanor">><<effects>>
 
 당신은 카일라의 저택에 있는 부엌에 있다.
-
 <br><br>
 
-<<if $daily.manorKitchen isnot 1 and $kylar_parents_trust lt 100>>
-	<<choreicon "wash">><<link [[청소한다 (1:00)|Manor Kitchen Clean]]>><<set $daily.manorKitchen to 1>><<kylar_parents_trust 1>><<pass 60>><</link>><<gtrust>>
+<<if !$daily.kylar.pcCleanedManorKitchen and $kylar.parentsTrust lt 100>>
+	<<choreicon "wash">><<link [[청소한다 (1:00)|Manor Kitchen Clean]]>><<set $daily.kylar.pcCleanedManorKitchen to true>><<kylar_parents_trust 1>><<pass 60>><</link>><<housekeepingdifficulty 200 600>><<gtrust>>
+	<br>
+<</if>>
+
+
+<<if !$daily.kylar.pcMadeManorBreakfast and $kylar.parentsTrust gte 100 and C.npc.Kylar.state isnot "prison" and Time.hour is 7>>
+	<<ind>><<link [[카일라에게 아침을 만들어 준다|Manor Breakfast]]>><</link>>
 	<br>
 <</if>>
 
@@ -85,18 +465,94 @@
 <<kylarmanoricon "grounds">><<link [[밖으로 나간다 (0:01)|Manor Grounds]]>><<pass 1>><</link>>
 <br>
 
+:: Manor Breakfast
+<<effects>>
+
+부엌이 충분히 깨끗해지자, 당신은 찬장을 살피고 냉장고를 확인한다. 카일라가 먹을 만한 것은 많지 않다. 전자레인지용 즉석식품, 감자칩 봉지, 딱딱해진 빵. 더 든든한 것을 만들려면 재료를 직접 가져와야 한다.
+<br><br>
+
+<<link [[그냥 전자레인지에 뭐라도 돌린다 (0:10)|Manor Breakfast Microwave]]>><<pass 10>><<set $daily.kylar.pcMadeManorBreakfast to true>><</link>><<housekeepingdifficulty 1 100>>
+<br>
+<<if $foodstuff.chicken_egg.amount gte 1>>
+	<<link [[계란 프라이를 얹은 토스트를 만든다 (0:10)|Manor Breakfast Egg]]>><<pass 10>><<tending_give "chicken_egg" -1>><<set $daily.kylar.pcMadeManorBreakfast to true>><</link>><<housekeepingdifficulty 1 200>>
+	<br>
+<<else>>
+	<span class="blue">달걀이 있다면 계란 프라이 토스트를 만들 수 있다.</span>
+	<br>
+<</if>>
+<<link [[다시 생각한다|Manor Kitchen]]>><</link>>
+<br>
+
+:: Manor Breakfast Egg
+<<effects>>
+
+<<npc Kylar>><<person1>>
+<<if $housekeepingSuccess>>
+	당신은 프라이팬에 달걀을 깨 넣고, 딱딱해진 빵 한 조각을 토스터에 넣는다.
+	<br><br>
+
+	당신은 불 조절에 신경 써서 흰자는 완전히 익히고 노른자는 부드럽게 남긴다. 토스트도 딱 맞춰 나온다. 당신은 둘을 접시에 담고, 문 옆의 종을 울려 카일라를 부른다.
+	<br><br>
+
+	잠시 뒤 카일라가 온다. "나 주는 거야?" <<he>>【이가】 묻는다. 당신이 그렇다고 하자 <<he>>【은는】 고맙다고 하며 음식을 받아 구석의 작은 테이블에 앉는다.
+	<br><br>
+
+	<<He>>【은는】 자기가 뭘 보고 있는지 모르겠다는 듯 잠시 망설인다. 하지만 일단 먹기 시작하자 순식간에 먹어 치우고, 흘린 노른자까지 핥아 먹는다. <<He>>【은는】 당신에게 다시 고맙다고 하고, 입술을 핥으며 방을 나간다.<<glove>><<npcincr Kylar love 1>>
+	<br><br>
+
+	<<link [[다음|Manor Kitchen]]>><<endevent>><</link>>
+	<br>
+<<else>>
+	당신은 프라이팬에 달걀을 깨 넣고, 딱딱해진 빵 한 조각을 토스터에 넣는다.
+	<br><br>
+	달걀 밑면은 금방 익어 까맣게 타고 윗면은 날것 그대로다. 뒤집어 보려 하지만 <span class="red">부서져 버리고,</span> 까맣게 탄 것과 날것이 뒤섞인 덩어리가 된다. 그러는 사이 토스트는 계속 구워지다 타 버린다.
+	<br><br>
+	이 망친 음식을 내놓으면 카일라는 먹겠지만, 그러지 않는 편이 나을 것 같다.
+	<br><br>
+
+	<<link [[다음|Manor Kitchen]]>><<endevent>><</link>>
+	<br>
+<</if>>
+
+:: Manor Breakfast Microwave
+<<effects>>
+
+<<npc Kylar>><<person1>>
+<<if $housekeepingSuccess>>
+	당신은 냉장고에서 즉석식품을 꺼내 전자레인지에 넣고, 열이 고르게 퍼지도록 중간에 한 번 멈춘다. 접시에 덜어 낸 뒤 문 옆의 종을 울려 카일라를 부른다.
+	<br><br>
+
+	잠시 뒤 카일라가 온다. "그거 나 주는 거야?" <<he>>【이가】 묻는다. 당신이 그렇다고 하자 <<he>>【은는】 고맙다고 하며 음식을 받아 구석의 작은 테이블에 앉는다.
+	<br><br>
+
+	<<He>>【은는】 빠르게 먹어, 일 분도 안 되어 전부 먹어 치운다. <<He>>【은는】 당신에게 다시 고맙다고 하고, 눈을 제대로 마주치지 못한 채 방을 나간다.<<glove>><<npcincr Kylar love 1>>
+	<br><br>
+
+	<<link [[다음|Manor Kitchen]]>><<endevent>><</link>>
+	<br>
+<<else>>
+	당신은 냉장고에서 즉석식품을 꺼내 전자레인지에 넣는다. 몇 분 뒤에 확인하지만 여전히 차가운 것 같아, 출력을 높인다.
+	<br><br>
+	<span class="red">전자레인지에서 쾅 하는 소리가 난다.</span> 음식이 폭발해서 내부가 엉망이 된 음식으로 뒤덮인다. 잠시 뒤 소리에 놀란 카일라가 온다. <<He>>【은는】 당신의 뒷정리를 하며 안도한 듯 보인다.
+	<br><br>
+
+	<<link [[다음|Manor Kitchen]]>><<endevent>><</link>>
+	<br>
+<</if>>
+
+
 :: Manor Grounds
 <<set $outside to 1>><<location "kylarmanor_grounds">><<effects>>
-<<set _state to ($kylar_parents_trust >= 100) ? "kylar" : "overgrown">>
+<<set _state to ($kylar.parentsTrust >= 100) ? "kylar" : "overgrown">>
 
 당신은 카일라의 저택 뒤편, 기이한 버섯으로 가득한 높은 숲 지대에 있다.
 <br><br>
 
-<<if $daily.manorForage is undefined>>
+<<if !$daily.kylar.pcPickedManorMushrooms>>
 	<<if pcAreArmsBound("both")>>
 		<span class="red">양팔이 모두 묶여 있어</span>, 버섯을 딸 수 없다.
 	<<else>>
-		<<foodstufficon "ghostshroom">> <<link [[버섯을 딴다 (1:00)|Manor Forage]]>><<set $daily.manorForage to 1>><<pass 60>><</link>><<tendingdifficulty 1 500>>
+		<<foodstufficon "ghostshroom">> <<link [[버섯을 딴다 (1:00)|Manor Forage]]>><<set $daily.kylar.pcPickedManorMushrooms to true>><<pass 60>><</link>><<tendingdifficulty 1 500>>
 	<</if>>
 	<br>
 <</if>>
@@ -152,9 +608,8 @@
 <</if>>
 <br><br>
 
-<<set _kylar to statusCheck("Kylar")>>
-<<if $kylar_altar_research and $kylar_altar_research.includes("temple") and !$kylar_altar_research.includes("tape")>>
-	<<if _kylar.state isnot "prison" and (Time.hour gte 18 or Time.hour lte 6)>>
+<<if $kylar.altar.researchDone and $kylar.altar.researchDone.includes("temple") and !$kylar.altar.researchDone.includes("tape")>>
+	<<if C.npc.Kylar.state isnot "prison" and (Time.hour gte 18 or Time.hour lte 6)>>
 		카일라의 컴퓨터에는 신비로운 방법으로 비디오 플레이어가 연결되어 있다. 신전에서 찾은 테이프를 재생할 수 있을 것 같다.
 		<br><br>
 	<<else>>
@@ -163,8 +618,7 @@
 	<</if>>
 <</if>>
 
-<<set _kylar to statusCheck("Kylar")>>
-<<if _kylar.state isnot "prison">>
+<<if C.npc.Kylar.state isnot "prison">>
 	<<if Time.hour gte 18>>
 		카일라가 <<nnpc_his "Kylar">> 컴퓨터 앞에 앉아 있다.
 		<br><br>
@@ -176,18 +630,18 @@
 		<br><br>
 	<</if>>
 
-	<<if $kylar_sleep_abduction is undefined>>
-		<<bedicon "kylar">><<link [[잠든다|Manor Sleep Abduction]]>><<set $kylar_sleep_abduction to 1>><</link>>
+	<<if !Memories.Kylar.has("pcSleptAtManor")>>
+		<<bedicon "kylar">><<link [[잠든다|Manor Sleep Abduction]]>><<run Memories.Kylar.add("pcSleptAtManor")>><</link>>
 		<br>
 	<</if>>
 <</if>>
 
-<<if _kylar.state isnot "prison" and $kylar_altar_research and $kylar_altar_research.includes("temple") and !$kylar_altar_research.includes("tape")>>
+<<if C.npc.Kylar.state isnot "prison" and $kylar.altar.researchDone and $kylar.altar.researchDone.includes("temple") and !$kylar.altar.researchDone.includes("tape")>>
 	<<if Time.hour lte 6>>
-		<<ind>><<link [[신전에서 찾은 비디오테이프를 틀어 달라고 카일라에게 부탁한다 (0:30)|Manor Tape Wake]]>><<pass 30>><<set $kylar_altar_research.pushUnique("tape")>><</link>>
+		<<ind>><<link [[신전에서 찾은 비디오테이프를 틀어 달라고 카일라에게 부탁한다 (0:30)|Manor Tape Wake]]>><<pass 30>><<set $kylar.altar.researchDone.pushUnique("tape")>><</link>>
 		<br>
 	<<elseif Time.hour gte 18>>
-		<<ind>><<link [[신전에서 찾은 비디오테이프를 틀어 달라고 카일라에게 부탁한다 (0:30)|Manor Tape Ask]]>><<pass 30>><<set $kylar_altar_research.pushUnique("tape")>><</link>>
+		<<ind>><<link [[신전에서 찾은 비디오테이프를 틀어 달라고 카일라에게 부탁한다 (0:30)|Manor Tape Ask]]>><<pass 30>><<set $kylar.altar.researchDone.pushUnique("tape")>><</link>>
 		<br>
 	<</if>>
 <</if>>
@@ -450,7 +904,6 @@
 :: Manor Kylar
 <<effects>><<set $bus to "kylarmanor">>
 
-<<run statusCheck("Kylar")>>
 
 <<npc Kylar>><<person1>>
 당신이 다가가자 카일라는 본능적으로 <<his>> 창을 모두 최소화한 다음, <<his>> 의자를 돌려 당신을 마주 본다.
@@ -690,7 +1143,7 @@
 <<effects>>
 
 당신은 카일라에게 살금살금 다가간다. <<He>>【은는】 시트로 <<his>> 얼굴을 가리고 있어, <<his>> 눈만 보인다. 당신은 <<him>> 위로 몸을 던져 <<him>>【을를】 침대에 눌러 고정한다. <<He>>【은는】 금방이라도 기절할 것 같다.
-<<promiscuity1>>
+<<promiscuityMessage 1>>
 
 <<link [[다음|Manor Kylar Sex]]>><<set $sexstart to 1>><</link>>
 <br>
@@ -719,13 +1172,13 @@
 
 :: Manor Kylar Sex Finish
 
-<<set $outside to 0>><<effects>><<run statusCheck("Kylar")>>
+<<set $outside to 0>><<effects>>
 <<if $enemypleasure gte $enemypleasuremax>>
 	<<ejaculation>>
 	<<He>>【은는】 만족스러운 듯 눈을 감고 뒤로 눕는다. <<npcincr Kylar lust -20>><<lllust>>
 	<br><br>
 	<<if $orgasmcurrent is 0 and !playerChastity()>>
-		<<if _kylarStatus.includes("Rage")>>
+		<<if kylarStatus("Rage")>>
 			몇 초 뒤, <<he>>【은는】 당신의 <<genitals>> 쪽을 향할 때까지 뒤로 물러난다. "넌 사정하지 않았어." <<he>>【이가】 중얼거린다. "내가... 부족했어?" <<He>>【은는】 <<his>> 머리를 격하게 젓는다. "내가 만회할게. 보여줄게."
 		<<else>>
 			몇 초 뒤, <<he>>【은는】 당신의 <<genitals>> 쪽을 향할 때까지 뒤로 물러난다. "넌 사정하지 못했어." <<he>>【이가】 중얼거린다. "그건 너한테 불공평해. 네가 날 초대한 건데. 자, 내가 만회할게."
@@ -815,20 +1268,20 @@
 <</if>>
 <br><br>
 
-<<if $kylar_parents_trust gte 80>>
+<<if $kylar.parentsTrust gte 80>>
 	시야 끝에서 움직임이 보인 듯하다. 마치 울타리에서 팔 하나가 뻗어 나와 당신이 가시를 자르는 걸 돕는 것 같다. 하지만 돌아보면 아무것도 없다.
-<<elseif $kylar_parents_trust gte 60>>
+<<elseif $kylar.parentsTrust gte 60>>
 	나뭇가지 사이로 반쯤 보이는 창백한 눈을 보고 심장이 멎을 뻔한다. 아니면 상상이었을까?
-<<elseif $kylar_parents_trust gte 40>>
+<<elseif $kylar.parentsTrust gte 40>>
 	바람결에 노래의 일부가 들려온다.
-<<elseif $kylar_parents_trust gte 20>>
+<<elseif $kylar.parentsTrust gte 20>>
 	등 뒤에서 뭔가 소리가 들리는 것 같다. 그냥 바람 소리일지도 모른다.
 <<else>>
 	몸을 떨자, 저택 2층 창문에서 어떤 형체가 지켜보는 것이 보인다.<<gstress>><<stress 6>>
 <</if>>
 <br><br>
 
-<<if $kylar_parents_trust gte 100>>
+<<if $kylar.parentsTrust gte 100>>
 	<span class="green">저택은 당신이 도착했을 때보다 훨씬 더 말끔해졌다. <<nnpc_his "Kylar">> 방에 있는 카일라를 찾아가야 한다.</span>
 	<br><br>
 <</if>>
@@ -859,20 +1312,20 @@
 <</if>>
 <br><br>
 
-<<if $kylar_parents_trust gte 80>>
+<<if $kylar.parentsTrust gte 80>>
 	실험실은 당신이 도착했을 때보다 훨씬 깨끗해졌다. 카일라에게 도움이 될 것이다.
-<<elseif $kylar_parents_trust gte 60>>
+<<elseif $kylar.parentsTrust gte 60>>
 	벽을 닦는다. 벽은 벗겨지는 주황색 물질, 검은 타르 같은 물질, 그리고 더 끔찍한 것들로 뒤덮여 있다.
-<<elseif $kylar_parents_trust gte 40>>
+<<elseif $kylar.parentsTrust gte 40>>
 	당신은 구리 증류기에서 화학 슬러지를 퍼낸다. 증류기 자체는 골동품처럼 보이지만, 너무 무거워 옮길 수 없다.
-<<elseif $kylar_parents_trust gte 20>>
+<<elseif $kylar.parentsTrust gte 20>>
 	당신은 바닥에 흩어진 종이 몇 장을 치우고, 서류들을 찬장에 넣어둔다. 종이에는 복잡한 화학식이 적혀 있다. 아직 누군가에게 쓸모가 있을지는 모르겠다.
 <<else>>
 	당신은 바닥에 흩어진 종이를 치운다. 종이들은 짙고 피처럼 붉은 화학 얼룩으로 뒤덮여 있다. 적어도 화학 얼룩이길 바랄 뿐이다.<<gstress>><<stress 6>>
 <</if>>
 <br><br>
 
-<<if $kylar_parents_trust gte 100>>
+<<if $kylar.parentsTrust gte 100>>
 	<span class="green">저택은 당신이 도착했을 때보다 훨씬 더 말끔해졌다. <<nnpc_his "Kylar">> 방에 있는 카일라를 찾아가야 한다.</span>
 	<br><br>
 <</if>>
@@ -885,25 +1338,30 @@
 
 카일라는 <<nnpc_himself "Kylar">> 뒷정리를 잘하지 못한다.
 
-<<if $kylar_parents_trust gte 80>>
-	<<wearProp "broom">>
-	나무 바닥을 청소하지만, 일부 얼룩은 그대로 남을 것 같아 걱정이다.
-<<elseif $kylar_parents_trust gte 60>>
-	<<wearProp "sponge">>
-	스펀지로 조리대를 닦아 온갖 종류의 오물을 제거한다.
-<<elseif $kylar_parents_trust gte 40>>
-	<<wearProp "sponge">>
-	조리대 위에서 위태롭게 쌓여 있는 설거지 더미를 처리한다. 적어도 수도는 나온다.
-<<elseif $kylar_parents_trust gte 20>>
-	<<wearProp "feather duster">>
-	당신은 찬장에서 유통기한이 지난 음식을 확인한다. 아주 많다. 당신은 빈 선반의 먼지를 턴다.
+<<if $housekeepingSuccess>>
+	<<if $kylar.parentsTrust gte 80>>
+		<<wearProp "broom">>
+		<span class="green">당신은 나무 바닥을 청소하지만,</span> 일부 얼룩은 그대로 남을 것 같아 걱정이다.
+	<<elseif $kylar.parentsTrust gte 60>>
+		<<wearProp "sponge">>
+		<span class="green">당신은 스펀지로 조리대를 닦아</span> 온갖 종류의 오물을 제거한다.
+	<<elseif $kylar.parentsTrust gte 40>>
+		<<wearProp "sponge">>
+		<span class="green">당신은 조리대 위에서 위태롭게 쌓여 있는 설거지 더미를 처리한다.</span> 적어도 수도는 나온다.
+	<<elseif $kylar.parentsTrust gte 20>>
+		<<wearProp "feather duster">>
+		<span class="green">당신은 찬장에서 유통기한이 지난 음식을 확인한다.</span> 아주 많다. 당신은 빈 선반의 먼지를 턴다.
+	<<else>>
+		<<wearProp "trash bag">>
+		<span class="green">당신은 바닥에 흩어진 쓰레기 일부를 치우고,</span> 여러 개의 쓰레기봉투에 담아 밖으로 옮긴다. 쓰레기 더미에 집을 지은 쥐를 놀라게 하고, 당신도 덩달아 놀란다.<<gstress>><<stress 6>>
+	<</if>>
+	<br><br>
 <<else>>
-	<<wearProp "trash bag">>
-	바닥에 흩어진 쓰레기 일부를 치우고, 여러 개의 쓰레기봉투에 담아 밖으로 옮긴다. 쓰레기 더미에 집을 지은 쥐를 놀라게 하고, 당신도 덩달아 놀란다.<<gstress>><<stress 6>>
+	당신은 이 부족함을 메우려 하지만, <span class="red">쥐가 당신을 놀라게 한다.</span> 당신은 조리대에 부딪히며 뒤로 물러나고, 냄비와 프라이팬이 바닥에 흩어진다.<<gpain>><<gtrauma>><<gstress>><<pain 4>><<trauma 6>><<stress 6>>
+	<br><br>
 <</if>>
-<br><br>
 
-<<if $kylar_parents_trust gte 100>>
+<<if $kylar.parentsTrust gte 100>>
 	<span class="green">저택은 당신이 도착했을 때보다 훨씬 더 말끔해졌다. <<nnpc_his "Kylar">> 방에 있는 카일라를 찾아가야 한다.</span>
 	<br><br>
 <</if>>
@@ -916,25 +1374,60 @@
 
 침대 밑에 하나가 있는지 둘 다 있는지는 모르겠지만, 당신은 침대 위에 앉아 자신에 대해 이야기한다. 당신은 결국 그들의 <<nnpc_daughter "Kylar">>의 <<girlfriend>> 아닌가. 그들도 당신을 알아야 한다.
 <br><br>
-<<if $kylar_parents_trust gte 80>>
+<<if $kylar.parentsTrust gte 80>>
 	침대 밑에서 한 형체가 일어나고, 수척한 얼굴이 당신을 맞이한다. 그것은 은색 못 한 줌을 당신에게 내밀고 당신의 피부를 쓰다듬는다. 당신은 그것이 어둠 속으로 물러날 때까지 감히 움직이지 못한다.
-<<elseif $kylar_parents_trust gte 60>>
+<<elseif $kylar.parentsTrust gte 60>>
 	당신이 말하는 동안 침대 밑에서 손이 뻗어 나와 당신 옆 시트 위에 놓인다. 당신은 차가운 은과 더 차가운 살갗을 만지고, 이내 손은 다시 들어간다.
-<<elseif $kylar_parents_trust gte 40>>
+<<elseif $kylar.parentsTrust gte 40>>
 	침대 밑에서 머리가 솟아오른다. 창백한 눈이 잠시 당신을 관찰하다가 다시 사라진다.
-<<elseif $kylar_parents_trust gte 20>>
+<<elseif $kylar.parentsTrust gte 20>>
 	아무런 반응이 없다, 쉭 하는 무시하는 소리만 빼고.
 <<else>>
 	아무런 반응이 없다.
 <</if>>
 <br><br>
 
-<<if $kylar_parents_trust gte 100>>
+<<if $kylar.parentsTrust gte 100>>
 	<span class="green">저택은 당신이 도착했을 때보다 훨씬 더 말끔해졌다. <<nnpc_his "Kylar">> 방에 있는 카일라를 찾아가야 한다.</span>
 	<br><br>
 <</if>>
 
 <<link [[다음|Manor Parents Room]]>><</link>>
+<br>
+
+:: Manor Bathroom Clean
+<<effects>>
+기적처럼, 욕실의 대부분이 제대로 작동한다.
+<br><br>
+<<if $housekeepingSuccess>>
+	<<if $kylar.parentsTrust gte 80>>
+		<<wearProp "broom">>
+		당신은 깨진 도자기 조각을 쓸어 담아 <span class="green">위험 요소를 치운다.</span>
+	<<elseif $kylar.parentsTrust gte 60>>
+		<<wearProp "feather duster">>
+		당신은 구석과 온갖 틈새까지 깃털 먼지떨이를 뻗어 <span class="green">거미줄과 먼지를 걷어 낸다.</span>
+	<<elseif $kylar.parentsTrust gte 40>>
+		<<wearProp "sponge">>
+		당신은 창문을 닦아 <span class="green">약간의 햇빛이 들어오게 하지만, 바깥쪽 때가 여전히 대부분을 가린다.</span>
+	<<elseif $kylar.parentsTrust gte 20>>
+		<<wearProp "sponge">>
+		당신은 스펀지로 세면대를 닦아 <span class="green">때를 벗겨 낸다.</span>
+	<<else>>
+		<<wearProp "brush">>
+		식초로 무장한 채, <span class="green">당신은 샤워실 구석에 핀 곰팡이를 불린 뒤 닦아 낸다.</span>
+	<</if>>
+	<br><br>
+<<else>>
+	당신은 욕조를 청소하려 하지만, <span class="red">깨진 도자기 조각을 밟고 만다.</span> 당신은 발을 감싸 쥔다. 적어도 상처는 얕다.<<gpain>><<gstress>><<pain 4>><<stress 6>>
+	<br><br>
+<</if>>
+
+<<if $kylar.parentsTrust gte 100>>
+	<span class="green">저택은 당신이 도착했을 때보다 훨씬 더 말끔해졌다. <<nnpc_his "Kylar">> 방에 있는 카일라를 찾아가야 한다.</span>
+	<br><br>
+<</if>>
+
+<<link [[다음|Manor Bathroom]]>><</link>>
 <br>
 
 
@@ -967,6 +1460,7 @@
 
 :: Manor Kylar Wallpaper
 <<effects>>
+<<run Memories.Kylar.add("pcAskedAboutWallpaper")>>
 
 당신은 카일라에게 <<his>> 바탕화면 배경에 대해 말해달라고 부탁한다.
 <br><br>
@@ -984,7 +1478,7 @@
 <br><br>
 <<link [[듣는다|Manor Kylar Listen]]>><</link>>
 <br>
-<<link [[놀린다|Manor Kylar Tease]]>><</link>><<npcincr Kylar lust 1>><<glust>>
+<<link [[놀린다|Manor Kylar Tease]]>><<npcincr Kylar lust 1>><</link>><<glust>>
 
 :: Manor Kylar Listen
 <<effects>>
@@ -1020,7 +1514,7 @@
 <br><br>
 <<His>> 얼굴이 새빨갛다.
 <br><br>
-<<link [[키스한다|Manor Kylar Tease End]]>><<set $phase to "kiss">><</link>><<npcincr Kylar love 1>><<glove>><<kissvirginitywarning>><<NPCvirginitywarning "Kylar" "kiss">>
+<<link [[키스한다|Manor Kylar Tease End]]>><<set $phase to "kiss">><<npcincr Kylar love 1>><</link>><<glove>><<kissvirginitywarning>><<NPCVirginityWarning "Kylar" "kiss">>
 <br>
 <<link [[일어선다|Manor Kylar Tease End]]>><<set $phase to "stand">><</link>>
 
@@ -1028,7 +1522,7 @@
 <<effects>>
 
 <<if $phase is "kiss">>
-	당신은 몸을 기울여 카일라의 입술에 입을 맞춘다. <<He>>【은는】 놀라서 얼어붙었다가 당신 주위로 <<his>> 팔을 감싼다.
+	당신은 몸을 기울여 카일라의 입술에 입을 맞춘다. <<He>>【은는】 놀라서 얼어붙었다가 당신 주위로 <<his>> 팔을 감싼다. <<takeKissVirginity "Kylar" `(isLoveInterest("Kylar")?"loveInterest":"romantic")`>>
 	<br><br>
 	당신들은 한동안 키스한다. 당신이 몸을 떼자 <<hes>> 숨이 가빠져 있고, <<he>>【은는】 <<his>> 얼굴을 당신의 어깨에 묻는다. 당신은 미소 지으며 <<his>> 머리를 쓰다듬는다. <<He>>【은는】 몸을 떨며 더 가까이 파고든다.
 	<br><br>

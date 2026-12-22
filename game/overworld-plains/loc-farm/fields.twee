@@ -1,9 +1,10 @@
+
 :: Farm Fields
 <<set $outside to 1>><<set $bus to "farm_fields">><<effects>>
 <<farm_work_update>>
 <<plot_effects>>
-<<if $farm_fields_intro is 1>>
-	<<unset $farm_fields_intro>>
+<<if $alexFarm.assault.fireDamageToShow>>
+	<<unset $alexFarm.assault.fireDamageToShow>>
 	그들을 보기 전에 그을린 냄새가 당신을 맞이한다. 밭은 레미의 방화로 여전히 검게 타 있다. 감자 씨앗 자루가 문 앞에서 반쯤 쏟아져 있다.
 	<br><br>
 	<<if !$plants_known.includes("potato")>>
@@ -24,11 +25,11 @@
 
 <<if $stress gte $stressmax>>
 	<<passoutfarmroad>>
-<<elseif $farm_attack_timer is 0 and Time.hour gte 21>>
+<<elseif $alexFarm.assault.daysUntilNext is 0 and Time.hour gte 21>>
 	<<npc Alex>><<person1>>
 	알렉스가 달려온다. <span class="red">"레미가 왔어,"</span> <<he>>【이가】 말한다. "우린 할 수 있어. 가서 준비해, 내가
-	<<if $farm.tower_guard>>
-		$farm.tower_guard【을를】 확인해볼게."
+	<<if $alexFarm.towerGuard.name>>
+		$alexFarm.towerGuard.name【을를】 확인해볼게."
 	<<else>>
 		"놈들을 발견할 수 있는지 볼게."
 	<</if>>
@@ -43,8 +44,8 @@
 	<<farm_tending_events>>
 <<else>>
 
-	<<if $farm.tower gte 1>>
-		<<if $farm.tower_guard>>
+	<<if $alexFarm.upgrades.tower gte 1>>
+		<<if $alexFarm.towerGuard.name>>
 			감시탑이 경계를 서고 있다.
 			<<loadNPC 0 "farm_tower_guard">><<person1>>
 			<<if $NPCList[0].traits.includes("relaxed")>>
@@ -77,7 +78,7 @@
 <<effects>>
 
 당신은 탑을 오른다.
-<<if $farm.tower_guard>>
+<<if $alexFarm.towerGuard.name>>
 	<<loadNPC 0 "farm_tower_guard">><<person1>>
 
 	<<if $NPCList[0].traits.includes("relaxed")>>
@@ -93,15 +94,15 @@
 
 	보안 기술: <<guard_skill_text "tower">> <<print $NPCList[0].skills.security>>
 	<br>
-	<<farm_guard_wage>>임금: <<printprice $farm.tower_guard_wage>>
+	<<farm_guard_wage>>임금: <<printprice $alexFarm.towerGuard.weeklyWage>>
 	<br><br>
 
 	<<farm_guard_pay>>
-	<<if not $farm.watchtowerDailyAttempt>>
-		<<link [[대련한다|Farm Tower Spar]]>><<set $fightstart to 1>><<set $farm.watchtowerDailyAttempt to 1>><</link>><<note "+ 보안 기술" "green">>
+	<<if not $alexFarm.watchtowerDailyAttempt>>
+		<<link [[대련한다|Farm Tower Spar]]>><<set $fightstart to 1>><<set $alexFarm.watchtowerDailyAttempt to 1>><</link>><<note "+ 보안 기술" "green">>
 		<br>
 		<<if $promiscuity gte 15>>
-			<<link [[유혹한다 (0:01)|Farm Tower Seduce]]>><<pass 1>><<set $farm.watchtowerDailyAttempt to 1>><</link>><<promiscuous2>><<note "+ 보안 기술" "green">>
+			<<link [[유혹한다 (0:01)|Farm Tower Seduce]]>><<pass 1>><<set $alexFarm.watchtowerDailyAttempt to 1>><</link>><<promiscuityLabel 2>><<note "+ 보안 기술" "green">>
 			<br>
 		<</if>>
 	<</if>>
@@ -172,7 +173,7 @@
 
 	<<set $NPCList[0].trust -= 3>>
 
-	<<link [[다음|Farm Work]]>><<saveNPC 0 "farm_tower_guard">><<set $farm.tower_guard_patience to 1>><<endevent>><</link>>
+	<<link [[다음|Farm Work]]>><<saveNPC 0 "farm_tower_guard">><<set $weekly.alexFarm.guardAgreedToWait to true>><<endevent>><</link>>
 	<br>
 <<else>>
 	<<if $NPCList[0].traits.includes("relaxed")>>
@@ -189,7 +190,7 @@
 	<br><br>
 	<span class="purple">대체 인력을 찾을 때까지 감시탑은 더 이상 운영되지 않습니다.</span>
 	<br><br>
-	<<link [[다음|Farm Work]]>><<endevent>><<clearNPC "farm_tower_guard">><<set $farm.tower_guard to 0>><</link>>
+	<<link [[다음|Farm Work]]>><<endevent>><<clearNPC "farm_tower_guard">><<set $alexFarm.towerGuard to {}>><</link>>
 	<br>
 <</if>>
 
@@ -219,7 +220,7 @@
 <<else>>
 	"다른 방법으로 지불할 수 있는데," 당신이 교태를 부리며 말한다.
 <</if>>
-<<promiscuity3>>
+<<promiscuityMessage 3>>
 
 <<if $seductionrating gte $seductionrequired>>
 	<<if $NPCList[0].traits.includes("relaxed")>>
@@ -364,7 +365,7 @@
 
 	<span class="purple">대체 인력을 찾을 때까지 감시탑은 더 이상 운영되지 않습니다.</span>
 	<br><br>
-	<<link [[다음|Farm Work]]>><<endevent>><<clearNPC "farm_tower_guard">><<set $farm.tower_guard to 0>><</link>>
+	<<link [[다음|Farm Work]]>><<endevent>><<clearNPC "farm_tower_guard">><<set $alexFarm.towerGuard to {}>><</link>>
 	<br>
 <<else>>
 	<<if $finish is 1>><<encounterEndViolence>><</if>>
@@ -393,7 +394,7 @@
 	<<neutral 1>>
 	<<maninit>>
 	<<set $enemyanger += 200>>
-	<<set $enemyhealthmax to $enemyhealthmax + ($farm.tower_guard_skill / 2)>>
+	<<set $enemyhealthmax to $enemyhealthmax + ($alexFarm.towerGuard.skill / 2)>>
 	<<set $enemyhealth to $enemyhealthmax>>
 	<<healthMultiplier>>
 	<<npcidlegenitals>>
@@ -526,7 +527,7 @@
 <<else>>
 	"자, 재미 좀 보자." 당신이 나긋하게 말한다.
 <</if>>
-<<promiscuity3>>
+<<promiscuityMessage 3>>
 
 <<if $seductionrating gte $seductionrequired>>
 	<<if $NPCList[0].traits.includes("relaxed")>>
@@ -569,7 +570,7 @@
 	<<neutral 1>>
 	<<maninit>>
 	<<set $enemytrust += 100>>
-	<<set $enemyhealthmax to $enemyhealthmax + ($farm.tower_guard_skill / 2)>>
+	<<set $enemyhealthmax to $enemyhealthmax + ($alexFarm.towerGuard.skill / 2)>>
 	<<set $enemyhealth to $enemyhealthmax>>
 	<<healthMultiplier>>
 <</if>>
@@ -670,7 +671,7 @@
 
 	<span class="purple">대체 인력을 찾을 때까지 감시탑은 더 이상 운영되지 않습니다.</span>
 	<br><br>
-	<<link [[다음|Farm Work]]>><<endevent>><<clearNPC "farm_tower_guard">><<set $farm.tower_guard to 0>><</link>>
+	<<link [[다음|Farm Work]]>><<endevent>><<clearNPC "farm_tower_guard">><<set $alexFarm.towerGuard.name to 0>><</link>>
 	<br>
 <<else>>
 	<<if $finish is 1>><<encounterEndViolence>><</if>>

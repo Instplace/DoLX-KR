@@ -1,3 +1,4 @@
+
 :: Widgets Docks [widget]
 
 <<widget "dockclotheson">>
@@ -71,12 +72,12 @@
 		<<if hasSexStat("exhibitionism", 5) and !$daily.docksExhibitionism>>
 			<<icon "actions/dock-work.png">>
 			<<link [["옷을 벗고 일한다 (" + _time_to_display + ")"|Docks Work]]>>
-				<<undressclothes "docks">><<dockstatus 1>>
+				<<undressclothes "docks">><<dockstatus 2>>
 				<<set $phase to 2>><<tiredness _fatigue_value>><<pass _time_to_pass>>
 				<<set $docks.dailyHours.overtime.total += 1>><<set $docks.dailyHours.overtime.workedHard += 1>>
 				<<if $docks.dayType is "lewd">><<arousal 1200>><</if>>
 			<</link>>
-			<<exhibitionist5>>
+			<<exhibitionismLabel 5>>
 			<<if $docks.dayType is "busy">><<ggtiredness>><<else>><<gtiredness>><</if>>
 			<<if $docks.dayType is "lewd">><<gggarousal>><</if>>
 			<<gcool>>
@@ -108,12 +109,12 @@
 		<<if hasSexStat("exhibitionism", 5) and !$daily.docksExhibitionism>>
 			<<skinicon "strip">>
 			<<link [["옷을 벗고 일한다 (" + _time_to_display + ")"|Docks Work]]>>
-				<<undressclothes "docks">><<dockstatus 1>>
+				<<undressclothes "docks">><<dockstatus 2>>
 				<<set $phase to 2>><<tiredness _fatigue_value>><<pass _time_to_pass>>
 				<<set $docks.dailyHours.shift.total += 1>><<set $docks.dailyHours.shift.workedHard += 1>>
 				<<if $docks.dayType is "lewd">><<arousal 1200>><</if>>
 			<</link>>
-			<<exhibitionist5>>
+			<<exhibitionismLabel 5>>
 			<<if $docks.dayType is "busy">><<ggtiredness>><<else>><<gtiredness>><</if>>
 			<<if $docks.dayType is "lewd">><<gggarousal>><</if>>
 			<<gcool>>
@@ -153,7 +154,7 @@
 /* Used to go to the right widget based on the current time */
 <<widget "docklunchprompt">>
 	<<if Time.hour is 11>>
-		<<if $phase is "prompt">> /* Currently unused, but lets displaying a Next prompt */
+		<<if $phase is "prompt">> /* Currently unused, but allows displaying a Next prompt */
 			<<foodicon "eat">><<link [[다음|Docks Lunch]]>><</link>>
 		<<else>>
 			<<docklunchoptions>>
@@ -198,9 +199,14 @@
 
 	<<if !$worn.face.type.includes("gag")>>
 		<<socialiseicon>><<link [["사교 활동 " + printTime(_time_to_pass, true)|Docks Lunch Socialise]]>><<pass _time_to_pass>><</link>>
+		<<if $docks.status gte 20>>
+			<<gcool>>
+		<<else>>
+			<span class="green">+ Status?</span>
+		<</if>>
 		<br>
 		<<if Time.minute < 50>>
-			<<brothelicon>><<link [[추파를 던진다 (0:05)|Docks Lunch Flirt]]>><<pass 5>><</link>><<promiscuous1>>
+			<<brothelicon>><<link [[추파를 던진다 (0:05)|Docks Lunch Flirt]]>><<pass 5>><</link>><<promiscuityLabel 1>>
 			<br>
 		<</if>>
 	<</if>>
@@ -219,7 +225,7 @@
 
 <<widget "docklunchseduce">>
 	<<if hasSexStat("promiscuity", 2)>>
-		<<link [[유혹한다 (0:01)|Docks Lunch Seduce]]>><<pass 1>><</link>><<promiscuous2>>
+		<<link [[유혹한다 (0:01)|Docks Lunch Seduce]]>><<pass 1>><</link>><<promiscuityLabel 2>>
 	<<else>>
 		<<insufficientStat "promiscuity" "더 나아가기엔">>
 	<</if>>
@@ -247,7 +253,7 @@
 
 <<widget "dockstatus">>
 	<<if _args[0]>>
-		<<set $docks.status += (_args[0] * 2)>>
+		<<set $docks.status += _args[0]>>
 		<<set $docks.status to Math.clamp($docks.status, 0, 100)>>
 	<</if>>
 <</widget>>
@@ -257,13 +263,20 @@
 	<<if Time.hour gte 16>>
 		<<if Time.hour gte 19>>
 			당신은 장비 치우는 것을 돕고, 저녁 동안 컨테이너가 잠겨 있는지 확인한다.
+			<<if $docks.dayType is "busy">>
+				바쁜 하루를 보낸 뒤라, 야근까지 남은 다른 부두 노동자들은 녹초가 되어 당신의 도움에 크게 고마워한다.<<dockstatus 6>><<ggcool>>
+			<<elseif $docks.dayType is "lewd">>
+				하루 종일 이상한 화물을 다룬 탓에, 야근까지 남은 다른 부두 노동자들은 정신을 제대로 차리지 못하며 당신의 도움에 크게 고마워한다.<<dockstatus 6>><<ggcool>>
+			<<else>>
+				야근까지 남은 다른 부두 노동자들이 당신의 도움에 고마워한다.<<dockstatus 2>><<gcool>>
+			<</if>>
 			<br><br>
 		<<elseif $docks.dayType is "slow" and Time.hour gte 16>>
 			오늘은 더 이상 옮길 화물이 남지 않았기에, 누구도 야근을 할 수 없다. 당신은 장비 치우는 것을 돕고, 저녁 동안 컨테이너가 잠겨 있는지 확인한다.
 			<br><br>
 		<</if>>
 		<<dockclotheson>>
-		당신은 경비원 앞의 대기줄에 합류한다. 퉁명스러운 <<generate1>><<person1>><<personsimple>>【이가】 그날의 일당이 든 갈색 봉투를 나누어 주고 있다.
+		당신은 경비원 앞의 대기줄에 합류한다. 퉁명스러운 <<generate1>><<person1>><<personSimple>>【이가】 그날의 일당이 든 갈색 봉투를 나누어 주고 있다.
 		<br><br>
 
 		/* Calculating pay. The constant 8 for eight hours of work can't be used since the player can start late */
@@ -304,7 +317,7 @@
 			<<if $docks.dailyHours.overtime.unpaid gte $docks.dailyHours.overtime.total>> /* slacked all of overtime with max suspicion */
 				당신은 봉투를 받지 못한다<<if $christmas is 1>>, 심지어 크리스마스 보너스조차 없다<</if>>. <span class="red">"일 안 했으면 돈도 없다."</span> <<he>>【이가】 말한다. "<<if $christmas is 1>>여긴 자선 단체가 아니야. 그저 궁둥이 붙이고 앉아만 있다고 보너스를 받을 순 없지.<<else>>일도 안 할 거면서 여긴 왜 온 거냐?<</if>>" <<He>>【은는】 잠시 당신을 훑어보지만, 떠나는 것을 막지는 않는다.
 			<<else>>
-				야근 수당 <span class="gold">£<<print _overtime_wage_display>></span>【이가】 든 가벼운 봉투를 받는다<<if $christmas is 1>>, 하지만 크리스마스 보너스는 지급이 보류되었다<</if>>. <span class="purple">"우린 교대 근무 시간 중에 일을 하길 기대하는 거다."</span> <<personsimple>>【이가】 말한다. "야근 시간에만 일하는 건 안 쳐줘. 계속 이런 식이면 여기 오래 못 붙어 있을 거다." <<He>>【은는】 잠시 당신을 훑어보지만, 떠나는 것을 막지는 않는다.
+				야근 수당 <span class="gold">£<<print _overtime_wage_display>></span>【이가】 든 가벼운 봉투를 받는다<<if $christmas is 1>>, 하지만 크리스마스 보너스는 지급이 보류되었다<</if>>. <span class="purple">"우린 교대 근무 시간 중에 일을 하길 기대하는 거다."</span> <<personSimple>>【이가】 말한다. "야근 시간에만 일하는 건 안 쳐줘. 계속 이런 식이면 여기 오래 못 붙어 있을 거다." <<He>>【은는】 잠시 당신을 훑어보지만, 떠나는 것을 막지는 않는다.
 				<<wearProp "manila envelope">>
 			<</if>>
 		<<elseif $docks.dailyHours.overtime.total gte 1 and $docks.dailyHours.overtime.total gt $docks.dailyHours.overtime.unpaid>> /* worked during shift and overtime */
@@ -318,7 +331,7 @@
 		<br><br>
 
 		<<if $docks.status gte 60 and $docks.pub.cooldown is 0>>
-			<<set $docks.pub.cooldown to 2>> /* reduced in dailyDockEffects() */
+			<<set $docks.pub.cooldown to 3>> /* reduced in dailyDockEffects() */
 			<<generate2>><<person2>>
 
 			당신의 동료 무리가 게이트에 모여 있다. 한 <<person>>【이가】 당신에게 손을 흔들어 부른다. "우린 술집 순례하러 갈 건데." <<he>>【이가】 말한다.
@@ -336,7 +349,7 @@
 				<<if playerIsPregnant() and playerAwareTheyArePregnant()>>
 					<span class="blue">아이를 가졌다는 사실을 알면서 그런 방탕한 밤에 몸을 맡길 수는 없다.</span><br>
 				<<elseif setup.inflation.canAfford(500)>>
-					<<pubicon>><<link [[받아들인다 (1:00 <<printprice 500>>)|Docks Pub Crawl]]>><<endevent>><<set $docks.pub.count to 0>><<money -500>><<drunk 120>><<dockstatus 1>><<stress -6>><<pass 60>><</link>><<gcool>><<lstress>><<ggdrunk>>
+					<<pubicon>><<link [[받아들인다 (1:00 <<printprice 500>>)|Docks Pub Crawl]]>><<endevent>><<set $docks.pub.count to 0>><<money -500>><<drunk 120>><<dockstatus 2>><<stress -6>><<pass 60>><</link>><<gcool>><<lstress>><<ggdrunk>>
 					<br>
 				<</if>>
 				<<refuseicon>><<link [[거절한다|Docks]]>><<endevent>><</link>>
@@ -445,14 +458,15 @@
 		한 선박이 부두로 접근하는 것을 도와달라고 요청해 온다. 당신과 <<generate1>><<person1>><<person>>, 그리고 <<generate2>><<person2>><<person>>【이가】 이 일을 맡게 되었다. 작은 배에 올라 그 배를 만나기 위해 출항한다.
 		<br><br>
 
-		<<if dangerEvent()>>
+		<<if dangerEvent() and !$daily.docksVesselRape>>
+			<<set $daily.docksVesselRape to true>>
 			목적지에 절반쯤 도착했을 때, <<person>>【이가】 엔진을 끈다. <<he>>【와과】 <<person1>><<person>>【이가】 당신을 노골적으로 쳐다본다. "싱싱한 <<girl>>【이가】 바다 한가운데에 오도카니 남겨졌네." <<he>>【이가】 이죽거린다. "우리랑 화끈하게 놀아주면, 널 다치게 할 일은 없을 텐데 말이야." <<person>>【이가】 긴 밧줄을 휘두른다.
 			<br><br>
 			<<link [[고개를 끄덕인다|Docks Rape]]>><<set $molestationstart to 1>><</link>>
 			<br>
 			<<link [[싸운다|Docks Rape]]>><<set $fightstart to 1>><</link>>
 			<br>
-			<<link [[보트를 뒤집는다|Docks Rape Capsize]]>><<dockstatus -1>><</link>><<lcool>>
+			<<link [[보트를 뒤집는다|Docks Rape Capsize]]>><<dockstatus -2>><</link>><<lcool>>
 			<br>
 		<<else>>
 			<<person>>【이가】 선장을 유도하는 동안 당신과 <<person1>><<person>>【은는】 선원들이 계류 밧줄을 묶는 것을 돕는다. <<if $exposed gte 1>>선원들이 대놓고 드러내진 않으려 애쓰면서도, 당신의 벗은 몸을 음흉하게 훑어본다. <</if>>배를 부두에 정박시키는 데 성공한다.
@@ -508,11 +522,11 @@
 		<</if>>
 		<br><br>
 		<<if hasSexStat("promiscuity", 4)>>
-			<<link [[<<him>>【을를】 유혹한다|Docks Tourist Seduce]]>><</link>><<promiscuous4>>
+			<<link [[<<him>>【을를】 유혹한다|Docks Tourist Seduce]]>><</link>><<promiscuityLabel 4>>
 			<br>
 		<</if>>
 		<<if displayDefiantOption(500)>>
-			<<link [[승객들을 겁준다|Docks Tourist Intimidate]]>><<dockstatus 3>><<wolfDefiant 500>><</link>><<defianttext 500>><<ggcool>>
+			<<link [[승객들을 겁준다|Docks Tourist Intimidate]]>><<dockstatus 6>><<wolfDefiant 500>><</link>><<defiantText 500>><<ggcool>>
 			<br>
 		<</if>>
 		<<link [[부두로 돌아간다|Docks Tourist Return]]>><</link>>
@@ -550,8 +564,8 @@
 		<<if $rng gte 61>>
 			당신은 접근하는 배의 앞쪽 수면에 뭔가 분홍색 형체가 있는 것을 발견한다.
 			<br><br>
-			<!-- Convert to proper history skill check? -->
-			<<link [[조사한다|Docks History]]>><<set $phase to 0>><<stress 6>><</link>><<note "역사" "blue">><<gstress>>
+
+			<<link [[조사한다|Docks History]]>><<set $phase to 0>><<stress 6>><</link>><<skill_difficulty `currentSkillValue("history")` "역사" 1 1000>><<gstress>>
 			<br>
 			<<link [[무시한다|Docks History]]>><<set $phase to 1>><</link>>
 			<br>
@@ -565,9 +579,9 @@
 	<<addinlineevent "docks_work_moving_crates">>
 		차량에 실을 상자들을 옮기는 임무를 맡았다. <<generate1>><<person1>>"지게차가 필요하겠군." 감독관이 말한다. "열쇠 좀 찾아볼게."
 		<br><br>
-		<<if currentSkillValue('physique') gte 14000>>
+		<<if currentSkillValue('physique') gte 11000>>
 			상자가 그리 무거워 보이지 않는다. <<he>>【이가】 돌아왔을 무렵, 당신은 이미 작업을 끝마친 상태다. "보기보다 힘이 장사네," <<he>>【이가】 헛웃음을 짓는다.
-			<<gcool>><<dockstatus 1>>
+			<<dockstatus 2>><<gcool>>
 			<br><br>
 			<<dockoptions>>
 		<<else>>
@@ -588,7 +602,7 @@
 			<<if $feetuse is "bound">>
 				<span class="pink">다리가 묶인 상태에서 그걸 해냈다는 건 기적에 가깝다.</span>
 			<</if>>
-			<<gtiredness>><<tiredness 6>>
+			<<tiredness 6>><<gtiredness>>
 			<br><br>
 		<</if>>
 
@@ -602,7 +616,7 @@
 	<<if $exposed lte 0>>
 		<<addinlineevent "docks_work_lubricating_machinery">>
 			기계에 윤활유를 바르는 일을 맡았다.
-			<<if $docks.status gte 30>>
+			<<if $docks.status gte 40>>
 				아무런 문제 없이 해낸다.
 				<br><br>
 				<<dockoptions>>
@@ -615,7 +629,7 @@
 				<<if $worn.over_lower.integrity lte 0 and !$worn.lower.type.includes("naked")>>
 					<<overlowerruined>><<exposure>>
 					당신의 몸무게 때문에 옷이 찢겨지며 갈고리에서 빠져나온다. <<generate2>><<person2>><<person>>【이가】 당신을 받아낸다. <<he>>【은는】 당신의 <<lewdness>>【을를】 음흉하게 쳐다본다. 다른 사람들도 마찬가지다. <<covered>> 당신은 몸부림치며 풀려나고, 구경꾼들의 야유를 뒤로한 채 안전한 곳으로 뛰어간다. 덮을 만한 천 조각을 찾아낸다.
-					<<gtrauma>><<gstress>><<garousal>><<trauma 6>><<stress 6>><<arousal 600>>
+					<<trauma 6>><<stress 6>><<arousal 600>><<gtrauma>><<gstress>><<garousal>>
 					<br><br>
 					<<towelup>>
 					<<dockoptions>>
@@ -626,9 +640,9 @@
 						당신의 몸무게 때문에 갈고리에서 찢어지듯 빠져나온다.
 					<</if>>
 					<<generate2>><<person2>><<person>>【이가】 당신을 받아냈지만, 당신은 몸부림치며 빠져나온다.
-					<<gstress>><<stress 6>>
+					<<stress 6>><<gstress>>
 					<br><br>
-					<<link [[화낸다|Docks Angry]]>><<stress -3>><<dockstatus 1>><</link>><<gcool>><<lstress>>
+					<<link [[화낸다|Docks Angry]]>><<stress -3>><<dockstatus 2>><</link>><<gcool>><<lstress>>
 					<br>
 					<<link [[걸어간다|Docks Walk]]>><</link>>
 					<br>
@@ -642,15 +656,15 @@
 				<<if $worn.lower.integrity lte 0>>
 					<<lowerruined>><<exposure>>
 					당신의 몸무게 때문에 옷이 찢겨지며 갈고리에서 빠져나온다. <<generate2>><<person2>><<person>>【이가】 당신을 받아낸다. <<he>>【은는】 당신의 <<lewdness>>【을를】 음흉하게 쳐다본다. 다른 사람들도 마찬가지다. <<covered>> 당신은 몸부림치며 풀려나고, 구경꾼들의 야유를 뒤로한 채 안전한 곳으로 뛰어간다. 덮을 만한 천 조각을 찾아낸다.
-					<<gtrauma>><<gstress>><<garousal>><<trauma 6>><<stress 6>><<arousal 600>>
+					<<trauma 6>><<stress 6>><<arousal 600>><<gtrauma>><<gstress>><<garousal>>
 					<br><br>
 					<<towelup>>
 					<<dockoptions>>
 				<<else>>
 					당신의 몸무게 때문에 갈고리에서 찢어지듯 빠져나온다. <<generate2>><<person2>><<person>>【이가】 당신을 받아냈지만, 당신은 몸부림치며 빠져나온다.
-					<<gstress>><<stress 6>>
+					<<stress 6>><<gstress>>
 					<br><br>
-					<<link [[화낸다|Docks Angry]]>><<stress -3>><<dockstatus 1>><</link>><<gcool>><<lstress>>
+					<<link [[화낸다|Docks Angry]]>><<stress -3>><<dockstatus 2>><</link>><<gcool>><<lstress>>
 					<br>
 					<<link [[걸어간다|Docks Walk]]>><</link>>
 					<br>
@@ -661,9 +675,9 @@
 
 	<<addinlineevent "docks_work_lifting_crates">>
 		당신은 정박된 배에서 상자를 들어 올려 부두에 내려놓는다. 다른 짐들에 비하면 작지만 무겁다.
-		<<if currentSkillValue('physique') gte 15000 and !pcAreArmsBound("any")>>
+		<<if currentSkillValue('physique') gte 11000 and !pcAreArmsBound("any")>>
 			당신은 아무 문제 없이 해낸다. 다른 부두 노동자들이 지쳐 쉴 때도 계속 일을 이어간다.
-			<<gcool>><<dockstatus 1>>
+			<<dockstatus 2>><<gcool>>
 			<br><br>
 		<<elseif currentSkillValue('physique') gte 5000 and !pcAreArmsBound("any")>>
 			어찌어찌 다른 부두 노동자들 속도를 따라잡는다.
@@ -675,7 +689,7 @@
 			<</if>>
 			<br><br>
 			당신이 두 번째 상자를 옮기려 애쓸 때, 근육질의 부두 노동자가 다가와 당신 손에서 짐을 빼앗아 든다. "마지막 상자다." <<generate1>><<person1>><<he>>【이가】 말한다. <<he>>【은는】 당신을 쳐다보지도 않는다.
-			<<lcool>><<dockstatus -1>>
+			<<dockstatus -2>><<lcool>>
 			<br><br>
 		<</if>>
 		<<endevent>>
@@ -786,14 +800,21 @@
 	<</addinlineevent>>
 
 	<<addinlineevent "docks_overhear_pub_crawl">>
-		"나중에 우리랑 같이 술집에 안 갈래?"
 		<br>
 		<<if $rng gte 51>>
-			<<if $docks.pub.cooldown gt 0>>
-				"또? 지난번에 마신 거 아직 숙취가 안 풀렸는데."
+			<<if $docks.pub.cooldown gte 2>>
+				"어젯밤에 마신 술이 아직도 안 깼어."
 				<br>
-				"그럴 만도 하지. 우리 당분간은 술 좀 자제해야겠어."
+				"나도. 그래도 친구들이랑 정말 즐거웠지. 언제 또 한번 하자."
+			<<elseif $docks.pub.cooldown is 1>>
+				"야, 이따 술집 갈래?"
+				<br>
+				"또? 이틀 전에 마신 게 아직 안 풀렸는데."
+				<br>
+				"그럴 만도 하지. 내일까지는 좀 쉬는 게 좋겠네."
 			<<else>>
+				"나중에 우리랑 같이 술집에 안 갈래?"
+				<br>
 				"나? 좋아, 난 완전히 취해볼 생각이야."
 				<br>
 				"교대 근무 끝나면 애들 모아볼게."
@@ -1014,7 +1035,7 @@
 			<<if $fame.bestiality gte 600>>
 				"딴 사람한텐 말하지 마, <<pshe stranger>>【이가】<<pverb "sleeps" "sleep" stranger>> 짐승들이랑 잔다는 소문이 돌고 있더라."
 				<br>
-				"토나오네. 존나 괴물이구만."<<stress 6>><<trauma 6>><<dockstatus -1>><<gstress>><<gtrauma>><<lcool>>
+				"와. 완전 괴물이네."<<stress 6>><<trauma 6>><<gstress>><<gtrauma>>
 			<<elseif $halloween is 1>>
 				<<if Time.monthDay is 31>>
 					"까먹었어? 할로윈이잖아. <<pShes stranger>> 아마 나중에 사탕 받으러 돌아다닐 거야."
@@ -1030,9 +1051,10 @@
 	/* Fame events */
 
 	/* Divides the chance for each fame event by total fame, up to 2200 */
-	<<set _fame_total to fameTotal()>>
-	<<if _fame_total gte 2200>>
+	<<if Fame.total() gte 2200>>
 		<<set _fame_total to 2200>>
+	<<else>>
+		<<set _fame_total to Fame.total()>>
 	<</if>>
 	<<set _chance_divisor to (600 / _fame_total)>>
 
@@ -1175,7 +1197,7 @@
 			"아, <<phim stranger>>【을를】? 나하곤 너무 거리가 먼 사람이야."
 			<br>
 			"그래. 동감이야. 미안, 잡지 표지에 실릴 정도로 대단한 사람을 여기서 보니 기가 막히네. 하긴 이 바닥에서 그런 톱스타를 매일 만나는 것도 아닌데."
-			<<if $docks.status lte 20>>
+			<<if $docks.status lt 20>>
 				<br>
 				"쳇. <<pshe stranger>>【이가】 우리 일 돕는다고 손가락 하나라도 까딱했으면 나도 반했겠다."
 			<</if>>
@@ -1301,7 +1323,7 @@
 <<widget "dockpuboptions">>
 	<<endevent>>
 	<<if setup.inflation.canAfford(500)>>
-		<<link [[계속한다 (1:00 <<printprice 500>>)|Docks Pub Crawl]]>><<set $docks.pub.count to 0>><<money -500>><<drunk 120>><<dockstatus 1>><<stress -6>><<pass 60>><</link>><<gcool>><<lstress>><<ggdrunk>>
+		<<link [[계속한다 (1:00 <<printprice 500>>)|Docks Pub Crawl]]>><<set $docks.pub.count to 0>><<money -500>><<drunk 120>><<dockstatus 2>><<stress -6>><<pass 60>><</link>><<gcool>><<lstress>><<ggdrunk>>
 		<br>
 	<</if>>
 	<<dockpubdestination>>
@@ -1363,9 +1385,9 @@
 
 		<<link [[동료들에게 맡긴다|Docks Pub Crawl Love]]>><<set $phase2 to 0>><</link>>
 		<br>
-		<<link [[직접 답한다|Docks Pub Crawl Love]]>><<set $phase2 to 1>><<dockstatus 1>><</link>><<skill_difficulty $promiscuity "음란" 1 100>><<gcool>>
+		<<link [[직접 답한다|Docks Pub Crawl Love]]>><<set $phase2 to 1>><<dockstatus 2>><</link>><<skill_difficulty $promiscuity "음란" 1 100>><<gcool>>
 		<br>
-		<<link [[틀린 답을 낸다|Docks Pub Crawl Love]]>><<set $phase2 to 2>><<dockstatus 1>><</link>><<gcool>>
+		<<link [[틀린 답을 낸다|Docks Pub Crawl Love]]>><<set $phase2 to 2>><<dockstatus 2>><</link>><<gcool>>
 		<br>
 
 	<</if>>
@@ -1731,7 +1753,7 @@
 	<br><br>
 
 	<<if $dock_knot isnot "mouth">>
-		<<link [[애원한다|Docks Beg]]>><<sub 2>><<if $dock_knot>><<unset $dock_knot>><</if>><</link>><<submissivetext>>
+		<<link [[애원한다|Docks Beg]]>><<wolfSubmissive 1500>><<sub 2>><<if $dock_knot>><<unset $dock_knot>><</if>><</link>><<submissiveText 1500>>
 		<br>
 		<<link [[간청한다|Docks Plead]]>><<stress 6>><<trauma 6>><</link>><<gstress>><<gtrauma>>
 		<br>

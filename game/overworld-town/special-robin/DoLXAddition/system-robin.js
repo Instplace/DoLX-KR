@@ -1,4 +1,4 @@
-/* globals DateTime pocketOutfitReveal pocketOutfitGender pocketOutfitName pocketOutfitPieceNames pocketOutfitSurrender pocketOutfitCarrying fameTotal */
+/* globals DateTime pocketOutfitReveal pocketOutfitGender pocketOutfitName pocketOutfitPieceNames pocketOutfitSurrender pocketOutfitCarrying */
 
 /* Cafe work */
 
@@ -85,8 +85,8 @@ function robinCafeShiftNow() {
 	if (robinCafeClosed()) return false;
 	if (!Time.schoolDay) return false;
 	if (C.npc.Robin.trauma >= 70) return false;
-	if (V.robin.timer.hurt >= 1) return false;
-	if (V.robinmissing) return false;
+	if (V.robin.hurt.daysLeft >= 1) return false;
+	if (V.robin.punishment.current !== "none") return false;
 	/* Half-open: shiftEnd is when Robin clocks off, so 17-19 is five until seven, not until 19:59. */
 	return Time.hour >= setup.robinCafe.shiftStart && Time.hour < setup.robinCafe.shiftEnd;
 }
@@ -96,10 +96,10 @@ window.robinCafeShiftNow = robinCafeShiftNow;
 function robinCafeIntroAvailable() {
 	const cafe = ensureRobinCafe();
 	if (cafe.stage !== 0 || cafe.ended) return false;
-	if (C.npc.Robin.init !== 1 || V.robinmissing) return false;
+	if (C.npc.Robin.init !== 1 || V.robin.punishment.current !== "none") return false;
 	if (V.oceanbreezejob !== 1) return false;
 	if (C.npc.Robin.love < 30 || C.npc.Robin.trauma >= 60) return false;
-	if (V.robin.timer.hurt >= 1 || V.robinbreakupCooldown) return false;
+	if (V.robin.hurt.daysLeft >= 1 || V.robinbreakupCooldown) return false;
 	return true;
 }
 window.robinCafeIntroAvailable = robinCafeIntroAvailable;
@@ -107,7 +107,7 @@ window.robinCafeIntroAvailable = robinCafeIntroAvailable;
 /* Sam has said yes but Robin doesn't know yet — the conversation waits at the orphanage. */
 function robinCafeTellAvailable() {
 	const cafe = ensureRobinCafe();
-	return cafe.stage === 1 && !V.robinmissing && V.robin.timer.hurt === 0 && !V.robinbreakupCooldown;
+	return cafe.stage === 1 && V.robin.punishment.current === "none" && V.robin.hurt.daysLeft === 0 && !V.robinbreakupCooldown;
 }
 window.robinCafeTellAvailable = robinCafeTellAvailable;
 
@@ -124,7 +124,7 @@ window.robinCafeSceneDue = robinCafeSceneDue;
 /* Robin decides what to do with the job once the difficult customer is behind them. */
 function robinCafeResolutionAvailable() {
 	const cafe = ensureRobinCafe();
-	return cafe.stage === 4 && !V.robinmissing && V.robin.timer.hurt === 0 && !V.robinbreakupCooldown;
+	return cafe.stage === 4 && V.robin.punishment.current === "none" && V.robin.hurt.daysLeft === 0 && !V.robinbreakupCooldown;
 }
 window.robinCafeResolutionAvailable = robinCafeResolutionAvailable;
 
@@ -146,7 +146,7 @@ function robinCafeDayPassed() {
 	/* The offer says Robin starts on the next school day. Do not back-credit the day the player told them. */
 	if (Number.isFinite(cafe.startTime) && Time.yesterday.timeStamp <= cafe.startTime) return;
 	delete cafe.startTime;
-	if (V.robinmissing || V.robinbreakupCooldown || C.npc.Robin.trauma >= 70 || V.robin.timer.hurt >= 1) return;
+	if (V.robin.punishment.current !== "none" || V.robinbreakupCooldown || C.npc.Robin.trauma >= 70 || V.robin.hurt.daysLeft >= 1) return;
 	cafe.shifts++;
 	cafe.weekShifts++;
 	/* Working a counter every weekday teaches the same things the stand does, a little faster. */
@@ -250,7 +250,7 @@ function robinOutfitOfferAvailable() {
 	/* Robin needs somewhere to wear one: the cafe rota, or the stand they went back to. */
 	if (!robinCafeEmployed() && cafe.ended !== "quit") return false;
 	if (typeof pocketOutfitCarrying !== "function" || !pocketOutfitCarrying()) return false;
-	if (V.robinmissing || V.robin.timer.hurt >= 1 || V.robinbreakupCooldown) return false;
+	if (V.robin.punishment.current !== "none" || V.robin.hurt.daysLeft >= 1 || V.robinbreakupCooldown) return false;
 	return true;
 }
 window.robinOutfitOfferAvailable = robinOutfitOfferAvailable;
@@ -310,7 +310,7 @@ window.robinOutfitWorn = robinOutfitWorn;
 function robinOutfitReadyToWear() {
 	const cafe = ensureRobinCafe();
 	if (!cafe.outfit || cafe.outfit.worn) return false;
-	if (V.robinmissing || V.robin.timer.hurt >= 1 || V.robinbreakupCooldown) return false;
+	if (V.robin.punishment.current !== "none" || V.robin.hurt.daysLeft >= 1 || V.robinbreakupCooldown) return false;
 	return robinOutfitReaction(cafe.outfit.pieces).verdict === "wear";
 }
 window.robinOutfitReadyToWear = robinOutfitReadyToWear;
@@ -329,8 +329,8 @@ window.robinOutfitSceneDue = robinOutfitSceneDue;
 
 /* Robin's drink stand economy (DoLX).
  *
- * Replaces the flat weekly stand income in time.js with a tier/upgrade/skill/weather driven calculation, still funnelled through $robinmoney.
- * All amounts are in £ (the same unit as $robinmoney), NOT the 100-per-£ player money units.
+ * Replaces the flat weekly stand income in time.js with a tier/upgrade/skill/weather driven calculation, still funnelled through $robin.money.savings.
+ * All amounts are in £ (the same unit as $robin.money.savings), NOT the 100-per-£ player money units.
  *
  * State lives in V.robinStand:
  *   tier            1..4 (backpack, folding table, wagon, fixture)
@@ -468,8 +468,8 @@ function robinStandWeeklyIncome() {
 	/* Cafe shifts eat into the hours Robin needs to prep and restock. */
 	income *= robinCafeStandModifier();
 	income *= 1 + (Math.random() * 2 - 1) * fluct;
-	if (V.robin.stayup >= 1) income -= 50;
-	income += V.robin.moneyModifier;
+	if (V.robin.stayedUp) income -= 50;
+	income += V.robin.money.balloonStandBonus;
 	return Math.max(Math.round(income), 0);
 }
 window.robinStandWeeklyIncome = robinStandWeeklyIncome;
@@ -513,24 +513,24 @@ window.robinStandRecordHelp = robinStandRecordHelp;
 /* Robin starts investing in the stand once the pressure is off: the player pays their rent, has helped at the stand a lot, or has given them a real cushion. */
 function robinStandAutoUpgradeEligible() {
 	const stand = ensureRobinStand();
-	return V.robinpaid === 1 || stand.selfSufficient === 1 || stand.helpCount >= 8 || (V.robinGivenTotal || 0) >= 400;
+	return V.robin.rent.pcPaysForRobin || stand.selfSufficient === 1 || stand.helpCount >= 8 || (V.robinGivenTotal || 0) >= 400;
 }
 window.robinStandAutoUpgradeEligible = robinStandAutoUpgradeEligible;
 
 /* Robin is ready to put a name on the stand once it is a real fixture rather than a table. */
 function robinStandNamingReady() {
 	const stand = ensureRobinStand();
-	return !stand.named && stand.tier >= 3 && V.robin.timer.hurt === 0 && !V.robinbreakupCooldown;
+	return !stand.named && stand.tier >= 3 && V.robin.hurt.daysLeft === 0 && !V.robinbreakupCooldown;
 }
 window.robinStandNamingReady = robinStandNamingReady;
 
 function robinStandSelfSufficiencyReady() {
 	const stand = ensureRobinStand();
 	return (
-		V.robinpaid === 1 &&
+		V.robin.rent.pcPaysForRobin &&
 		stand.selfSufficient !== 1 &&
 		stand.lastIncome >= Math.max(setup.robinStand.selfSufficiencyIncome, robinStandRent()) &&
-		V.robinmissing === 0 &&
+		V.robin.punishment.current === "none" &&
 		C.npc.Robin.trauma < 60
 	);
 }
@@ -538,7 +538,7 @@ window.robinStandSelfSufficiencyReady = robinStandSelfSufficiencyReady;
 
 /* Robin's weekly rent in £: the player's single rent for the current stage, with the rent setting and economy inflation applied, never below the vanilla £400. */
 function robinStandRent() {
-	let rent = [10000, 30000, 50000, 70000, 100000, 150000, 200000][Math.clamp((V.rentStage || 1) - 1, 0, 6)];
+	let rent = [10000, 30000, 50000, 70000, 100000, 150000, 200000][Math.clamp((V.bailey.rent.timesRaised || 1) - 1, 0, 6)];
 	if (setup.inflation) rent = setup.inflation.price(Math.floor(rent * setup.inflation.rentSettingModifier()));
 	return Math.max(setup.robinStand.rent, Math.round(rent / 100));
 }
@@ -551,12 +551,12 @@ function robinStandPayOwnRent() {
 	const stand = ensureRobinStand();
 	const before = stand.owed;
 	const due = robinStandRent() + before;
-	const paid = Math.min(Math.max(V.robinmoney, 0), due);
-	V.robinmoney -= paid;
+	const paid = Math.min(Math.max(V.robin.money.savings, 0), due);
+	V.robin.money.savings -= paid;
 	stand.owed = due - paid;
 	if (stand.owed === 0) stand.missedWeeks = 0;
 	else if (stand.owed > before) stand.missedWeeks++;
-	if (stand.missedWeeks >= (V.robindebtlimit || 5)) {
+	if (stand.missedWeeks >= (V.robin.rent.missedPaymentLimit || 5)) {
 		stand.selfSufficient = 0;
 		stand.owed = 0;
 		stand.missedWeeks = 0;
@@ -568,10 +568,10 @@ window.robinStandPayOwnRent = robinStandPayOwnRent;
 function robinStandBecomeSelfSufficient() {
 	if (!robinStandSelfSufficiencyReady()) return false;
 	ensureRobinStand().selfSufficient = 1;
-	V.robinfirstrentfight = 0;
-	V.robinmoney = Math.max(V.robinmoney - robinStandRent(), 0);
+	Memories.Robin.delete("baileyUsedRobinAsLeverage");
+	V.robin.money.savings = Math.max(V.robin.money.savings - robinStandRent(), 0);
 	/* Rebuild the current demand without Robin's doubled share. rentpay advances to the next stage later. */
-	V.rentMoney = [10000, 30000, 50000, 70000, 100000, 150000, 200000][Math.clamp(V.rentStage - 1, 0, 6)];
+	V.bailey.rent.amount = [10000, 30000, 50000, 70000, 100000, 150000, 200000][Math.clamp(V.bailey.rent.timesRaised - 1, 0, 6)];
 	wikifier("rentmod");
 	return true;
 }
@@ -585,7 +585,7 @@ function robinStandWeeklyTick() {
 	if (stand.skill < 1000) stand.skill = Math.min(stand.skill + 4, 1000);
 	/* Living costs: once the player shoulders the rent, Robin spends a little of the freed money on themselves and the younger orphans.
 	Keeps the no-help path from snowballing; the vanilla debt treadmill is untouched. */
-	if (V.robinpaid === 1) V.robinmoney = Math.max(V.robinmoney - 100, 0);
+	if (V.robin.rent.pcPaysForRobin) V.robin.money.savings = Math.max(V.robin.money.savings - 100, 0);
 	/* Auto-upgrade: Robin deliberates before spending.
 	A confident Robin commits after two weeks of saving with one week of rent spare; a timid Robin waits four weeks and keeps three in reserve. */
 	if (robinStandAutoUpgradeEligible()) {
@@ -594,8 +594,8 @@ function robinStandWeeklyTick() {
 		const cushion = robinStandRent() * (confident ? 1 : 3);
 		const deliberation = confident ? 2 : 4;
 		const purchases = robinStandAvailablePurchases();
-		if (purchases.length && stand.saveWeeks >= deliberation && V.robinmoney - purchases[0].cost >= cushion) {
-			V.robinmoney -= purchases[0].cost;
+		if (purchases.length && stand.saveWeeks >= deliberation && V.robin.money.savings - purchases[0].cost >= cushion) {
+			V.robin.money.savings -= purchases[0].cost;
 			robinStandBuy(purchases[0].id);
 			stand.notice = purchases[0].name;
 			stand.saveWeeks = 0;
@@ -612,7 +612,7 @@ window.robinStandWeeklyTick = robinStandWeeklyTick;
 /* Naked advertising for Robin's stand (DoLX).
  *
  * Nude advertising replaces the sign/tray round. Longer runs increase both payout and risk.
- * Earnings go to $robinmoney (£).
+ * Earnings go to $robin.money.savings (£).
  * V.robinNudeAd: venue, rounds, earned
  * V.robinStand.nudeRounds: lifetime completed rounds
  */
@@ -665,7 +665,7 @@ window.robinStandNudeStart = robinStandNudeStart;
 
 /* Shared crowd multiplier for ordinary and naked advertising. */
 function robinStandCrowdPull() {
-	return 1 + V.beauty / 5000 + fameTotal() / 2000;
+	return 1 + V.beauty / 5000 + Fame.total() / 2000;
 }
 window.robinStandCrowdPull = robinStandCrowdPull;
 
@@ -701,7 +701,7 @@ function robinStandNudeRound() {
 
 	run.rounds++;
 	run.earned += income;
-	V.robinmoney += income;
+	V.robin.money.savings += income;
 	stand.nudeRounds++;
 	return income;
 }

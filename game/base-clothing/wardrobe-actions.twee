@@ -1,0 +1,276 @@
+
+:: Widgets Wardrobe Actions [widget]
+
+<<widget "wardrobeAction" container>>
+	<<replace "#wardrobeMessage">><<= _contents>><</replace>>
+	<<if window.scrollY > 130>>
+		<<run $('#action-popup').html($('#wardrobeMessage').html())>>
+		<<run $('#action-popup').css('transform', 'translateY(0)'); setTimeout(() => { $('#action-popup').css('transform', 'translateY(-100%)') }, 3200);>>
+	<</if>>
+	<<run $('#wardrobeMessage').addClass('notransition flash'); setTimeout(() => { $('#wardrobeMessage').removeClass('notransition flash') }, 100);>>
+	<<wardrobeRedrawAll>>
+<</widget>>
+
+<<widget "wardrobeUpdateExposure">>
+	<<if $worn.under_lower.type.includes("naked")>>
+		<<set $worn.under_lower.exposedType to "notWorn">>
+	<</if>>
+	<<exposure>>
+	<<if $pocket>><<run pocketSyncBag()>><</if>>
+<</widget>>
+
+<<widget "wardrobeCursedMessage">>
+	<<set _cursedSlot to getCursedWornSlot(_args[0])>>
+	<<if _cursedSlot is _args[0]>>
+		당신은 <<print $worn[_cursedSlot].name>>【을를】 벗으려 했지만 실패했다. <<cursedtext $worn[_cursedSlot].name>>
+		<br>
+	<<else>>
+		<<cursedtext $worn[_cursedSlot].name>>
+	<</if>>
+<</widget>>
+
+<<widget "wardrobeRemoveStrapOn">>
+	<<set _strapSlot to _args[0]>>
+	<<set _strap to $player.inventory.sextoys[$worn[_strapSlot].name]?.find(toy => toy.worn)>>
+	<<if _strap>><<set _strap.worn to false>><</if>>
+	당신은 <<= $worn[_strapSlot].name>>【을를】 벗는다.
+	<<set $worn[_strapSlot] to clone(setup.clothes[_strapSlot][0])>>
+<</widget>>
+
+<<widget "wardrobeWearItem">>
+	<<set _wearItem to _args[0]>>
+	<<set _wearBlockedSlot to getWornSlotBlockedByCurse(_wearItem)>>
+	<<if _wearBlockedSlot>>
+		<<wardrobeCursedMessage _wearBlockedSlot>>
+	<<else>>
+		<<if $worn[_wearItem.slot].type.includes("strap-on")>>
+			<<wardrobeRemoveStrapOn _wearItem.slot>>
+		<</if>>
+		<<set _isWearBlocked to false>>
+		<<if playerBellySize() gte 12 and _wearItem.type.includes("constricting")>>
+			<<if _wearItem.type.includes("chest_bind")>>
+				<span class="red">임신한 몸이 너무 예민해서 _wearItem.name【을를】 입을 수 없다.</span>
+			<<else>>
+				<span class="red">당신의 <<bellyDescription "pc">>【이가】 너무 커서 _wearItem.name【을를】 입을 수 없다.</span>
+			<</if>>
+			<br>
+			<<set _isWearBlocked to true>>
+		<</if>>
+		<<if !_isWearBlocked and ["upper", "lower", "under_upper", "under_lower"].includes(_wearItem.slot) and $earSlime.corruption gte 10 and $hypnosis_traits?.silence isnot 1>>
+			<<if $earSlime.forcedCommando isnot undefined and (_wearItem.slot is "under_lower" or (_wearItem.outfitPrimary and _wearItem.outfitPrimary.under_lower and !["broken","split"].includes(_wearItem.outfitPrimary.under_lower)))>>
+				<<if _wearItem.type.includes("naked") or (_earSlimeEnableSwimwear and _wearItem.type.includes("swim")) or (_earSlimeEnableDancewear and _wearItem.type.includes("dance"))>>
+				<<elseif $earSlime.forcedCommando gte 0>>
+					<span class="red">귓속의 <<slimeWord>>【이가】 노팬티로 다니도록 강요하고 있어 _wearItem.name【을를】 입을 수 없다.</span>
+					<br>
+					<<set _isWearBlocked to true>>
+				<<else>>
+					<<run delete $earSlime.forcedCommando>>
+				<</if>>
+			<<elseif _wearItem.reveal lt earSlimeCorruptionClothes() and (["prison", "asylum"].includes($location) or !_allowSchoolClothes) and !_wearItem.type.includesAny("event")>>
+				<span class="red">귓속의 <<slimeWord>>【이가】 허락하지 않아 _wearItem.name【을를】 입을 수 없었다.</span>
+				<br>
+				<<set _isWearBlocked to true>>
+			<<elseif $earSlime.forcedDressing and _wearItem.gender isnot $earSlime.forcedDressing.type and _wearItem.gender isnot "n" and !_wearItem.type.includesAny("event")>>
+				<<if $earSlime.forcedDressing.days gt 0>>
+					<span class="red">귓속의 <<slimeWord>>【이가】 더 <<print $earSlime.forcedDressing.type is "f" ? "여성스러운" : "남성스러운">> 옷만 허락하고 있어 _wearItem.name【을를】 입을 수 없다.</span>
+					<br>
+					<<set _isWearBlocked to true>>
+				<<else>>
+					<<run delete $earSlime.forcedDressing>>
+				<</if>>
+			<</if>>
+		<</if>>
+		<<if !_isWearBlocked and hypnosisTrait("crossdressing") gte 2>>
+			<<if hypnosisTrait("crossdressing") gte 2 and ((_wearItem.slot is "under_lower" or (_wearItem.outfitPrimary and _wearItem.outfitPrimary.under_lower and !["broken","split"].includes(_wearItem.outfitPrimary.under_lower))) or (_wearItem.slot is "under_upper" or (_wearItem.outfitPrimary and _wearItem.outfitPrimary.under_upper and !["broken","split"].includes(_wearItem.outfitPrimary.under_upper)))) and _wearItem.gender is $player.gender and !_wearItem.type.includesAny("event")>>
+				<<if _wearItem.type.includes("naked") or (_earSlimeEnableSwimwear and _wearItem.type.includes("swim")) or (_earSlimeEnableDancewear and _wearItem.type.includes("dance"))>>
+				<<else>>
+					<span class="red">강박 때문에 더 <<print $player.gender is "m" ? "여성스러운" : "남성스러운">> 옷만 입을 수 있어 _wearItem.name【을를】 입을 수 없다.</span>
+					<br>
+					<<set _isWearBlocked to true>>
+				<</if>>
+			<<elseif hypnosisTrait("crossdressing") gte 4 and (_wearItem.gender is $player.gender or _wearItem.type.includesAny("chest_bind")) and !_wearItem.type.includesAny("event")>>
+				<span class="red">강박 때문에 더 <<print $player.gender is "m" ? "여성스러운" : "남성스러운">> 옷만 입을 수 있어 _wearItem.name【을를】 입을 수 없다.</span>
+				<br>
+				<<set _isWearBlocked to true>>
+			<</if>>
+		<</if>>
+		<<if !_isWearBlocked and _wearItem.slot is "earrings" and !$ears_pierced>>
+			<span class="red">귀걸이를 하려면 귀를 뚫어야 한다.</span>
+			<br>
+			<<set _isWearBlocked to true>>
+		<</if>>
+		<<if !_isWearBlocked and _wearItem.slot is "genitals" and _wearItem.type.includes("cage") and _wearItem.gender is "m" and !$player.penisExist>>
+			<span class="red">_wearItem.name에 가둘 자지가 없다.</span>
+			<br>
+			<<set _isWearBlocked to true>>
+		<</if>>
+		<<if !_isWearBlocked>>
+			/* Find the other pieces first, because undressing puts the worn outfit's pieces back in the wardrobe. */
+			<<set _wearPieces to getOutfitPieces(_wearItem)>>
+			<<generalUndress $wardrobe_location _wearItem.slot>>
+			<<for _wearPiece range _wearPieces>>
+				<<generalUndress $wardrobe_location _wearPiece.slot>>
+				<<set $worn[_wearPiece.slot] to clone(_wearPiece)>>
+				<<set $worn[_wearPiece.slot].lastTaken to $wardrobe_location>>
+				<<run removeFromWardrobe(_wearPiece)>>
+				<<run resetClothingState(_wearPiece.slot)>>
+			<</for>>
+			<<set $worn[_wearItem.slot] to clone(_wearItem)>>
+			<<set $worn[_wearItem.slot].lastTaken to $wardrobe_location>>
+			<<run resetClothingState(_wearItem.slot)>>
+			<<run removeFromWardrobe(_wearItem)>>
+			당신은 <<print _wearItem.name>>【을를】 입는다.
+			<<if _wearItem.slot is "genitals">>
+				<<takeOutDildoForBelt "self">>
+			<</if>>
+			<br>
+		<</if>>
+	<</if>>
+	<<wardrobeUpdateExposure>>
+<</widget>>
+
+<<widget "wardrobeTakeOff">>
+	<<set _takeOffSlot to _args[0]>>
+	<<if getCursedWornSlot(_takeOffSlot)>>
+		<<wardrobeCursedMessage _takeOffSlot>>
+	<<elseif $worn[_takeOffSlot].type.includes("strap-on")>>
+		<<wardrobeRemoveStrapOn _takeOffSlot>>
+	<<elseif _takeOffSlot is "genitals" and $worn.genitals.type.includes("chastity") and $worn.genitals.chastityKey is "player" and random(1, 100) lte 10>>
+		<<loseChastityControl "broken">>
+		<span class="red">열쇠가 자물쇠 안에서 부러졌다. $worn.genitals.name【은는】 꿈쩍도 하지 않는다.</span>
+		<br>
+	<<else>>
+		당신은 <<print $worn[_takeOffSlot].name>>【을를】 벗는다.
+		<<generalUndress $wardrobe_location _takeOffSlot>>
+		<br>
+	<</if>>
+	<<wardrobeUpdateExposure>>
+<</widget>>
+
+<<widget "wardrobeWearTowel">>
+	<<set _towelSlot to _args[0]>>
+	<<if getCursedWornSlot(_towelSlot)>>
+		<<wardrobeCursedMessage _towelSlot>>
+	<<else>>
+		<<generalUndress $wardrobe_location _towelSlot>>
+		<<set $worn[_towelSlot] to clone(setup.clothes[_towelSlot][3])>><<set $worn[_towelSlot].colour to clone($worn[_towelSlot].colour_options.random())>>
+		<<if _towelSlot is "upper">>
+			당신은 가슴에 수건을 두른다.
+		<<else>>
+			당신은 허리에 수건을 두른다.
+		<</if>>
+		<br><br>
+	<</if>>
+	<<wardrobeUpdateExposure>>
+<</widget>>
+
+<<widget "wardrobeWearLargeTowel">>
+	<<if getCursedWornSlot("upper")>>
+		<<wardrobeCursedMessage "upper">>
+	<<elseif getCursedWornSlot("lower")>>
+		<<wardrobeCursedMessage "lower">>
+	<<else>>
+		<<generalUndress $wardrobe_location "upper">><<generalUndress $wardrobe_location "lower">>
+		<<set $worn.upper to clone(setup.clothes.upper[14])>><<set $worn.upper.colour to clone($worn.upper.colour_options.random())>>
+		<<set $worn.lower to clone(setup.clothes.lower[15])>><<set $worn.lower.colour to clone($worn.upper.colour)>>
+		당신은 가슴에 큰 수건을 두른다.
+		<br><br>
+	<</if>>
+	<<wardrobeUpdateExposure>>
+<</widget>>
+
+<<widget "wardrobeStripAll">>
+	당신은 옷을 벗는다.
+	<br><br>
+	<<if $worn.under_lower.type.includes("strap-on")>>
+		<<undressKeepSlot $wardrobe_location "under_lower">>
+	<<else>>
+		<<undress $wardrobe_location>>
+	<</if>>
+	<<wardrobeUpdateExposure>>
+<</widget>>
+
+<<widget "wardrobeDryClothes">>
+	<<dry>>
+	당신은 옷의 물기를 짜낸다.
+	<<effectswater "liquid">>
+	<br><br>
+<</widget>>
+
+<<widget "wardrobeWearRandom">>
+	<<set _randomSlots to setup.clothingLayer.all.filter(slot => $randomEquipConfigure[slot] and !$worn[slot].type.includes("strap-on"))>>
+	<<for _randomSlot range _randomSlots>>
+		<<generalUndress $wardrobe_location _randomSlot>>
+	<</for>>
+	<<for _randomSlot range _randomSlots>>
+		<<if $worn[_randomSlot].name is "naked">>
+			<<set _randomItem to selectWardrobe()[_randomSlot].filter(isWardrobeItemListed).random()>>
+			<<if _randomItem>>
+				<<wardrobeWearItem _randomItem>>
+			<</if>>
+		<</if>>
+	<</for>>
+<</widget>>
+
+<<widget "wardrobeDiscardItems">>
+	<<set _spoolsSalvaged to 0>>
+	<<for _discardItem range _args[0]>>
+		당신은 <<print _discardItem.name>>【을를】 버린다.
+		<<if $DoLPSpools isnot undefined>>
+			<<set _spoolsGained to 1 + getOutfitPieces(_discardItem).length>>
+			<<set $DoLPSpools += _spoolsGained>>
+			<<set _spoolsSalvaged += _spoolsGained>>
+			그것에서 실패를 <span class="green"><<print _spoolsGained>>개</span> 건진다.
+		<</if>>
+		<br>
+	<</for>>
+	<<set _wardrobeDiscardUndo to discardWardrobeItems(_args[0])>>
+	<<set _wardrobeDiscardUndo.spools to _spoolsSalvaged>>
+<</widget>>
+
+<<widget "wardrobeRepairItems">>
+	<<for _repairItem range _args[0]>>
+		<<set _repairMinutes to getWardrobeRepairMinutes(_repairItem)>>
+		<<if _repairMinutes gt 0>>
+			<<set _repairSpools to [_repairItem, ...getOutfitPieces(_repairItem)].filter(piece => piece.integrity lt clothingData(piece.slot, piece, "integrity_max")).length>>
+			<<if ($DoLPSpools or 0) lt _repairSpools>>
+				<<print _repairItem.name>>【을를】 수선하려면 실패가 <span class="red"><<print _repairSpools>>개</span> 필요하다.
+			<<else>>
+				<<set $DoLPSpools -= _repairSpools>>
+				<<run repairWardrobeItem(_repairItem)>>
+				<<pass _repairMinutes>>
+				당신은 <<print _repairItem.name>>【을를】 수리한다.
+			<</if>>
+			<br>
+		<</if>>
+	<</for>>
+<</widget>>
+
+<<widget "wardrobeSendItems">>
+	<<set _sendTarget to _args[1]>>
+	<<for _sendItem range _args[0]>>
+		<<if hasWardrobeRoomFor(_sendItem, _sendTarget)>>
+			당신은 <<print _sendItem.name>>【을를】 <<print window.KR.getWardrobeNameKr(getWardrobeName(_sendTarget))>> 보관함으로 옮겼다.
+			<<run sendWardrobeItem(_sendItem, _sendTarget)>>
+		<<else>>
+			공간이 부족하여 <<print _sendItem.name>>【을를】 <<print window.KR.getWardrobeNameKr(getWardrobeName(_sendTarget))>> 옷장으로 옮길 수 없었다.
+		<</if>>
+		<br>
+	<</for>>
+<</widget>>
+
+<<widget "wardrobeSeparateOutfit">>
+	<<set _separateItem to _args[0]>>
+	<<for _separatePiece range getOutfitPieces(_separateItem)>>
+		<<set _separatePiece.outfitSecondary[1] to "split">>
+		<<set _separatePiece.one_piece to "split">>
+
+		/* Each piece remembers the main piece's accessory colour and pattern, so repairs keep them. */
+		<<inheritOutfitAttributes _separatePiece _separateItem>>
+		<<set _separateItem.outfitPrimary[_separatePiece.slot] to "split">>
+	<</for>>
+	<<set _separateItem.one_piece to "split">>
+	당신은 <<print _separateItem.name>>【을를】 잘라낸다.
+	<<pass `wardrobeSeparateOutfitMinutes`>>
+	<br>
+<</widget>>

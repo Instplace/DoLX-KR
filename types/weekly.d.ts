@@ -15,11 +15,7 @@ declare global {
 	}
 
 	export interface WeeklyVariables extends WeeklySetupVariables {
-		kylarCreep?: number;
 		edenPrey?: boolean;
-		winterLakeTalk?: number;
-		slimeWakeMasturbation?: boolean;
-		alexNightTimeNursery?: 1;
 		whitneyPub?: number;
 		streetPolice?: number;
 		adultShopWhitney?: boolean;
@@ -52,6 +48,37 @@ declare global {
 			antiqueCandlestick?: boolean;
 			antiqueHorn?: boolean;
 		};
+
+		/** Robin's once-a-week flags, unset when the week ends. */
+		robin: RobinWeekly;
+		/** Leighton's once-a-week flags, unset when the week ends. */
+		leighton: LeightonWeekly;
+		/** Jordan's once-a-week flags, unset when the week ends. */
+		jordan: JordanWeekly;
+		/** Bailey's once-a-week flags, unset when the week ends. */
+		bailey: BaileyWeekly;
+		/** Sam's once-a-week flags, unset when the week ends. */
+		sam: SamWeekly;
+		/** Winter's once-a-week flags, unset when the week ends. */
+		winter: WinterWeekly;
+		/** The Ivory Wraith's once-a-week flags, unset when the week ends. */
+		ivoryWraith: IvoryWraithWeekly;
+		/** Doren's once-a-week flags, unset when the week ends. */
+		doren: DorenWeekly;
+		/** Mason's once-a-week flags, unset when the week ends. */
+		mason: MasonWeekly;
+		/** The Black Wolf's once-a-week flags, unset when the week ends. */
+		blackWolf: BlackWolfWeekly;
+		/** Kylar's once-a-week flags, unset when the week ends. */
+		kylar: KylarWeekly;
+		/** Gwylan's once-a-week values, unset when the week ends */
+		gwylan: GwylanWeekly;
+		/** Alex's once-a-week flags, unset when the week ends. */
+		alex: AlexWeekly;
+		/** Alex's farm's once-a-week flags, unset when the week ends. */
+		alexFarm: AlexFarmWeekly;
+		/** The ear slime's once-a-week flags, unset when the week ends. */
+		earSlime: EarSlimeWeekly;
 	}
 }
 

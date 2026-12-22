@@ -9,6 +9,7 @@
 <<fishingLocationDescription $bus>>
 <<fishingLocationPopulation $bus>>
 <<fishingPierLocationAmbient>>
+<<fishingTownWraithHuntStep>>
 <br><br>
 
 <<set _exhibitionismCheck to Weather.dayState is "night" or (($exposed isnot 1 or hasSexStat("exhibitionism", 3)) and ($exposed lt 2 or hasSexStat("exhibitionism", 5)))>>
@@ -17,7 +18,7 @@
 	<<passoutbeach>>
 <<else>>
 	<<if $exposed gte 1>>
-		<<exhibitionism "pierFishing">>
+		<<exhibitionismLocation "pierFishing">>
 		<br><br>
 	<</if>>
 	<<if $pleasure gte $pleasuremax>>
@@ -96,8 +97,17 @@
 	<<include "Fishing Pier Clothing Catch">>
 <</addinlineevent>>
 
+/* Ivory Wraith hunt start */
+<<if npcCanHunt("Ivory Wraith") and $ivoryWraith.state and $ivoryWraith.hunt.progress is 0 and isPlayerFishingAlone()>>
+	<<addinlineevent "wraithHuntStart" `fishingDangerEventWeight(2 * Math.clamp($ivoryWraith.hunt.chance / 60, 0, 1))`>>
+		<<set $fishingAmbientOverride to "wraithHuntStart">>
+		<<include "Fishing Pier Wait">>
+		<<set $ivoryWraith.hunt.progress to 1>>
+	<</addinlineevent>>
+<</if>>
+
 /* Whitney arrive events */
-<<if  $daily.fishing.fishingPier.whitney.phase is undefined and C.npc.Whitney.init is 1 and !["dungeon", "pillory"].includes(C.npc.Whitney.state) and !Time.schoolTime and !isInPark("whitney") and Time.hour gte (Time.schoolDay ? 15 : 7) and Time.hour lt 20 and !["heavyPrecipitation", "storm", "thunderstorm"].includes(Weather.name)>>
+<<if $daily.fishing.fishingPier.whitney.phase is undefined and C.npc.Whitney.init is 1 and !["dungeon", "pillory"].includes(C.npc.Whitney.state) and !Time.schoolTime and !isInPark("whitney") and Time.hour gte (Time.schoolDay ? 15 : 7) and Time.hour lt 20 and !["heavyPrecipitation", "storm", "thunderstorm"].includes(Weather.name)>>
 	/* Whitney bullies Fisher off the pier */
 	<<if $daily.fishing.fishingPier.fisher.phase is "fishing">>
 		<<addinlineevent "whitneyBullyFisher" 0.6>>
@@ -189,7 +199,7 @@
 	<</addinlineevent>>
 <</if>>
 
-/* Bait Shop owner comes over on their lunch break to ask for a fish.  */
+/* Bait Shop owner comes over on their lunch break to ask for a fish */
 <<if $fishing.baitShopIntro isnot undefined and baitShopOpen() and (Time.hour is 12 or Time.hour is 13) and [undefined, "finished"].includes($daily.fishing.fishingPier.whitney.phase) and $daily.fishing.baitShopRequest is "willRequest">>
 	<<addinlineevent "shackOwnerBreak" 100>>
 		<<include "Fishing Pier Shack Owner Break">>
@@ -294,13 +304,24 @@
 	<<elseif $fishingAmbientOverride is "tossClothing">>
 		당신은 흠뻑 젖은 <<= $clothingItem.item.name>>【을를】 쓰레기통까지 들고 가서 <<= $clothingItem.item.word is "n" ? "그것들을" : "그것을">> 버린다.
 	<<elseif $fishingAmbientOverride is "acceptedFishingRequest">>
-		"고마워! 기대하고 있을게. 물론 못 구해도 상관없어, 어떤 식인지 아니까. 거기는 <<baitShopFishLocationHint>>에서 찾을 수 있을 거야." 가게 주인이 샌드위치를 허겁지겁 해치우더니, 손을 흔들며 미끼 가게로 걸어간다.
+		<<loadNPC 0 "bait_shop_owner">><<person1>>"고마워! 기대하고 있을게. 물론 못 구해도 상관없어, 어떤 식인지 아니까. 거기는 <<baitShopFishLocationHint>>에서 찾을 수 있을 거야." 가게 주인이 샌드위치를 허겁지겁 해치우더니, 손을 흔들며 미끼 가게로 걸어간다.<<endevent>>
 	<<elseif $fishingAmbientOverride is "declinedFishingRequest">>
-		"아 뭐, 알겠어. 나중에 언젠가 직접 잡을 수 있나 봐야겠네. 생각이 바뀌면 거기는 <<baitShopFishLocationHint>>에서 찾을 수 있을 거야." 가게 주인이 샌드위치를 허겁지겁 해치우더니, 손을 흔들며 미끼 가게로 걸어간다.
+		<<loadNPC 0 "bait_shop_owner">><<person1>>"아 뭐, 알겠어. 나중에 언젠가 직접 잡을 수 있나 봐야겠네. 생각이 바뀌면 거기는 <<baitShopFishLocationHint>>에서 찾을 수 있을 거야." 가게 주인이 샌드위치를 허겁지겁 해치우더니, 손을 흔들며 미끼 가게로 걸어간다.<<endevent>>
 	<<elseif $fishingAmbientOverride is "sip">>
 		<<fishingPierWhitneySip>>
 	<<elseif $fishingAmbientOverride is "castOut">>
 		물가로 낚싯대를 던진다.
+	<<elseif $fishingAmbientOverride is "wraithHuntStart">>
+		어지럼증과 혼란이 파도처럼 밀려온다. 눈을 깜빡일 때마다 흐릿한 영상이 보인다.
+		<br><br>
+		눈을 질끈 감고 있자, 영상이 서서히 또렷해진다. 붉은 달빛에 젖은, 피부가 상아처럼 창백한 키 큰 로브 차림의 형체가 보인다. 그것을 본 순간, 그것도 당신을 보고 있다는 생각이 떠나지 않는다.
+		사슬이 끊어지는 소리가 귓가에 울린다. <<stress 6>><<gstress>><<trauma 6>><<gtrauma>>
+		<br><br>
+		<<if $ivoryWraith.state is "haunt">>
+			<span class="red">당신은 사냥당하고 있다.</span>
+		<<else>>
+			<span class="red">공기 중에 공포가 감돈다.</span>
+		<</if>>
 	<<else>>
 		<<set $daily.fishing.fishingPier.sheltered ??= Weather.precipitation is "rain">>
 		<<if (Weather.precipitation is "rain") isnot $daily.fishing.fishingPier.sheltered>>

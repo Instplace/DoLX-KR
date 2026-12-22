@@ -1,3 +1,4 @@
+
 :: Park
 
 <<set $outside to 1>><<set $location to "park">><<effects>><<set $bus to "park">><<getTarget true>>
@@ -37,7 +38,7 @@
 <<streeteffects>>
 <br><br>
 <<if $exposed gte 1>>
-	<<exhibitionism "park">>
+	<<exhibitionismLocation "park">>
 	<<if Time.dayState isnot "night">>
 		하이 가의 소란스러운 소리가 들린다. 이런 차림으로는 길을 건널 수 없을 것이다. 하지만 상자를 길 건너편으로 옮기는 집하장이 있다. 그 안에 숨을 수 있을지도 모른다.
 		<br><br>
@@ -55,20 +56,20 @@
 <<if $stress gte $stressmax and !$possessed>>
 	<<passoutpark>>
 <<else>>
-	<<run statusCheck("Robin")>>
+	<<run getRobinLocation()>>
 	<<location-danger>>
 
-	<<if ($halloween_kylar is 1 or C.npc.Kylar.love gte 80) and $halloween_kylar_proposed isnot 1 and Time.dayState is "night" and C.npc.Kylar.init is 1 and C.npc.Kylar.state is "active" and (($halloween is 1 and Time.monthDay is 31 and Time.hour gte 21) or (Time.monthName is "November" and Time.monthDay is 1 and Time.hour lte 6)) and !$possessed>>
+	<<if ($kylar.halloween.invitedPcToPark or C.npc.Kylar.love gte 80) and !$kylar.halloween.metPcInPark and Time.dayState is "night" and C.npc.Kylar.init is 1 and C.npc.Kylar.state is "active" and (($halloween is 1 and Time.monthDay is 31 and Time.hour gte 21) or (Time.monthName is "November" and Time.monthDay is 1 and Time.hour lte 6)) and !$possessed>>
 		<<halloweenkylar>>
 	<<elseif (dangerEvent( - _locationDanger) or $eventforced) and $eventskip is 0>>
 		<<eventsstreet>>
 	<<elseif ($danger gte (12000 - _crime)) and !$daily.streetPolice and $eventskip is 0>>
 		<<streetpolice>>
-	<<elseif $robinReunionScene isnot undefined and _robin_location is "park" and $exposed lte 0 and !$possessed>>
+	<<elseif $robin.reunion.whichToPlay isnot undefined and _robin_location is "park" and $exposed lte 0 and !$possessed>>
 		<<npc Robin>><<person1>>
-		<<if $robinReunionScene is "dungeon">>
+		<<if $robin.reunion.whichToPlay is "dungeon">>
 			<<wearProp "hot cocoa">>
-			<<unset $robinReunionScene>><<set $robinPostMortem to true>>
+			<<unset $robin.reunion.whichToPlay>><<set $robin.reunion.pcCanTellAboutUb to true>>
 			로빈이 <<his>> 핫초코 가판대 뒤에 서 있는 것이 보인다. <<he>>【이가】 당신을 보자 입을 떡 벌리고는, 당신을 향해 달려온다.
 			<br><br>
 
@@ -84,8 +85,8 @@
 
 			<<link [[다음|Park]]>><<set $eventskip to 1>><<endevent>><</link>>
 			<br>
-		<<elseif $robinReunionScene is "dungeonRobin">>
-			<<unset $robinReunionScene>>
+		<<elseif $robin.reunion.whichToPlay is "dungeonRobin">>
+			<<unset $robin.reunion.whichToPlay>>
 			<<wearProp "hot cocoa">>
 			로빈이 <<his>> 핫초코 가판대 뒤에 서 있는 것이 보인다. <<he>>【이가】 당신을 보자 입을 떡 벌리고는, 당신을 향해 달려온다.
 			<br><br>
@@ -102,8 +103,8 @@
 
 			<<link [[다음|Park]]>><<set $eventskip to 1>><<endevent>><</link>>
 			<br>
-		<<elseif $robinReunionScene is "asylum">>
-			<<unset $robinReunionScene>>
+		<<elseif $robin.reunion.whichToPlay is "asylum">>
+			<<unset $robin.reunion.whichToPlay>>
 			로빈이 <<his>> 핫초코 가판대 뒤에 서 있는 것이 보인다.
 
 			<<if C.npc.Robin.trauma gte 40>>
@@ -147,7 +148,7 @@
 			<br>
 		<</if>>
 	<<elseif C.npc.Robin.init is 0 and Time.season is "winter" and Time.isWeekEnd() and between(Time.hour, 9, 16) and $exposed lte 0 and !$possessed>>
-		<<set $robindebt to 0>><<set $robindebtlimit to 5>>
+		<<set $robin.rent.missedPayments to 0>><<set $robin.rent.missedPaymentLimit to 5>>
 		<<npc Robin>><<person1>>
 		공원 가판대에서 일하는 낯익은 사람이 보인다. <<He>>【은는】 동시에 당신을 알아본다. "어이!" 로빈이다. <<He>>【은는】 고아원의 다른 원생이다. <<He>>【은는】 나이는 비슷하지만 항상 당신을 우러러봤다. <<He>>【은는】 머그잔을 닦으며 당신에게 오라고 손짓한다. <<He>>【은는】 당신이 다가가자 머그잔을 내려놓고 당신을 껴안는다.
 		<br><br>
@@ -159,20 +160,20 @@
 		<br>
 	<<elseif _robin_location is "park" and $exposed lte 0 and $balloonStand.open is true and $balloonStand.robin.status is "unaffected">>
 		<<balloonRobinIntro>>
-	<<elseif isInPark("doren") and $dorenintro is 1 and $weekly.dorenparkmeet isnot true and C.npc.Doren.love gte 50 and $loft_known is 1 and $loft_doren isnot 1>>
-		<<set $weekly.dorenparkmeet to true>>
+	<<elseif isInPark("doren") and Memories.Doren.has("tookPcToFlat") and $weekly.doren.metPcAtLittleLibrary isnot true and C.npc.Doren.love gte 50 and $loft_known is 1 and $loft_doren isnot 1>>
+		<<set $weekly.doren.metPcAtLittleLibrary to true>>
 		<<npc "Doren">><<person1>>
 		잔디밭에 작은 도서관을 설치하고 있는 도렌이 눈에 띈다. 인형의 집으로 만들어졌으며, 다락방 공간은 영락없는 미니어처 도서관이다. 기둥 부분은 꽃이 만발한 화분 안에 시멘트로 단단히 고정되어 있다.
 		<br><br>
 		<<He>>【은는】 미소를 지으며 당신을 맞이한다. "<<Lassie>>! 좋은 <<= Time.hour lt 12 ? `아침` : `오후`>>예요. 최근에 자원봉사자 몇 명과 함께 책 기부 캠페인을 열어서 이 작은 도서관을 만들었답니다. 꽤나 자랑스럽네요." <<He>>【은는】 싱긋 웃으며 <<his>> 손을 허리에 얹었다.
 		<br><br>
 		<<if $loft_known is 1 and $loft_doren isnot 1 and C.npc.Doren.love gte 50>>
-			<<lofticon>><<link [[고아원 다락방에 대해 도렌에게 이야기한다|Doren Loft]]>><</link>><<set $phase to 1>>
+			<<lofticon>><<link [[고아원 다락방에 대해 도렌에게 이야기한다|Doren Loft]]>><<set $phase to 1>><</link>>
 			<br>
 		<</if>>
 		<<getouticon>><<link [[떠난다|Doren Loft 2]]>><<set $phase to 2>><<set $phase2 to 1>><</link>>
-	<<elseif isInPark("sam") and $Sam_Park_Intro isnot 1 and $exposed lte 0>>
-		<<set $Sam_Park_Intro to 1>>
+	<<elseif isInPark("sam") and !Memories.Sam.has("firstParkMeeting") and $exposed lte 0>>
+		<<run Memories.Sam.add("firstParkMeeting")>>
 		<<npc "Sam">><<person1>>
 		오리 한 마리가 당신 앞으로 뒤뚱뒤뚱 걸어온다. 무언가를 기대하는 듯이 당신을 올려다본다. 당신이 미처 반응하기도 전에, 옥수수 한 줌을 쥔 손이 불쑥 나타난다.
 		<br><br>
@@ -234,12 +235,12 @@
 					<br>
 					카일라가 분수대에 앉아 가끔 동전을 던지고 있다.
 					<br>
-					<<parkicon "fountain">><<link [[다가간다|Kylar Park]]>><<set $kylar_text_trigger to true>><</link>>
+					<<parkicon "fountain">><<link [[다가간다|Kylar Park]]>><<set $kylar.visit.pcJustApproached to true>><</link>>
 				<<else>>
 					<br>
 					카일라가 벤치에 앉아 무언가를 스케치하고 있다.
 					<br>
-					<<parkicon>><<link [[다가간다|Kylar Park]]>><<set $kylar_text_trigger to true>><</link>>
+					<<parkicon>><<link [[다가간다|Kylar Park]]>><<set $kylar.visit.pcJustApproached to true>><</link>>
 				<</if>>
 				<br><br>
 			<</if>>
@@ -250,7 +251,7 @@
 				<<parkicon "fountain">><<link [[다가간다|Whitney Park]]>><<set $daily.whitney.textTrigger to true>><<if $daily.whitney.text is undefined>><<set $daily.whitney.text to 0>><<else>><<set $daily.whitney.text += 1>><</if>><</link>>
 				<br><br>
 			<</if>>
-			<<if isInPark("sam") and $Sam_Park_Intro is 1>>
+			<<if isInPark("sam") and Memories.Sam.has("firstParkMeeting")>>
 				다리 옆에 서 있는 샘이 보인다.
 				<br>
 				<<parkicon "bridge">><<link [[<<nnpc_him "Sam">>에게 다가간다|Sam Park]]>><</link>>
@@ -307,10 +308,10 @@
 		<<else>>
 			<<if Time.dayState is "night">>
 				<<if $exposed gte 2 and (hasSexStat("exhibitionism", 3) or $xchange.blackmail.activeQuest?.id is 7)>>
-					<<runicon>><<link [[달린다 (0:30)|Park Run Exposed]]>><<athletics 8>><<physique 2>><<set $phase to 0>><<tiredness 3>><<stress -3>><<slimeEventEnd "running">><</link>><<exhibitionist3>><<gtiredness>><<gathletics>><<lstress>>
+					<<runicon>><<link [[달린다 (0:30)|Park Run Exposed]]>><<athletics 8>><<physique 2>><<set $phase to 0>><<tiredness 3>><<stress -3>><<slimeEventEnd "running">><</link>><<exhibitionismLabel 3>><<gtiredness>><<gathletics>><<lstress>>
 					<br>
 				<<elseif $exposed is 1>>
-					<<runicon>><<link [[달린다 (0:30)|Park Run Exposed]]>><<athletics 6>><<physique 1>><<set $phase to 1>><<tiredness 3>><<stress -3>><<slimeEventEnd "running">><</link>><<exhibitionist1>><<gtiredness>><<gathletics>><<lstress>>
+					<<runicon>><<link [[달린다 (0:30)|Park Run Exposed]]>><<athletics 6>><<physique 1>><<set $phase to 1>><<tiredness 3>><<stress -3>><<slimeEventEnd "running">><</link>><<exhibitionismLabel 1>><<gtiredness>><<gathletics>><<lstress>>
 					<br>
 				<<elseif $exposed is 0>>
 					<<runicon>><<link [[달린다 (0:30)|Park Run]]>><<athletics 4>><<pass 30>><<tiredness 3>><<stress -3>><<slimeEventEnd "running">><</link>><<gtiredness>><<gathletics>><<lstress>>
@@ -332,16 +333,16 @@
 			<</if>>
 		<</if>>
 		<<if Time.dayState is "night" and !Weather.isFrozen("fountain") and hasSexStat("exhibitionism", 4) and $daily.ex.fountain is undefined>>
-			<<parkicon "fountain">><<link [[분수대에서 목욕한다 (0:10)|Park Fountain]]>><<set $daily.ex.fountain to 1>><</link>><<exhibitionist4>>
+			<<parkicon "fountain">><<link [[분수대에서 목욕한다 (0:10)|Park Fountain]]>><<set $daily.ex.fountain to 1>><</link>><<exhibitionismLabel 4>>
 			<br>
 		<</if>>
 		<<if (($exposed is 1 and $uncomfortable.underwearPublic) or ($exposed is 2 and $uncomfortable.nudePublic)) and Time.dayState isnot "night">>
 			<<icon "crate.png">><<link [[상자에 숨는다 (0:10)|Crate Ex]]>><<pass 10>><</link>>
 			<br>
 			<<if $exposed gte 2 and hasSexStat("exhibitionism", 4)>>
-				<<icon "flyover.png">><<link [[고가도로를 건너 공업 지구로 간다 (0:05)|Flyover Ex Naked]]>><</link>><<if $daily.ex.flyover is undefined>><<exhibitionist5>><</if>>
+				<<icon "flyover.png">><<link [[고가도로를 건너 공업 지구로 간다 (0:05)|Flyover Ex Naked]]>><</link>><<if $daily.ex.flyover is undefined>><<exhibitionismLabel 5>><</if>>
 			<<elseif $exposed is 1 and hasSexStat("exhibitionism", 3)>>
-				<<icon "flyover.png">><<link [[고가도로를 건너 공업 지구로 간다 (0:05)|Flyover Ex Undies]]>><</link>><<if $daily.ex.flyover is undefined>><<exhibitionist3>><</if>>
+				<<icon "flyover.png">><<link [[고가도로를 건너 공업 지구로 간다 (0:05)|Flyover Ex Undies]]>><</link>><<if $daily.ex.flyover is undefined>><<exhibitionismLabel 3>><</if>>
 			<</if>>
 			<br>
 		<<else>>
@@ -440,7 +441,7 @@
 		<br>
 	<</if>>
 	<<if hasSexStat("promiscuity", 4)>>
-		<<link [[호박을 받는 대가로 구강 봉사를 한다|Park Pumpkin Oral]]>><<set $sexstart to 1>><</link>><<promiscuous4>>
+		<<link [[호박을 받는 대가로 구강 봉사를 한다|Park Pumpkin Oral]]>><<set $sexstart to 1>><</link>><<promiscuityLabel 4>>
 		<br>
 	<<else>>
 		<<insufficientStat "promiscuity" "그런 제안을 받아들이기엔">>
@@ -455,7 +456,7 @@
 	<br>
 <<else>>
 
-	<<if _kylarLocation.area is "park" and !$halloween_pumpkin_kylar>>
+	<<if _kylarLocation.area is "park" and !$kylar.halloween.pcPumpkinWish>>
 		나무 뒤에서 카일라가 지켜보는 모습이 보인다.
 		<br><br>
 	<</if>>
@@ -472,7 +473,7 @@
 	<br>
 	<<link [[호박 판매자를 찾는다 (0:10)|Park Pumpkin Seller]]>><<pass 10>><</link>>
 	<br>
-	<<if _kylarLocation.area is "park" and !$halloween_pumpkin_kylar>>
+	<<if _kylarLocation.area is "park" and !$kylar.halloween.pcPumpkinWish>>
 		<<link [[카일라를 부른다|Park Pumpkin Kylar]]>><</link>>
 		<br>
 	<</if>>
@@ -516,7 +517,7 @@
 	<br>
 <</if>>
 <<if hasSexStat("promiscuity", 4)>>
-	<<link [[호박을 받는 대가로 구강 봉사를 한다|Park Pumpkin Oral]]>><<set $sexstart to 1>><</link>><<promiscuous4>>
+	<<link [[호박을 받는 대가로 구강 봉사를 한다|Park Pumpkin Oral]]>><<set $sexstart to 1>><</link>><<promiscuityLabel 4>>
 	<br>
 <<else>>
 	<<insufficientStat "promiscuity" "그런 제안을 받아들이기엔">>
@@ -550,7 +551,7 @@
 	<br><br>
 	<<He>>【은는】 당신의 머리를 붙잡아 <<his>> 사타구니로 끌어당긴다.
 	<<npcoral>>
-	<<set $enemytrust += 100>><<promiscuity4>>
+	<<set $enemytrust += 100>><<promiscuityMessage 4>>
 	<<enable_rescue>>
 <</if>>
 
@@ -780,10 +781,10 @@
 당신은 호박 조각 탁자에 앉아 작업을 시작하고, 탁자 위아래로 오가는 사람들을 지켜보며 조각해 나간다.
 <br><br>
 
-<<if _kylarLocation.area is "park" and $halloween_pumpkin_kylar is "win">>
+<<if _kylarLocation.area is "park" and $kylar.halloween.pcPumpkinWish is "pcWin">>
 	공원 건너편에서 지켜보는 카일라의 시선이 내내 느껴진다.
 	<br><br>
-<<elseif _kylarLocation.area is "park" and $halloween_pumpkin_kylar is "kylar">>
+<<elseif _kylarLocation.area is "park" and $kylar.halloween.pcPumpkinWish is "kylarWin">>
 	카일라가 당신 옆에 앉아 엄청난 속도로 잭오랜턴을 찍어 낸다. 대부분은 형편없지만, 그 어마어마한 양에 구경꾼들이 놀란다.
 	<br><br>
 <</if>>
@@ -824,7 +825,7 @@
 <</if>>
 
 <<generate1>><<person1>><<generate2>>
-<<if C.npc.Kylar.state isnot "prison" and $halloween_pumpkin_kylar>>
+<<if C.npc.Kylar.state isnot "prison" and $kylar.halloween.pcPumpkinWish>>
 	<<npc Kylar 3>>
 	당신은 다른 참가자들 사이에 자리를 잡는다. 카일라가 당신 옆에 나타난다.
 <<else>>
@@ -849,9 +850,9 @@
 칼이 지급되었다. 길고 얇은 날이다. 밑그림 틀도 여러 종류 갖춰져 있다. 당신은 최선을 다해 조각해 나간다.
 <br><br>
 
-<<if C.npc.Kylar.state isnot "prison" and $halloween_pumpkin_kylar is "win">>
+<<if C.npc.Kylar.state isnot "prison" and $kylar.halloween.pcPumpkinWish is "pcWin">>
 	옆에서 카일라가 호박 조각을 튕겨 다른 참가자들의 주의를 흩뜨린다.
-<<elseif C.npc.Kylar.state isnot "prison" and $halloween_pumpkin_kylar is "kylar">>
+<<elseif C.npc.Kylar.state isnot "prison" and $kylar.halloween.pcPumpkinWish is "kylarWin">>
 	<<person3>>카일라가 옆에서 조각한다. 아까의 활기와 달리 이제는 느리고 치밀하게, 쓸데없는 움직임 하나 없이 움직인다. <<He>>【은는】 호박 위로 몸을 숙여 호박을 가린다.
 <</if>>
 <br><br>
@@ -882,11 +883,11 @@
 	<span class="red">F</span>
 <</if>>
 <<set $pumpkin_win_chance to (($pumpkin_carving + ($pumpkin_carving_knowledge?.length * 5)) / 15 * 100)>>
-<<if C.npc.Kylar.state isnot "prison" and $halloween_pumpkin_kylar is "win">>
+<<if C.npc.Kylar.state isnot "prison" and $kylar.halloween.pcPumpkinWish is "pcWin">>
 	<br>
 	카일라의 도움: <span class="green">+10%</span>
 	<<set $pumpkin_win_chance += 10>>
-<<elseif C.npc.Kylar.state isnot "prison" and $halloween_pumpkin_kylar is "kylar">>
+<<elseif C.npc.Kylar.state isnot "prison" and $kylar.halloween.pcPumpkinWish is "kylarWin">>
 	<br>
 	카일라가 당신에게 잘 보이고 싶어 한다: <span class="red">-1000%</span>
 	<<set $pumpkin_win_chance -= 1000>>
@@ -903,7 +904,7 @@
 
 "시간 종료!" 당신은 몸을 뒤로 젖히고 자신의 작품과 다른 사람들의 작품을 살펴본다.
 <<pumpkin_prop>>
-<<if C.npc.Kylar.state isnot "prison" and $halloween_pumpkin_kylar is "kylar">>
+<<if C.npc.Kylar.state isnot "prison" and $kylar.halloween.pcPumpkinWish is "kylarWin">>
 	<<person3>>
 	<<if $pumpkin_win_chance gte 100>>
 		<<if $pumpkin_carving_knowledge.includes("scriptorium")>>
@@ -937,7 +938,7 @@
 		뜻밖에도 당신 것이 꽤 괜찮아 보인다. 가장자리가 조금 거칠긴 해도 개성이 있다. 더 잘 만든 잭오랜턴들이 있지만, 서로 너무 닮았다.
 	<</if>>
 
-	<<if C.npc.Kylar.state isnot "prison" and $halloween_pumpkin_kylar is "win">>
+	<<if C.npc.Kylar.state isnot "prison" and $kylar.halloween.pcPumpkinWish is "pcWin">>
 		"내가 본 호박 중에 제일 예뻐." 카일라가 경외심 가득한 눈으로 말한다. "넌 분명 우승할 거야."
 	<</if>>
 	<br><br>
@@ -952,7 +953,7 @@
 	<br><br>
 	<<link [[다음|Park Pumpkin Competition Won]]>><</link>>
 	<br>
-<<elseif C.npc.Kylar.state isnot "prison" and $halloween_pumpkin_kylar is "win">>
+<<elseif C.npc.Kylar.state isnot "prison" and $kylar.halloween.pcPumpkinWish is "pcWin">>
 	전시된 잭오랜턴 중에는 더 잘 만든 것들이 있다. 사람들이 당신 것에서 개성을 찾아 줄지도 모른다. 카일라의 것도 비슷하지만, 얼굴 모양이 조금 더 삐뚤빼뚤하다.
 	<br><br>
 	심사위원이 탁자를 따라 걸으며 잭오랜턴 하나하나 앞에서 잠시 멈춰 선다. <<person1>><<He>>【은는】 당신 것을 살펴보고는 별다른 반응 없이 지나간다.
@@ -1079,11 +1080,11 @@
 
 
 :: Park Pumpkin Competition Kylar 3
-<<effects>><<run statusCheck("Kylar")>>
+<<effects>>
 <<earnFeat "Pumpkin Master">>
 <<pumpkin_prop>>
 "그럼 이쪽은 뭘까요?" <<person1>><<person>>【이가】 계속해서 말하며 당신 옆으로 다가선다. "이런, 우승자의 뮤즈로군요." 군중 사이에서 웅성거림이 인다.
-<<if _kylarStatus.includes("Love")>>
+<<if kylarStatus("Love")>>
 	카일라가 탁자를 넘어가 마이크를 낚아챈다. "맞아요!" <<person3>><<he>>【이가】 말하고는 다시 탁자를 넘어와 당신의 팔을 붙잡는다. "내 <<girlfriend>>예요."
 	<br><br>
 	관객 대부분은 그저 귀엽게 보는 듯하지만, 당신 또래들은 수군거리며 비웃는다.<<llcool>><<ggstress>><<status -3>><<stress 12>>
@@ -1169,7 +1170,7 @@
 <br>
 
 :: Park Pumpkin Competition Loss Kylar
-<<effects>><<run statusCheck("Kylar")>>
+<<effects>>
 <<person1>>
 <<pumpkin_prop>>
 <<set $halloween_pumpkin_competition to "loss">>
@@ -1178,7 +1179,7 @@
 
 카일라는 <<person2>><<person>>【이가】 상금을 받으러 나서는 것을 지켜본다. <<person1>><<person>>【은는】 직접 상금을 건네는 모습을 연출하고 싶은 모양이다.
 <<person3>>
-<<if _kylarStatus.includes("Love")>>
+<<if kylarStatus("Love")>>
 	"조작이야." <<he>>【이가】 말한다. "다들 너한테 불리하게 조작한 거야." 그러더니 순식간에
 <<else>>
 	그러더니 순식간에
@@ -1215,29 +1216,29 @@
 <br>
 
 :: Park Pumpkin Kylar
-<<effects>><<run statusCheck("Kylar")>>
+<<effects>>
 
 당신은 카일라에게 손짓한다.
 <<npc Kylar>><<person1>>
-<<if _kylarStatus.includes("Love")>>
+<<if kylarStatus("Love")>>
 	<<He>>【은는】 군중에 대한 걱정 따위는 잊었거나 무시한 채 곧바로 달려온다. "무슨 일이야, 내 사랑?"
 <<else>>
 	<<He>>【은는】 주위 사람들을 겁먹은 눈으로 힐끔거리며 슬금슬금 다가와 당신 앞에 선다. <<He>>【은는】 당신이 말하기를 기다린다.
 <</if>>
 <br><br>
 
-<<link [[호박 조각 대회에서 우승하고 싶다고 말한다|Park Pumpkin Kylar Win]]>><<set $halloween_pumpkin_kylar to "win">><</link>>
+<<link [[호박 조각 대회에서 우승하고 싶다고 말한다|Park Pumpkin Kylar Win]]>><<set $kylar.halloween.pcPumpkinWish to "pcWin">><</link>>
 <br>
-<<link [[카일라가 이기면 감탄하겠다고 말한다|Park Pumpkin Kylar Kylar Win]]>><<set $halloween_pumpkin_kylar to "kylar">><</link>>
+<<link [[카일라가 이기면 감탄하겠다고 말한다|Park Pumpkin Kylar Kylar Win]]>><<set $kylar.halloween.pcPumpkinWish to "kylarWin">><</link>>
 <br>
 <<link [[그냥 인사한다|Park Pumpkin Kylar Hi]]>><</link>>
 <br>
 
 :: Park Pumpkin Kylar Hi
-<<effects>><<run statusCheck("Kylar")>>
+<<effects>>
 
 당신은 카일라에게 인사한다.
-<<if _kylarStatus.includes("Love")>>
+<<if kylarStatus("Love")>>
 	<<He>>【은는】 당신의 손목을 붙잡아 손을 입가로 끌어당기더니 입맞춤을 퍼붓는다. "안녕." <<he>>【이가】 말하고는 달아난다.
 <<else>>
 	<<He>>【은는】 발끝을 내려다보며 얼굴을 붉히고는 달아난다.
@@ -1248,9 +1249,9 @@
 <br>
 
 :: Park Pumpkin Kylar Win
-<<effects>><<run statusCheck("Kylar")>>
+<<effects>>
 
-<<if _kylarStatus.includes("Love")>>
+<<if kylarStatus("Love")>>
 	카일라가 당신에게 고개를 끄덕인다. "넌 이길 거야. 난 알아." <<His>> 얼굴이 어떤 생각에 환해진다. "호박 필요해? 내가 구해다 줄 수 있어."
 	<br><br>
 	<<link [[호박을 달라고 한다 (0:03)|Park Pumpkin Kylar Need]]>><<pass 3>><<tending_give "pumpkin" 5>><</link>>
@@ -1287,7 +1288,7 @@
 
 카일라가 왔던 쪽을 흘끗 돌아보고는, 잠시 뜸을 들이다 대답한다.
 
-<<if $famescrap gte 400>>
+<<if $fame.scrap gte 400>>
 	"누구 하나 때려눕히고 가져왔어." <<he>>【이가】 당신의 눈을 살피며 말한다. "나쁜 사람이야." <<He>>【은는】 당신이 더 캐묻기 전에 달아난다.
 <<else>>
 	"찾았어." <<he>>【이가】 눈을 피하며 말한다. <<He>>【은는】 당신이 더 캐묻기 전에 달아난다.

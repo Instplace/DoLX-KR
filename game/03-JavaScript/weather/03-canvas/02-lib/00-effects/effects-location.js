@@ -220,6 +220,7 @@ Weather.Renderer.Effects.add({
 		this.distortionCanvas = new BaseCanvas(this.canvas.element.width, this.canvas.element.height);
 
 		this.horizon = resolveValue(obj.horizon, this.defaultHorizon) * this.renderInstance.settings.scale;
+		this.reflectHeight = resolveValue(obj.reflectHeight, this.horizon / this.renderInstance.settings.scale) * this.renderInstance.settings.scale;
 		this.overlayAlpha = resolveValue(obj.alpha, this.defaultOverlayAlpha);
 		this.overlayCompositeOperation = resolveValue(obj.compositeOperation, this.defaultOverlayCompositeOperation);
 		this.blur = resolveValue(obj.blur, this.defaultBlur);
@@ -318,9 +319,9 @@ Weather.Renderer.Effects.add({
 		this.reflectionCanvas.ctx.drawImage(
 			this.locationCanvas.element,
 			0,
-			canvas.element.height - this.horizon * 2,
+			canvas.element.height - this.horizon - this.reflectHeight,
 			this.reflectionCanvas.element.width,
-			this.horizon,
+			this.reflectHeight,
 			0,
 			-canvas.element.height,
 			this.reflectionCanvas.element.width,

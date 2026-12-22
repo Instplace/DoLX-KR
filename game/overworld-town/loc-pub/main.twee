@@ -1,3 +1,4 @@
+
 :: Widgets Pub [widget]
 
 <<widget "landryoptions">>
@@ -8,10 +9,10 @@
 		<<socialiseicon "ask">><<link [[아직 싸우고 있다고 말한다|Underground Colosseum Landry Reaction]]>><</link>>
 		<br>
 	<</if>>
-	<<if $loft_gh is 1 and $landry_loft_known isnot 1>>
+	<<if $loft_gh is 1 and !Memories.Landry.has("pcAskedForLoftWorkers")>>
 		<<socialiseicon "ask">><<link [[인부 고용에 도움을 요청한다|Pub Window Loft Ask]]>><</link>>
 		<br>
-	<<elseif $landry_loft_known is 1 and $loft_gh is 1 and $money gte (setup.inflation ? setup.inflation.price(500000) : 500000)>>
+	<<elseif Memories.Landry.has("pcAskedForLoftWorkers") and $loft_gh is 1 and $money gte (setup.inflation ? setup.inflation.price(500000) : 500000)>>
 		<<highicon>><<link [[랜드리에게 인부를 고용할 돈을 건넨다 (<<printprice 500000>>)|Pub Window Loft Purchase]]>><<money -500000 "orphanageUpgrades">><<endevent>><</link>>
 		<br>
 	<</if>>
@@ -31,7 +32,7 @@
 		<</if>>
 		<br>
 	<</if>>
-	<<if crimeSumCurrent() gte 500 and !$pubtask>>
+	<<if crimeSumCurrent() gte 500 and !$landry.blackBox.location>>
 		<<socialiseicon "ask">><<link [[흔적을 덮는 데 도움을 요청한다|Pub Task]]>><</link>>
 		<br>
 	<</if>>
@@ -49,7 +50,7 @@
 		<</if>>
 		<br>
 	<</if>>
-	<<if $pubtask2 is 1>>
+	<<if $landry.blackBox.pcHasBox>>
 		<<crimeicon "black box">><<link [[블랙 박스를 넘긴다|Pub Box]]>><<set $pub_task_stat++>><</link>>
 		<br>
 	<</if>>
@@ -138,7 +139,7 @@
 			<<icon "clothes/fox-mask.png">>
 			<<if isGwylanAbsent()>>
 				<<link [[갈색 여우를 요청한다|Pub Brown Fox Unavailable]]>><</link>>
-			<<elseif $daily.brownFox or gwylanSchedule() is "pub">>
+			<<elseif $daily.gwylan.askedForBrownFox or gwylanSchedule() is "pub">>
 				<<link [[갈색 여우를 요청한다 (0:01)|Pub Brown Fox]]>><<pass 1>><</link>>
 			<<elseif $brownFoxWoundedTimer>>
 				<<link [[갈색 여우를 요청한다 (0:20)|Pub Brown Fox]]>><<pass 20>><</link>>
@@ -170,7 +171,7 @@
 <</widget>>
 
 <<widget "brownFoxOptions">>
-	<<if $brownFoxRevealed>>
+	<<if Memories.Gwylan.has("brownFoxRevealed")>>
 		<<if ["pub", "sulking"].includes(gwylanSchedule())>>
 			<span class="purple"><<His>> 지금의 기분을 읽기 어렵다.</span>
 		<<elseif $avery_mansion.fox.progress gte 15>>
@@ -267,11 +268,11 @@
 		<<icon "bones.png">><<link [[돌을 직접 찾았다고 말한다|Pub Brown Fox Stones]]>><<set $avery_mansion.fox.stones to true>><<set $avery_mansion.fox.progress += 3>><</link>>
 		<br>
 	<</if>>
-	<<if !$brownFoxRevealed and ($brownFoxWoundedHint or $gwylanSeen?.includes("yearning") or _gwylanLovePercent gte 50 and currentSkillValue("skulduggery") gte 400)>>
-		<<ind>><<link [[<<he>>【이가】 누군지 안다고 말한다|Pub Brown Fox Revealed]]>><<set $brownFoxRevealed to true>><</link>>
+	<<if !Memories.Gwylan.has("brownFoxRevealed") and (Memories.Gwylan.has("brownFoxWoundedHint") or Memories.Gwylan.has("yearning") or _gwylanLovePercent gte 50 and currentSkillValue("skulduggery") gte 400)>>
+		<<ind>><<link [[<<he>>【이가】 누군지 안다고 말한다|Pub Brown Fox Revealed]]>><<run Memories.Gwylan.add("brownFoxRevealed")>><</link>>
 		<br>
 	<</if>>
-	<<if $brownFoxRevealed and ["pub", "sulking"].includes(gwylanSchedule()) and !$gwylanSeen?.includes("pub_yearning") and !$avery_mansion.fox.yearning>>
+	<<if Memories.Gwylan.has("brownFoxRevealed") and ["pub", "sulking"].includes(gwylanSchedule()) and !Memories.Gwylan.has("pubSulk") and !$avery_mansion.fox.yearning>>
 		<<ind>><<link [[사과한다|Pub Brown Fox Apologise]]>><<set $avery_mansion.fox.yearning to true>><</link>>
 		<br>
 	<</if>>
@@ -293,49 +294,51 @@
 		Complex Location Weight: 1
 	 -->
 	<<cleareventpool>>
-		<!-- Waking up in an alley. -->
-		<<addinlineevent "alley" 3>>
-			<<passoutalley>>
+
+	<!-- Waking up in an alley. -->
+	<<addinlineevent "alley" 3>>
+		<<passoutalley>>
+	<</addinlineevent>>
+
+	<!-- Waking up on the street. -->
+	<<addinlineevent "street" 3>>
+		<<passoutstreet>>
+	<</addinlineevent>>
+
+	<!-- Waking up at the park. -->
+	<<addinlineevent "park" 2>>
+		<<passoutpark>>
+	<</addinlineevent>>
+
+	<!-- Waking up on the beach. -->
+	<<addinlineevent "beach" 2>>
+		<<passoutbeach>>
+	<</addinlineevent>>
+
+	<!-- Waking up on bus. -->
+	<<addinlineevent "bus" 1>>
+		<<set $phase to 1>>
+		<<set $phase2 to 0>>
+		<<passoutbus>>
+	<</addinlineevent>>
+
+	<!-- Waking up in the arcade. -->
+	<<if Time.dayState is "day" or Time.dayState is "dusk">>
+		<<addinlineevent "arcade" 1>>
+			<<passoutarcade>>
 		<</addinlineevent>>
+	<</if>>
 
-		<!-- Waking up on the street. -->
-		<<addinlineevent "street" 3>>
-			<<passoutstreet>>
+	<!-- Waking up in the adult shop. -->
+	<<if $adultshopunlocked isnot undefined
+		and (Time.hour gte 21 or Time.weekDay is 1 or (Time.weekDay is 7 ? Time.hour lt 9 : Time.hour lt 16))
+		and not (Time.hour is $closinghour and Time.weekDay isnot 1)
+		and $adultshopstate is not "closed">>
+		<<addinlineevent "adult_shop" 1>>
+			<<passoutadultshop>>
 		<</addinlineevent>>
+	<</if>>
 
-		<!-- Waking up at the park. -->
-		<<addinlineevent "park" 2>>
-			<<passoutpark>>
-		<</addinlineevent>>
-
-		<!-- Waking up on the beach. -->
-		<<addinlineevent "beach" 2>>
-			<<passoutbeach>>
-		<</addinlineevent>>
-
-		<!-- Waking up on bus. -->
-		<<addinlineevent "bus" 1>>
-			<<set $phase to 1>>
-			<<set $phase2 to 0>>
-			<<passoutbus>>
-		<</addinlineevent>>
-
-		<!-- Waking up in the arcade. -->
-		<<if Time.dayState is "day" or Time.dayState is "dusk">>
-			<<addinlineevent "arcade" 1>>
-				<<passoutarcade>>
-			<</addinlineevent>>
-		<</if>>
-
-		<!-- Waking up in the adult shop. -->
-		<<if $adultshopunlocked isnot undefined
-			and (Time.hour gte 21 or Time.weekDay is 1 or (Time.weekDay is 7 ? Time.hour lt 9 : Time.hour lt 16))
-			and not (Time.hour is $closinghour and Time.weekDay isnot 1)
-			and $adultshopstate is not "closed">>
-			<<addinlineevent "adult_shop" 1>>
-				<<passoutadultshop>>
-			<</addinlineevent>>
-		<</if>>
 	<<runeventpool>>
 <<elseif $exposed gte 1>>
 	당신은 당신의 <<lewdness>>【을를】 숨기기 위해 트롤리에 숨어 있다. 모두들 너무 바쁘거나 취해서 당신을 알아채지 못한다.
@@ -460,8 +463,8 @@
 		<<His>> 손아귀에 힘이 들어간다. "나도 한몫 챙길 때가 된 것 같군. <<if $fame.prostitution gte 400>>돈은 안 낼 거지만 상관없겠지.<<elseif $fame.rape gte 400>>거친 걸 좋아하지, 안 그래? 그렇게 들었어.<</if>> 이리 와, 예쁜아."
 		<br><br>
 		<<link [[다음|Pub Fame Intro]]>><</link>>
-	<<elseif $pubwhore gte 10 and $pubattack isnot 1>>
-		<<set $pubattack to 1>>
+	<<elseif $pubwhore gte 10 and !Memories.Briar.has("abductedPcFromPub")>>
+		<<run Memories.Briar.add("abductedPcFromPub")>>
 		<span class="red">검은 자루가 당신의 머리에 씌워진다</span> 그리고 두 쌍의 팔이 뒤에서 당신을 붙잡는다. 그들은 당신을 술집 밖으로 끌고 나가 대기 중인 밴에 태운다.
 		<br><br>
 		<<link [[다음|Brothel Punishment]]>><</link>>
@@ -507,8 +510,8 @@
 			<</if>>
 			<<loitericon>><<link [[서성거린다|Loiter]]>><<set $loiterReturnPassage to $passage>><</link>>
 		<br>
-		<<if $farm>>
-			<<if $farm.tower gte 1 and !$farm.tower_guard and !$farm.build_finished.includes("tower 1")>>
+		<<if $alexFarm.stage gte 2>>
+			<<if $alexFarm.upgrades.tower gte 1 and !$alexFarm.towerGuard.name and !$alexFarm.upgrades.finishedUnseen.includes("tower 1")>>
 				<<investigateicon>><<link [[농장 경비원을 찾는다 (0:30)|Pub Guard]]>><<endevent>><<pass 30>><</link>>
 				<br>
 			<</if>>
@@ -524,10 +527,19 @@
 		<</if>>
 		<<generate1>><<person1>>혼자 앉아 있는 <<person>>【이가】 보인다.
 		<br>
-		<<brothelicon>><<link [[추파를 던진다 (0:05)|Pub Flirt Intercept]]>><<handheldon>><<if !($weekly.theft.pub || $weekly.pubMusic)>><</if>><<pass 5>><<set $pubdrink to 0>><</link>><<promiscuous1>>
+		<<brothelicon>><<link [[추파를 던진다 (0:05)|Pub Flirt Intercept]]>><<handheldon>><<if !($weekly.theft.pub || $weekly.pubMusic)>><</if>><<pass 5>><<set $pubdrink to 0>><</link>><<promiscuityLabel 1>>
 		<br>
 		<<investigateicon>><<link [[다른 사람을 찾아본다 (0:01)|Pub]]>><<endevent>><<pass 1>><</link>>
 		<br>
+
+		<<if $daily.alexFarm.alexIsPubSulk>>
+			<br>
+			알렉스가 조용한 칸막이 자리에 앉아 술잔을 손에 쥐고 있는 것이 보인다.
+			<br>
+			<<if !$daily.alex.pcScornedAtPub>>
+				<<socialiseicon>><<link [[다가간다|Alex Pub Approach]]>><</link>><br>
+			<</if>>
+		<</if>>
 
 		<<if C.npc.Gwylan.state is "scorned">>
 			<<if gwylanSchedule() is "pub">>
@@ -569,7 +581,7 @@
 			<br>
 			<<pubGamblingWrenCheck>>
 			<<if _wrenAtRing>>
-				<<if $wren_intro is undefined>>
+				<<if !Memories.Wren.has("toldPcName")>>
 					젊은 <<nnpc_gender "Wren">>【이가】 소란에서 떨어진 곳에 앉아, 노름꾼들보다 주사위를 지켜보고 있다.
 					<br>
 					<<socialiseicon>><<link [[낯선 사람과 함께 판을 구경한다|Pub Gambling Wren]]>><<endevent>><</link>>
@@ -610,7 +622,7 @@
 "솔직하게 말할게." <<he>>【이가】 말한다. "네가 돈이 필요하다는 걸 알아. 어떻게 아는지는 묻지 마, 소문은 퍼지기 마련이니까. 내가 널 도울 수 있을 것 같아. 만약 네가 어떻게 처리해야 할지 모르는 보석이나 다른 물건들을 손에 넣게 되면, 내가 처리해 줄 수 있어. 돈은 두둑하게 쳐줄게."
 <br><br>
 <<He>>【은는】 당신의 어깨 너머를 살피며, 여전히 둘만 있는지 확인하는 듯하다. "어쨌든, 기대하는 만큼은 줄 수 있을 거야. 때때로 서로 도울 수도 있을 거고. 내가 할 말은 이게 다야." <<He>>【은는】 일어나서 <<his>> 손을 내민다. "적어도 날 기억해 둬. 나랑 얘기하고 싶으면 직원 중 한 명에게 물어봐, 그들이 내가 어디 있는지 알 거야. 내 이름은 랜드리야."
-<<set $pubintro to 1>>
+<<run Memories.Landry.add("metPcAtPub")>>
 <br><br>
 <<link [[나간다|Pub]]>><<endevent>><</link>>
 <br>
@@ -640,7 +652,7 @@
 	<br><br>
 	그들은 갑자기 말을 멈춘다.
 	<<if $avery_mansion?.fox?.known>>
-		<<set $daily.brownFox to true>>
+		<<set $daily.gwylan.askedForBrownFox to true>>
 		그들의 고개가 당신 쪽으로 기울어진다. 갈색 여우다. "타이밍 좋네. 두 분이서 사업 얘기를 나누도록 자리를 비켜주지." 갈색 여우가 일어나 당신을 스쳐 지나가자 랜드리는 의아한 듯 고개를 갸웃거린다. 여우는 술집을 떠나기 전 잠시 당신의 어깨에 손을 얹는다.
 		<br><br>
 		랜드리가 헛기침을 한다. "이미 안면이 있는 사이라니 다행이군."
@@ -654,9 +666,9 @@
 	<br><br>
 	<<link [[다음|Pub Avery Note]]>><</link>>
 	<br>
-<<elseif ($wren_intro isnot undefined or $wrenSeen?.includesAny("cards", "prison")) and ($prison?.wren_names is 2 or crimeSumCurrent() gte 5000 or $fame.social gte 600) and (($wrenHeist is undefined) or ($wrenHeist is false and ($wrenHeistMonthly is undefined or $wrenHeistMonthly lte 0))) and Time.hour lte 17>>
+<<elseif (Memories.Wren.has("toldPcName") or Memories.Wren.has("metPcAtEstate") or Memories.Wren.has("metPcInPrison")) and (Memories.Wren.has("pcGavePrisonNames") or crimeSumCurrent() gte 5000 or $fame.social gte 600) and $wren.heist.daysUntilNextOffer is undefined and Time.hour lte 17>>
 	<<npc Landry>><<person1>>바텐더에게 랜드리를 찾자, 바텐더는 고개를 끄덕이며 늘 앉던 테이블로 당신을 안내한다. 당신이 자리에 앉자마자
-	<<set $wrenHeist to false>><<set $wrenHeistMonthly to 30>>
+	<<set $wren.heist.daysUntilNextOffer to 30>>
 
 	<<npc Wren 2>><<person2>>술집 앞에서 작은 소란이 일어난다. 랜드리는 한숨을 쉬며 무슨 일인지 보러 간다. 당신이 따라가려 할 때, 누군가 당신 맞은편에 앉는다. <span class="gold">렌이다.</span>
 	<br><br>
@@ -683,7 +695,7 @@
 		/* The original neutral wording has no opening line here. */
 	<</switch>>
 
-	<<if $wrenSeenLast is "cards">>
+	<<if $wren.lastMetAt is "metPcAtEstate">>
 		<<switch _speechAttitudeResolved>>
 		<<case "meek">>
 			"미안하지만, 지-지금은 카드놀이를 할 수 없어요..."
@@ -773,8 +785,8 @@
 당신은 테이블 위에 돈을 올려놓는다. 랜드리가 돈을 받고 작은 용기를 건네준다.
 <<gspray>>
 <br><br>
-<<if $pubspray isnot 1>>
-	<<set $pubspray to 1>>
+<<if !Memories.Landry.has("firstPepperSpraySale")>>
+	<<run Memories.Landry.add("firstPepperSpraySale")>>
 	"비싸서 미안하군." <<he>>【이가】 말한다. "재료를 구하기가 어려워서."
 	<br><br>
 <</if>>
@@ -806,18 +818,18 @@
 :: Pub Task
 <<set $outside to 0>><<set $location to "pub">><<effects>><<set $bus to "harvest">>
 
-<<if $pubstage is undefined>>
-	<<set $pubstage to 1>><<set $pubtask to "forest">>
+<<if $landry.blackBox.nextLocation is "forest">>
+	<<set $landry.blackBox.nextLocation to "moor">><<set $landry.blackBox.location to "forest">>
 	"도와줄 수 있지." 랜드리가 몸을 뒤로 젖히며 말한다. "하지만 내 부탁을 하나 들어줘야겠어. 아니, 돈 얘기는 아니야. 도착했어야 할 소포가 아직 안 왔는데, 그걸 찾아다 줘야겠어. 다행히 GPS 추적기가 있어서 정확한 위치는 알고 있지. <span class="gold">마을 옆 숲 깊은 곳에 있어.</span>"
 	<br><br>
 	"그걸 가져다주면 네 과거 경범죄 기록이 들통나지 않게 해주지. 작은 검은 상자야. 돌멩이나 나뭇가지랑 헷갈릴 일은 없을 거야. 아, 그리고 조심해. 거기선 사람들이 늘 사라지거든."
-<<elseif $pubstage is 1>>
-	<<set $pubstage to 2>><<set $pubtask to "moor">>
+<<elseif $landry.blackBox.nextLocation is "moor">>
+	<<set $landry.blackBox.nextLocation to "sewers">><<set $landry.blackBox.location to "moor">>
 	"다시 도와줄 수 있지." 랜드리가 몸을 뒤로 젖히며 말한다. "하지만 다른 일이 있어. 또 다른 소포가 도착하지 않았거든. <span class="gold">이번엔 황야에서 분실됐어.</span> 마을에서 좀 떨어진 곳이야. 거길 가려면 하베스트 가로 나가야 할 거야."
 	<br><br>
 	"그걸 가져다주면 네 과거 경범죄 기록이 들통나지 않게 해주지. 또 다른 작은 검은 상자야. 아, 그리고 조심해. 괴물 이야기는 믿지 않지만, 어떤 미신 뒤에는 그럴듯한 이유가 있는 법이거든."
-<<elseif $pubstage is 2>>
-	<<unset $pubstage>><<set $pubtask to "sewers">>
+<<elseif $landry.blackBox.nextLocation is "sewers">>
+	<<set $landry.blackBox.nextLocation to "forest">><<set $landry.blackBox.location to "sewers">>
 	"그래, 도와줄 수 있지." 랜드리가 몸을 뒤로 젖히며 말한다. "하지만 내 부탁을 하나 들어줘야겠어. 물론, 돈 얘기는 아니야. 도착했어야 할 또 다른 소포가 아직 안 왔어. 그걸 가져다 줘야겠어. 다행히도, GPS 추적기 덕분에 정확한 위치는 알고 있지. <span class="gold">마을 아래 오래된 하수도 깊은 곳에 있어.</span>"
 	<br><br>
 	"그걸 가져다주면 네 과거 경범죄 기록이 들통나지 않게 해주지. 짐작했겠지만, 작은 검은 상자야. 웅덩이나 오물이랑 헷갈릴 일은 없을 거야. 아, 그리고 조심해. 거기선 사람들이 늘 휩쓸려 가거든."
@@ -831,9 +843,9 @@
 <<set $outside to 0>><<set $location to "pub">><<effects>><<set $bus to "harvest">>
 "바로 그거야! 넌 내 생명의 은인이야." <<He>>【은는】 상자를 더 자세히 살핀다. "별일 없었길 바라. 걱정 마, 내 쪽 일은 확실히 처리할 테니. 넌 깨끗해질 거야." <<He>>【은는】 일어선다. "그럼 실례하지, 신세 진 사람들에게 연락 좀 해야겠어."
 <br><br>
-<<unset $pubtask>>
-<<unset $pubtask2>>
-<<unset $pubtasksetting>>
+<<unset $landry.blackBox.location>>
+<<unset $landry.blackBox.pcHasBox>>
+<<unset $landry.blackBox.guardedBy>>
 <<crimeDown 10000>>
 <<link [[나간다|Pub]]>><<endevent>><</link>>
 <br>
@@ -1168,9 +1180,9 @@
 <</if>>
 
 <<saveNPC 0 "farm_tower_guard">>
-<<set $farm.tower_guard to window.KR.gatPersonNameDictKR($NPCList[0].name)>>
-<<set $farm.tower_guard_unpaid to 1>>
-<<set $farm.tower_guard_skill to clone($NPCList[0].skills.security)>>
+<<set $alexFarm.towerGuard.name to window.KR.gatPersonNameDictKR($NPCList[0].name)>>
+<<set $alexFarm.towerGuard.weeksUnpaid to 1>>
+<<set $alexFarm.towerGuard.skill to clone($NPCList[0].skills.security)>>
 <<earnFeat "To Watch the Fields">>
 
 <<link [[다음|Pub]]>><<endevent>><</link>>
@@ -1884,10 +1896,10 @@
 <br>
 
 :: Pub Brown Fox
-<<effects>><<summon_brown_fox 2>><<person1>><<run statusCheck("Gwylan")>>
+<<effects>><<summon_brown_fox 2>><<person1>>
 랜드리가 폴더폰을 꺼내 수동으로 번호를 누르고, 세 번 울리게 둔 다음 끊는다. <<He>>【은는】 다른 테이블을 가리킨다.
 <<person2>>
-<<if $daily.brownFox>>
+<<if $daily.gwylan.askedForBrownFox>>
 	때마침, <<say_brown_fox>>【이가】 술집으로 어슬렁거리며 돌아와, 당신보다 먼저 다른 테이블에 도착한다.
 <<elseif gwylanSchedule() is "pub">>
 	<br><br>
@@ -1896,8 +1908,8 @@
 	<br><br>
 
 	<<He>>【은는】 당신의 테이블로 어슬렁거리며 다가와 자리에 털썩 주저앉는다.
-	<<if !$brownFoxRevealed>>
-		<<set $brownFoxRevealed to true>>
+	<<if !Memories.Gwylan.has("brownFoxRevealed")>>
+		<<run Memories.Gwylan.add("brownFoxRevealed")>>
 		<<He>>【은는】 방금 당신에게 <<his>> 정체를 드러낸 것에 대해 전혀 신경 쓰지 않는 것 같다.
 	<</if>>
 <<elseif $brownFoxWoundedTimer>>
@@ -1905,7 +1917,7 @@
 	<br><br>
 
 	당신은 다른 테이블에서 20분 동안 빈둥거린다. <<him>>【이가】 들어오는 소리는 듣지 못했지만, <<say_brown_fox>>【이가】 당신의 테이블로 다가와
-	<<if $avery_mansion.fox.friend or $brownFoxRevealed and _gwylanLovePercent gte 65>>
+	<<if $avery_mansion.fox.friend or Memories.Gwylan.has("brownFoxRevealed") and _gwylanLovePercent gte 65>>
 		당신 옆에 앉고,
 	<<else>>
 		당신 맞은편에 앉는다,
@@ -1916,14 +1928,14 @@
 	<br><br>
 
 	당신은 다른 테이블에서 10분 동안 빈둥거린다. <<him>>【이가】 들어오는 소리는 듣지 못했지만, <<say_brown_fox>>【이가】 당신의 테이블로 다가와
-	<<if $avery_mansion.fox.friend or $brownFoxRevealed and _gwylanLovePercent gte 65>>
+	<<if $avery_mansion.fox.friend or Memories.Gwylan.has("brownFoxRevealed") and _gwylanLovePercent gte 65>>
 		당신 옆에 앉고,
 	<<else>>
 		당신 맞은편에 앉는다,
 	<</if>>
 	이미 변장한 채로.
 <</if>>
-<<set $daily.brownFox to true>>
+<<set $daily.gwylan.askedForBrownFox to true>>
 <br><br>
 
 <<if !_gwylanStatus.includes("wounded") and $brownFoxWoundedTimer>>
@@ -1931,7 +1943,7 @@
 	<span class="green"><<His>> 걸음걸이가 더는 힘들어 보이지 않고 훨씬 부드러워졌다.</span> <<He>>【은는】 당신을 보며 미소 짓는다. "드디어 다시 험한 일에 뛰어들 준비가 됐어."
 <<elseif $brownFoxWoundedTimer and !$avery_mansion.fox.wounded_talk>>
 	<<set $avery_mansion.fox.wounded_talk to true>>
-	<<if $brownFoxCoverBlown>>
+	<<if Memories.Gwylan.has("brownFoxCoverBlown")>>
 		<<He>>【은는】 당신을 보고 별로 기뻐 보이지 않는다.
 	<<else>>
 		"늦어서 미안. 하이 엘크한테 당한 이후로 움직이기가 쉽지 않아서."
@@ -1947,7 +1959,7 @@
 <<brownFoxOptions>>
 
 :: Pub Brown Fox Task
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<speechresolve>>
 <<if $phase is "success">>
 	<<set $avery_mansion.fox.progress++>>
@@ -2108,12 +2120,10 @@
 			<</switch>>
 			<br><br>
 
-			<<He>>【이가】 긴 숨을 내쉰다. "그들의 복수가 늑대술만큼이나 달콤했으면 좋겠군. 날 위해 이 일을 해줘서 고맙네. 우리의 최종 목표에는 도움이 안 되겠지만, 내가 밤에 잠드는 데는 도움이 될 거야." <<if $brownFoxRevealed>><<gyearning>><<else>><<note "+ ???" "forest-green">><</if>>
+			<<He>>【이가】 긴 숨을 내쉰다. "그들의 복수가 늑대술만큼이나 달콤했으면 좋겠군. 날 위해 이 일을 해줘서 고맙네. 우리의 최종 목표에는 도움이 안 되겠지만, 내가 밤에 잠드는 데는 도움이 될 거야." <<if Memories.Gwylan.has("brownFoxRevealed")>><<gyearning>><<else>><<note "+ ???" "forest-green">><</if>>
 			<<set $avery_mansion.fox.progress++>>
-			<<if $gwylanSeen>>
-				<<npcincr Gwylan dom 1>>
-				<<set $gwylanSeen.pushUnique("bf_harper")>>
-			<</if>>
+			<<npcincr Gwylan dom 1>>
+			<<run Memories.Gwylan.add("brownFoxHarperMixtureSwap")>>
 		<<case "HBSC Gala">>
 			<<switch _speechAttitudeResolved>>
 			<<case "meek">>
@@ -2158,7 +2168,7 @@
 	<<set $avery_mansion.fox.task to false>>
 	<<set $avery_mansion.fox.task_complete to false>>
 	<<set $avery_mansion.fox.task_detail to false>>
-	<<if $brownFoxRevealed and _gwylanStatus.includesAny("aroused", "lust", "dom")>>
+	<<if Memories.Gwylan.has("brownFoxRevealed") and _gwylanStatus.includesAny("aroused", "lust", "dom")>>
 		<<He>>【이가】 손을 뻗어 당신의 머리를 쓰다듬는다. "<<pcPetname "Gwylan" "good">>." 따뜻한 기분이 든다. <<trauma -1>><<ltrauma>>
 		<br><br>
 	<</if>>
@@ -2299,7 +2309,7 @@
 
 			<<He>>【은는】 가면 뒤에서 당신을 지켜본다. "에이버리가 그들의 구애를 받고 있다면, 그 파티에는 초대 명단에 올리지 않은 무언가가 있을 걸세. 기회가 되면 둘러보게. 나는 자네의 세심한 눈을 믿고, 소문을 쫓느니 자네에게서 직접 듣고 싶네."
 
-			<<if $brownFoxRevealed>>
+			<<if Memories.Gwylan.has("brownFoxRevealed")>>
 				<br><br>
 				<<He>>【은는】 잠시 망설인다. "그리고 조심하게. 내가 말하는 부류의 사람들은 호기심 많은 고아를 곱게 대하지 않아."
 			<</if>>
@@ -2319,7 +2329,7 @@
 <<brownFoxOptions>>
 
 :: Pub Brown Fox Dungeon
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<speechresolve>>
 <<switch _speechAttitudeResolved>>
 <<case "meek">>
@@ -2358,7 +2368,7 @@
 <<brownFoxOptions>>
 
 :: Pub Brown Fox Stones
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 "이것 좀 봐." 당신은 소원의 돌을 내민다.
 <br><br>
 
@@ -2372,7 +2382,7 @@
 <<brownFoxOptions>>
 
 :: Pub Brown Fox Revealed
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<speechresolve>>
 <<switch _speechAttitudeResolved>>
 <<case "meek">>
@@ -2399,17 +2409,17 @@
 <<He>>【은는】 잠시 당신을 쳐다보더니, 킥킥 웃는다. "절대 눈치 못 챌 줄 알았는데. 뭐가 들통났지?"
 <br><br>
 
-<<if $gwylanSeen.includes("romance")>>
+<<if Memories.Gwylan.has("romance")>>
 	"그냥 느낄 수 있었어." 당신이 말한다. "네 냄새도 알아."
 	<br><br>
 
 	<<He>>【은는】 얼굴을 붉히며, 어쩔 줄 몰라 하는 표정을 억누르려 하지만 잘 되지 않는다. "어머, 귀엽기는."
-<<elseif $brownFoxWoundedHint>>
+<<elseif Memories.Gwylan.has("brownFoxWoundedHint")>>
 	"네 다리에 있는 <<if _gwylanStatus.includes("wounded")>>붕대<<else>>흉터<</if>>【을를】 봤어." 당신은 말한다. "우연이라기엔 좀 그렇잖아."
 	<br><br>
 
 	<<He>>【은는】 고개를 끄덕인다. "네가 예리한 건 알았지. 영원히 숨길 수는 없었을 테니까."
-<<elseif !$gwylanSeen.includes("yearning")>>
+<<elseif !Memories.Gwylan.has("yearning")>>
 	"넌 걸을 때 소리가 안 나. 술집에서도, 네 가게에서도." 당신이 말한다. "나도 몰래 돌아다닐 만큼 해봐서 알아챘어. 그리고 네 목소리를 알아볼 만큼 너랑 시간을 보냈고."
 	<br><br>
 
@@ -2423,7 +2433,7 @@
 <<He>>【이가】 <<his>> 의자에 기댄다. "어쨌든, 지금의 나는 그게 아니야. 나를 위해 비밀로 해줄래, <<pcpetname "Gwylan">>?"
 <br><br>
 
-<<if $brownFoxCoverBlown>>
+<<if Memories.Gwylan.has("brownFoxCoverBlown")>>
 	당신이 입을 열어 말하려 하지만, <<he>>【이가】 말을 가로챈다.
 	<<if _gwylanStatus.includes("cautious")>>
 		"설마 또 내 정체를 까발리려는 건 아니겠지. 그랬다간 빚지는 게 될 거야, 얘야. 거대 매한테 찔린 다리가 아직도 쑤시거든."
@@ -2436,7 +2446,7 @@
 <<brownFoxOptions>>
 
 :: Pub Brown Fox Apologise
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 "저기, 미안해—"
 <br><br>
 
@@ -2540,7 +2550,7 @@
 		"당신 폭탄이 터졌어요." 당신이 말한다. "당신이 원했던 것처럼요."
 	<</switch>>
 	<br><br>
-	"그렇게 들었어." 랜드리가 말한다. "에이버리와 <<nnpc_his Avery>> 친구들은 더 이상 문제를 일으키기 전에 두 번 생각하게 될 거야. 하지만 환상은 없어. 전쟁은 아직 끝나지 않았지만, 이건 우리가 가한 첫 번째 의미 있는 타격이야. 예상치 못한 문제에 대해서는 미안하게 생각해. 네가 폭탄이 터질 때 그렇게 가까이 있을 줄은 몰랐어."
+	"그렇게 들었어." 랜드리가 말한다. "에이버리와 <<nnpc_hers Avery>> 친구들은 더 이상 문제를 일으키기 전에 두 번 생각하게 될 거야. 하지만 환상은 없어. 전쟁은 아직 끝나지 않았지만, 이건 우리가 가한 첫 번째 의미 있는 타격이야. 예상치 못한 문제에 대해서는 미안하게 생각해. 네가 폭탄이 터질 때 그렇게 가까이 있을 줄은 몰랐어."
 	<br><br>
 
 	<<He>>【은는】 미소 짓는다. "넌 착한 아이야. 에이버리 같은 사람을 위해 목숨을 걸 사람은 아무도 없을 거라고 생각해. 적어도 자발적으로는 말이지."
@@ -2567,7 +2577,7 @@
 	<</switch>>
 	<br><br>
 
-	"그렇게 들었어. 넌 좋은 일을 한 거야." 랜드리가 말한다. "몇 가지 세부 사항을 빼놓아서 미안해. 네가 덜 알수록 더 안전했으니까. <<nnpc_his Avery>> 친구들은 위축되겠지만, 환상은 없어. 이 전쟁은 아직 끝나지 않았지만, 이건 우리가 가한 첫 번째 의미 있는 타격이야."
+	"그렇게 들었어. 넌 좋은 일을 한 거야." 랜드리가 말한다. "몇 가지 세부 사항을 빼놓아서 미안해. 네가 덜 알수록 더 안전했으니까. <<nnpc_hers Avery>> 친구들은 위축되겠지만, 환상은 없어. 이 전쟁은 아직 끝나지 않았지만, 이건 우리가 가한 첫 번째 의미 있는 타격이야."
 	<br><br>
 
 	<<He>>【은는】 잠시 멈췄다가 말을 잇는다. "예상치 못한 문제에 대해서는 미안하게 생각해. 네가 폭탄이 터질 때 그렇게 가까이 있을 줄은 몰랐어."
@@ -2778,22 +2788,22 @@
 :: Pub Avery Stones Fox End
 <<effects>><<summon_brown_fox 2>><<person2>>
 <<speechresolve>>
-<<if $avery_mansion.fox.saved and !$avery_mansion.fox.end and !$brownFoxRevealed>>
+<<if $avery_mansion.fox.saved and !$avery_mansion.fox.end and !Memories.Gwylan.has("brownFoxRevealed")>>
 	<<switch _speechAttitudeResolved>>
 	<<case "meek">>
-		"우리 친구, 여우 가면을 쓴 <<personsimple>>【은는】 어떻게 됐어요? <<him>>【이가】 불길에서 탈출하는 걸 못 봤어요."
+		"우리 친구, 여우 가면을 쓴 <<personSimple>>【은는】 어떻게 됐어요? <<him>>【이가】 불길에서 탈출하는 걸 못 봤어요."
 	<<case "shy">>
-		"우리 친구, 여우 가면을 쓴 <<personsimple>>【은는】 어떻게 됐어요? <<him>>【이가】 불길에서 탈출하는 걸 못 봤어요."
+		"우리 친구, 여우 가면을 쓴 <<personSimple>>【은는】 어떻게 됐어요? <<him>>【이가】 불길에서 탈출하는 걸 못 봤어요."
 	<<case "polite">>
-		"실례지만, 우리 친구, 여우 가면을 쓴 <<personsimple>>【은는】 어떻게 됐어요? <<him>>【이가】 불길에서 탈출하는 걸 못 봤어요."
+		"실례지만, 우리 친구, 여우 가면을 쓴 <<personSimple>>【은는】 어떻게 됐어요? <<him>>【이가】 불길에서 탈출하는 걸 못 봤어요."
 	<<case "confident">>
 		"당신 공범은 어디 있죠? 갈색 여우요. 적어도 작별 인사는 하고 싶었는데. <<he>>【은는】 불길에서 탈출했나요?"
 	<<case "bratty">>
 		"당신 가면 쓴 공범은 어디 있죠? <<him>>에게 할 말이 있었는데, <<him>>【이가】 탈출하는 걸 못 봤어요."
 	<<case "docile">>
-		"우리 친구, 여우 가면을 쓴 <<personsimple>>【은는】 어떻게 됐어요? <<him>>【이가】 불길에서 탈출하는 걸 못 봤어요."
+		"우리 친구, 여우 가면을 쓴 <<personSimple>>【은는】 어떻게 됐어요? <<him>>【이가】 불길에서 탈출하는 걸 못 봤어요."
 	<<case "flamboyant">>
-		"실례지만, 우리 친구, 여우 가면을 쓴 <<personsimple>>【은는】 어떻게 됐어요? <<him>>【이가】 불길에서 탈출하는 걸 못 봤어요."
+		"실례지만, 우리 친구, 여우 가면을 쓴 <<personSimple>>【은는】 어떻게 됐어요? <<him>>【이가】 불길에서 탈출하는 걸 못 봤어요."
 	<<case "cruel">>
 		"당신 가면 쓴 공범은 어디 있죠? <<him>>에게 할 말이 있었는데, <<him>>【이가】 탈출하는 걸 못 봤어요."
 	<<default>>
@@ -2802,19 +2812,19 @@
 <<else>>
 	<<switch _speechAttitudeResolved>>
 	<<case "meek">>
-		"당신 친구, 여우 가면을 쓴 <<personsimple>>【은는】 어떻게 됐어요?"
+		"당신 친구, 여우 가면을 쓴 <<personSimple>>【은는】 어떻게 됐어요?"
 	<<case "shy">>
-		"당신 친구, 여우 가면을 쓴 <<personsimple>>【은는】 어떻게 됐어요?"
+		"당신 친구, 여우 가면을 쓴 <<personSimple>>【은는】 어떻게 됐어요?"
 	<<case "polite">>
-		"실례지만, 당신 친구, 여우 가면을 쓴 <<personsimple>>【은는】 어떻게 됐어요?"
+		"실례지만, 당신 친구, 여우 가면을 쓴 <<personSimple>>【은는】 어떻게 됐어요?"
 	<<case "confident">>
 		"당신 공범은 어디 있죠? 갈색 여우요."
 	<<case "bratty">>
 		"당신 가면 쓴 공범은 어디 있죠?"
 	<<case "docile">>
-		"당신 친구, 여우 가면을 쓴 <<personsimple>>【은는】 어떻게 됐어요?"
+		"당신 친구, 여우 가면을 쓴 <<personSimple>>【은는】 어떻게 됐어요?"
 	<<case "flamboyant">>
-		"실례지만, 당신 친구, 여우 가면을 쓴 <<personsimple>>【은는】 어떻게 됐어요?"
+		"실례지만, 당신 친구, 여우 가면을 쓴 <<personSimple>>【은는】 어떻게 됐어요?"
 	<<case "cruel">>
 		"당신 가면 쓴 공범은 어디 있죠?"
 	<<default>>
@@ -2872,7 +2882,7 @@
 <br>
 
 :: Pub Window Loft Ask
-<<effects>><<set $landry_loft_known to 1>>
+<<effects>><<run Memories.Landry.add("pcAskedForLoftWorkers")>>
 당신은 랜드리에게 고아원 다락방에 대해 이야기하고, 그곳에 돌출창을 만들 계획을 말한다.
 <br><br>
 "비밀을 숨기기 좋은 곳이군." 랜드리가 생각에 잠기며 말한다. "좋아." <<He>>【은는】 고개를 끄덕이고는, 전화를 집어 든다.

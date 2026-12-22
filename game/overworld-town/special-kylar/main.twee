@@ -41,16 +41,15 @@
 <</widget>>
 
 <<widget "kylarOptions">>
-	<<set _kylar to statusCheck("Kylar")>>
 	<<if _args[0] isnot "notext">>
 		<<kylarOptionsText>>
 		<br><br>
 	<</if>>
 
 	<<if $location is "school" and Time.hour gte 17>>
-		<<if $syndromekylar is 1>>
+		<<if $kylar.stockholm>>
 			<<he>>【이가】 자신의 시계를 내려다본다. "가봐야 해." <<he>>【이가】 말한다. "날 기다리고 있거든." <<he>>【은는】 당신을 바라본다.
-		<<elseif _kylarStatus.includes("Love")>>
+		<<elseif kylarStatus("Love")>>
 			<<he>>【이가】 시계를 내려다본다. "가봐야 해." <<he>>【이가】 말한다. "날 기다리고 있거든." 걸어가는 내내 <<he>>【은는】 계속 뒤를 돌아본다.
 		<<else>>
 			<<he>>【이가】 시계를 내려다보곤 무어라 웅얼거리더니 걸어가 버린다.
@@ -59,7 +58,7 @@
 
 		<<kylarOptionsLeave "manor">>
 	<<elseif $location is "school" and Time.hour isnot 12 and $schoolstate isnot "afternoon">>
-		<<if _kylarStatus.includes("Love")>>
+		<<if kylarStatus("Love")>>
 			<<he>>【이가】 시계를 내려다본다. "가봐야 해." <<he>>【이가】 말한다. "수업에 늦겠어." 걸어가는 내내 <<he>>【은는】 계속 뒤를 돌아본다.
 		<<else>>
 			<<he>>【이가】 시계를 내려다보곤 무어라 웅얼거리더니 걸어가 버린다.
@@ -68,9 +67,9 @@
 
 		<<kylarOptionsLeave>>
 	<<elseif ($bus is "starfish" or $bus is "park") and Time.dayState isnot "day">>
-		<<if $syndromekylar is 1>>
+		<<if $kylar.stockholm>>
 			<<he>>【이가】 시계를 내려다본다. "가봐야 해." <<he>>【이가】 말한다. "그들이 날 기다리고 있거든." <<he>>【은는】 당신을 바라본다.
-		<<elseif _kylarStatus.includes("Love")>>
+		<<elseif kylarStatus("Love")>>
 			<<he>>【이가】 시계를 내려다본다. "가봐야 해." <<he>>【이가】 말한다. "그들이 날 기다리고 있거든." 걸어가는 내내 <<he>>【은는】 계속 뒤를 돌아본다.
 		<<else>>
 			<<he>>【이가】 시계를 내려다보곤 무어라 웅얼거리더니 걸어가 버린다.
@@ -84,9 +83,9 @@
 
 		<<link [[잘 자라고 인사한다|Manor Kylar Goodnight]]>><</link>>
 		<br>
-		<<link [[덮친다|Manor Kylar Pounce]]>><<npcincr Kylar love 1>><</link>><<promiscuous1>><<glove>>
+		<<link [[덮친다|Manor Kylar Pounce]]>><<npcincr Kylar love 1>><</link>><<promiscuityLabel 1>><<glove>>
 		<br>
-	<<elseif _kylarStatus.includes("Love") and C.npc.Kylar.love gte 90 and $kylar_camera is undefined>>
+	<<elseif kylarStatus("Love") and C.npc.Kylar.love gte 90 and $kylar.owlCamera is undefined>>
 		카일라는 평소보다 더 불안해 보인다. <<he>>【은는】 바닥을 쳐다보며 짝다리를 짚고 몸을 꼼지락댄다. "나-나." 침을 꿀꺽 삼키며 <<he>>【이가】 말한다. "너 주려고 뭐 좀 가져왔어." <<he>>【은는】 몸을 웅크린 채 벤치 뒤로 손을 뻗어, 리본이 매어진 상자를 하나 꺼낸다. 그러곤 그걸 당신에게 내민다.
 		<br><br>
 
@@ -97,7 +96,7 @@
 	<<else>>
 		<<autism-aftermath-kylar>>
 		<<if ["park", "arcade"].includes($location) and $exposed lt 1 and kylarCafeAvailable(40) and !$daily.kylarCafeDate and setup.inflation.canAfford(400, "cafe")>>
-			<<foodicon "coffee">><<link [[카일라를 커피에 초대한다 (0:40 <<printprice 400>>)|Kylar Cafe Date]]>><<set $daily.kylarCafeDate to true>><<set $dateCount.Total++>><<set $dateCount.Kylar++>><<money -400 "cafe">><<unset $kylar_action>><<pass 10>><</link>>
+			<<foodicon "coffee">><<link [[카일라를 커피에 초대한다 (0:40 <<printprice 400>>)|Kylar Cafe Date]]>><<set $daily.kylarCafeDate to true>><<set $dateCount.Total++>><<set $dateCount.Kylar++>><<money -400 "cafe">><<unset $kylar.visit.lastAction>><<pass 10>><</link>>
 			<br>
 		<</if>>
 		<<autism-kylar-recognition>>
@@ -114,7 +113,7 @@
 			<br>
 		<</if>>
 		<<if _lewdIdea>>
-			<<if $kylarSeen.includes("home")>>
+			<<if Memories.Kylar.has("pcConfrontedInPcBedroom")>>
 				카일라가 당신의 방 안을 기웃거리던 모습과 그보다 전에 팬티가 사라진 일이 기억나자,
 			<<elseif $whitneypantiescheck is 1>>
 				당신이 휘트니와 속옷 없이 등교하기로 한 약속이 기억나면서,
@@ -126,15 +125,15 @@
 			<span class="lewd">어떤 음란한 생각이 당신의 뇌리를 스친다.</span>
 			<br><br>
 
-			<<ind>><<link [[`카일라에게 <<his>> ${$daily.kylar.underwear.simpleDesc}를 벗어달라고 한다`|Kylar Tease Underwear]]>><<arousal 600>><<npcincr Kylar lust 3>><</link>><<promiscuous3>><<garousal>><<gglust>>
+			<<ind>><<link [[`카일라에게 <<his>> ${$daily.kylar.underwear.simpleDesc}를 벗어달라고 한다`|Kylar Tease Underwear]]>><<arousal 600>><<npcincr Kylar lust 3>><</link>><<promiscuityLabel 3>><<garousal>><<gglust>>
 			<br><br>
 		<</if>>
-		<<if $bus is "kylarmanor" and $kylar_manor_secret is undefined and !$daily.kylar.manor>>
-			<<if $kylar_parents_trust gte 100>>
-				<<socialiseicon>><<link [[저택이 깨끗하다고 카일라에게 말한다|Manor Kylar Secret]]>><<set $kylar_manor_secret to 1>><</link>>
+		<<if $bus is "kylarmanor" and $kylar.altar.storyStage is undefined and !$daily.kylar.pcComplainedAboutManor>>
+			<<if $kylar.parentsTrust gte 100>>
+				<<socialiseicon>><<link [[저택이 깨끗하다고 카일라에게 말한다|Manor Kylar Secret]]>><<set $kylar.altar.storyStage to 1>><</link>>
 				<br>
-			<<elseif $kylar_parents_trust gte 1>>
-				<<socialiseicon "angry">><<link [[저택 상태에 대해 한마디 한다|Manor Kylar Word]]>><<set $daily.kylar.manor to true>><</link>>
+			<<elseif $kylar.parentsTrust gte 1>>
+				<<socialiseicon "angry">><<link [[저택 상태에 대해 한마디 한다|Manor Kylar Word]]>><<set $daily.kylar.pcComplainedAboutManor to true>><</link>>
 				<br>
 			<</if>>
 		<</if>>
@@ -142,13 +141,12 @@
 			<<socialiseicon "ask">><<link [[<<his>> 부모님에게 무슨 일이 있었는지 묻는다|Manor Kylar Word 2]]>><</link>>
 			<br>
 		<</if>>
-		<<if $bus is "kylarmanor" and C.npc.Kylar.love gte 60 and !$kylarSeen.includes("wallpaper")>>
-			<<set $kylarSeen.pushUnique("wallpaper")>>
+		<<if $bus is "kylarmanor" and C.npc.Kylar.love gte 60 and !Memories.Kylar.has("pcAskedAboutWallpaper")>>
 			<<socialiseicon "ask">><<link [[<<his>> 컴퓨터 배경화면에 대해 묻는다|Manor Kylar Wallpaper]]>><</link>>
 			<br>
 		<</if>>
-		<<if !$daily.kylar.walkKiss and $kylar_action is "walk">>
-			<<loveicon "kiss">><<link [[키스한다|Kylar Walk In The Park End 2]]>><</link>><<glove>><<glust>><<llksuspicion>><<kissvirginitywarning>><<NPCvirginitywarning "Kylar" "kiss">>
+		<<if !$daily.kylar.pcKissedOnWalk and $kylar.visit.lastAction is "walk">>
+			<<loveicon "kiss">><<link [[키스한다|Kylar Walk In The Park End 2]]>><</link>><<glove>><<glust>><<llksuspicion>><<kissvirginitywarning>><<NPCVirginityWarning "Kylar" "kiss">>
 			<br>
 		<</if>>
 		<<if $location is "school" and $englishPlay is "ongoing" and $englishPlayRoles.Kylar isnot "none" and $englishPlayRoles.KylarKnown and $schoolstate is "afternoon">>
@@ -157,34 +155,34 @@
 		<</if>>
 		<<socialiseicon>><<link [[잡담한다 (0:15)|Kylar Chat]]>><<pass 15>><<npcincr Kylar love 1>><<npcincr Kylar rage -1>><<stress -2>><</link>><<lstress>><<glove>><<lksuspicion>>
 		<br>
-		<<set _linkText to (_kylarStatus.includes("Love") ? "추파를 던진다 (0:15)" : "놀린다 (0:15)")>>
-		<<loveicon "kiss">><<link [[_linkText|Kylar Tease]]>><<pass 15>><<npcincr Kylar love 1>><<npcincr Kylar lust 1>><<stress -2>><</link>><<promiscuous1>><<lstress>><<glove>><<glust>>
+		<<set _linkText to (kylarStatus("Love") ? "추파를 던진다 (0:15)" : "놀린다 (0:15)")>>
+		<<loveicon "kiss">><<link [[_linkText|Kylar Tease]]>><<pass 15>><<npcincr Kylar love 1>><<npcincr Kylar lust 1>><<stress -2>><</link>><<promiscuityLabel 1>><<lstress>><<glove>><<glust>>
 		<br>
-		<<if $kylar_action is "tease" and hasSexStat("promiscuity", 2) and _kylarStatus.includes("Love") and !$daily.kylar.invite>>
-			<<loveicon "kiss">><<link [[좀 더 나아간다|Kylar Tease 2]]>><<npcincr Kylar lust 3>><</link>><<promiscuous2>><<gglust>>
+		<<if $kylar.visit.lastAction is "tease" and hasSexStat("promiscuity", 2) and kylarStatus("Love") and !$daily.kylar.pcTookFlirtingFurther and !$daily.kylar.invitedPcSomewherePrivate>>
+			<<loveicon "kiss">><<link [[좀 더 나아간다|Kylar Tease 2]]>><<npcincr Kylar lust 3>><</link>><<promiscuityLabel 2>><<gglust>>
 			<br>
 		<</if>>
 		<<if $bus is "starfish">>
 			<<robinicon "controller">><<link [[게임을 한다 (0:15)|Kylar Game]]>><<pass 15>><<stress -2>><<npcincr Kylar love 1>><</link>><<glove>><<lstress>>
 			<br>
 		<</if>>
-		<<if _kylar.love gte 10 and $milkshake gte 2>>
-			<<foodicon "milkshake">><<link [[밀크쉐이크를 준다 (0:20)|Kylar Give Milkshake]]>><<pass 20>><<set $milkshake -= 2>><<npcincr Kylar love 1>><<npcincr Kylar rage -1>><<stress -5>><<set $kylar_action to "milkshake">><</link>><<lstress>><<glove>><<lksuspicion>>
+		<<if C.npc.Kylar.love gte 10 and $milkshake gte 2>>
+			<<foodicon "milkshake">><<link [[밀크쉐이크를 준다 (0:20)|Kylar Give Milkshake]]>><<pass 20>><<set $milkshake -= 2>><<npcincr Kylar love 1>><<npcincr Kylar rage -1>><<stress -5>><<set $kylar.visit.lastAction to "milkshake">><</link>><<lstress>><<glove>><<lksuspicion>>
 			<br>
 		<</if>>
-		<<if _kylar.love gte 20 and $milkshake gte 1>>
-			<<foodicon "milkshake">><<link [[밀크쉐이크를 나눠 마신다 (0:20)|Kylar Share Milkshake]]>><<pass 20>><<set $milkshake -= 1>><<npcincr Kylar love 2>><<npcincr Kylar rage -1>><<stress -10>><<set $kylar_action to "milkshake">><</link>><<lstress>><<gglove>><<lksuspicion>>
+		<<if C.npc.Kylar.love gte 20 and $milkshake gte 1>>
+			<<foodicon "milkshake">><<link [[밀크쉐이크를 나눠 마신다 (0:20)|Kylar Share Milkshake]]>><<pass 20>><<set $milkshake -= 1>><<npcincr Kylar love 2>><<npcincr Kylar rage -1>><<stress -10>><<set $kylar.visit.lastAction to "milkshake">><</link>><<lstress>><<gglove>><<lksuspicion>>
 			<br>
 		<</if>>
-		<<if $bus is "park" and !$daily.kylar.walk and _kylarStatus.includes("Love")>>
-			<<walkicon>><<link [[산책하자고 한다 (0:15)|Kylar Walk In The Park]]>><<pass 15>><<stress -3>><<npcincr Kylar love 1>><<npcincr Kylar rage -3>><<set $daily.kylar.walk to true>><</link>><<lstress>><<glove>><<llksuspicion>>
+		<<if $bus is "park" and !$daily.kylar.walkedInPark and kylarStatus("Love")>>
+			<<walkicon>><<link [[산책하자고 한다 (0:15)|Kylar Walk In The Park]]>><<pass 15>><<stress -3>><<npcincr Kylar love 1>><<npcincr Kylar rage -3>><<set $daily.kylar.walkedInPark to true>><</link>><<lstress>><<glove>><<llksuspicion>>
 			<br>
 		<</if>>
-		<<if _kylarStatus.includes("Love") and !$weekly.kylarReputationTalk and !$kylarKeepsQuiet>>
+		<<if kylarStatus("Love") and !$weekly.kylarReputationTalk and !$kylarKeepsQuiet>>
 			<<socialiseicon>><<link [[우리가 사귄다고 사람들에게 말하고 다니는 걸 그만두라고 카일라에게 부탁한다|Kylar Reputation Talk]]>><<set $weekly.kylarReputationTalk to true>><</link>><<llllove>><<gggksuspicion>>
 			<br>
 		<</if>>
-		<<if $loft_known is 1 and $loft_kylar isnot 1 and $loft_independentLab isnot 1 and _kylar.love gte 90 and $kylar_action isnot "loft"  and $location isnot "school">>
+		<<if $loft_known is 1 and $loft_kylar isnot 1 and $loft_independentLab isnot 1 and C.npc.Kylar.love gte 90 and $kylar.visit.lastAction isnot "loft"  and $location isnot "school">>
 			<<lofticon>><<link [[카일라에게 고아원 다락방에 대해 말한다|Kylar Loft]]>><</link>>
 			<br>
 		<</if>>
@@ -192,7 +190,7 @@
 			<<sextoysicon "strap-on">><<link [[카일라에게 페니스 밴드를 선물한다|Kylar Gift Strap-on]]>><</link>><<glove>><<lksuspicion>><<gglust>><<lstress>>
 			<br>
 		<</if>>
-		<<if canGiftFood("Kylar") and $kylarenglish gte 1>>
+		<<if canGiftFood("Kylar") and $kylar.romance>>
 			<<skinicon "give">><<link [[카일라에게 음식을 준다|Kylar Gifts List]]>><</link>>
 			<br>
 		<</if>>
@@ -201,11 +199,10 @@
 <</widget>>
 
 <<widget "kylarOptionsLeave">>
-	<<set _kylar to statusCheck("Kylar")>>
 
-	<<if $kylar_action is "stop">>
+	<<if $kylar.visit.lastAction is "stop">>
 		<<ind>><<link [[뿌리친다|Kylar Shake]]>><<npcincr Kylar rage 5>><</link>><<ggksuspicion>>
-	<<elseif _args[0] is "leave" and random(1, 100) lte 40 and _kylarStatus.includes("Love") and _kylar.love gte 80>>
+	<<elseif _args[0] is "leave" and random(1, 100) lte 40 and kylarStatus("Love") and C.npc.Kylar.love gte 80>>
 		<<getouticon>><<link [[떠난다|Kylar Stop]]>><</link>>
 	<<else>>
 		<<switch $bus>>
@@ -222,59 +219,58 @@
 			<<default>>
 				<<set $_dest to "School Rear Courtyard">>
 		<</switch>>
-		<<if _args[0] is "manor" and $syndromekylar is 1>>
-			<<kylarmanoricon>><<link [[KR.getPronounKr("him", _kylar.pronouns.him) + "와 함께 산책한다 (0:20)"|Kylar Walk Manor]]>><<unset $kylar_action>><<pass 20>><</link>>
+		<<if _args[0] is "manor" and $kylar.stockholm>>
+			<<kylarmanoricon>><<link [[KR.getPronounKr("him", C.npc.Kylar.pronouns.him) + "와 함께 산책한다 (0:20)"|Kylar Walk Manor]]>><<unset $kylar.visit.lastAction>><<pass 20>><</link>>
 			<br>
 		<</if>>
-		<<getouticon>><<link [[떠난다|$_dest]]>><<endevent>><<unset $kylar_action>><</link>>
+		<<getouticon>><<link [[떠난다|$_dest]]>><<endevent>><<unset $kylar.visit.lastAction>><</link>>
 	<</if>>
 	<br>
 <</widget>>
 
 <<widget "kylarOptionsText">>
-	<<set _kylar to statusCheck("Kylar")>>
 	<<rng>>
-	<<if $kylar_text_trigger is true>>
-		<<unset $kylar_text_trigger>>
-		<<if _kylarStatus.includes("Love") and !$kylarSeen.includes("chatIntro")>>
-			<<set $kylarSeen.pushUnique("chatIntro")>>
+	<<if $kylar.visit.pcJustApproached is true>>
+		<<unset $kylar.visit.pcJustApproached>>
+		<<if kylarStatus("Love") and !Memories.Kylar.has("firstBraveGreeting")>>
+			<<run Memories.Kylar.add("firstBraveGreeting")>>
 			<<He>>【이가】 주먹을 쥐고 고개를 들어, 당신의 눈을 똑바로 쳐다본다. "아-안녕." <<he>>【이가】 말한다.
-			<<if $kylarSeen.includes("home")>>
+			<<if Memories.Kylar.has("pcConfrontedInPcBedroom")>>
 				"네-네 침실에서 있었던 일은 미안해." <<He>>【이가】 침을 꿀꺽 삼킨다.
-				<<if $kylarignored isnot 1>>
+				<<if !Memories.Kylar.has("pcIgnoredBeingBullied")>>
 					"그냥 날 도와줘서 고맙다고 말하고 싶었어."
 				<<else>>
 					"그냥 네가 정말 <<= playerPronoun() is "m" ? "잘생겼다고" : playerPronoun() is "f" ? "예쁘다고" : "근사하다고">> 마-말하고 싶었어."
 				<</if>>
 			<<else>>
-				<<if $kylarignored isnot 1>>
+				<<if !Memories.Kylar.has("pcIgnoredBeingBullied")>>
 					"도와줘서 고마워. 그때 말이야."
 				<<else>>
 					"넌 정말 <<= playerPronoun() is "m" ? "잘생겼어" : playerPronoun() is "f" ? "예뻐" : "근사해">>."
 				<</if>>
 			<</if>>
 			<<He>>【은는】 시선을 돌린다.
-		<<elseif $bus is "park" and $kylar.fountain is 1 and Time.season is "winter" and !$kylarSeen.includes("fountainWinter")>>
-			<<set $kylarSeen.pushUnique("fountainWinter")>>
+		<<elseif $bus is "park" and $kylar.park.atFountainToday and Time.season is "winter" and !Memories.Kylar.has("sawFrozenFountain")>>
+			<<run Memories.Kylar.add("sawFrozenFountain")>>
 			<<He>>【은는】 매료된 듯하다. 끊임없이 흐르는 물과 차가운 온도 탓에 분수의 구조물 대부분이 얼어붙어 당신의 팔보다 굵고 두 배 이상 긴 고드름이 형성되어 있다. 중심부 근처에는 아직 얼지 않은 물이 남아있다.
 			"정말 예쁘다. 내가 본 것 중 제일 멋져!" <<He>>【이가】 당신을 힐끗 본다. "그-글쎄, 두 번째로 말이야."
-		<<elseif $rng gte 91 and !$daily.kylar.fameConfronted and $fame.sex gte ($kylar.fameStage * 2) + 100 and _kylarStatus.includes("Love")>>
-			<<if $kylar.fameStage is 0>> /* $fame.sex is 100+ */
-				<<set $daily.kylar.fameConfronted to true>><<set $kylar.fameStage to 1>>
+		<<elseif $rng gte 91 and !$daily.kylar.broughtUpLewdPictures and $fame.sex gte ($kylar.lewdPictureStage * 200) + 100 and kylarStatus("Love")>>
+			<<if $kylar.lewdPictureStage is 0>> /* $fame.sex is 100+ */
+				<<set $daily.kylar.broughtUpLewdPictures to true>><<set $kylar.lewdPictureStage to 1>>
 				"내-내가 네 이상한 사진을 찾았어." <<he>>【이가】 말한다. "누군가 네가 야한 짓을 하는 것처럼 조작했더라고." <<He>>【이가】 웃는다. "참 뻔뻔한 사람들도 있다니까."
 				<<npcincr Kylar rage 3>><<gksuspicion>>
-			<<elseif $kylar.fameStage is 1>> /* $fame.sex is 300+ */
-				<<set $daily.kylar.fameConfronted to true>><<set $kylar.fameStage to 2>>
+			<<elseif $kylar.lewdPictureStage is 1>> /* $fame.sex is 300+ */
+				<<set $daily.kylar.broughtUpLewdPictures to true>><<set $kylar.lewdPictureStage to 2>>
 				"네-네 이상한 사진을 또 찾았어." <<he>>【이가】 웃는다. "네가 야한 짓을 하는 것처럼 조작됐더라." <<He>>【이가】 다시 웃는다. "변태들한테 인기 많나 보네."
 				<<npcincr Kylar rage 10>><<ggksuspicion>>
-			<<elseif $kylar.fameStage is 2>> /* $fame.sex is 500+ */
-				<<set $daily.kylar.fameConfronted to true>>
+			<<elseif $kylar.lewdPictureStage is 2>> /* $fame.sex is 500+ */
+				<<set $daily.kylar.broughtUpLewdPictures to true>>
 				"내-내가 뭘 찾았는지 절대 모를걸." <<he>>【이가】 웃는다. "네가 변태적인 짓을 하는 조작된 사진들이 더 있어." <<His>> 웃음소리가 히스테릭하게 높아진다. "누-누가 공을 엄청 들였나 봐. 진짜 많아."
 				<<npcincr Kylar rage 30>><<gggksuspicion>>
 			<</if>>
-		<<elseif _kylarStatus.includes("Rage")>>
+		<<elseif kylarStatus("Rage")>>
 			"날 보러 왔구나." <<he>>【이가】 말한다. "당연히 그렇겠지. 안 그럴 이유가 없잖아?" <<He>>【이가】 웃는다.
-		<<elseif $bus is "park" and $kylar.fountain is 1 and $rng gte 86>>
+		<<elseif $bus is "park" and $kylar.park.atFountainToday and $rng gte 86>>
 			<<He>>【은는】 동전 하나를 분수에 더 던진다.
 		<<else>>
 			<<He>>【이가】 당신에게 미소 짓는다.
@@ -294,19 +290,19 @@
 			<br><br>
 
 			<<He>>【은는】 소심하게 시선을 아래로 내린다. "저기, 우리 같이 시간 좀 보내는 게 어때? 여-연습하려고, 내 말은." <<Hes>> 무언가 더 말하려다가 스스로 멈춘다. "그냥... 날 보러 와 줘<<if $schoolstate isnot "afternoon">> 방과 후에<</if>>, 알았지? <span class="gold">난 뒤뜰에 있을게.</span>"
-		<<elseif _kylar.love gte 90 and $spray lt $spraymax and !$weekly.kylarSpray>>
-			<<set $weekly.kylarSpray to true>>
+		<<elseif C.npc.Kylar.love gte 90 and $spray lt $spraymax and !$weekly.kylar.gavePcSprayCharge>>
+			<<set $weekly.kylar.gavePcSprayCharge to true>>
 			"널 위해 뭘 좀 만들었어." <<he>>【이가】 <<his>> 가방을 뒤적이며 말한다. <<He>>【이가】 페퍼 스프레이 카트리지를 당신에게 건넨다.
 			"내가 직접 만들었어. 걸레들이랑 변태들을 쫓아내 줄 거야." <<He>>【이가】 활짝 웃는다.
 			<<spray 1>><<gspray>>
 			<<wearProp "pepper spray">>
-		<<elseif $kylar.riddle is 2>>
-			<<set $kylar.riddle to 0>>
+		<<elseif $kylar.pcRiddle is "toldYesterday">>
+			<<unset $kylar.pcRiddle>>
 			"<<print either("스핑크스", "그림자", "배관공", "광대", "파란색", "글자 E", "감자칩", "레이튼", "지우개", "뱀",
 				"달걀", "페퍼 스프레이", "42", "나", "가을", "비디오 게임", "공포 영화", "통찰력", "라울과 자넷", "하수도", "발소리",
 				"시작", "어제, 오늘 그리고 내일", "불", "왜냐하면 그들이 길 왼쪽에 있었으니까")>>,"
-			<<he>>【이가】 말한다<<if $bus is "starfish" and _kylarStatus.includes("Love")>>, 게임에서 시선을 떼지 않고<</if>>.
-			"<<print (_kylarStatus.includes("Love") ? "그" : "그-그")>> 어제 냈던 수수께끼 말이야. 그게 정답이지, 그렇지?"
+			<<he>>【이가】 말한다<<if $bus is "starfish" and kylarStatus("Love")>>, 게임에서 시선을 떼지 않고<</if>>.
+			"<<print (kylarStatus("Love") ? "그" : "그-그")>> 어제 냈던 수수께끼 말이야. 그게 정답이지, 그렇지?"
 			<br><br>
 
 			<<He>>【은는】 <<print either("맞췄다", "맞췄다", "맞췄다", "틀렸다", "틀렸다", "거의 근접했다", "완전히 빗나갔다",
@@ -424,10 +420,7 @@
 <</widget>>
 
 <<widget "kylarRandomUnderwear">>
-	<<if !_kylar>>
-		<<set _kylar to statusCheck("Kylar")>>
-	<</if>>
-	<<set $_underwearGender to _args[0] or _kylar.pronoun>> <!-- Futureproofing for kylar crossdressing -->
+	<<set $_underwearGender to _args[0] or C.npc.Kylar.pronoun>> <!-- Futureproofing for kylar crossdressing -->
 	<<set $_underwearSet to []>>
 
 	<<set $_colour to ["black", "white", "grey", "pink", "red", "green"].random()>>
@@ -463,7 +456,7 @@
 	<<set _kylarUndies.desc to _kylarUndies.desc.replace("XX", _colourKr[_kylarUndies.colour] || _kylarUndies.colour).replace("YY", _colourKr[_kylarUndies.colourAcc] || _kylarUndies.colourAcc)>>
 	<<set _kylarUndies.colourDesc to _kylarUndies.colourDesc.replace("XX", _colourKr[_kylarUndies.colour] || _kylarUndies.colour).replace("YY", _colourKr[_kylarUndies.colourAcc] || _kylarUndies.colourAcc)>>
 
-	<<if !($kylarSeen.includes("commando") or $daily.kylar.underwear?.desc)>>
+	<<if !(Memories.Kylar.has("pcToldToGoCommando") or $daily.kylar.underwear?.desc)>>
 		<<set $daily.kylar.underwear to _kylarUndies>>
 	<</if>>
 <</widget>>
@@ -489,7 +482,7 @@
 	<</if>>
 	<br><br>
 
-	<<if _kylarStatus.includes("Love") and $bus isnot "kylarmanor">>
+	<<if kylarStatus("Love") and $bus isnot "kylarmanor">>
 		카일라의 얼굴이 붉어지더니, 누가 당신을 볼까 봐 황급히 자리에서 벌떡 일어나 당신을 가려준다.
 	<<else>>
 		카일라의 얼굴이 붉어진다.
@@ -497,30 +490,30 @@
 <</widget>>
 
 <<widget "kylar_abduction_init">>
-	<<set $kylar_abduction_binds to 100>>
-	<<set $syndromekylarbuild to 0>>
-	<<set $kylar_parents_trust to 0>>
+	<<set $kylar.abduction.bindsTightness to 100>>
+	<<set $kylar.abduction.stockholmProgress to 0>>
+	<<set $kylar.parentsTrust to 0>>
 <</widget>>
 
 <<widget "kylar_parents_trust">>
 	<<if _args[0]>>
-		<<set $kylar_parents_trust += _args[0]>>
-		<<set Math.clamp($kylar_parents_trust, 0, 100)>>
+		<<set $kylar.parentsTrust += _args[0]>>
+		<<set $kylar.parentsTrust to Math.clamp($kylar.parentsTrust, 0, 100)>>
 	<</if>>
 <</widget>>
 
 <<widget "kylar_abduction_end">>
 	<<earnFeat "Longing">>
-	<<unset $kylar_abduction_binds>>
-	<<unset $kylar_clothes>>
-	<<unset $kylar_clothes_init>>
-	<<unset $kylar_abduction_stupid>>
-	<<unset $kylar_abduction_password>>
-	<<unset $kylar_abduction_torch>>
-	<<unset $kylar_abduction_key>>
-	<<unset $kylar_abduction_bailey>>
-	<<unset $kylar_abduction_knife>>
-	<<unset $syndromekylarbuild>>
+	<<unset $kylar.abduction.bindsTightness>>
+	<<unset $kylar.abduction.outfit>>
+	<<unset $kylar.abduction.pcJustAskedForOutfit>>
+	<<unset $kylar.abduction.calledPcStupid>>
+	<<unset $kylar.abduction.pcFoundPassword>>
+	<<unset $kylar.abduction.pcFoundTorch>>
+	<<unset $kylar.abduction.pcFoundKey>>
+	<<unset $kylar.abduction.pcEmailedBailey>>
+	<<unset $kylar.abduction.knifeDecoration>>
+	<<unset $kylar.abduction.stockholmProgress>>
 	<<npcincr Kylar dom -100>>
 	<<clotheson>>
 	<<endevent>>
@@ -530,20 +523,19 @@
 	<<endevent>>
 	<<npc Kylar>><<person1>>
 
-	<<set _kylar to statusCheck("Kylar")>>
 	<<if _args[0] is "rest">>
 		떨리는 두 손이 당신의 다리를 흔든다. "일어나, <<kylar_pet_name>>." <<he>>【이가】 자리에서 일어서며 말한다.
 	<<elseif _args[0] isnot "none">>
 		발소리가 들려온다. 문이 열리고 카일라가 들어온다. "보고 싶었어, <<kylar_pet_name>>." 등 뒤로 문을 닫으며 <<he>>【이가】 말한다.
 	<</if>>
-	<<if $kylar_clothes_init is 1>>
-		<<unset $kylar_clothes_init>>
+	<<if $kylar.abduction.pcJustAskedForOutfit>>
+		<<unset $kylar.abduction.pcJustAskedForOutfit>>
 		당신이 부탁한 대로 <<hes>> <<npcClothesText $NPCList[0] "both">>【을를】 입고 있다. "마-마음에 들어?" <<he>>【이가】 당신 앞에서 빙그르르 돌며 묻는다.
-		<<if $kylar_clothes is "formal">>
+		<<if $kylar.abduction.outfit is "formal">>
 			비싸 보인다. 도난 방지 태그가 <<him>> 뒤에 질질 끌린다.
-		<<elseif $kylar_clothes is "goth">>
+		<<elseif $kylar.abduction.outfit is "goth">>
 			<<hes>> 검은색 아이라이너로 스타일을 완성했다. 지나치게 진하긴 하지만, 여전히 <<him>>에게 잘 어울린다.
-		<<elseif $kylar_clothes is "swimsuit">>
+		<<elseif $kylar.abduction.outfit is "swimsuit">>
 			크기가 맞지 않아 너무 헐렁하다. <<he>>【은는】 옷이 흘러내리는 걸 막으려고 돌던 중간에 멈춰서야 했다.
 		<<else>>
 			<<he>>【은는】 이 옷차림을 편안해하는 것 같다.
@@ -564,24 +556,24 @@
 		<<link [[마주 키스한다|Kylar Abduction Neck Kiss]]>><</link>>
 		<br>
 	<<elseif $rng gte 81>>
-		<<if $kylar_abduction_knife gte 5 or $kylar_abduction_knife is undefined>>
-			<<set $kylar_abduction_knife to 0>>
+		<<if $kylar.abduction.knifeDecoration gte 5 or $kylar.abduction.knifeDecoration is undefined>>
+			<<set $kylar.abduction.knifeDecoration to 0>>
 		<</if>>
-		<<if $kylar_abduction_knife is 1>>
+		<<if $kylar.abduction.knifeDecoration is 1>>
 			"너한테 보여줄 게 있어." <<he>>【이가】 당신의 눈앞에 칼을 홱 들이밀며 말한다. 손잡이에 분홍색 리본이 묶여 있다. "마음에 들어?" <<he>>【이가】 묻는다. "널 위해 예쁘게 꾸며봤어."
 			<br><br>
-		<<elseif $kylar_abduction_knife is 2>>
+		<<elseif $kylar.abduction.knifeDecoration is 2>>
 			"너한테 보여줄 게 있어." <<he>>【이가】 당신의 눈앞에 칼을 홱 들이밀며 말한다. 손잡이에 하트 무늬들이 그려져 있다. "마음에 들어?" <<he>>【이가】 묻는다. "널 위해 예쁘게 꾸며봤어."
 			<br><br>
-		<<elseif $kylar_abduction_knife is 3>>
+		<<elseif $kylar.abduction.knifeDecoration is 3>>
 			"너한테 보여줄 게 있어." <<he>>【이가】 당신의 눈앞에 칼을 홱 들이밀며 말한다. 손잡이에는 당신과 카일라가 손을 잡고 있는 작은 그림이 붙어 있다. "마음에 들어?" <<he>>【이가】 묻는다. "널 위해 예쁘게 꾸며봤어."
 			<br><br>
-		<<elseif $kylar_abduction_knife is 4>>
+		<<elseif $kylar.abduction.knifeDecoration is 4>>
 			"너한테 보여줄 게 있어." <<he>>【이가】 당신의 눈앞에 칼을 홱 들이밀며 말한다. 손잡이에는 기괴한 각도로 못들이 여러 개 박혀 있다. "마음에 들어?" <<he>>【이가】 묻는다. "널 위해 예쁘게 꾸며봤어."
 			<br><br>
 		<<else>>
 			"내 칼 마음에 들어?" <<he>>【이가】 당신의 눈앞에 그것을 들이대며 묻는다. 손잡이는 검은 나무로 만들어져 있다. 칼날 아래쪽에 무언가 기호가 새겨져 있지만, 세월이 흘러 흐릿해져 있다. "우리 부모님 거였어. 부모님이—" <<he>>【은는】 말을 멈춘다. "부모님이 요리할 시간이 있었을 때 말이야."
-			<<set $kylar_abduction_knife to 1>>
+			<<set $kylar.abduction.knifeDecoration to 1>>
 			<br><br>
 		<</if>>
 
@@ -598,7 +590,7 @@
 		카일라가 당신 주위를 빙빙 돈다. <<he>>【은는】 만지려고 손을 뻗었다가 이내 몇 걸음 물러선다. 그 행동을 몇 번이나 반복하면서, <<he>>【은는】 매번 더 대담해진다. 겁에 질린 생쥐처럼. 혹은 먹잇감을 간 보는 상어처럼.
 		<br><br>
 
-		<<link [[부추긴다|Kylar Abduction Circle Encourage]]>><</link>><<promiscuous1>>
+		<<link [[부추긴다|Kylar Abduction Circle Encourage]]>><</link>><<promiscuityLabel 1>>
 		<br>
 		<<link [[만류한다|Kylar Abduction Circle Discourage]]>><</link>>
 		<br>
@@ -631,6 +623,7 @@
 
 		"사랑해 널 너무 사랑해 우린 함께라서 행복하고 그리고..." <<he>>【은는】 특별한 음정도 없이 주절거린다. 꽤나 끔찍하다.
 		<br><br>
+
 		"어-어때?" 숨을 고른 뒤 <<he>>【이가】 묻는다. "마음에 들어?"
 		<br><br>
 
@@ -703,8 +696,7 @@
 
 
 <<widget "kylar_abduction_rage">>
-	<<set _kylar to statusCheck("Kylar")>>
-	<<if _kylar.dom gte 90>>
+	<<if C.npc.Kylar.dom gte 90>>
 		<<his>> 몸이 떨리더니, <<he>>【이가】 당신에게 달려들어 당신과 의자를 뒤로 눕혀 넘어뜨린다.<<gpain>><<pain 4>>
 		<br><br>
 
@@ -712,7 +704,7 @@
 		<br><br>
 
 		<span class="red"><<He>>【이가】 당신의 목에 칼을 눌러 댄다.</span>
-	<<elseif _kylar.dom gte 50>>
+	<<elseif C.npc.Kylar.dom gte 50>>
 		<<his>> 몸이 점점 더 강하게 떨리다가, 이내 죽은 듯이 멈춘다. <<he>>【이가】 입가에 옅은 미소를 띠고 당신을 향해 기어온다. "난 너한테 아주 잘해주고 있어." <<he>>【이가】 반복해서 말한다. "꼭 그럴 필요는 없는데."
 		<br><br>
 
@@ -723,7 +715,7 @@
 		<br><br>
 
 		<span class="red">칼날이 당신의 목에 닿고, <<he>>【이가】 그대로 칼을 거기에 댄 채 멈춘다.</span>
-	<<elseif _kylar.dom gte 10>>
+	<<elseif C.npc.Kylar.dom gte 10>>
 		<<he>>【이가】 고개를 뒤로 젖히고 날카롭게 비명을 지른 뒤, 돌진한다. <<he>>【이가】 당신과 의자를 뒤로 자빠뜨린다.<<gpain>><<pain 4>>
 		<br><br>
 
@@ -778,11 +770,10 @@
 
 
 <<widget "kylar_pet_name">><<silently>>
-	<<set _kylar to statusCheck("Kylar")>>
 
 	/*
-	<<set $_dom to Math.floor(_kylar.dom/40)>>
-	<<set $_rage to Math.floor(_kylar.rage/40)>>
+	<<set $_dom to Math.floor(C.npc.Kylar.dom/40)>>
+	<<set $_rage to Math.floor(C.npc.Kylar.rage/40)>>
 
 	<<set $_petNames to [
 		[ "my love",    "my love",   "my love"         ],
@@ -793,26 +784,26 @@
 	<<set _text_output to $_petNames[$_rage][$_dom]>>
 	*/
 
-	<<if _kylar.dom gte 80>>
-		<<if _kylar.rage gte 80>>
+	<<if C.npc.Kylar.dom gte 80>>
+		<<if C.npc.Kylar.rage gte 80>>
 			<<set _text_output to "내 작은 장난꾸러기">>
-		<<elseif _kylar.rage gte 40>>
+		<<elseif C.npc.Kylar.rage gte 40>>
 			<<set _text_output to "내 연인">>
 		<<else>>
 			<<set _text_output to "내 사랑">>
 		<</if>>
-	<<elseif _kylar.dom gte 40>>
-		<<if _kylar.rage gte 80>>
+	<<elseif C.npc.Kylar.dom gte 40>>
+		<<if C.npc.Kylar.rage gte 80>>
 			<<set _text_output to "내 불꽃">>
-		<<elseif _kylar.rage gte 40>>
+		<<elseif C.npc.Kylar.rage gte 40>>
 			<<set _text_output to "내 체리">>
 		<<else>>
 			<<set _text_output to "내 사랑">>
 		<</if>>
 	<<else>>
-		<<if _kylar.rage gte 80>>
+		<<if C.npc.Kylar.rage gte 80>>
 			<<set _text_output to "내 간수">>
-		<<elseif _kylar.rage gte 40>>
+		<<elseif C.npc.Kylar.rage gte 40>>
 			<<set _text_output to "내 꽃송이">>
 		<<else>>
 			<<set _text_output to "내 사랑">>
@@ -825,14 +816,14 @@
 
 <<widget "kylar_stockholm_start">>
 	<<earnFeat "Longing">>
-	<<set $syndromekylar to 1>>
-	<<unset $syndromekylarbuild>>
+	<<set $kylar.stockholm to true>>
+	<<unset $kylar.abduction.stockholmProgress>>
 <</widget>>
 
 <<widget "kylarStockholmDefaultRape">>
 	"아-아-아하." 카일라가 굶주린 눈으로 당신을 응시하며 헐떡인다.
 
-	<<if _kylar.penis isnot "none">>
+	<<if C.npc.Kylar.penis isnot "none">>
 		<!-- Kylar penis - will try to fuck you -->
 		<<he>>【은는】 당신의 허벅지를 들어올려, <<his>> 어깨에 당신의 다리를 올려놓는다.
 	<<elseif ($genderknown.includes("Kylar") and $player.penisExist) or perceivedGender() is "m">>
@@ -844,9 +835,9 @@
 	<</if>>
 	<br><br>
 	<<if $settings.pregnancySpeechEnabled and (
-		(_kylar.vagina isnot "none" and ($genderknown.includes("Kylar") ? $player.penisExist : (perceivedGender() is "m")))
+		(C.npc.Kylar.vagina isnot "none" and ($genderknown.includes("Kylar") ? $player.penisExist : (perceivedGender() is "m")))
 		or
-		(_kylar.penis isnot "none" and ($genderknown.includes("Kylar") ? $player.vaginaExist : (perceivedGender() is "f")))
+		(C.npc.Kylar.penis isnot "none" and ($genderknown.includes("Kylar") ? $player.vaginaExist : (perceivedGender() is "f")))
 	)>>
 		"우린 엄청 많은 아기들을 만들 거야." <<he>>【이가】 말한다.
 	<</if>>
@@ -871,10 +862,10 @@
 	"그만해." 당신이 말한다. "괴롭히는 건 나쁜 짓이야."
 <</if>>
 <br><br>
-<<person>>【은는】 잠시 당신을 바라보다 웃는다. 구경꾼 몇 명도 따라 웃는다. <<He>>【은는】 검은 머리의 <<person1>><<personssimple>> 옷깃을 놓아준다. "그래, 그래." <<person2>><<he>>【이가】 숨넘어가게 웃으며 간신히 말한다. "괜한 문제 만들고 싶진 않으니까." <<His>> 웃음이 더 커진다. <<He>>【은는】 비틀거리며 떠난다.
+<<person>>【은는】 잠시 당신을 바라보다 웃는다. 구경꾼 몇 명도 따라 웃는다. <<He>>【은는】 검은 머리의 <<person1>><<personsSimple>> 옷깃을 놓아준다. "그래, 그래." <<person2>><<he>>【이가】 숨넘어가게 웃으며 간신히 말한다. "괜한 문제 만들고 싶진 않으니까." <<His>> 웃음이 더 커진다. <<He>>【은는】 비틀거리며 떠난다.
 <br><br>
 
-검은 머리의 <<person1>><<personsimple>>【은는】 <<his>> 가방을 집어 들고 내용물을 모으기 시작한다. "고-고마워," <<person1>><<he>>【은는】 더듬는다. "나-나는—" <<He>>【은는】 당신을 바라보지만, 얼굴을 붉히고 시선을 돌린다. "난 카일라야." 당신은 <<he>>【이가】 당신보다 어리다고 생각했지만, <<he>>【은는】 동갑처럼 보인다.
+검은 머리의 <<person1>><<personSimple>>【은는】 <<his>> 가방을 집어 들고 내용물을 모으기 시작한다. "고-고마워," <<person1>><<he>>【은는】 더듬는다. "나-나는—" <<He>>【은는】 당신을 바라보지만, 얼굴을 붉히고 시선을 돌린다. "난 카일라야." 당신은 <<he>>【이가】 당신보다 어리다고 생각했지만, <<he>>【은는】 동갑처럼 보인다.
 <<switch $bodysize>>
 	<<case -1>>
 		당신의 키가 아주 작은데도, <<hes>> 당신보다 그리 많이 크지는 않다.
@@ -899,10 +890,10 @@
 :: Kylar Intro Help
 <<set $outside to 0>><<set $location to "school">><<schooleffects>><<effects>>
 
-당신은 무릎을 꿇고 <<personssimple>> 학용품을 주워 <<person1>><<his>> 가방에 다시 넣어주기 시작한다. <<person2>><<person>>【은는】 곧 검은 머리의 <<person1>><<personsimple>>【와과】의 게임을 끝내고, <<him>>【을를】 바닥에 떨어뜨린다. <<person2>><<He>>【와과】 구경꾼들은 흥미를 잃고 떠나간다.
+당신은 무릎을 꿇고 <<personsSimple>> 학용품을 주워 <<person1>><<his>> 가방에 다시 넣어주기 시작한다. <<person2>><<person>>【은는】 곧 검은 머리의 <<person1>><<personSimple>>【와과】의 게임을 끝내고, <<him>>【을를】 바닥에 떨어뜨린다. <<person2>><<He>>【와과】 구경꾼들은 흥미를 잃고 떠나간다.
 <br><br>
 
-당신은 아무도 더 이상 <<person1>><<personsimple>>에게 신경 쓰지 않을 때까지 기다렸다가, <<him>>에게 다가가 <<his>> 물건을 내민다. <<He>>【은는】 위협이라도 받은 듯 뒤로 물러선다.
+당신은 아무도 더 이상 <<person1>><<personSimple>>에게 신경 쓰지 않을 때까지 기다렸다가, <<him>>에게 다가가 <<his>> 물건을 내민다. <<He>>【은는】 위협이라도 받은 듯 뒤로 물러선다.
 <<if $speech_attitude is "meek">>
 	"나도 어떤 기분인지 알아." 당신이 말한다. "하지만 괜찮아. 상황이 나아질 거야."
 <<elseif $speech_attitude is "bratty">>
@@ -948,7 +939,7 @@
 <<set $outside to 0>><<set $location to "school">><<effects>>
 <<npc Kylar>><<person1>><<set $leftarm to "bound">><<set $rightarm to "bound">>
 <<set $stress -= 2000>><<clothesontowel>><<pain 1>>
-<<set $kylarSeen.pushUnique("basement")>>
+<<run Memories.Kylar.add("tookPcToBasement")>>
 당신은 의자에 앉은 채 깨어난다. 움직일 수 없다. 다리는 사슬에 묶였고 팔은 등 뒤로 결박되어 있다.<<if $worn.handheld.name isnot "naked">> $worn.handheld.name【은는】 어디에도 보이지 않는다. <<handheldruined>><</if>> 당신은 넓은 지하실에 있다. 작은 창문으로 희미한 빛이 들어온다.
 <br><br>
 
@@ -1051,7 +1042,6 @@
 
 :: Kylar Basement 3
 <<set $outside to 0>><<set $location to "school">><<effects>>
-<<set _kylar to statusCheck("Kylar")>>
 
 <<if $phase is 0>>
 	<!-- gagged or silent -->
@@ -1081,7 +1071,7 @@
 <</if>>
 
 "정말 거치네." <<he>>【이가】 웃는다. "난 무력해. 나한테 하고 싶은 대로 해."
-<<if _kylar.penis isnot "none">>
+<<if C.npc.Kylar.penis isnot "none">>
 	<<He>>【은는】 당신의 허벅지를 밀어 올리고 의자 가장자리에 앉아, 당신의 사타구니에 몸을 밀어붙인다.
 <<else>>
 	<<He>>【은는】 당신 위로 올라탄다.
@@ -1094,18 +1084,17 @@
 
 :: Kylar Basement Rape
 <<if $molestationstart is 1>>
-	<<set _kylar to statusCheck("Kylar")>>
 	<<set $molestationstart to 0>>
 	<<controlloss>>
 	<<violence 1>>
 	<<neutral 1>>
 	<<molested>>
-	<<maninit>><<set $enemyarousalmax *= 2>><<set $kylar.raped += 1>>
+	<<maninit>><<set $enemyarousalmax *= 2>><<set $kylar.sex.timesRapedPc += 1>>
 	<<set $NPCList[0].lefthand to ($worn.under_lower.type.includes("naked") ? 0 : "underlowerclothes")>>
 	<<set $NPCList[0].righthand to ($worn.lower.type.includes("naked") ? 0 : "lowerclothes")>>
-	<<if _kylar.penis isnot "none" and $player.vaginaExist and (_kylar.vagina is "none" or random(0,1))>>
+	<<if C.npc.Kylar.penis isnot "none" and $player.vaginaExist and (C.npc.Kylar.vagina is "none" or random(0,1))>>
 		<<set $NPCList[0].penis to "vaginaentrance">><<set $vaginause to "penis">><<set $vaginastate to "entrance">><<set $vaginatarget to 0>><<set $NPCList[0].location.genitals to "genitals">>
-	<<elseif _kylar.vagina isnot "none" and $player.penisExist>>
+	<<elseif C.npc.Kylar.vagina isnot "none" and $player.penisExist>>
 		<<set $NPCList[0].vagina to "penisentrance">><<set $penisuse to "othervagina">><<set $penisstate to "entrance">><<set $penistarget to 0>><<set $NPCList[0].location.genitals to "genitals">>
 	<</if>>
 	<<set $genderknown.pushUnique("Kylar")>> /* Kylar is now intimately handling the player's genitals, so their sex is no longer a matter of perception; stops wrong-genital breeding lines */
@@ -1344,7 +1333,7 @@
 :: Kylar Bedroom 1
 <<set $outside to 0>><<set $location to "home">><<effects>>
 
-<<if $kylar.timer.letter is 30>>
+<<if $kylar.orphanage.daysUntilNextLetter is 30>>
 	당신은 옷장을 확인한다.
 <<else>>
 	당신 침실 문이 살짝 열려 있다. 틈새로 엿본다. 옷장을 보기 전까지는 아무 문제도 없는 것 같다.
@@ -1355,8 +1344,8 @@
 <<if _stolen>>
 	<span class="red">당신의 _stolen.name<<print (_stolen.plural ? "들이" : "이")>> 사라졌다.</span> 바닥을 뒤져보지만 아무것도 찾지 못한다.
 	<<set $wardrobe.under_lower.delete(_stolen)>>
-	<<set $kylarStolenUnderwear to _stolen>>
-	<!-- Note to future developers: you can now use $kylarStolenUnderwear to refer to the underwear that Kylar stole. -->
+	<<set $kylar.orphanage.underwearStolenFromPc to _stolen>>
+	<!-- Note to future developers: you can now use $kylar.orphanage.underwearStolenFromPc to refer to the underwear that Kylar stole. -->
 <<else>>
 	옷이 아무렇게나 걸려 있다. 누군가 급하게 옷을 벗었다가 다시 걸어둔 모양이다.
 <</if>>
@@ -1376,14 +1365,14 @@
 
 <<link [[화낸다|Kylar Bedroom Angry]]>><<npcincr Kylar love -10>><</link>><<lllove>>
 <br>
-<<link [[놀린다|Kylar Bedroom Tease]]>><<npcincr Kylar love 5>><<npcincr Kylar lust 10>><</link>><<promiscuous1>><<gglove>><<glust>>
+<<link [[놀린다|Kylar Bedroom Tease]]>><<npcincr Kylar love 5>><<npcincr Kylar lust 10>><</link>><<promiscuityLabel 1>><<gglove>><<glust>>
 <br>
 <<link [[몰래 빠져나간다 (0:05)|Kylar Bedroom Sneak]]>><<pass 5>><</link>>
 <br>
 
 :: Kylar Bedroom Angry
 <<set $outside to 0>><<set $location to "home">><<effects>>
-<<set $kylarSeen.pushUnique("home")>>
+<<run Memories.Kylar.add("pcConfrontedInPcBedroom")>>
 
 <<if $speech_attitude is "meek">>
 	"여긴 왜 있어?" 당신이 묻는다. <<He>>【은는】 깜짝 놀라 이불을 내던진다. "무-무슨... 왜 내 물건 가지고 장난치고 있었어?"
@@ -1403,7 +1392,7 @@
 
 :: Kylar Bedroom Tease
 <<set $outside to 0>><<set $location to "home">><<effects>>
-<<set $kylarSeen.pushUnique("home")>>
+<<run Memories.Kylar.add("pcConfrontedInPcBedroom")>>
 <<covered>>
 
 <<if $speech_attitude is "meek">>
@@ -1417,7 +1406,7 @@
 <<else>>
 	당신이 웃는다. <<He>>【은는】 깜짝 놀라 이불을 내던진다. 당신은 <<him>>에게 다가간다. "내 옷 가지고 장난쳤네. 한번 입어보고 싶어?"
 <</if>>
-<<promiscuity1>>
+<<promiscuityMessage 1>>
 
 "아-아니야." <<he>>【은는】 <<his>> 얼굴이 새빨개지며 겨우 말한다.
 <br><br>
@@ -1441,7 +1430,7 @@
 
 :: Kylar Stop
 <<set $outside to ($location is "park" ? 1 : 0)>><<effects>>
-<<set $kylar_action to "stop">>
+<<set $kylar.visit.lastAction to "stop">>
 
 당신이 떠나려 하자 카일라가 당신의 손목을 붙잡는다. "어-어디 가?" <<he>>【이가】 말한다. "제발, 여기 있어 줘!"
 /* <<gksuspicion>><<npcincr Kylar rage 1>> */
@@ -1451,7 +1440,7 @@
 
 :: Kylar Shake
 <<set $outside to ($location is "park" ? 1 : 0)>><<effects>>
-<<set $kylar_action to "shake">>
+<<set $kylar.visit.lastAction to "shake">>
 
 당신은 카일라의 손을 뿌리치고 떠난다. <<He>>【은는】 <<his>> 주먹을 <<his>> 허벅지에 대고 꽉 쥔 채 당신을 바라본다.
 <br><br>
@@ -1460,7 +1449,7 @@
 
 :: Kylar Reputation Talk
 <<set $outside to ($location is "park" ? 1 : 0)>><<effects>>
-<<set $kylar_action to "reputation">>
+<<set $kylar.visit.lastAction to "reputation">>
 사람들이 <<him>>에게서 두 사람이 사귀는 사이라는 얘기를 들었다고 한다며 당신은 카일라에게 말한다.
 당신은 그 소문 때문에 곤란하다고 설명한 뒤, 사람들에게 연인이라고 말하고 다니는 걸 그만두라고 <<him>>에게 부탁한다.
 <br><br>
@@ -1499,13 +1488,12 @@
 
 :: Kylar Tease
 <<set $outside to ($location is "park" ? 1 : 0)>><<effects>>
-<<set $kylar_action to "tease">>
-<<set _kylar to statusCheck("Kylar")>>
+<<set $kylar.visit.lastAction to "tease">>
 <<cleareventpool>>
 
-<<if $daily.kylar.libraryInteract is 1 and $bus is "schoollibrary">>
+<<if $daily.kylar.libraryJealousy is "pcNoticedGlaring" and $bus is "schoollibrary">>
 	/* Ensures the event fires once, avoiding repetition for now */
-	<<set $daily.kylar.libraryInteract to 2>>
+	<<set $daily.kylar.libraryJealousy to "jealousLinePlayed">>
 
 	<<addevent "kylarLibraryStalkTease1">>
 	<<runeventpool>>
@@ -1514,7 +1502,7 @@
 	<<kylarOptions "notext">>
 	<<exit>>
 <</if>>
-<<if _kylarStatus.includes("Love")>>
+<<if kylarStatus("Love")>>
 	<<if $genderknown.includes("Kylar") and !$worn.lower.type.includes("naked")>>
 		<<addevent "kylarFlirtEventClothesPull">> <!-- defined in Widgets Kylar -->
 	<</if>>
@@ -1525,8 +1513,8 @@
 	<</addinlineevent>><<addinlineevent "kylarFlirtCheek">>
 		당신은 카일라의 뺨을 핥는다. <<He>>도 당신을 핥아준다.
 	<</addinlineevent>><<addinlineevent "kylarFlirtUndies">>
-		<<set _kylarLower to _kylar.clothes.lower.name>>
-		<<if $kylarSeen.includes("commando") or $daily.kylar.undies is true>>
+		<<set _kylarLower to C.npc.Kylar.clothes.lower.name>>
+		<<if Memories.Kylar.has("pcToldToGoCommando") or $daily.kylar.gavePcUnderwear is true>>
 			당신은 카일라의 속옷을 보여달라고 한다. "물론, 아무것도 안 입었는지 확인하려는 것뿐이야." 당신이 말한다.
 			<<if _kylarLower.includes("skirt")>>
 				<<He>>【은는】 얼굴을 붉히면서도 <<his>> _kylarLower 옆을 들어 올려,
@@ -1534,8 +1522,8 @@
 				<<He>>【은는】 얼굴을 붉히면서도 <<his>> _kylarLower 밑단을 내려,
 			<</if>>
 			드러낸다
-			<<set _penis to (_kylar.penissize gte 3 ? "a few inches of <<his>> <<= window.KR.getPenisDescKr(_kylar.penisdesc)>>" : "<<his>> <<= window.KR.getPenisDescKr(_kylar.penisdesc)>>")>>
-			<<print (_kylar.penis isnot "none" ? (_kylar.vagina isnot "none" ? "<<his>> 보지와 _penis" : "_penis") : "<<his>> 보지")>>.
+			<<set _penis to (C.npc.Kylar.penissize gte 3 ? "<<his>> <<= window.KR.getPenisDescKr(C.npc.Kylar.penisdesc)>> 몇 인치" : "<<his>> <<= window.KR.getPenisDescKr(C.npc.Kylar.penisdesc)>>")>>
+			<<print (C.npc.Kylar.penis isnot "none" ? (C.npc.Kylar.vagina isnot "none" ? "<<his>> 보지와 _penis" : "_penis") : "<<his>> 보지")>>.
 			<<arousal 100>><<garousal>>
 			<br><br>
 
@@ -1549,7 +1537,7 @@
 			<</if>>
 
 			당신은 카일라의 속옷을 보여달라고 한다. "아니면 혹시." 당신이 말한다. "아무것도 안 입었어?"
-			<!-- Note for future writers: you COULD use $kylarStolenUnderwear here to reveal kylar is wearing the underwear they stole from the player. -->
+			<!-- Note for future writers: you COULD use $kylar.orphanage.underwearStolenFromPc here to reveal kylar is wearing the underwear they stole from the player. -->
 			<<if _kylarLower.includes("skirt")>>
 				<<He>>【은는】 얼굴을 붉히면서도 <<his>> _kylarLower 옆을 들어 올려 드러낸다
 			<<else>>
@@ -1559,7 +1547,7 @@
 			<br><br>
 
 			"아-아무한테도 말하지 마." <<he>>【이가】 말한다. "너한테만 보여주는 거야."
-			<<if hasSexStat("promiscuity", 3) and !$kylarSeen.includes("commando") and ($whitneypantiescheck gte 1 or hasSexStat("exhibitionism", 5) or $kylarSeen.includes("home")) and ($location is "park" or $location is "school")>>
+			<<if hasSexStat("promiscuity", 3) and !Memories.Kylar.has("pcToldToGoCommando") and ($whitneypantiescheck gte 1 or hasSexStat("exhibitionism", 5) or Memories.Kylar.has("pcConfrontedInPcBedroom")) and ($location is "park" or $location is "school")>>
 				<<set _lewdIdea to true>>
 			<</if>>
 		<</if>>
@@ -1595,7 +1583,7 @@
 			당신은 카일라에게 목이 졸리는 걸 정말 좋아한다고, 조일수록 더 좋다고 속삭인다. 숨을 쉴 수 없는 상태에서 쾌감을 느끼는 것이 당신을 미치게 만든다고. "네가 원한다면 해줄게." <<he>>【이가】 말한다. "하지만 널 다치게 하고 싶진 않아."
 		<<elseif _kinkType is 8 and $ejactrait gte 1>>
 			당신은 카일라에게 정액으로 뒤덮이는 것을 사랑한다고 속삭인다. 음란한 액체에 흠뻑 젖는 감각은 어쩐지 마음을 가라앉힌다. 안전하고, 원해진다는 느낌이 든다. 아직 여기에 있다는 증거다. 그리고 그냥... 냄새도 정말 좋다.
-			<<if _kylar.penis isnot "none">>
+			<<if C.npc.Kylar.penis isnot "none">>
 				"그렇게 해줄 수 있어." <<he>>【이가】 말한다. "몇... 시간만 주면?"
 			<<else>>
 				<<He>>【은는】 풀이 죽은 듯하다.
@@ -1627,19 +1615,19 @@
 			<<if $trauma gte ($traumamax / 5) * 3>>
 				가끔 빨고 있을 때 상대가 당신의 뒤통수를 쓰다듬어주면, 원해지는 느낌이 든다. 마치 함께 있는 사람이... 당신은 말을 끊는다.
 			<</if>>
-			<<if _kylar.pronoun is "m">>
+			<<if C.npc.Kylar.pronoun is "m">>
 				<<He>>【은는】 풀이 죽은 듯하다.
 			<<else>>
 				"그렇게 해줄 수 있어." <<he>>【이가】 말한다. "내가 젖을 분비하기 시작할 방법이 분명 있을 거야."
-				<<switch _kylar.breastsize>>
+				<<switch C.npc.Kylar.breastsize>>
 					<<case 0 1 2>>
-					<<He>>【은는】 불안한 듯 양손으로 <<his>> 셔츠 위, 정확히 <<his>> 젖꼭지가 있을 곳을 톡톡 두드리기 시작한다. "먼저 조-조금 더 커져야 할지도..."
+						<<He>>【은는】 불안한 듯 양손으로 <<his>> 셔츠 위, 정확히 <<his>> 젖꼭지가 있을 곳을 톡톡 두드리기 시작한다. "먼저 조-조금 더 커져야 할지도..."
 					<<case 3 4 5>>
-					<<He>>【은는】 <<his>> 셔츠 너머로 <<his>> <<= window.KR.getBreastSizeKr(_kylar.breastsdesc)>>【을를】 대놓고 문지르기 시작한다. "오래 계속하면, 어-어쩌면 젖이 나올까?"
+						<<He>>【은는】 <<his>> 셔츠 너머로 <<his>> <<= window.KR.getBreastSizeKr(C.npc.Kylar.breastsdesc)>>【을를】 대놓고 문지르기 시작한다. "오래 계속하면, 어-어쩌면 젖이 나올까?"
 					<<case 6 7 8>>
-					<<He>>【은는】 <<his>> 셔츠 너머로 <<his>> <<= window.KR.getBreastSizeKr(_kylar.breastsdesc)>>【을를】 대놓고 마사지하기 시작한다. "계속 해보면 분명 저-젖이 나올 수 있을 거야!"
+						<<He>>【은는】 <<his>> 셔츠 너머로 <<his>> <<= window.KR.getBreastSizeKr(C.npc.Kylar.breastsdesc)>>【을를】 대놓고 마사지하기 시작한다. "계속 해보면 분명 저-젖이 나올 수 있을 거야!"
 					<<case 9 10 11 12>>
-					<<He>>【은는】 <<his>> 셔츠 너머로 <<his>> <<= window.KR.getBreastSizeKr(_kylar.breastsdesc)>>【을를】 대놓고 주무르기 시작한다. "제발, 이게 무-무언가에는 쓸모가 있어야 하잖아!"
+						<<He>>【은는】 <<his>> 셔츠 너머로 <<his>> <<= window.KR.getBreastSizeKr(C.npc.Kylar.breastsdesc)>>【을를】 대놓고 주무르기 시작한다. "제발, 이게 무-무언가에는 쓸모가 있어야 하잖아!"
 				<</switch>>
 			<</if>>
 		<<else>>
@@ -1683,7 +1671,7 @@
 			당신은 카일라에게 목이 졸리는 것을 정말 좋아한다고 속삭인다. 조일수록 좋다. 숨을 쉴 수 없는 상태에서 쾌락을 받는 감각은 당신을 미치게 한다. <<He>>【은는】 시선을 피하고 얼굴을 붉힌다.
 		<<elseif _kinkType is 8 and $ejactrait gte 1>>
 			당신은 카일라에게 정액으로 뒤덮이는 것을 사랑한다고 속삭인다. 음란한 액체에 흠뻑 젖는 감각은 어쩐지 마음을 가라앉힌다. 안전하고, 원해진다는 느낌이 든다. 아직 여기에 있다는 증거다. 그리고 그냥... 냄새도 정말 좋다.
-			<<He>>【은는】 시선을 피하고, <<print (_kylar.penis isnot "none" ? "얼굴을 붉힌다" : "눈살을 찌푸린다")>>.
+			<<He>>【은는】 시선을 피하고, <<print (C.npc.Kylar.penis isnot "none" ? "얼굴을 붉힌다" : "눈살을 찌푸린다")>>.
 		<<elseif _kinkType is 7 and $molesttrait gte 1>>
 			당신은 카일라에게 항상 추행당하지 않았으면 좋겠다고 생각하면서도, 한편으로는 그것에 흥분하는 부분이 있다고 속삭인다. 완전한 타인들이 그저 당신의 몸 때문에 그런 짓을 하려 든다는 사실이 당신을 떨리게 한다. <<He>>【은는】 시선을 피하고 눈살을 찌푸린다.
 			<br><br>
@@ -1708,24 +1696,24 @@
 			<<if $trauma gte ($traumamax / 5) * 3>>
 				가끔 빨고 있을 때 상대가 당신의 뒤통수를 쓰다듬어주면, 원해지는 느낌이 든다. 마치 함께 있는 사람이... 당신은 말을 끊는다.
 			<</if>>
-			<<He>>【은는】 시선을 피하고, <<print (_kylar.pronoun is "m" ? "눈살을 찌푸린다" : "얼굴을 붉힌다")>>.
+			<<He>>【은는】 시선을 피하고, <<print (C.npc.Kylar.pronoun is "m" ? "눈살을 찌푸린다" : "얼굴을 붉힌다")>>.
 		<<else>>
 			당신은 카일라에게 당신의 가장 깊은 환상 중 하나를 속삭인다. <<He>>【은는】 고개를 돌리며, <<print either("얼굴을 붉히며","얼굴을 찌푸리며","눈을 동그랗게 뜨고","땀을 흘리며","미소를 감추며")>>.
 		<</if>>
 	<</addinlineevent>>
 <</if>>
 <<runeventpool>>
-<<promiscuity1>>
+<<promiscuityMessage 1>>
 
-<<if ($location is "park" or $bus is "starfish") and _kylar.love gte 80 and _kylar.lust gte 80 and $daily.kylar.invite isnot "home">>
-	<<set $daily.kylar.invite to "home">>
+<<if ($location is "park" or $bus is "starfish") and C.npc.Kylar.love gte 80 and C.npc.Kylar.lust gte 80 and !$daily.kylar.invitedPcSomewherePrivate>>
+	<<set $daily.kylar.invitedPcSomewherePrivate to true>>
 	카일라가 강렬한 눈빛으로 당신을 응시한다. 그 눈빛은 금세 녹아내린다. "그-그러니까," <<he>>【이가】 <<his>> 눈을 피하며 겨우 말한다. "우리 둘만 있을 수 있는, 그런... 거 할 수 있는 곳으로 갈래?"
 	<br><br>
 
-	<<link [[카일라를 고아원으로 초대한다 (0:15)|Kylar Invite]]>><<unset $kylar_action>><<pass 15>><</link>><<promiscuous1>>
+	<<link [[카일라를 고아원으로 초대한다 (0:15)|Kylar Invite]]>><<unset $kylar.visit.lastAction>><<pass 15>><</link>><<promiscuityLabel 1>>
 	<br>
-	<<if $syndromekylar is 1>>
-		<<kylarmanoricon>><<link [[카일라를 저택으로 다시 초대한다 (0:20)|Kylar Invite Manor]]>><<unset $kylar_action>><<pass 20>><</link>><<promiscuous1>>
+	<<if $kylar.stockholm>>
+		<<kylarmanoricon>><<link [[카일라를 저택으로 다시 초대한다 (0:20)|Kylar Invite Manor]]>><<unset $kylar.visit.lastAction>><<pass 20>><</link>><<promiscuityLabel 1>>
 		<br>
 	<</if>>
 	<<link [[거절한다|Kylar Invite Decline]]>><<npcincr Kylar love -1>><<npcincr Kylar rage 1>><</link>><<llove>><<gksuspicion>>
@@ -1738,7 +1726,7 @@
 <<set $outside to 0>><<set $location to "home">><<effects>>
 
 당신은 가까이 다가가 카일라의 귀에 당신의 초대를 속삭인다. <<He>>【은는】 몸을 떤다.
-<<promiscuity1>>
+<<promiscuityMessage 1>>
 
 가는 길에 카일라는 당신이 도망칠까 두려운 듯 당신의 팔에 매달린다.
 
@@ -1750,7 +1738,7 @@
 	<br>
 	<<link [[카일라를 꾸짖는다|Kylar Orphanage Berate]]>><<npcincr Kylar love -3>><</link>><<lllove>>
 	<br>
-	<<if $syndromekylar gte 1>>
+	<<if $kylar.stockholm>>
 		<<link [[화내며 카일라를 두둔한다|Kylar Orphanage Angry]]>><<status -10>><<npcincr Kylar love 3>><</link>><<llcool>><<gglove>>
 		<br>
 	<</if>>
@@ -1766,7 +1754,7 @@
 <<set $outside to 0>><<location "kylarmanor">><<set $bus to "kylarmanor">><<effects>>
 
 당신은 카일라에게 다가가 <<his>> 귓가에 둘만의 시간을 보내고 싶다고 속삭인다. <<He>>【은는】 당신의 말을 듣고 몸을 떤다.
-<<promiscuity1>>
+<<promiscuityMessage 1>>
 
 저택으로 걸어가는 동안 카일라는 당신의 팔을 꽉 붙잡고, <<hes>> 당신이 마음을 바꿀까 걱정하는 듯 바짝 붙어 있다. 안으로 들어서자 <<he>>【은는】 곧장 당신을 <<his>> 침실로 데려간다.
 <br><br>
@@ -1869,13 +1857,13 @@
 :: Kylar Orphanage
 <<effects>>
 
-당신은 침대에 앉아 옆의 시트를 톡톡 두드린다. 카일라는 앉으며 방을 훑어본다. 단둘이 있게 되자 <<He>>【은는】 덜 긴장한 것 같지만, 당신이 <<his>> 손을 잡을 때 <<his>> 맥박이 빨라지는 것을 느낄 수 있다. <<takeHandholdingVirginity "Kylar" "romantic">>
+당신은 침대에 앉아 옆의 시트를 톡톡 두드린다. 카일라는 앉으며 방을 훑어본다. 단둘이 있게 되자 <<He>>【은는】 덜 긴장한 것 같지만, 당신이 <<his>> 손을 잡을 때 <<his>> 맥박이 빨라지는 것을 느낄 수 있다. <<holdHands "Kylar" "romantic">>
 <br><br>
 
 <<He>>【은는】 입맞춤하려고 몸을 기울이며 당신을 마주 보고, <<his>> 이마를 당신의 이마에 살짝 부딪힌다.
 <br><br>
 
-<<link [[키스한다|Kylar Orphanage Kiss]]>><<npcincr Kylar love 1>><</link>><<glove>><<kissvirginitywarning>><<NPCvirginitywarning "Kylar" "kiss">>
+<<link [[키스한다|Kylar Orphanage Kiss]]>><<npcincr Kylar love 1>><</link>><<glove>><<kissvirginitywarning>><<NPCVirginityWarning "Kylar" "kiss">>
 <br>
 <<link [[고개를 돌린다|Kylar Orphanage Turn]]>><<npcincr Kylar love -3>><</link>><<lllove>>
 <br>
@@ -1892,7 +1880,7 @@
 :: Kylar Orphanage Kiss
 <<effects>>
 
-당신은 몸을 앞으로 기울이고, 입술이 맞닿는다. <<takeKissVirginity "Kylar" `($kylarenglish gte 1?"loveInterest":"romantic")`>>
+당신은 몸을 앞으로 기울이고, 입술이 맞닿는다. <<takeKissVirginity "Kylar" `($kylar.romance?"loveInterest":"romantic")`>>
 <<if _npcKissVirginTemp>>
 	<br><br>
 	<<His>> 숨이 턱 막히고, <<he>>【은는】 당신에게 매달린다,
@@ -1909,7 +1897,6 @@
 <br>
 
 :: Kylar Orphanage Sex
-<<run statusCheck("Kylar")>>
 <<if $sexstart is 1>>
 	<<set $sexstart to 0>>
 	<<consensual>>
@@ -1933,14 +1920,14 @@
 <</if>>
 
 :: Kylar Orphanage Sex Finish
-<<set $outside to 0>><<effects>><<run statusCheck("Kylar")>>
+<<set $outside to 0>><<effects>>
 <<if $enemypleasure gte $enemypleasuremax>>
 	<<ejaculation>>
 
 	<<He>>【은는】 만족스러운 듯 눈을 감고 잠시 당신 위에 누워 있는다.<<npcincr Kylar lust -20>><<lllust>>
 	<br><br>
 	<<if $orgasmcurrent is 0 and !playerChastity()>>
-		<<if _kylarStatus.includes("Rage")>>
+		<<if kylarStatus("Rage")>>
 			몇 초 뒤, <<he>>【은는】 당신의 <<genitals>> 앞까지 몸을 물린다. "너, 못 갔잖아." <<he>>【이가】 중얼거린다. "내가... 부족했어?" <<He>>【은는】 격하게 고개를 젓는다. "내가 만회할게. 보여줄게."
 		<<else>>
 			몇 초 뒤, <<he>>【은는】 당신의 <<genitals>> 앞까지 몸을 물린다. "너, 갈 기회도 없었잖아." <<he>>【이가】 중얼거린다. "그건 너한테 불공평해. 초대한 건 너인데. 자, 내가 보답할게."
@@ -1995,7 +1982,7 @@
 :: Kylar Orphanage Nap
 <<effects>>
 
-<<set $kylar.timer.love -= 1>>
+<<set $kylar.orphanage.napsUntilNextLoveConfession -= 1>>
 당신은 복도의 목소리를 무시하고, 여전히 카일라를 끌어안은 채 다시 눕는다. 옆으로 끌려 내려온 <<he>>【은는】 짧게 비명을 낸다. "다-다시 하고 싶어?" <<he>>【이가】 묻는다.
 <br><br>
 
@@ -2027,7 +2014,7 @@
 
 <<link [[그냥 껴안고 있는다 (0:30)|Kylar Orphanage Cuddle]]>><<trauma -12>><<set $phase to 1>><<pass 30>><</link>><<ltrauma>>
 <br>
-<<link [[잔다|Kylar Orphanage Bed]]>><<set $kylarbed to 1>><<set $bedGuest to "Kylar">><</link>>
+<<link [[잔다|Kylar Orphanage Bed]]>><<set $kylar.orphanage.inPcBedTonight to true>><<set $bedGuest to "Kylar">><</link>>
 
 :: Kylar Orphanage Cuddle
 <<effects>>
@@ -2037,13 +2024,13 @@
 
 당신과 카일라는 서로의 팔에 얽힌 채 누워 있다.
 <<if $phase is 1>>
-	당신은 카일라가 손을 뻗어오지 않는 게 조금 의외고<<if $arousal gte 6000>> 약간 아쉽기도 하다<</if>>. <<his>> 팔은 여전히 당신의 <<if $submissive gte 1150 or $daily.kylar.sleepRape is true>>어깨<<else>>허리<</if>>【을를】 감고 있을 뿐이다.
+	당신은 카일라가 손을 뻗어오지 않는 게 조금 의외고<<if $arousal gte 6000>> 약간 아쉽기도 하다<</if>>. <<his>> 팔은 여전히 당신의 <<if $submissive gte 1150 or $daily.kylar.foughtOffPcSleepRapist is true>>어깨<<else>>허리<</if>>【을를】 감고 있을 뿐이다.
 <</if>>
 이제 안정되고 차분해진 <<his>> 숨결이 당신의 피부에 느껴진다.
 <br><br>
 
-<<if ($kylarenglish is undefined or $kylarenglish is 0) and $kylar.timer.love lte 0>>
-	<span class="lewd">"사랑해,"</span> <<he>>【이가】 당신의 <<if $submissive gte 1150 or $daily.kylar.sleepRape is true>>머리칼<<else>>가슴<</if>>에 대고 중얼거린다.
+<<if !$kylar.romance and $kylar.orphanage.napsUntilNextLoveConfession lte 0>>
+	<span class="lewd">"사랑해,"</span> <<he>>【이가】 당신의 <<if $submissive gte 1150 or $daily.kylar.foughtOffPcSleepRapist is true>>머리칼<<else>>가슴<</if>>에 대고 중얼거린다.
 	<br><br>
 
 	<<him>>【이가】 자기가 무슨 말을 했는지 깨닫는 데는 몇 초가 걸린다. 깨닫자마자 <<he>>【은는】 몸을 굳히더니, 당신에게서 홱 떨어져 거의 침대에서 굴러떨어질 뻔한다. "그-그런 뜻 아니었어," <<he>>【은는】 더듬는다. "그러니까 그-그런 뜻은 맞아! 하지만 그런, 알잖아, 연애 감정 같은 뜻은 아니고! 아니, 맞긴 한데, 내가 그런... 그냥... 그런 말을 하려던 건..." <<Hes>> 허둥대고 있다.
@@ -2051,7 +2038,7 @@
 
 	<<link [[키스한다|Kylar Orphanage Cuddle Kiss]]>><<npcincr Kylar love 10>><<npcincr Kylar lust 5>><<npcincr Kylar rage -10>><</link>><<ggglove>><<gglust>><<llksuspicion>>
 	<br>
-	<<link [[꾸짖는다|Kylar Orphanage Cuddle Berate]]>><<set $kylar.timer.love to random(2,5)>><<npcincr Kylar love -5>><</link>><<lllove>>
+	<<link [[꾸짖는다|Kylar Orphanage Cuddle Berate]]>><<set $kylar.orphanage.napsUntilNextLoveConfession to random(2,5)>><<npcincr Kylar love -5>><</link>><<lllove>>
 	<br>
 	<<link [[못 들은 척한다|Kylar Orphanage Cuddle Ignore]]>><<npcincr Kylar love -1>><<npcincr Kylar rage 1>><</link>><<llove>><<gksuspicion>>
 
@@ -2065,13 +2052,13 @@
 	<<if Time.hour lt 18 and Time.hour gte 7>>
 		<<if Weather.precipitation isnot "none">>
 			<<link [[오락실까지 함께 걸어간다 (0:15)|Kylar Arcade Walk]]>><<pass 15>><</link>>
-		<br>
+			<br>
 		<<else>>
 			<<link [[공원까지 함께 걸어간다 (0:15)|Kylar Park Walk]]>><<pass 15>><</link>>
 			<br>
 		<</if>>
 	<<else>>
-		<<if $syndromekylar is 1>>
+		<<if $kylar.stockholm>>
 			<<kylarmanoricon>><<link [["저택까지 함께 걸어간다 (0:10)"|Kylar Walk Manor]]>><<pass 10>><</link>>
 			<br>
 		<</if>>
@@ -2086,18 +2073,19 @@
 <<endevent>>
 
 당신은 카일라와 함께 이불 속으로 파고든다.
-<<if $wraith.state and $wraithPrison and ($moonstate is "evening" or $moonstate is _nightstate)>>
+<<if $ivoryWraith.state and Memories.IvoryWraith.has("foundUnderwaterPrison") and ($moonstate is "evening" or $moonstate is _nightstate)>>
 	불안감을 느끼며, 당신의 눈은 거울 쪽으로 향한다.
 <</if>>
 <br><br>
 
 <<generateSleepLinks "Sleep">>
 
-<<link [[그냥 껴안고 있는다 (0:30)|Kylar Orphanage Cuddle]]>><<unset $bedGuest>><<unset $kylarbed>><<set $phase to 1>><</link>>
+<<link [[그냥 껴안고 있는다 (0:30)|Kylar Orphanage Cuddle]]>><<unset $bedGuest>><<unset $kylar.orphanage.inPcBedTonight>><<set $phase to 1>><</link>>
 
 :: Kylar Orphanage Cuddle Kiss
 <<effects>>
-<<set $kylarenglish to 1>>
+<<set $kylar.romance to true>>
+<<set $kylar.school.englishSeat to "willMoveNextToPc">>
 
 당신은 손을 뻗어 카일라의 뺨을 감싼다. <<He>>【은는】 말을 더듬다 멈추고 어리둥절해한다. 당신은 몸을 기울여 카일라의 입술에 입을 맞춘다. <<He>>【은는】 몇 초 동안 굳어 있다가, 입 안에서 짧은 비명을 내며 입맞춤을 돌려준다.
 <<stress -12>><<trauma -12>><<arousal 600>><<garousal>><<lstress>><<ltrauma>>
@@ -2138,21 +2126,21 @@
 <<link [[다음|Kylar Orphanage Cuddle 2]]>><<set $phase to 1>><</link>>
 
 :: Kylar Orphanage Cuddle Berate
-<<effects>><<run statusCheck("Kylar")>>
+<<effects>>
 
 <<if $speech_attitude is "meek">>
-	"또 소름 끼치게 굴고 있잖아." 당신은 말한다. "아직 그럴 정도는 아닌 것 같은데." <<if $syndromekylar isnot 1>>당신은 지금 사이에 '사랑'이라는 말은 좀 과하다고 생각한다.<</if>>
+	"또 소름 끼치게 굴고 있잖아." 당신은 말한다. "아직 그럴 정도는 아닌 것 같은데." <<if !$kylar.stockholm>>당신은 지금 사이에 '사랑'이라는 말은 좀 과하다고 생각한다.<</if>>
 <<elseif $speech_attitude is "bratty">>
-	"그런 말 하기엔 좀 이르지 않아?" 당신은 눈을 굴리며 말한다. <<if $syndromekylar isnot 1>><<He>>【은는】 그런 말을 함부로 내뱉으면 안 된다.<</if>>
+	"그런 말 하기엔 좀 이르지 않아?" 당신은 눈을 굴리며 말한다. <<if !$kylar.stockholm>><<He>>【은는】 그런 말을 함부로 내뱉으면 안 된다.<</if>>
 <<else>>
-	"진심인지 확실하지 않으면 그런 말 하면 안 돼." 당신은 말한다. <<if $syndromekylar isnot 1>><<him>>【이가】 그런 말을 하기엔 아직 조금 이른 것 같다.<</if>>
+	"진심인지 확실하지 않으면 그런 말 하면 안 돼." 당신은 말한다. <<if !$kylar.stockholm>><<him>>【이가】 그런 말을 하기엔 아직 조금 이른 것 같다.<</if>>
 <</if>>
-<<if $kylarSeen.includes("saidLove")>>
+<<if Memories.Kylar.has("saidLoveToPc")>>
 	<<Hes>> 전에도 말한 적은 있지만, 섹스 중에 달아오른 순간뿐이었다.
 <</if>>
 <br><br>
 
-<<if !_kylarStatus.includes("Calm")>>
+<<if !kylarStatus("Calm")>>
 	<<He>>【은는】 잠시 입을 벌린 채 당신을 바라보다가 얼굴을 찌푸린다. 주먹을 움켜쥐고 부들부들 흔들더니, 몸을 돌려 당신에게서 쿵쿵 멀어진다. <<He>>【은는】 문을 벌컥 열고 뛰쳐나간다.
 <<else>>
 	<<He>>【은는】 잠시 입을 벌린 채 당신을 바라보다가 훌쩍인다. 천천히 당신에게서 뒷걸음질 치더니, 몸을 돌려 문으로 달려간다. <<He>>【은는】 눈가를 훔치고는 그대로 뛰쳐나간다.
@@ -2162,10 +2150,10 @@
 <<link [[다음|Bedroom]]>><<endevent>><</link>>
 
 :: Kylar Orphanage Cuddle Ignore
-<<effects>><<run statusCheck("Kylar")>>
+<<effects>>
 
 당신은 <<he>>【이가】 하는 말을 무시하기로 한다. <<His>> 더듬거림은 서서히 잦아들고, <<he>>【은는】 침묵한다.
-<<if !_kylarStatus.includes("Calm")>>
+<<if !kylarStatus("Calm")>>
 	당신이 반응하지 않자 <<he>>【은는】 실망한 듯하다.
 <<else>>
 	당신이 반응하지 않자 <<he>>【은는】 실망한 동시에 안도한 듯하다.
@@ -2181,7 +2169,7 @@
 	결국 <<he>>【은는】 실망한 얼굴로 당신에게서 몸을 뗀다. "여기 더 오래 있으면 안 될 것 같아." <<he>>【이가】 말한다. <<if Time.hour gte 18 or Time.hour lte 7>>"그 사람들이 기다리고 있어."<</if>>당신은 <<him>>【을를】 바라본다. <<His>> 머리카락이 얼굴에 달라붙어 있고<<if $makeup.lipstick isnot 0>>, <<his>> 입가에는 당신의 립스틱이 번져 있다<</if>>. 당신이 손을 뻗어 <<his>> 머리카락을 치워주자, <<he>>【은는】 미소 짓는다.
 	<br><br>
 
-	"네가 나를 사랑해줘서 정말 행복해." <<he>>【이가】 말한다. "물론 당연히 행복하지만, 안심도 돼. 그게... 내가 너한테 사랑한다고 말한 첫 순간이었거든<<if $kylarSeen.includes("saidLove")>>, 진심으로 말한 건<</if>>. 네가... 나를 받아주지 않을까 봐 너무 무서웠어. 너무 앞서간다고 생각할까 봐." <<He>>【은는】 당신의 손을 <<hers>> 두 손으로 붙잡는다. "고마워. 그... 고마워."
+	"네가 나를 사랑해줘서 정말 행복해." <<he>>【이가】 말한다. "물론 당연히 행복하지만, 안심도 돼. 그게... 내가 너한테 사랑한다고 말한 첫 순간이었거든<<if Memories.Kylar.has("saidLoveToPc")>>, 진심으로 말한 건<</if>>. 네가... 나를 받아주지 않을까 봐 너무 무서웠어. 너무 앞서간다고 생각할까 봐." <<He>>【은는】 당신의 손을 <<hers>> 두 손으로 붙잡는다. "고마워. 그... 고마워."
 <<else>>
 	<<He>>【은는】 실망한 얼굴로 침대에서 일어난다. "여기 더 오래 있으면 안 될 것 같아." <<he>>【이가】 말한다. <<if Time.hour gte 18 or Time.hour lte 7>>"그 사람들이 기다리고 있어."<</if>>당신은 <<him>>【을를】 바라본다. <<His>> 머리카락이 얼굴에 달라붙어 있다. 당신이 손을 뻗어 <<his>> 머리카락을 치워주자, <<he>>【은는】 미소 짓는다.
 <</if>>
@@ -2223,7 +2211,7 @@
 <<link [[다음|Kylar Orphanage Cuddle]]>><</link>>
 
 :: Kylar Orphanage Sleep Berate
-<<effects>><<run statusCheck("Kylar")>>
+<<effects>>
 
 <<if $speech_attitude is "meek">>
 	당신은 카일라에게 돌아선다. "어떻게 들어왔—"
@@ -2244,7 +2232,7 @@
 당신은 잠시 <<him>>【이가】 나가는 것을 바라보다 카일라에게 고개를 돌린다. 무슨 말을 하려고 입을 열지만, <<person1>><<he>>【이가】 먼저 말을 끊는다. "나랑 같이 있는 걸 그렇게 부끄러워하는구나." 질문이 아니다.
 <br><br>
 
-<<if _kylarStatus.includes("Rage")>>
+<<if kylarStatus("Rage")>>
 	<<He>>【은는】 당신에게서 몸을 풀기 시작한다. 팔이 풀리자마자, <<he>>【은는】 당신에게 달려들어 침대에 눌러붙인다.
 	<br><br>
 
@@ -2260,7 +2248,7 @@
 :: Kylar Orphanage Slam
 <<effects>>
 
-당신은 아주 좋은 낮잠을 자고 있었다. 편안했고, 카일라는 따뜻했고, 전체적으로 아주 좋은 시간이었다. 그런데 이 <<personsimple>>【이가】 카일라가 마음에 안 든다는 이유만으로 그걸 깨웠다? 게다가 <<nnpc_him "Kylar">>에 대해 그런 끔찍한 말까지 했다? 안 되겠다. 엿 먹으라지. <<him>> 따위.
+당신은 아주 좋은 낮잠을 자고 있었다. 편안했고, 카일라는 따뜻했고, 전체적으로 아주 좋은 시간이었다. 그런데 이 <<personSimple>>【이가】 카일라가 마음에 안 든다는 이유만으로 그걸 깨웠다? 게다가 <<nnpc_him "Kylar">>에 대해 그런 끔찍한 말까지 했다? 안 되겠다. 엿 먹으라지. <<him>> 따위.
 <br><br>
 
 당신은 카일라에게서 몸을 풀고 문으로 걸어간다. <<person>>【은는】 당신이 걸어오는 걸 보고 살짝 물러나다가, 거의 복도에 걸친 위치까지 밀려난다. 문까지 가자 당신은 <<his>> 면전에서 문을 쾅 닫는다. 반대편에서 <<him>>【이가】 넘어지는 소리가 들린다.
@@ -2273,7 +2261,6 @@
 <<link [[다음|Kylar Orphanage Cuddle]]>><<set $phase to 2>><</link>>
 
 :: Kylar Orphanage Rape
-<<run statusCheck("Kylar")>>
 <<if $molestationstart is 1>>
 	<<set $molestationstart to 0>>
 	<<endevent>><<npc Kylar>><<person1>>
@@ -2283,7 +2270,7 @@
 	<<molested>>
 	<<maninit>>
 	<<set $leftarm to "grappled">><<set $rightarm to "grappled">>
-	<<set $kylar.raped += 1>>
+	<<set $kylar.sex.timesRapedPc += 1>>
 	"나랑 같이 있는 걸 부끄러워하는 거야?" 카일라가 당신의 귀에 속삭인다. "뭐, 아무도 안 보고 있잖아."
 	<br><br>
 <</if>>
@@ -2328,7 +2315,7 @@
 <<effects>>
 
 카일라는 나가는 길에 문틀 아래에서 멈춰 선다.
-<<if $phase is 1 or $kylarenglish gte 1>>
+<<if $phase is 1 or $kylar.romance>>
 	<<He>>【은는】 재빨리 돌아와 한 번 더 입을 맞추고, 아무 소리 없이 떠난다.
 	<<arousal 600 "mouth">><<garousal>>
 <<else>>
@@ -2358,13 +2345,13 @@
 <<kylarOptions>>
 
 :: Kylar Tease 2
-<<effects>><<set _kylar to statusCheck("Kylar")>>
-<<set $daily.kylar.invite to ($bus is "kylarmanor" ? "manor" : $location)>>
+<<effects>>
+<<set $daily.kylar.pcTookFlirtingFurther to true>>
 
 당신은 다시 몸을 기울여 카일라의 뺨에 입술을 누르고, 몇 초간 그대로 머문다. <<his>> 뺨이 움직이는 것으로 보아 <<he>>【이가】 웃고 있는 게 느껴진다. 하지만 아직 끝이 아니다. 당신은 한 손으로 <<his>> 머리를 붙잡고, 이번에는 턱선 근처, 조금 더 아래에 다시 입을 맞춘다. 당신은 계속 <<him>>에게 입을 맞추며 <<his>> 턱을 지나 목덜미까지 내려간다. <<His>> 숨이 거칠어진다.
 <br><br>
 
-당신은 다른 손을 <<his>> _kylar.clothes.lower.name 위에, 정확히 <<his>> 사타구니 위에 얹고 부드럽게 누른다. <<He>>【이가】 숨을 헐떡이자, 당신은 그 틈을 타 <<his>> 목 안쪽을 빤다. 헐떡임은 절박한 신음으로 바뀐다.
+당신은 다른 손을 <<his>> <<print C.npc.Kylar.clothes.lower.name>> 위에, 정확히 <<his>> 사타구니 위에 얹고 부드럽게 누른다. <<He>>【이가】 숨을 헐떡이자, 당신은 그 틈을 타 <<his>> 목 안쪽을 빤다. 헐떡임은 절박한 신음으로 바뀐다.
 <br><br>
 
 <<if $speech_attitude is "meek">>
@@ -2374,16 +2361,16 @@
 <<else>>
 	"널 만지고 싶어, 카일라." 당신은 <<his>> 귀에 중얼거린다. "온몸 구석구석."
 <</if>>
-<<promiscuity2>>
+<<promiscuityMessage 2>>
 
 <<if $bus is "kylarmanor">>
-	<<if _kylarStatus.includes("Lust")>>
+	<<if kylarStatus("Lust")>>
 		카일라가 흐느끼더니, <<his>> 손을 당신의 어깨에 얹는다. "나-나, 네가 필요해." <<he>>【이가】 말한다. "제발, 제발, 제발." <<He>>【은는】 당신의 손에 몸을 비벼댄다.
 	<<else>>
 		카일라가 흐느끼더니, 당신의 어깨에 손을 얹는다. "우-우리 지금 당장 섹스할 수 있어." <<he>>【이가】 말한다. "네가 원할 때 언제든지."
 	<</if>>
 <<else>>
-	<<if _kylarStatus.includes("Lust")>>
+	<<if kylarStatus("Lust")>>
 		카일라가 흐느끼더니, <<his>> 손을 당신의 어깨에 얹는다. "나-나, 네가 필요해." <<he>>【이가】 말한다. "어디 조용한 데 찾을 수 있지, 그렇지?" <<He>>【은는】 당신의 손에 몸을 비벼댄다.
 	<<else>>
 		카일라가 흐느끼더니, 당신의 어깨에 손을 얹는다. "우-우리 조용한 곳을 찾을 수 있어." <<he>>【이가】 말한다. "네가 원하는 곳 어디든."
@@ -2392,22 +2379,21 @@
 <br><br>
 
 <<if $location is "school">>
-	<<link [[카일라를 화장실로 데려간다 (0:05)|Kylar Tease Bathroom]]>><<unset $kylar_action>><<pass 5>><</link>><<promiscuous2>>
+	<<link [[카일라를 화장실로 데려간다 (0:05)|Kylar Tease Bathroom]]>><<unset $kylar.visit.lastAction>><<pass 5>><</link>><<promiscuityLabel 2>>
 <<elseif $bus is "kylarmanor">>
-	<<link [[카일라를 침대로 데려간다|Manor Kylar Invite]]>><<unset $kylar_action>><<set $phase to 0>><</link>><<promiscuous2>>
+	<<link [[카일라를 침대로 데려간다|Manor Kylar Invite]]>><<unset $kylar.visit.lastAction>><<set $phase to 0>><</link>><<promiscuityLabel 2>>
 	<<if currentSkillValue('physique') gte $physiquesize>>
 		<br>
-		<<link [[카일라를 안고 침대로 데려간다|Manor Kylar Invite]]>><<unset $kylar_action>><<set $phase to 1>><<npcincr Kylar lust 10>><</link>><<promiscuous2>><<gglust>>
+		<<link [[카일라를 안고 침대로 데려간다|Manor Kylar Invite]]>><<unset $kylar.visit.lastAction>><<set $phase to 1>><<npcincr Kylar lust 10>><</link>><<promiscuityLabel 2>><<gglust>>
 	<</if>>
 <<else>>
-	<<link [[카일라를 고아원으로 초대한다 (0:15)|Kylar Invite]]>><<unset $kylar_action>><<pass 15>><</link>><<promiscuous2>>
+	<<link [[카일라를 고아원으로 초대한다 (0:15)|Kylar Invite]]>><<unset $kylar.visit.lastAction>><<pass 15>><</link>><<promiscuityLabel 2>>
 <</if>>
 <br>
 <<link [[거절한다|Kylar Tease 2 Decline]]>><<npcincr Kylar love -1>><<npcincr Kylar rage 3>><</link>><<llove>><<ggksuspicion>>
 <br>
 
 :: Kylar Tease 2 Decline
-<<run statusCheck("Kylar")>>
 <<if $speech_attitude is "meek">>
 	"미-미안." 당신은 <<him>>에게서 몸을 떼며 말한다. "지금은 안 돼."
 <<elseif $speech_attitude is "bratty">>
@@ -2418,7 +2404,7 @@
 <br><br>
 
 "하지만 왜...—" 카일라는 배신감을 느낀 듯 당신을 보며 찡그린다.
-<<if !_kylarStatus.includes("Calm")>>
+<<if !kylarStatus("Calm")>>
 	<<His>> 두 손이 잠시 당신의 어깨를 더 세게 움켜쥐고, <<he>>【은는】 얼굴을 찌푸린다. 하지만 결국 <<he>>【은는】 당신을 놓아준다. <<He>>【은는】 당신을 보려 하지 않는다.
 	<<pain 3>><<stress 6>><<gpain>><<gstress>>
 <<else>>
@@ -2430,24 +2416,23 @@
 
 :: Kylar Tease Bathroom
 <<set $outside to 0>><<set $location to "school">><<schooleffects>><<effects>>
-<<set _kylar to statusCheck("Kylar")>>
 
 당신은 가까이 다가가 카일라의 귀에 당신의 초대를 속삭인다. <<He>>【은는】 몸을 떤다.
-<<promiscuity2>>
+<<promiscuityMessage 2>>
 
 가는 동안 카일라는 당신이 달아날까 두려운 듯 당신의 팔을 끌어안는다. 복도는 비어 있고, 누구에게도 들키지 않은 채 화장실에 도착한다.
 <<if ($backgroundTraits.includes("crossdresser") and isCrossdressing()) or $player.gender is "n">>
-	<<set $kylarBathroomGender to $player.gender_appearance>>
+	<<set $kylar.school.toiletsUsed to $player.gender_appearance>>
 <<else>>
-	<<set $kylarBathroomGender to $player.sex>>
+	<<set $kylar.school.toiletsUsed to $player.sex>>
 <</if>>
-<<if $kylarBathroomGender isnot _kylar.pronoun>>
-	<<set _boy to ($kylarBathroomGender is "m" ? "남자" : "여자")>>
-	<<set _kylarBathroom to (_kylar.pronoun is "m" ? "남자" : "여자")>>
-	<<if $submissive gte 1150 + random(0,250) + _kylar.lust>>
+<<if $kylar.school.toiletsUsed isnot C.npc.Kylar.pronoun>>
+	<<set _boy to ($kylar.school.toiletsUsed is "m" ? "남자" : "여자")>>
+	<<set _kylarBathroom to (C.npc.Kylar.pronoun is "m" ? "남자" : "여자")>>
+	<<if $submissive gte 1150 + random(0,250) + C.npc.Kylar.lust>>
 		당신이 _boy 화장실로 다가가자, <<he>>【은는】 조금 망설인다.
 		"음, 그, 대신 _kylarBathroom 화장실을 쓰면 안 될까?"
-		<<set $kylarBathroomGender to _kylar.pronoun>>
+		<<set $kylar.school.toiletsUsed to C.npc.Kylar.pronoun>>
 		당신은 거절하지 않는다.
 	<<else>>
 		당신이 _boy 화장실로 들어서자 <<he>>【은는】 조금 망설이지만, 그래도 따라 들어온다.
@@ -2461,7 +2446,6 @@
 <<link [[다음|Kylar Bathroom Sex]]>><<set $sexstart to 1>><</link>>
 
 :: Kylar Bathroom Sex
-<<run statusCheck("Kylar")>>
 <<if $sexstart is 1>>
 	<<set $sexstart to 0>>
 	<<consensual>>
@@ -2483,7 +2467,6 @@
 <</if>>
 
 :: Kylar Bathroom Sex Finish
-<<set _kylar to statusCheck("Kylar")>>
 <<set $outside to 0>><<effects>>
 <<if $enemypleasure gte $enemypleasuremax>>
 	<<ejaculation>><<npcincr Kylar lust -20>>
@@ -2492,7 +2475,7 @@
 	<br><br>
 
 	<<if $orgasmcurrent is 0 and !playerChastity()>>
-		<<if _kylarStatus.includes("Rage")>>
+		<<if kylarStatus("Rage")>>
 			몇 초 뒤, <<he>>【은는】 당신 앞에 무릎을 꿇는다. "너, 못 갔잖아." <<he>>【이가】 중얼거린다. "내가... 부족했어?" <<He>>【은는】 격하게 고개를 젓는다. "내가 만회할게. 보여줄게."
 		<<else>>
 			몇 초 후, <<he>>【은는】 당신 앞에 무릎을 꿇는다. "넌 가지 못했잖아." <<he>>【이가】 중얼거린다. "그건 너한테 불공평해. 날 초대한 건 너잖아. 자, 내가 보상해 줄게."
@@ -2521,12 +2504,12 @@
 
 <<if Time.hour isnot 12 and Time.hour lt 15>>
 	<<He>>【은는】 <<his>> 시계를 본다. "가야 해." <<he>>【이가】 말한다. "수업에 늦겠어." <<He>>【은는】 나가는 내내 어깨너머를 계속 돌아본다.
-	<<if $kylarBathroomGender isnot _kylar.pronoun and random(1,100) lte 75>>
-		복도에서 웃음소리가 들리자 <<he>>【은는】 움찔한다. 누군가 <<him>>【이가】 <<print ($kylarBathroomGender is "m" ? "남자" : "여자")>> 화장실에서 나오는 것을 봤다.
+	<<if $kylar.school.toiletsUsed isnot C.npc.Kylar.pronoun and random(1,100) lte 75>>
+		복도에서 웃음소리가 들리자 <<he>>【은는】 움찔한다. 누군가 <<him>>【이가】 <<print ($kylar.school.toiletsUsed is "m" ? "남자" : "여자")>> 화장실에서 나오는 것을 봤다.
 	<</if>>
 	<br><br>
 
-	<<set _destination to ($kylarBathroomGender is "m" ? "School Boy's Toilets" : "School Girl's Toilets")>>
+	<<set _destination to ($kylar.school.toiletsUsed is "m" ? "School Boy's Toilets" : "School Girl's Toilets")>>
 	<<link [[다음|_destination]]>><<endevent>><</link>>
 
 <<else>>
@@ -2534,7 +2517,7 @@
 	<br><br>
 	<<link [[다음|Kylar Bathroom Return]]>><</link>>
 <</if>>
-<<unset $kylarBathroomGender>>
+<<unset $kylar.school.toiletsUsed>>
 <br>
 
 :: Kylar Bathroom Return
@@ -2551,12 +2534,11 @@
 
 :: Kylar Tease Underwear
 <<effects>>
-<<set _kylar to statusCheck("Kylar")>>
-<<set $kylar_action to "underwear">>
+<<set $kylar.visit.lastAction to "underwear">>
 <<if !$daily.kylar.underwear?.desc>>
     <<kylarRandomUnderwear>>
 <</if>>
-<<set _kylarLower to _kylar.clothes.lower.name>><<set _kylarUnderLower to $daily.kylar.underwear.simpleDesc>>
+<<set _kylarLower to C.npc.Kylar.clothes.lower.name>><<set _kylarUnderLower to $daily.kylar.underwear.simpleDesc>>
 
 <<if $speech_attitude is "meek">>
     "이런 말 좀 이상하겠지만... 네 _kylarUnderLower【을를】 가져도 될까?" 당신이 얼굴을 붉히며 묻는다.
@@ -2565,12 +2547,12 @@
 <<else>>
     "네 _kylarUnderLower【을를】 줄 수 있어?" 당신이 묻는다.
 <</if>>
-<<promiscuity3>>
+<<promiscuityMessage 3>>
 
 카일라는 당신의 말에 흠칫 놀라며 초조한 눈빛으로 쳐다본다. "뭐-뭐라고?"
 <br><br>
 
-<<if $kylarSeen.includes("home")>>
+<<if Memories.Kylar.has("pcConfrontedInPcBedroom")>>
 	"네가 내 걸 가져갔으니까 공평한 거잖아." 당신이 말한다. "...내 생각엔 그래. 안될까?"
 	<br><br>
 
@@ -2580,9 +2562,9 @@
 	<br><br>
 <</if>>
 
-<<if _kylarLower.includes("skirt") and _kylar.penis isnot "none">>
+<<if _kylarLower.includes("skirt") and C.npc.Kylar.penis isnot "none">>
 	"하-하지만... 나, 나 치마 입고 있는데," 누가 들을까 두려워하며 <<he>>【이가】 작은 목소리로 말한다.
-	<<if _kylar.penissize gte 3>>
+	<<if C.npc.Kylar.penissize gte 3>>
 		"내 _kylarUnderLower【을를】 벗으면, 내 치마가 내... 그, 거기를 다 못 가려줄 텐데..."
 	<<else>>
 		"내 _kylarUnderLower【을를】 벗으면, 사람들이 내... 그, 거기를 볼 수도 있는데..."
@@ -2601,8 +2583,8 @@
 	카일라는 끙끙거리며 아무도 없는지 확인하려 재빨리 주위를 둘러본다. 아무도 보고 있지 않다는 것을 확인하자,
 	<<he>>【은는】 _kylarLower 안으로 손을 뻗어 <<his>> $daily.kylar.underwear.colourDesc【을를】 다리 아래로 밀어 내린다.
 	_kylarUnderLower에서 빠져나오기 위해 <<he>>【이가】 다리를 들어 올릴 때, 당신은
-	<<if _kylar.penissize gte 3>>
-		<<his>> 축 늘어진 <<= window.KR.getPenisDescKr(_kylar.penisdesc)>>【이가】 치마 아래로 덜렁거리는 것을 분명하게 볼 수 있다.
+	<<if C.npc.Kylar.penissize gte 3>>
+		<<his>> 축 늘어진 <<= window.KR.getPenisDescKr(C.npc.Kylar.penisdesc)>>【이가】 치마 아래로 덜렁거리는 것을 분명하게 볼 수 있다.
 	<<else>>
 		<<his>> 축 늘어진 자지를 치마 아래로 분명하게 볼 수 있다.
 	<</if>>
@@ -2628,9 +2610,8 @@
 
 :: Kylar Tease Underwear Thank
 <<effects>>
-<<set _kylar to statusCheck("Kylar")>>
 <<set _kylarUnderLower to (nullable($daily.kylar.underwear).simpleDesc || "underwear")>>
-<<set $daily.kylar.undies to true>>
+<<set $daily.kylar.gavePcUnderwear to true>>
 
 <<if $speech_attitude is "meek">>
 	"고마워." 당신은 _kylarUnderLower【을를】 가슴에 안으며 말한다. "소중히 간직할게."
@@ -2657,8 +2638,7 @@
 
 :: Kylar Tease Underwear Commando
 <<effects>>
-<<set _kylar to statusCheck("Kylar")>>
-<<set $kylarSeen.pushUnique("commando")>>
+<<run Memories.Kylar.add("pcToldToGoCommando")>>
 <<set _kylarUnderLower to (nullable($daily.kylar.underwear).simpleDesc || "underwear")>>
 
 <<if $speech_attitude is "meek">>
@@ -2683,45 +2663,45 @@
 <<kylarOptions>>
 
 :: Kylar Chat
-<<set $outside to ($location is "park" ? 1 : 0)>><<effects>><<run statusCheck("Kylar")>>
-<<set $kylar_action to "chat">>
-<<if $daily.kylar.libraryInteract isnot 1>><<perfumeryMoment "Kylar" "chat">><</if>>
+<<set $outside to ($location is "park" ? 1 : 0)>><<effects>>
+<<set $kylar.visit.lastAction to "chat">>
+<<if $daily.kylar.libraryJealousy isnot "pcNoticedGlaring">><<perfumeryMoment "Kylar" "chat">><</if>>
 <<kylarFountainCheck>><<if _kylarFountain>><<include "Kylar Fountain">><<exit>><</if>>
 
-<<if $daily.kylar.libraryInteract is 1 and $bus is "schoollibrary">>
+<<if $daily.kylar.libraryJealousy is "pcNoticedGlaring" and $bus is "schoollibrary">>
 	/* Ensures the event fires once, avoiding repetition for now */
-	<<set $daily.kylar.libraryInteract to 2>>
+	<<set $daily.kylar.libraryJealousy to "jealousLinePlayed">>
 
 	<<kylarLibraryStalkChat1>>
 
 	<<kylarOptions "notext">>
 	<<exit>>
 
-<<elseif $worn.neck.name is "love locket" and C.npc.Kylar.love gte 10 and $rng gte 91 and !$weekly.kylarLovelocket>>
-	<<set $weekly.kylarLovelocket to 1>>
-	<<if $kylarLocket is "confronted">>
-		<<if _kylarStatus.includes("Rage")>>
+<<elseif $worn.neck.name is "love locket" and C.npc.Kylar.love gte 10 and $rng gte 91 and !$weekly.kylar.noticedPcLoveLocket>>
+	<<set $weekly.kylar.noticedPcLoveLocket to true>>
+	<<if $kylar.orphanage.locketBreakIn is "confronted">>
+		<<if kylarStatus("Rage")>>
 			카일라와 대화한다. <<He>>【은는】 당신의 로켓을 바라보다가 적의 어린 눈빛으로 당신을 노려본다. <<npcincr Kylar rage 3>><<ggksuspicion>>
-		<<elseif _kylarStatus.includes("Love")>>
+		<<elseif kylarStatus("Love")>>
 			카일라와 대화한다. <<He>>【은는】 감정이 북받쳐 얼굴이 붉어진 채 당신의 로켓을 바라본다. 한참 동안 당신을 바라보다가 고개를 돌린다. <<npcincr Kylar love -3>><<lllove>>
 		<<else>>
 			카일라와 대화한다. <<He>>【은는】 한동안 당신 쪽을 보려고 애쓴다. <<npcincr Kylar love -1>><<llove>>
 		<</if>>
-	<<elseif $kylarLocket is "took">>
+	<<elseif $kylar.orphanage.locketBreakIn is "took">>
 		카일라와 대화한다. <<He>>【은는】 아무 말도 하지 않지만, 당신의 로켓을 흘끔거리는 <<his>> 얼굴에 불안한 기색이 역력하다. <<stress 6>><<gstress>>
-	<<elseif $kylarLocket>>
-		<<if _kylarStatus.includes("Rage")>>
-			<<if $kylarLocket is "self">>
+	<<elseif $kylar.orphanage.locketBreakIn>>
+		<<if kylarStatus("Rage")>>
+			<<if $kylar.orphanage.locketBreakIn is "self">>
 				카일라와 대화한다. <<His>> 눈이 독실한 열정으로 당신과 로켓 사이를 오간다. <<npcincr Kylar rage -3>><<llksuspicion>>
-			<<elseif $kylarLocket is "added">>
+			<<elseif $kylar.orphanage.locketBreakIn is "added">>
 				카일라와 대화한다. <<He>>【은는】 당신의 로켓에 강렬한 시선을 계속 던진다. <<stress 6>><<gstress>>
 			<<else>>
 				카일라와 대화한다. <<He>>【은는】 당신의 로켓을 적의 어린 눈빛으로 노려본다. <<npcincr Kylar rage 3>><<ggksuspicion>>
 			<</if>>
-		<<elseif _kylarStatus.includes("Love")>>
-			<<if $kylarLocket is "self">>
+		<<elseif kylarStatus("Love")>>
+			<<if $kylar.orphanage.locketBreakIn is "self">>
 				카일라와 대화한다. <<He>>【은는】 로켓을 흘끔거리면서도 아무 말이 없지만, 눈물이 서서히 차오르는 것 같다. <<npcincr Kylar love 1>><<glove>>
-			<<elseif $kylarLocket is "added">>
+			<<elseif $kylar.orphanage.locketBreakIn is "added">>
 				카일라와 대화한다. <<He>>【은는】 당신의 로켓에 불안한 시선을 계속 던진다. <<stress 6>><<gstress>>
 			<<else>>
 				카일라와 대화한다. <<He>>【은는】 로켓만 뚫어져라 쳐다보느라 당신을 제대로 보지 못한다. <<npcincr Kylar rage 3>><<ggksuspicion>>
@@ -2730,26 +2710,26 @@
 			카일라와 대화한다. <<He>>【은는】 당신을 빤히 바라보지만, 표정을 읽을 수 없다.
 		<</if>>
 	<<else>>
-		<<set $kylarSeen.pushUnique("locket")>>
-		<<if _kylarStatus.includes("Rage")>>
+		<<run Memories.Kylar.add("sawPcLoveLocket")>>
+		<<if kylarStatus("Rage")>>
 			카일라와 대화한다. <<He>>【은는】 당신의 사랑의 로켓을 말없이 눈도 깜빡이지 않고 바라본다. 숨은 쉬고 있는지조차 모르겠다.
-		<<elseif _kylarStatus.includes("Love")>>
+		<<elseif kylarStatus("Love")>>
 			카일라와 대화한다. <<He>>【은는】 당신 몰래 로켓을 열어 보려고 손을 뻗지만, 당신이 쳐다보는 것을 알아채자 펄쩍 물러난다.
 		<<else>>
 			카일라와 대화한다. <<He>>【은는】 당신의 사랑의 로켓을 바라보다가, 당신이 마주 보고 있다는 걸 알아채자 얼굴이 빨개진다.
 		<</if>>
 	<</if>>
-<<elseif _kylarStatus.includes("Love")>>
+<<elseif kylarStatus("Love")>>
 	<<bodywritingExposureCheck>>
-	<<if _bodywriting_exposed gte 1 and !$daily.kylar.bodywriting and _bodypart>>
-		<<set $daily.kylar.bodywriting to true>>
+	<<if _bodywriting_exposed gte 1 and !$daily.kylar.commentedOnPcBodywriting and _bodypart>>
+		<<set $daily.kylar.commentedOnPcBodywriting to true>>
 		<<if $skin[_bodypart].special is "Kylar">>
-			<<if $kylarenglish gte 1>>
-				<<if $skin[_bodypart].pen is "tattoo" and $kylar_tattoo isnot 1>>
-					<<set $kylar_tattoo to 1>>
+			<<if $kylar.romance>>
+				<<if $skin[_bodypart].pen is "tattoo" and !Memories.Kylar.has("sawPcKylarTattoo")>>
+					<<run Memories.Kylar.add("sawPcKylarTattoo")>>
 					당신은 카일라와 이야기를 나눈다. <<He>>【은는】 당신의 <<bodypart _bodypart>>에 있는 <<tattoo _bodypart>> 위를 손가락으로 부드럽게 훑다가 눈을 깜빡인다. <<He>>【은는】 다시 한 번 <<his>> 손가락으로 그것을 훑는다. "이-이거 문신이잖아." <<he>>【이가】 속삭인다. "영-영구적인 거잖아. 너..."
 					<br><br>
-					<<He>>【은는】 잠시 당신의 <<bodypart _bodypart>>【을를】 붙잡고 있다가, 그 위에 입을 맞춘다. 한 번, 또 한 번 입을 맞추며 <<his>> 숨이 거칠어진다. 곧 당신 얼굴 전체에 입맞춤을 퍼붓더니, 결국 당신의 뒤통수를 붙잡고 <<his>> 입술을 당신의 입술에 짓눌러 붙인다. <<takeKissVirginity "Kylar" `($kylarenglish gte 1?"loveInterest":"romantic")`>>
+					<<He>>【은는】 잠시 당신의 <<bodypart _bodypart>>【을를】 붙잡고 있다가, 그 위에 입을 맞춘다. 한 번, 또 한 번 입을 맞추며 <<his>> 숨이 거칠어진다. 곧 당신 얼굴 전체에 입맞춤을 퍼붓더니, 결국 당신의 뒤통수를 붙잡고 <<his>> 입술을 당신의 입술에 짓눌러 붙인다. <<takeKissVirginity "Kylar" `($kylar.romance?"loveInterest":"romantic")`>>
 					<br><br>
 					<<He>>【은는】 몸을 떼고 당신의 눈을 바라본다. "사랑해." <<he>>【이가】 허스키한 속삭임으로 말한다. "그리고 네가 나만큼 날 사랑해줘서 정말 행복해."
 					<<npcincr Kylar love 3>><<npcincr Kylar rage -10>><<gglove>><<lllksuspicion>>
@@ -2761,9 +2741,9 @@
 				당신은 카일라와 대화한다. <<He>>【은는】 당신의 <<bodypart _bodypart>>에 있는 <<tattoo _bodypart>>【을를】 손가락으로 부드럽게 쓰다듬으며 얼굴을 붉힌다.
 				<<npcincr Kylar love 1>><<npcincr Kylar rage -1>><<glove>><<lksuspicion>>
 			<</if>>
-		<<elseif ["Robin","Whitney","Eden","Avery","Alex","Black Wolf","Great Hawk","Gwylan"].includes($skin[_bodypart].special) or ($skin[_bodypart].special is "Sydney" and $kylarSeen.includes("sydneyWriting") and ($skin[_bodypart].lewd is 1 or !_kylarStatus.includes("Calm")))>>
+		<<elseif ["Robin","Whitney","Eden","Avery","Alex","Black Wolf","Great Hawk","Gwylan"].includes($skin[_bodypart].special) or ($skin[_bodypart].special is "Sydney" and Memories.Kylar.has("jealousOfSydney") and ($skin[_bodypart].lewd is 1 or !kylarStatus("Calm")))>>
 			<<if ["marker","tattoo","brand","magic"].includes($skin[_bodypart].pen)>>
-				<<set $kylarBodywriting to 1>>
+				<<set $kylar.orphanage.sawRivalBodywriting to true>>
 				당신은 카일라와 대화한다. <<He>>【은는】 당신의 <<bodypart _bodypart>>에 있는 <<tattoo _bodypart>>【을를】 지우려고 애쓴다. 지워지지 않자 <<He>>【은는】 얼굴을 찌푸리더니, 결국 씩씩거리며 자리에 다시 앉는다.
 				<<ggksuspicion>><<glust>><<npcincr Kylar lust 1>><<npcincr Kylar rage 3>>
 			<<else>>
@@ -2785,7 +2765,7 @@
 				당신은 카일라와 이야기를 나눈다. <<He>>【은는】 당신의 <<bodypart _bodypart>>에 적힌 <span class="lewd">"Best Friend"</span>를 바라보다 갑자기 굳어버린다. "<<nnpc_He "Sydney">>..." <<he>>【은는】 거의 들리지 않는 목소리로 중얼거리더니 조용해진다. <<He>>【은는】 잠시 씁쓸한 얼굴을 한다.
 				<<gksuspicion>><<npcincr Kylar rage 1>>
 			<<elseif $skin[_bodypart].lewd is 1>>
-				<<set $kylarSeen.pushUnique("sydneyWriting")>>
+				<<run Memories.Kylar.add("jealousOfSydney")>>
 				당신은 카일라와 이야기를 나눈다. <<He>>【은는】 당신의 <<bodypart _bodypart>>에 있는 <<tattoo _bodypart>>【을를】 바라보다 킥 웃는다. "<<nnpc_He "Sydney">>한테 너도 당했어?" <<He>>【은는】 잠시 멈추고 다시 읽는다. <<His>> 미소가 혼란스러운 찡그림으로 변한다.
 				<<if $skin[_bodypart].writing is "Book Criminal <3">>
 					"어, 왜 하트 모양이야?" <<he>>【이가】 묻는다. "원래는 화난 얼굴이었는데."
@@ -2809,7 +2789,7 @@
 			/*ToDo: Pregnancy, write once Kylar's reaction to/thoughts on pregnancy is better understood.
 			May differ based on gender, jealousy and whether or not Kylar has impregnated the PC in the past.*/
 		<<elseif ["prostitution","rape","exhibitionism","sex"].includes($skin[_bodypart].special) or $skin[_bodypart].lewd is 1>>
-			<<set $kylarBodywriting to 1>>
+			<<set $kylar.orphanage.sawRivalBodywriting to true>>
 			당신은 카일라와 이야기를 나눈다. <<He>>【은는】 당신의 <<bodypart _bodypart>>에 있는 <<tattoo _bodypart>>【을를】 바라보지만, 언급하지 않는다.
 			<<gksuspicion>><<glust>><<npcincr Kylar lust 1>><<npcincr Kylar rage 1>>
 		<<else>>
@@ -2827,8 +2807,8 @@
 					"그거 영원히 남지... 않을 거야, 알지?" <<he>>【이가】 말한다. "나 어릴 때... 몸에 낙서 많이 했었거든. 잉크는 결국... 항상 흐릿해지더라고."
 			<</switch>>
 		<</if>>
-		<<elseif !$kylarSeen?.includes("favouriteFlower")>>
-			<<set $kylarSeen.pushUnique("favouriteFlower")>>
+		<<elseif !Memories.Kylar.has("toldFavouriteFlower")>>
+			<<run Memories.Kylar.add("toldFavouriteFlower")>>
 			카일라와 대화를 나눈다. "우리 결혼식에 쓸 꽃을 생각해 봤는데," <<he>>【이가】 말한다. "난 나이트쉐이드가 제일 좋아. 독이 있거든. 넌 어떤 꽃을 좋아해?"
 			<br><br>
 			당신이 좋아하는 꽃을 말해준다. <<He>>【이가】 행복한 듯 미소 지으며 공상에 빠진다. "그-그것도 괜찮네."
@@ -2857,7 +2837,7 @@
 		카일라와 대화한다. "넌 정말 멋져." <<he>>【이가】 말한다.
 	<<elseif $rng gte 41>>
 		카일라와 대화한다. "네가 있으면 안심이 돼." <<he>>【이가】 말한다.
-	<<elseif $rng gte 36 and $kylarenglish gte 1>> /* If you can romance Kylar */
+	<<elseif $rng gte 36 and $kylar.romance>> /* If you can romance Kylar */
 		카일라와 대화한다. <<He>>【은는】 <<his>> 스케치북을 꺼내 당신의 그림을 그리기 시작한다.
 		<br><br>
 		호기심에 더 가까이 다가간다. <<He>>【은는】 <<his>> 그림 실력으로 당신을 놀라게 하려고 한다,
@@ -2890,8 +2870,8 @@
 		당신은 카일라와 이야기를 나눈다. <<He>>【은는】 <<his>> 스케치북을 꺼내 웃긴 <<print either("의상", "모자")>>【을를】 입은 당신을 그리기 시작한다.
 		당신의 웃음소리가 <<his>> 관심을 끌고, <<he>>【은는】 미소 짓는다.
 	<<elseif $rng gte 11>>
-		<<if $kylar.riddle is 0>>
-			<<set $kylar.riddle to 1>>
+		<<if $kylar.pcRiddle is undefined>>
+			<<set $kylar.pcRiddle to "toldToday">>
 			당신은 최근에 읽은 수수께끼를 카일라에게 말해준다. "그건 처음 들어봐." <<he>>【이가】 말한다. <<He>>【은는】 몇 초 동안 생각에 잠겨 얼굴을 찡그린다.
 		<<else>>
 			<<if $dissociation gte 1>>
@@ -2903,7 +2883,7 @@
 			<</if>>
 		<</if>>
 	<<else>>
-		<<if _kylarStatus.includes("Rage")>>
+		<<if kylarStatus("Rage")>>
 			카일라와 대화한다. <<He>>【은는】 <<his>> 손을 당신의 머리카락에 뻗어, <<his>> 손가락으로 훑는다. 기분이 좋다.
 		<<else>>
 			카일라와 대화한다. <<He>>【은는】 <<his>> 손을 당신의 머리카락에 뻗었다가, 다시 거두고 당신을 바라본다.
@@ -2991,8 +2971,8 @@
 		<</if>>
 	<<elseif $rng gte 21>>
 		당신은 잡담을 나눈다. "응." <<he>>【이가】 중얼거린다. 당신은 예, 아니오로 대답할 수 있는 질문을 하지 않았다.
-	<<elseif $rng gte 11 and $kylar.riddle isnot 1>>
-		<<set $kylar.riddle to 1>>
+	<<elseif $rng gte 11 and $kylar.pcRiddle is undefined>>
+		<<set $kylar.pcRiddle to "toldToday">>
 		당신은 최근에 읽은 수수께끼를 카일라에게 말해준다. <<He>>【은는】 대답하지 않지만, 잠시 생각해보는 듯하다.
 	<<else>>
 		당신은 그림 그리는 걸 좋아하는지 묻는다. <<He>>【은는】 조금 기운을 차리지만, 금세 다시 조용해진다.
@@ -3002,10 +2982,10 @@
 <<kylarOptions>>
 
 :: Kylar Game
-<<set $outside to 0>><<effects>><<run statusCheck("Kylar")>>
-<<set $kylar_action to "game">><<wearProp "game controller">>
+<<set $outside to 0>><<effects>>
+<<set $kylar.visit.lastAction to "game">><<wearProp "game controller">>
 
-<<if $kylar.play isnot 1>>
+<<if !$kylar.visit.pcPlayedArcadeGame>>
 	<<if $speech_attitude is "meek">>
 		"가-같이 게임하자." 당신이 말한다. "재밌을 거야!"
 	<<elseif $speech_attitude is "bratty">>
@@ -3016,10 +2996,10 @@
 <<else>>
 	당신은 <<he>>【이가】 다시 하고 싶은지 묻는다.
 <</if>>
-<<set $kylar.play to 1>>
+<<set $kylar.visit.pcPlayedArcadeGame to true>>
 <br><br>
 
-<<if _kylarStatus.includes("Love")>>
+<<if kylarStatus("Love")>>
 	카일라는 고개를 끄덕인다. "내가 낼게." <<he>>【이가】 말한다.
 <<else>>
 	카일라는 시선을 피하지만 고개를 끄덕인다. "내-내가 낼게." <<he>>【이가】 중얼거린다.
@@ -3092,7 +3072,7 @@
 		<<kylarOptions>>
 	<</if>>
 <<else>>
-	<<if _kylarStatus.includes("Love")>>
+	<<if kylarStatus("Love")>>
 		<<if $phase is 0>>
 			<<Hes>> 정말 잘한다. 당신은 따라가지 못하지만, <<he>>【은는】 당신을 끌고 간다.
 			<br><br>
@@ -3102,7 +3082,7 @@
 			<br><br>
 			<<link [[그냥 즐긴다|Kylar Fun]]>><<npcincr Kylar love 1>><</link>><<glove>>
 			<br>
-			<<link [[카일라의 주의를 흐트러뜨린다|Kylar Distract]]>><<npcincr Kylar lust 1>><</link>><<glust>><<promiscuous1>>
+			<<link [[카일라의 주의를 흐트러뜨린다|Kylar Distract]]>><<npcincr Kylar lust 1>><</link>><<glust>><<promiscuityLabel 1>>
 			<br>
 		<</if>>
 	<<else>>
@@ -3116,7 +3096,7 @@
 <</if>>
 
 :: Kylar Arcade Angry
-<<effects>><<run statusCheck("Kylar")>>
+<<effects>>
 
 당신은 돌아서서 그 한 쌍과 마주한다.
 <<if $speech_attitude is "meek">>
@@ -3131,7 +3111,7 @@
 그 둘은 웃는다. "아니면 어쩔 건데?" <<person2>><<person>>【이가】 말한다. "네 <<person1>><<girlfriend_npc>>【을를】 위해 싸우기라도 하게?"
 <br><br>
 
-<<if _kylarStatus.includes("Love")>>
+<<if kylarStatus("Love")>>
 	"쟤 말 듣는 게 좋을걸." 카일라가 뒤에서 말한다. "내 <<girlfriend "Kylar">>【은는】 정말 강하거든."
 	<br><br>
 
@@ -3208,7 +3188,7 @@
 <<effects>>
 
 당신은 카일라의 허리에 팔을 감는다. <<His>> 몸이 굳었다가 당신에게 녹아든다. <<He>>【은는】 균형 감각을 잃고 형식적인 방어밖에 하지 못하며, 당신은 흐름을 뒤집어 게임에서 승리한다.
-<<promiscuity1>>
+<<promiscuityMessage 1>>
 
 "미안," 당신은 말하고 <<his>> 뺨에 입을 맞춘다. <<He>>【은는】 자신이 졌다는 것을 신경 쓰지 않는다.
 <br><br>
@@ -3367,7 +3347,7 @@
 <<set $outside to 0>><<set $location to "school">><<schooleffects>><<effects>>
 
 <<person1>>
-당신은 한 팔로 카일라의 허리를 감고, 한 손은 <<his>> 목 뒤에 걸어 <<him>>【을를】 끌어당겨 입을 맞춘다. 입술이 닿자 <<his>> 몸은 힘없이 늘어진다. 반쯤 안고 있지 않았다면 <<he>>【은는】 바닥에 쓰러졌을 것이다.<<takeKissVirginity "Kylar" `($kylarenglish gte 1?"loveInterest":"romantic")`>>
+당신은 한 팔로 카일라의 허리를 감고, 한 손은 <<his>> 목 뒤에 걸어 <<him>>【을를】 끌어당겨 입을 맞춘다. 입술이 닿자 <<his>> 몸은 힘없이 늘어진다. 반쯤 안고 있지 않았다면 <<he>>【은는】 바닥에 쓰러졌을 것이다.<<takeKissVirginity "Kylar" `($kylar.romance?"loveInterest":"romantic")`>>
 <br><br>
 
 <<person2>><<person>>【와과】 <<his>> 친구들은 역겹다는 듯 물러난다. "괴물이 둘이었네." <<he>>【이가】 말한다. "뭐 옮기 전에 가자." 그들은 어깨너머로 힐끔거리며 서로 수군대다 걸어간다.
@@ -3416,7 +3396,7 @@
 <<set $outside to 0>><<set $location to "school">><<schooleffects>><<effects>>
 
 <<if $kylar_xchange_decision is undefined>>당신은 카일라가 벽장 안으로 끌어당기는 대로 따라 들어간다. 문이 닫히며 어둠이 내려앉는다.<<else>>닫힌 문이 복도의 소리를 틀어막는 가운데, 카일라가 다시 가까이 다가온다.<</if>>
-<<promiscuity1>>
+<<promiscuityMessage 1>>
 
 <<if C.npc.Kylar.startingSex is $player.sex and !npcIsXChanged("Kylar")>>
 	<<set _kylarTookXchange to 0>>
@@ -3444,17 +3424,17 @@
 <<He>>【은는】 어둠 속에서 당신의 입을 찾으려 서툰 입맞춤을 퍼붓는다.
 <br><br>
 
-<<link [[입맞춤을 받아준다|Kylar Cupboard Kiss]]>><<npcincr Kylar lust 1>><</link>><<glust>><<kissvirginitywarning>><<NPCvirginitywarning "Kylar" "kiss">>
+<<link [[입맞춤을 받아준다|Kylar Cupboard Kiss]]>><<npcincr Kylar lust 1>><</link>><<glust>><<kissvirginitywarning>><<NPCVirginityWarning "Kylar" "kiss">>
 <br>
 <<if hasSexStat("promiscuity", 2)>>
-	<<link [[무릎을 쓴다|Kylar Cupboard Knee]]>><<npcincr Kylar lust 5>><</link>><<promiscuous2>><<gglust>>
+	<<link [[무릎을 쓴다|Kylar Cupboard Knee]]>><<npcincr Kylar lust 5>><</link>><<promiscuityLabel 2>><<gglust>>
 	<br>
 <</if>>
 
 :: Kylar Cupboard Kiss
 <<set $outside to 0>><<set $location to "school">><<schooleffects>><<effects>>
 
-당신은 <<his>> 머리를 두 손으로 잡고 <<his>> 키스를 이끈다. <<takeKissVirginity "Kylar" `($kylarenglish gte 1?"loveInterest":"romantic")`>>
+당신은 <<his>> 머리를 두 손으로 잡고 <<his>> 키스를 이끈다. <<takeKissVirginity "Kylar" `($kylar.romance?"loveInterest":"romantic")`>>
 <<if _pcKissVirginityTaken>>
 	<br><br>
 <</if>>
@@ -3495,7 +3475,7 @@
 <br><br>
 
 <<His>> 숨이 빨라진다. 당신은 위아래로 움직이며 무릎으로 <<his>> 사타구니를 문지른다. 당신의 두 손은 <<his>> 어깨에 놓여 있고, <<him>>【이가】  떠는 것이 느껴진다.
-<<promiscuity2>>
+<<promiscuityMessage 2>>
 
 <<if $rng gte 86>>
 	문이 벌컥 열린다. <<generatey2>><<generateyp3>><<person2>><<person>>【와과】 <<person3>><<person>>【이가】 서로 낄낄대며 서 있다. 그들은 안으로 반쯤 들이닥치다가 당신을 보고 멈춘다. 같은 생각을 했던 모양이다.
@@ -3542,11 +3522,11 @@
 	/* Checks if _sydney_location is "library" instead of "canteen" because it's impossible for it to be "canteen" given the time passed from eating with Robin */
 	당신은 밥을 먹으며 로빈과 이야기를 나눈다. 당신은 시드니가 식당 구석에서 일어나 <<nnpc_his "Sydney">> 책들을 챙겨 도서관으로 빠르게 걸어가는 것을 본다. <<nnpc_He "Sydney">>【은는】 당신의 테이블에 들러 당신의 뺨에 쪽 입을 맞추고, 몸을 숙이다 <<nnpc_his "Sydney">> 책 중 하나를 떨어뜨릴 뻔한다. <<arousal 50>><<garousal>>
 	<br><br>
-	<<if $robinnote is 1 and $robinromance isnot 1>>
+	<<if Memories.Robin.has("confessionNoteRead") and !$robin.romance>>
 		로빈은 말하던 중간에 멈춘다. "너 인기 많네. 시드니는 너랑 잘 어울려. 잘됐다." <<Hes>> 웃고 있지만, <<he>>【은는】 목소리에 묻은 슬픔을 숨기지 못한다.
 		<br><br>
 		당신은 식사하면서 <<him>>【와과】 이야기를 나누고, 시드니 이야기는 피하려 한다.
-	<<elseif ($robinromance is 1 or $robinsexfriend)>>
+	<<elseif ($robin.romance or $robinsexfriend)>>
 		로빈은 <<his>> 말 중간에 멈추고, 이미 다시 도서관으로 달려가고 있는 시드니를 멍하니 쳐다본다.
 		<<if C.npc.Robin.dom gte 50>>
 			<<He>>【은는】 입을 삐죽 내밀고, 시드니가 입맞춘 바로 그 자리에 당신의 뺨에 입을 맞춘다. "내가 더 잘해."
@@ -3566,13 +3546,13 @@
 
 	<<if C.npc.Kylar.state is "active">>
 		카일라가 식당 건너편에서 당신을 지켜본다.
-		<<ggksuspicion>><<npcincr Kylar rage 3>><<set $kylarexit to "jealous both">>
+		<<ggksuspicion>><<npcincr Kylar rage 3>><<set $kylar.school.canteenGoodbye to "jealousOfRobinAndSydney">>
 		<br><br>
 	<</if>>
 	<<endevent>>
-	<<historyicon>><<link [[로빈과 함께 역사 수업에 간다 (0:01)|History Classroom]]>><<set $justEntered to true>><<set $withRobin to "yes">><<pass 1>><<unset $kylarexit>><</link>><br>
-	<<schoolicon "library">><<link [[도서관에 가고 싶다고 말한다 (0:05)|School Library]]>><<set $robinexit to "library">><<set $phase2 to "library">><<pass 5>><</link>><br>
-	<<foodicon "eat">><<link [[식당에 남는다|Canteen Stay]]>><<set $robinexit to "leave">><<set $phase2 to "canteen">><</link>>
+	<<historyicon>><<link [[로빈과 함께 역사 수업에 간다 (0:01)|History Classroom]]>><<set $justEntered to true>><<set $daily.robin.walkingToHistoryClass to true>><<pass 1>><<unset $kylar.school.canteenGoodbye>><</link>><br>
+	<<schoolicon "library">><<link [[도서관에 가고 싶다고 말한다 (0:05)|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "pcGoingToLibrary">><<set $phase2 to "library">><<pass 5>><</link>><br>
+	<<foodicon "eat">><<link [[식당에 남는다|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "pcStayingInCanteen">><<set $phase2 to "canteen">><</link>>
 	<br>
 <<else>>
 	당신은 음식을 다 먹는다.
@@ -3582,13 +3562,13 @@
 
 	<<if C.npc.Kylar.state is "active">>
 		카일라가 식당 건너편에서 당신을 지켜본다.
-		<<gksuspicion>><<npcincr Kylar rage 1>><<set $kylarexit to "jealous robin">>
+		<<gksuspicion>><<npcincr Kylar rage 1>><<set $kylar.school.canteenGoodbye to "jealousOfRobin">>
 		<br><br>
 	<</if>>
 	<<endevent>>
-	<<historyicon>><<link [[로빈과 함께 역사 수업에 간다 (0:01)|History Classroom]]>><<set $justEntered to true>><<set $withRobin to "yes">><<pass 1>><<unset $kylarexit>><</link>><br>
-	<<schoolicon "library">><<link [[도서관에 가고 싶다고 말한다 (0:05)|School Library]]>><<set $robinexit to "library">><<set $phase2 to "library">><<pass 5>><</link>><br>
-	<<foodicon "eat">><<link [[식당에 남는다|Canteen Stay]]>><<set $robinexit to "leave">><<set $phase2 to "canteen">><</link>>
+	<<historyicon>><<link [[로빈과 함께 역사 수업에 간다 (0:01)|History Classroom]]>><<set $justEntered to true>><<set $daily.robin.walkingToHistoryClass to true>><<pass 1>><<unset $kylar.school.canteenGoodbye>><</link>><br>
+	<<schoolicon "library">><<link [[도서관에 가고 싶다고 말한다 (0:05)|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "pcGoingToLibrary">><<set $phase2 to "library">><<pass 5>><</link>><br>
+	<<foodicon "eat">><<link [[식당에 남는다|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "pcStayingInCanteen">><<set $phase2 to "canteen">><</link>>
 	<br>
 <</if>>
 
@@ -3605,12 +3585,12 @@
 	<br><br>
 
 	<<endevent>>
-	<<historyicon>><<link [[로빈과 함께 역사 수업에 간다 (0:01)|Canteen Stay]]>><<set $kylarexit to "rage robin">><<set $phase2 to "basement">><<pass 1>><</link>><br>
-	<<schoolicon "library">><<link [[차라리 도서관에 가겠다고 말한다 (0:05)|Canteen Stay]]>><<set $robinexit to "library">><<set $kylarexit to "rage">><<set $phase2 to "basement">><<pass 5>><</link>><br>
-	<<foodicon "eat">><<link [[식당에 머무른다|Canteen Stay]]>><<set $robinexit to "leave">><<set $kylarexit to "rage">><<set $phase2 to "basement">><</link>>
+	<<historyicon>><<link [[로빈과 함께 역사 수업에 간다 (0:01)|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "goingToClassTogether">><<set $kylar.school.canteenGoodbye to "druggedPcInFrontOfRobin">><<set $phase2 to "basement">><<pass 1>><</link>><br>
+	<<schoolicon "library">><<link [[차라리 도서관에 가겠다고 말한다 (0:05)|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "pcGoingToLibrary">><<set $kylar.school.canteenGoodbye to "druggedPc">><<set $phase2 to "basement">><<pass 5>><</link>><br>
+	<<foodicon "eat">><<link [[식당에 머무른다|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "pcStayingInCanteen">><<set $kylar.school.canteenGoodbye to "druggedPc">><<set $phase2 to "basement">><</link>>
 	<br>
 
-<<elseif C.npc.Kylar.rage gte 90 and $syndromekylar isnot 1 and $rng gte 81>>
+<<elseif C.npc.Kylar.rage gte 90 and !$kylar.stockholm and $rng gte 81>>
 	카일라는 조용히, 당신 뒤에 있는 무언가를 가리킬 때만 말을 한다. 당신이 돌아볼 때쯤이면 이미 사라지고 없다.
 	<br><br>
 
@@ -3620,9 +3600,9 @@
 	<br><br>
 
 	<<endevent>>
-	<<historyicon>><<link [[로빈과 함께 역사 수업에 간다 (0:01)|Canteen Stay]]>><<set $kylarexit to "rage robin">><<set $phase2 to "abduction">><<pass 1>><</link>><br>
-	<<schoolicon "library">><<link [[차라리 도서관에 가겠다고 말한다 (0:05)|Canteen Stay]]>><<set $robinexit to "library">><<set $kylarexit to "rage">><<set $phase2 to "abduction">><<pass 5>><</link>><br>
-	<<foodicon "eat">><<link [[식당에 남는다|Canteen Stay]]>><<set $robinexit to "leave">><<set $kylarexit to "rage">><<set $phase2 to "abduction">><</link>>
+	<<historyicon>><<link [[로빈과 함께 역사 수업에 간다 (0:01)|Canteen Stay]]>><<set $kylar.school.canteenGoodbye to "druggedPcInFrontOfRobin">><<set $phase2 to "abduction">><<pass 1>><</link>><br>
+	<<schoolicon "library">><<link [[차라리 도서관에 가겠다고 말한다 (0:05)|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "pcGoingToLibrary">><<set $kylar.school.canteenGoodbye to "druggedPc">><<set $phase2 to "abduction">><<pass 5>><</link>><br>
+	<<foodicon "eat">><<link [[식당에 남는다|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "pcStayingInCanteen">><<set $kylar.school.canteenGoodbye to "druggedPc">><<set $phase2 to "abduction">><</link>>
 	<br>
 
 <<else>>
@@ -3633,7 +3613,7 @@
 		카일라가 당신에게 키스하려고 한다.
 		<br><br>
 		<<npc Kylar 2>><<person2>>
-		<<link [[카일라에게 입을 맞춘다|Kylar Canteen Kiss]]>><<npcincr Kylar love 5>><<npcincr Kylar rage -5>><<status -10>><</link>><<llcool>><<kissvirginitywarning>><<NPCvirginitywarning "Kylar" "kiss">>
+		<<link [[카일라에게 입을 맞춘다|Kylar Canteen Kiss]]>><<npcincr Kylar love 5>><<npcincr Kylar rage -5>><<status -10>><</link>><<llcool>><<kissvirginitywarning>><<NPCVirginityWarning "Kylar" "kiss">>
 		<br>
 		<<link [[대신 로빈에게 입을 맞춘다|Kylar Canteen Robin]]>><<npcincr Robin love 1>><<npcincr Kylar love -5>><<npcincr Kylar rage 5>><</link>>
 		<br>
@@ -3648,9 +3628,9 @@
 		<br><br>
 
 		<<endevent>>
-		<<historyicon>><<link [[로빈과 함께 역사 수업에 간다 (0:01)|History Classroom]]>><<set $justEntered to true>><<set $withRobin to "yes">><<pass 1>><</link>><br>
-		<<schoolicon "library">><<link [[차라리 도서관에 가겠다고 말한다|Canteen Stay]]>><<set $robinexit to "library">><<set $phase2 to "library">><</link>><br>
-		<<foodicon "eat">><<link [[식당에 머무른다|Canteen Stay]]>><<set $robinexit to "leave">><<set $phase2 to "canteen">><</link>>
+		<<historyicon>><<link [[로빈과 함께 역사 수업에 간다 (0:01)|History Classroom]]>><<set $justEntered to true>><<set $daily.robin.walkingToHistoryClass to true>><<pass 1>><</link>><br>
+		<<schoolicon "library">><<link [[차라리 도서관에 가겠다고 말한다|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "pcGoingToLibrary">><<set $phase2 to "library">><</link>><br>
+		<<foodicon "eat">><<link [[식당에 머무른다|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "pcStayingInCanteen">><<set $phase2 to "canteen">><</link>>
 		<br>
 	<</if>>
 <</if>>
@@ -3660,32 +3640,32 @@
 <<endevent>>
 <<npc Kylar>><<person1>>
 
-당신은 카일라에게 입을 맞춘다. <<He>>【은는】 거의 당신을 자리에서 넘어뜨릴 듯 달려든다. <<takeKissVirginity "Kylar" `($kylarenglish gte 1?"loveInterest":"romantic")`>>
+당신은 카일라에게 입을 맞춘다. <<He>>【은는】 거의 당신을 자리에서 넘어뜨릴 듯 달려든다. <<takeKissVirginity "Kylar" `($kylar.romance?"loveInterest":"romantic")`>>
 <<gglove>><<llksuspicion>>
 <br><br>
 
 <<endevent>><<npc Robin>><<person1>>
-<<if $robinromance is 1 or $robinbreakup>>
+<<if $robin.romance or $robinbreakup>>
 	로빈은 잠시 당신을 바라보다가 <<his>> 식판으로 시선을 내린다. <<He>>【은는】 아무 말 없이 일어나 떠난다.
-	<<lllove>><<npcincr Robin love -5>><<set $withRobin to "hurt">><<if $robin.timer.hurt is 0>><<set $robin.hurtReason to "you kissing Kylar">><<set $robin.timer.hurt to 1>><</if>>
+	<<lllove>><<npcincr Robin love -5>><<set $daily.robin.hurtByPcKissingKylar to true>><<run addRobinHurt(4, "you kissing Kylar")>>
 <<else>>
 	로빈은 당신을 힐끗 보지만, <<he>>【이가】 당신이 무엇을 하고 있는지 보자 얼굴을 붉히며 시선을 돌린다.
 <</if>>
 <br><br>
 
 <<if _npcKissVirginTemp>>
-	"그-그게 내 첫 키스였어." 카일라는 <<nnpc_his "Kylar">> 반짝이는 눈으로 속삭인다. "꿈꿀 수 있었던 것보다 훨씬 좋았어.<<if $kylarenglish gte 1>> <<he>>【이가】 우리가 얼마나 사랑하는지 봐줘서 정말 기뻐.<</if>>"
+	"그-그게 내 첫 키스였어." 카일라는 <<nnpc_his "Kylar">> 반짝이는 눈으로 속삭인다. "꿈꿀 수 있었던 것보다 훨씬 좋았어.<<if $kylar.romance>> <<he>>【이가】 우리가 얼마나 사랑하는지 봐줘서 정말 기뻐.<</if>>"
 <</if>>
 
 <<endevent>>
 <br><br>
-<<if $withRobin is "hurt">>
+<<if $daily.robin.hurtByPcKissingKylar>>
 	<<historyicon>><<link [[로빈을 따라 역사 수업에 간다 (0:01)|History Classroom]]>><<set $justEntered to true>><<pass 1>><</link>><br>
 <<else>>
-	<<historyicon>><<link [[로빈과 함께 역사 수업에 간다 (0:01)|History Classroom]]>><<set $justEntered to true>><<set $withRobin to "yes">><<pass 1>><</link>><br>
+	<<historyicon>><<link [[로빈과 함께 역사 수업에 간다 (0:01)|History Classroom]]>><<set $justEntered to true>><<set $daily.robin.walkingToHistoryClass to true>><<pass 1>><</link>><br>
 <</if>>
 <<schoolicon "library">><<link [[도서관으로 간다 (0:02)|School Library]]>><<pass 2>><</link>><br>
-<<foodicon "eat">><<link [[식당에 남는다|Canteen]]>><<unset $withRobin>><</link>>
+<<foodicon "eat">><<link [[식당에 남는다|Canteen]]>><</link>>
 <br>
 
 :: Kylar Canteen Robin
@@ -3695,7 +3675,7 @@
 <br><br>
 <<endevent>><<npc Robin>><<person1>>
 
-<<if ($robinromance is 1 or $robinsexfriend)>>
+<<if ($robin.romance or $robinsexfriend)>>
 	로빈은 놀란 듯, 당신이 키스한 곳에 손을 댄다. <<He>>【은는】 당신을 향해 몸을 돌리고, 미소를 지으며 당신의 코에 키스한다.
 	<<npcincr Robin love 5>><<gglove>>
 <<else>>
@@ -3718,9 +3698,9 @@
 "난 교실에서 기다릴게." 당신이 다 먹자 로빈이 말한다. "늦는 건 싫어." <<He>>【은는】 당신을 껴안는다. "나랑 같이 갈래?" 카일라가 식당 건너편에서 <<him>>【을를】 쏘아보지만, <<he>>【은는】 알아차린 기색이 없다.
 
 <br><br>
-<<historyicon>><<link [[로빈과 함께 역사 수업에 간다 (0:01)|History Classroom]]>><<endevent>><<set $justEntered to true>><<set $withRobin to "yes">><<pass 1>><</link>><br>
-<<schoolicon "library">><<link [[도서관에 가고 싶다고 말한다|Canteen Stay]]>><<endevent>><<set $robinexit to "library">><<set $phase2 to "library">><</link>><br>
-<<foodicon "eat">><<link [[식당에 남는다|Canteen Stay]]>><<endevent>><<set $robinexit to "leave">><<set $phase2 to "canteen">><</link>>
+<<historyicon>><<link [[로빈과 함께 역사 수업에 간다 (0:01)|History Classroom]]>><<endevent>><<set $justEntered to true>><<set $daily.robin.walkingToHistoryClass to true>><<pass 1>><</link>><br>
+<<schoolicon "library">><<link [[도서관에 가고 싶다고 말한다|Canteen Stay]]>><<endevent>><<set $robin.school.canteenGoodbye to "pcGoingToLibrary">><<set $phase2 to "library">><</link>><br>
+<<foodicon "eat">><<link [[식당에 남는다|Canteen Stay]]>><<endevent>><<set $robin.school.canteenGoodbye to "pcStayingInCanteen">><<set $phase2 to "canteen">><</link>>
 <br>
 
 :: Kylar Canteen Refuse
@@ -3739,27 +3719,27 @@
 
 <<if C.npc.Kylar.rage gte 95>>
 	<<endevent>>
-	<<historyicon>><<link [[로빈과 함께 역사 수업에 간다 (0:01)|Canteen Stay]]>><<set $kylarexit to "rage robin">><<set $phase2 to "basement">><<pass 1>><</link>><br>
-	<<schoolicon "library">><<link [[도서관에 가고 싶다고 말한다 (0:05)|Canteen Stay]]>><<set $robinexit to "library">><<set $kylarexit to "rage">><<set $phase2 to "basement">><<pass 5>><</link>><br>
-	<<foodicon "eat">><<link [[식당에 남는다|Canteen Stay]]>><<set $robinexit to "leave">><<set $kylarexit to "rage">><<set $phase2 to "basement">><</link>>
+	<<historyicon>><<link [[로빈과 함께 역사 수업에 간다 (0:01)|Canteen Stay]]>><<set $kylar.school.canteenGoodbye to "druggedPcInFrontOfRobin">><<set $phase2 to "basement">><<pass 1>><</link>><br>
+	<<schoolicon "library">><<link [[도서관에 가고 싶다고 말한다 (0:05)|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "pcGoingToLibrary">><<set $kylar.school.canteenGoodbye to "druggedPc">><<set $phase2 to "basement">><<pass 5>><</link>><br>
+	<<foodicon "eat">><<link [[식당에 남는다|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "pcStayingInCanteen">><<set $kylar.school.canteenGoodbye to "druggedPc">><<set $phase2 to "basement">><</link>>
 	<br>
-<<elseif C.npc.Kylar.rage gte 90 and $syndromekylar isnot 1 and $rng gte 81>>
+<<elseif C.npc.Kylar.rage gte 90 and !$kylar.stockholm and $rng gte 81>>
 	<<endevent>>
-	<<historyicon>><<link [[로빈과 함께 역사 수업에 간다 (0:01)|Canteen Stay]]>><<set $kylarexit to "rage robin">><<set $phase2 to "abduction">><<pass 1>><</link>><br>
-	<<schoolicon "library">><<link [[차라리 도서관에 가겠다고 말한다 (0:05)|Canteen Stay]]>><<set $robinexit to "library">><<set $kylarexit to "rage">><<set $phase2 to "abduction">><<pass 5>><</link>><br>
-	<<foodicon "eat">><<link [[식당에 남는다|Canteen Stay]]>><<set $robinexit to "leave">><<set $kylarexit to "rage">><<set $phase2 to "abduction">><</link>>
+	<<historyicon>><<link [[로빈과 함께 역사 수업에 간다 (0:01)|Canteen Stay]]>><<set $kylar.school.canteenGoodbye to "druggedPcInFrontOfRobin">><<set $phase2 to "abduction">><<pass 1>><</link>><br>
+	<<schoolicon "library">><<link [[차라리 도서관에 가겠다고 말한다 (0:05)|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "pcGoingToLibrary">><<set $kylar.school.canteenGoodbye to "druggedPc">><<set $phase2 to "abduction">><<pass 5>><</link>><br>
+	<<foodicon "eat">><<link [[식당에 남는다|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "pcStayingInCanteen">><<set $kylar.school.canteenGoodbye to "druggedPc">><<set $phase2 to "abduction">><</link>>
 	<br>
 <<else>>
 	<<endevent>>
-	<<historyicon>><<link [[로빈과 함께 역사 수업에 간다 (0:01)|History Classroom]]>><<set $justEntered to true>><<set $withRobin to "yes">><<pass 1>><</link>><br>
-	<<schoolicon "library">><<link [[도서관에 가고 싶다고 말한다|Canteen Stay]]>><<set $robinexit to "library">><<set $phase2 to "library">><</link>><br>
-	<<foodicon "eat">><<link [[식당에 남는다|Canteen Stay]]>><<set $robinexit to "leave">><<set $phase2 to "canteen">><</link>>
+	<<historyicon>><<link [[로빈과 함께 역사 수업에 간다 (0:01)|History Classroom]]>><<set $justEntered to true>><<set $daily.robin.walkingToHistoryClass to true>><<pass 1>><</link>><br>
+	<<schoolicon "library">><<link [[도서관에 가고 싶다고 말한다|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "pcGoingToLibrary">><<set $phase2 to "library">><</link>><br>
+	<<foodicon "eat">><<link [[식당에 남는다|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "pcStayingInCanteen">><<set $phase2 to "canteen">><</link>>
 <</if>>
 
 <br>
 
 :: Canteen Lunch Kylar
-<<set $outside to 0>><<set $location to "school">><<schooleffects>><<effects>><<run statusCheck("Kylar")>>
+<<set $outside to 0>><<set $location to "school">><<schooleffects>><<effects>>
 <<endevent>><<npc Kylar>><<person1>>
 <<set _kylarLocation to getKylarLocation()>>
 
@@ -3774,31 +3754,31 @@
 	
 	
 
-	<<historyicon>><<link [[역사 수업에 간다 (0:01)|Canteen Stay]]>><<endevent>><<set $kylarexit to "rage">><<set $phase2 to "basement">><<unset $robinexit>><</link>><br>
+	<<historyicon>><<link [[역사 수업에 간다 (0:01)|Canteen Stay]]>><<endevent>><<set $kylar.school.canteenGoodbye to "druggedPc">><<set $phase2 to "basement">><<unset $robin.school.canteenGoodbye>><</link>><br>
 	<<if _kylarLocation.area is "library">>
-		<<schoolicon "library">><<link [[카일라를 따라 도서관에 간다 (0:02)|Canteen Stay]]>><<endevent>><<set $kylarexit to "rage">><<set $phase2 to "basement">><<unset $robinexit>><</link>><br>
+		<<schoolicon "library">><<link [[카일라를 따라 도서관에 간다 (0:02)|Canteen Stay]]>><<endevent>><<set $kylar.school.canteenGoodbye to "druggedPc">><<set $phase2 to "basement">><<unset $robin.school.canteenGoodbye>><</link>><br>
 	<<else>>
-		<<schoolicon "courtyard">><<link [[카일라를 따라 안뜰에 간다 (0:02)|Canteen Stay]]>><<endevent>><<set $kylarexit to "rage">><<set $phase2 to "basement">><<unset $robinexit>><</link>><br>
-		<<schoolicon "library">><<link [[도서관에 간다 (0:02)|Canteen Stay]]>><<endevent>><<set $kylarexit to "rage">><<set $phase2 to "basement">><<unset $robinexit>><</link>><br>
+		<<schoolicon "courtyard">><<link [[카일라를 따라 안뜰에 간다 (0:02)|Canteen Stay]]>><<endevent>><<set $kylar.school.canteenGoodbye to "druggedPc">><<set $phase2 to "basement">><<unset $robin.school.canteenGoodbye>><</link>><br>
+		<<schoolicon "library">><<link [[도서관에 간다 (0:02)|Canteen Stay]]>><<endevent>><<set $kylar.school.canteenGoodbye to "druggedPc">><<set $phase2 to "basement">><<unset $robin.school.canteenGoodbye>><</link>><br>
 	<</if>>
-	<<foodicon "eat">><<link [[식당에 남는다|Canteen Stay]]>><<endevent>><<set $kylarexit to "rage">><<set $phase2 to "basement">><<unset $robinexit>><</link>>
+	<<foodicon "eat">><<link [[식당에 남는다|Canteen Stay]]>><<endevent>><<set $kylar.school.canteenGoodbye to "druggedPc">><<set $phase2 to "basement">><<unset $robin.school.canteenGoodbye>><</link>>
 	<br>
 
-<<elseif C.npc.Kylar.rage gte 90 and $syndromekylar isnot 1 and $rng gte 81>>
+<<elseif C.npc.Kylar.rage gte 90 and !$kylar.stockholm and $rng gte 81>>
 	<<Hes>> 조용하다. 당신 뒤에 뭔가 있다고 지적할 때만 입을 연다. 돌아보면 이미 사라져 있다.
 	<br><br>
 
 	당신은 음식을 다 먹는다.
 	<br><br>
 
-	<<historyicon>><<link [[역사 수업에 간다 (0:01)|Canteen Stay]]>><<endevent>><<set $kylarexit to "rage">><<set $phase2 to "abduction">><<unset $robinexit>><</link>><br>
+	<<historyicon>><<link [[역사 수업에 간다 (0:01)|Canteen Stay]]>><<endevent>><<set $kylar.school.canteenGoodbye to "druggedPc">><<set $phase2 to "abduction">><<unset $robin.school.canteenGoodbye>><</link>><br>
 	<<if _kylarLocation.area is "library">>
-		<<schoolicon "library">><<link [[카일라를 따라 도서관에 간다 (0:02)|Canteen Stay]]>><<endevent>><<set $kylarexit to "rage">><<set $phase2 to "abduction">><<unset $robinexit>><</link>><br>
+		<<schoolicon "library">><<link [[카일라를 따라 도서관에 간다 (0:02)|Canteen Stay]]>><<endevent>><<set $kylar.school.canteenGoodbye to "druggedPc">><<set $phase2 to "abduction">><<unset $robin.school.canteenGoodbye>><</link>><br>
 	<<else>>
-		<<schoolicon "courtyard">><<link [[카일라를 따라 안뜰에 간다 (0:02)|Canteen Stay]]>><<endevent>><<set $kylarexit to "rage">><<set $phase2 to "abduction">><<unset $robinexit>><</link>><br>
-		<<schoolicon "library">><<link [[도서관에 간다 (0:02)|Canteen Stay]]>><<endevent>><<set $kylarexit to "rage">><<set $phase2 to "abduction">><<unset $robinexit>><</link>><br>
+		<<schoolicon "courtyard">><<link [[카일라를 따라 안뜰에 간다 (0:02)|Canteen Stay]]>><<endevent>><<set $kylar.school.canteenGoodbye to "druggedPc">><<set $phase2 to "abduction">><<unset $robin.school.canteenGoodbye>><</link>><br>
+		<<schoolicon "library">><<link [[도서관에 간다 (0:02)|Canteen Stay]]>><<endevent>><<set $kylar.school.canteenGoodbye to "druggedPc">><<set $phase2 to "abduction">><<unset $robin.school.canteenGoodbye>><</link>><br>
 	<</if>>
-	<<foodicon "eat">><<link [[식당에 남는다|Canteen Stay]]>><<endevent>><<set $kylarexit to "rage">><<set $phase2 to "abduction">><<unset $robinexit>><</link>>
+	<<foodicon "eat">><<link [[식당에 남는다|Canteen Stay]]>><<endevent>><<set $kylar.school.canteenGoodbye to "druggedPc">><<set $phase2 to "abduction">><<unset $robin.school.canteenGoodbye>><</link>>
 	<br>
 
 <<elseif C.npc.Kylar.love gte 60 and C.npc.Whitney.dom gte 16 and C.npc.Whitney.state isnot "dungeon" and $rng gte 81>>
@@ -3818,13 +3798,13 @@
 	<<link [[몸을 뺀다|Canteen Kylar Whitney Refuse]]>><<npcincr Kylar rage -1>><<npcincr Whitney dom -1>><</link>><<ldom "Whitney">><<lksuspicion>>
 	<br>
 	<<if displayDefiantOption(500)>>
-		<<link [[뺨을 때린다|Canteen Kylar Whitney Slap]]>><<wolfDefiant 500>><<def 1>><<npcincr Whitney dom -3>><<npcincr Kylar rage -10>><</link>><<defianttext 500>><<llksuspicion>><<lldom "Whitney">>
+		<<link [[뺨을 때린다|Canteen Kylar Whitney Slap]]>><<wolfDefiant 500>><<def 1>><<npcincr Whitney dom -3>><<npcincr Kylar rage -10>><</link>><<defiantText 500>><<llksuspicion>><<lldom "Whitney">>
 		<br>
 	<</if>>
 
-<<elseif _kylarStatus.includes("Love")>>
-	<<if !$kylarSeen.includes("canteen")>>
-		<<set $kylarSeen.pushUnique("canteen")>>
+<<elseif kylarStatus("Love")>>
+	<<if !Memories.Kylar.has("firstLunchTogether")>>
+		<<run Memories.Kylar.add("firstLunchTogether")>>
 		"고-고마워." <<he>>【이가】 말을 시작한다. "나랑 같이 앉아줘서 고마워."
 	<<elseif $rng gte 81>>
 		<<Hes>> <<his>> 식기에 정신이 팔려 있다. 특히 <<his>> 나이프에.
@@ -3944,7 +3924,7 @@
 
 <<link [[끼어든다|Canteen Kylar Whitney Intervene]]>><<def 1>><<npcincr Whitney dom -1>><<set $fightstart to 1>><<status -10>><<endevent>><<npc Whitney>><<person1>><</link>><<ldom "Whitney">><<llcool>>
 <br>
-<<link [[부추긴다|Canteen Kylar Whitney Encourage]]>><<npcincr Kylar rage 20>><<status 1>><</link>><<promiscuous1>><<gcool>><<gggksuspicion>>
+<<link [[부추긴다|Canteen Kylar Whitney Encourage]]>><<npcincr Kylar rage 20>><<status 1>><</link>><<promiscuityLabel 1>><<gcool>><<gggksuspicion>>
 <br>
 <<link [[침묵한다|Canteen Kylar Whitney Fight]]>><</link>>
 <br>
@@ -3971,7 +3951,7 @@
 	<br><br>
 
 	<<if $cool gte 240>><<enable_rescue>><</if>>
-	<<if $robinmissing is 0 and C.npc.Robin.init is 1 and C.npc.Robin.dom gte 60>><<enable_rescue>><</if>>
+	<<if $robin.punishment.current is "none" and C.npc.Robin.init is 1 and C.npc.Robin.dom gte 60>><<enable_rescue>><</if>>
 <</if>>
 
 <<effects>>
@@ -3991,7 +3971,6 @@
 
 :: Canteen Kylar Whitney Intervene Finish
 <<effects>>
-<<run statusCheck("Kylar")>>
 <<set _kylarLocation to getKylarLocation()>>
 
 <<if $enemyhealth lte 0>>
@@ -4072,7 +4051,7 @@
 	당신의 외침은 식당의 소음에 묻혀버린다. 휘트니가 일격을 가하기 위해 <<his>> 팔을 뒤로 빼지만, 누군가 뒤에서 그 팔을 감싸면서 방해를 받는다.
 	<br><br>
 
-	<<if $robinmissing is 0 and C.npc.Robin.init is 1 and C.npc.Robin.dom gte 60>>
+	<<if $robin.punishment.current is "none" and C.npc.Robin.init is 1 and C.npc.Robin.dom gte 60>>
 		<span class="green">로빈이다.</span> 다른 학생 둘이 뛰어들어 도우며 휘트니의 다른 팔을 붙잡는다. 무게를 이기지 못하고 그들은 뒤로 넘어간다.
 		<br><br>
 	<<elseif $cool gte 240>>
@@ -4125,7 +4104,7 @@
 	<br><br>
 
 	"미-미안해." <<he>>【이가】 당신의 팔을 만지며 말한다. "내가 널 도와주지 못해서 미안해." <<He>>【은는】 휘트니가 떠난 방향을 노려본다.
-	<<if _kylarStatus.includes("Rage")>>
+	<<if kylarStatus("Rage")>>
 		"멍청한 쥐새끼." <<he>>【이가】 <<his>> 숨소리 아래로 쉭쉭거린다. "쓸모없고, 멍청하고, 끔찍해, 그냥..." <<His>> 중얼거림은 들리지 않게 된다.
 	<<else>>
 		"<<nnpc_him "Whitney">>에게 맞설 수 있었으면 좋겠어. 특히 널 위해서는. 그-그런데 <<nnpc_hes "Whitney">> 너무..." <<He>>【은는】 말을 잇지 못한다.
@@ -4150,7 +4129,7 @@
 <<effects>>
 
 "나 때문에 싸우는 거야?" 당신이 속삭인다. "좋아. 이기는 사람한테는 상을 줄게." 당신은 보란 듯이 엉덩이를 살짝 흔든다. 군중은 더욱 시끄러워진다.
-<<promiscuity1>>
+<<promiscuityMessage 1>>
 
 휘트니는 당신을 보고 씨익 웃지만, 카일라는 배신당한 표정이다.
 <br><br>
@@ -4258,7 +4237,7 @@
 <br>
 
 :: Canteen Whitney Cheer
-<<effects>><<run statusCheck("Kylar")>>
+<<effects>>
 
 <<if $speech_attitude is "meek">>
 	"제-제발 이겨줘, 휘트니!" 당신이 소리친다.
@@ -4276,7 +4255,7 @@
 "진짜 미친놈 맞네." 휘트니가 말한다. <<He>>【은는】 물러서지 않지만, 목소리에는 긴장이 배어 있다. 카일라는 나이프를 <<him>>에게 겨눈다. "뭘 기다려, 괴물아? 해봐."<<ggstress>><<stress 12>>
 <br><br>
 
-<<if _kylarStatus.includes("MaxRage")>>
+<<if kylarStatus("MaxRage")>>
 	<span class="red">카일라는 비명을 지르며 앞으로 돌진한다.</span> 휘트니가 뒤로 움찔하고, 카일라는 온몸으로 달려들어 쓰러뜨리는 데 성공한다. <<person1>><<He>>【은는】 나이프를 <<his>> 머리 위로 치켜들고, <<his>> 눈은 광기와 살의로 번들거린다.
 	<br><br>
 	<<npc Leighton 3>><<person3>>
@@ -4322,14 +4301,14 @@
 
 :: Kylar Library
 <<set $outside to 0>><<set $location to "school">><<set $bus to "schoollibrary">>
-<<schooleffects>><<effects>><<run statusCheck("Kylar")>>
+<<schooleffects>><<effects>>
 
 <<npc Kylar>><<person1>>
 당신은 카일라의 책상으로 다가간다.
 
-<<if _kylarStatus.includes("Love")>>
+<<if kylarStatus("Love")>>
 	<<Hes>> <<his>> 스케치북에 당신의 그림을 그리고 있다.
-	<<if _kylarStatus.includes("Rage")>>
+	<<if kylarStatus("Rage")>>
 		그리고 <<himself>>도 함께.
 	<<else>>
 		<<his>> 스케치북에.
@@ -4342,7 +4321,7 @@
 
 :: Kylar Library Jealousy
 <<set $outside to 0>><<set $location to "school">><<set $bus to "schoollibrary">>
-<<schooleffects>><<effects>><<run statusCheck("Kylar")>>
+<<schooleffects>><<effects>>
 
 <<npc Kylar>><<person1>>
 당신은 카일라의 책상으로 다가간다.
@@ -4350,18 +4329,18 @@
 당신은 <<him>>【이가】 시드니를 노려보는 것을 알아차린다. <<he>>【이가】 당신을 보자, <<he>>【은는】 <<his>> 주의를 당신에게로 돌린다.
 <br><br>
 
-<<if !$daily.kylar.libraryInteract>>
-	<<set $daily.kylar.libraryInteract to 1>>
+<<if !$daily.kylar.libraryJealousy>>
+	<<set $daily.kylar.libraryJealousy to "pcNoticedGlaring">>
 <</if>>
 <<kylarOptions>>
 
 :: Kylar Courtyard
-<<set $outside to 1>><<set $location to "school">><<schooleffects>><<effects>><<run statusCheck("Kylar")>>
+<<set $outside to 1>><<set $location to "school">><<schooleffects>><<effects>>
 
 <<npc Kylar>><<person1>>
 당신은 카일라의 그루터기로 다가간다.
 
-<<if _kylarStatus.includes("Love")>>
+<<if kylarStatus("Love")>>
 	<<He>>【은는】 당신을 보자 미소 짓는다.
 <<else>>
 	<<He>>【은는】 당신을 보자 얼굴을 붉히고 시선을 돌린다.
@@ -4370,15 +4349,15 @@
 <<kylarOptions>>
 
 :: Kylar Park
-<<set $outside to 1>><<set $location to "park">><<effects>><<run statusCheck("Kylar")>>
+<<set $outside to 1>><<set $location to "park">><<effects>>
 
 <<npc Kylar>><<person1>>
-<<if $kylar.fountain is 1>>
+<<if $kylar.park.atFountainToday>>
 	당신은 분수대에서 카일라가 있는 곳으로 다가간다.
 <<else>>
 	당신은 카일라의 벤치로 다가간다.
 <</if>>
-<<if _kylarStatus.includes("Love")>>
+<<if kylarStatus("Love")>>
 	<<Hes>> <<his>> 스케치북에 당신의 그림을 그리고 있다.
 <<else>>
 	<<He>>【은는】 당신을 보자마자 그리고 있던 것을 숨긴다.
@@ -4388,12 +4367,12 @@
 <<kylarOptions>>
 
 :: Kylar Arcade
-<<set $outside to 0>><<set $location to "arcade">><<effects>><<run statusCheck("Kylar")>>
+<<set $outside to 0>><<set $location to "arcade">><<effects>>
 
 <<npc Kylar>><<person1>>
 당신은 카일라에게 다가간다. <<Hes>> 꽤 높은 점수를 기록하고 있다.
 <br><br>
-<<if _kylarStatus.includes("Love")>>
+<<if kylarStatus("Love")>>
 	당신을 알아차린 뒤 <<he>>【은는】 더 빠르게 움직인다. 당신이 아직 보고 있는지 확인하려 가끔 당신을 흘끗 본다.
 <<else>>
 	하지만 <<he>>【이가】 당신을 알아차리자, <<his>> 실력은 온데간데없이 사라진다. <<Hes>> 곧 게임 오버 화면을 마주하게 된다.
@@ -4435,7 +4414,7 @@
 <<set $outside to 1>><<set $location to "town">><<effects>>
 
 당신도 윙크로 답한다. 그 <<person>>【은는】 <<he>>【이가】 지나가며 고개를 숙이고 미소 짓는다.
-<<promiscuity1>>
+<<promiscuityMessage 1>>
 
 <<endevent>>
 <<destinationeventend>>
@@ -4463,7 +4442,7 @@
 		당신은 <<his>> 시선을 마주하며 무심코 손으로 <<breasts>>【을를】 쓸어본다.
 	<</if>>
 	그 <<person>>【은는】 당신을 감상하다가 이내 갈 길을 간다.
-	<<exhibitionism2>>
+	<<exhibitionismMessage 2>>
 <<elseif $phase is 3>>
 	당신은 얼굴을 붉히며 손으로 몸을 가리고 싶은 충동을 억누른다.
 	<br><br>
@@ -4475,7 +4454,7 @@
 		당신은 <<his>> 시선을 마주하며 무심코 손으로 가슴과 복부를 쓸어본다.
 	<</if>>
 	그 <<person>>【은는】 당신을 감상하다가 이내 갈 길을 간다.
-	<<exhibitionism2>>
+	<<exhibitionismMessage 2>>
 <</if>>
 
 <<endevent>>
@@ -4489,8 +4468,8 @@
 	<br><br>
 
 	천이 망가졌지만, 수건처럼 허리에 두른다. 없는 것보다는 낫다.
-	<<lowerwear "towel skirt">><<set $worn.lower.colour to $lowercoloursaved>>
-	<<unset $lowercoloursaved>>
+	<<lowerwear "towel skirt">><<set $worn.lower.colour to $kylar.stalking.tornClothesColour>>
+	<<unset $kylar.stalking.tornClothesColour>>
 	당신의 달리기가 시선을 끌었다. <<blushText "얼굴이 붉어진 채 계속 걸어간다." "계속 걸어간다.">>
 	<br><br>
 
@@ -4516,7 +4495,7 @@
 <<destinationeventend>>
 
 :: Street Kylar Refuse
-<<set $outside to 1>><<set $location to "town">><<effects>><<run statusCheck("Kylar")>>
+<<set $outside to 1>><<set $location to "town">><<effects>>
 
 <<if $speech_attitude is "meek">>
 	당신은 카일라에게서 시선을 피한다. "미-미안." 당신은 말한다. "오늘은 안 돼."
@@ -4526,7 +4505,7 @@
 	당신은 고개를 젓는다.
 <</if>>
 <br><br>
-<<if _kylarStatus.includes("Rage")>>
+<<if kylarStatus("Rage")>>
 	카일라는 땅을 내려다보며 고개를 끄덕인다. <<He>>【은는】 떠나려는 듯 몸을 돌리더니, 갑자기 앞으로 달려들어 한 손으로 당신을 벽에 밀어붙인다. <<He>>【은는】 다른 손을 당신의 목으로 들어 올린다. <<Hes>> 나이프를 들고 있다.
 	<br><br>
 
@@ -4598,11 +4577,11 @@
 <br>
 <<if hasSexStat("promiscuity", 2) and displayDefiantOption(500)>>
 	<<if $settings.footFetishEnabled>>
-		<<link [[발로 벌한다|Street Kylar Foot]]>><<wolfDefiant 500>><<def 1>><</link>><<promiscuous2>><<defianttext 500>>
+		<<link [[발로 벌한다|Street Kylar Foot]]>><<wolfDefiant 500>><<def 1>><</link>><<promiscuityLabel 2>><<defiantText 500>>
 		<br>
-		<<link [[손으로 벌한다|Street Kylar Hand]]>><<wolfDefiant 500>><<def 1>><</link>><<promiscuous2>><<defianttext 500>>
+		<<link [[손으로 벌한다|Street Kylar Hand]]>><<wolfDefiant 500>><<def 1>><</link>><<promiscuityLabel 2>><<defiantText 500>>
 	<<else>>
-		<<link [[성적으로 벌한다|Street Kylar Hand]]>><<wolfDefiant 500>><<def 1>><</link>><<promiscuous2>><<defianttext 500>>
+		<<link [[성적으로 벌한다|Street Kylar Hand]]>><<wolfDefiant 500>><<def 1>><</link>><<promiscuityLabel 2>><<defiantText 500>>
 	<</if>>
 	<br>
 <</if>>
@@ -4638,23 +4617,22 @@
 
 :: Street Kylar Foot
 <<set $outside to 1>><<set $location to "town">><<effects>>
-<<set _kylar to statusCheck("Kylar")>>
 
 당신은 카일라를 걷어차 <<his>> 등을 바닥에 대게 하고 <<him>> 위에 선다.
 <br><br>
 
 "아무런 대가 없이 날 위협할 수 있다고 생각해?" 당신은 말한다.
 
-<<set _kylarLower to _kylar.clothes.lower.name>>
+<<set _kylarLower to C.npc.Kylar.clothes.lower.name>>
 
-<<if _kylarLower.includes("skirt") and $kylarSeen.includes("commando")>>
-	당신은 발로 <<his>> _kylarLower【을를】 들춰 올리고, 드러난 <<his>> <<print (_kylar.penis isnot "none" ? window.KR.getPenisDescKr(_kylar.penisdesc) : "pussy")>>에 발가락을 눌러댄다. "적어도 내 규칙은 기억했네." 당신이 말한다. <<He>>【은는】 당신의 발목을 붙잡고 당신을 막으려 약하게 애쓰지만, 당신이 더 세게 누르자 <<he>>【은는】 비명을 지르며 뒤로 눕는다.
+<<if _kylarLower.includes("skirt") and Memories.Kylar.has("pcToldToGoCommando")>>
+	당신은 발로 <<his>> _kylarLower【을를】 들춰 올리고, 드러난 <<his>> <<print (C.npc.Kylar.penis isnot "none" ? window.KR.getPenisDescKr(C.npc.Kylar.penisdesc) : "보지")>>에 발가락을 눌러댄다. "적어도 내 규칙은 기억했네." 당신이 말한다. <<He>>【은는】 당신의 발목을 붙잡고 당신을 막으려 약하게 애쓰지만, 당신이 더 세게 누르자 <<he>>【은는】 비명을 지르며 뒤로 눕는다.
 	<br><br>
 
-	당신은 발로 <<him>>【을를】 문지르고, 아래에서 <<him>>【이가】 <<print (_kylar.penis isnot "none" ? "발기하기" : "젖기")>> 시작하는 것을 느낀다. "이게 네가 원하는 거야?" 당신은 놀리듯 묻는다. "길 한복판에서 가버리는 거?"
-	<<if _kylar.penis isnot "none">>
+	당신은 발로 <<him>>【을를】 문지르고, 아래에서 <<him>>【이가】 <<print (C.npc.Kylar.penis isnot "none" ? "발기하기" : "젖기")>> 시작하는 것을 느낀다. "이게 네가 원하는 거야?" 당신은 놀리듯 묻는다. "길 한복판에서 가버리는 거?"
+	<<if C.npc.Kylar.penis isnot "none">>
 		<<He>>【은는】 몸을 비튼다. 그래서 당신은 더 세게 문지르고, 계속 문지른다.
-		<<switch _kylar.penissize>>
+		<<switch C.npc.Kylar.penissize>>
 			<<case 1>> <<he>>【은는】 몸을 떨고 정액이 터져 나와 당신의 발바닥을 적신다.
 			<<case 2>> <<he>>【은는】 몸을 떨고 정액이 터져 나와 당신의 발을 뒤덮는다.
 			<<case 3>> <<he>>【은는】 몸을 떨고 정액이 터져 나와 당신의 발을 뒤덮고, 곧 <<his>> 허벅지 아래로 퍼진다.
@@ -4676,14 +4654,14 @@
 	<<else>>
 		당신은 발을 <<his>> 사타구니에 댄다.
 	<</if>>
-	그 아래로 <<his>> <<print (_kylar.penis isnot "none" ? "기둥" : "보지")>>【이가】 느껴진다. <<He>>【은는】 당신의 발목을 붙잡고 약하게 막아보려 하지만, 당신이 더 세게 누르자 <<he>>【은는】 비명을 지르며 뒤로 눕는다.
+	그 아래로 <<his>> <<print (C.npc.Kylar.penis isnot "none" ? "기둥" : "보지")>>【이가】 느껴진다. <<He>>【은는】 당신의 발목을 붙잡고 약하게 막아보려 하지만, 당신이 더 세게 누르자 <<he>>【은는】 비명을 지르며 뒤로 눕는다.
 	<br><br>
 
-	당신은 발로 <<him>>【을를】 문지르고, 천 너머로 <<him>>【이가】 <<print (_kylar.penis isnot "none" ? "꼿꼿해지기" : "젖기")>> 시작하는 것을 느낀다. "이게 네가 원하는 거야?" 당신은 놀리듯 묻는다. "거리 한복판에서 가고 싶은 거야?"
-	<<if _kylar.penis isnot "none">>
+	당신은 발로 <<him>>【을를】 문지르고, 천 너머로 <<him>>【이가】 <<print (C.npc.Kylar.penis isnot "none" ? "꼿꼿해지기" : "젖기")>> 시작하는 것을 느낀다. "이게 네가 원하는 거야?" 당신은 놀리듯 묻는다. "거리 한복판에서 가고 싶은 거야?"
+	<<if C.npc.Kylar.penis isnot "none">>
 		<<He>>【은는】 몸을 비튼다. 그래서 당신은 더 세게 문지르고, 계속 문지른다.
 		<<set _pants to (_kylarLower.includes("skirt") ? _kylarUnderLower : _kylarLower)>>
-		<<switch _kylar.penissize>>
+		<<switch C.npc.Kylar.penissize>>
 			<<case 1 2>><<he>>【은는】 몸을 떨고 <<his>> _pants에 젖은 얼룩이 생긴다.
 			<<case 3>><<he>>【은는】 몸을 떨고 <<his>> _pants에 젖은 얼룩이 생겨, 순식간에 양옆으로 번진다.
 			<<case 4>><<he>>【은는】 몸을 떨고 <<his>> _pants에 젖은 얼룩이 생겨, 순식간에 양옆으로 번지다 못해 새어 나와 <<him>> 주위에 웅덩이를 이룬다.
@@ -4708,21 +4686,20 @@
 
 :: Street Kylar Hand
 <<set $outside to 1>><<set $location to "town">><<effects>>
-<<set _kylar to statusCheck("Kylar")>>
 
 당신은 카일라를 벽으로 밀치고 <<him>> 위로 몸을 숙인다.
 <br><br>
 
 "아무런 대가 없이 날 위협할 수 있다고 생각해?" 당신은 말한다.
 
-<<set _kylarLower to _kylar.clothes.lower.name>>
+<<set _kylarLower to C.npc.Kylar.clothes.lower.name>>
 
-<<if _kylarLower.includes("skirt") and $kylarSeen.includes("commando")>>
-	당신은 왼손으로 <<his>> _kylarLower【을를】 걷어 올리고, 드러난 <<his>> <<print (_kylar.penis isnot "none" ? window.KR.getPenisDescKr(_kylar.penisdesc) : "pussy")>>에 손가락을 누른다. "적어도 내 규칙은 기억했네." 당신이 말한다.
+<<if _kylarLower.includes("skirt") and Memories.Kylar.has("pcToldToGoCommando")>>
+	당신은 왼손으로 <<his>> _kylarLower【을를】 걷어 올리고, 드러난 <<his>> <<print (C.npc.Kylar.penis isnot "none" ? window.KR.getPenisDescKr(C.npc.Kylar.penisdesc) : "보지")>>에 손가락을 누른다. "적어도 내 규칙은 기억했네." 당신이 말한다.
 	<<He>>【은는】 무언가 말하려 입을 열지만, 당신은 다른 손으로 <<his>> 입을 막고 엄지를 밀어 넣는다.
 	<br><br>
 
-	<<if _kylar.penis isnot "none">>
+	<<if C.npc.Kylar.penis isnot "none">>
 		당신은 <<his>> 기둥을 펌프질하고, 발밑에서 <<him>>【이가】 발기하기 시작하는 것을 느낀다. "이걸 원했어?" 당신은 놀리는 투로 묻는다. "길 한복판에서 가버리는 거?" <<He>>【이가】 몸부림치자, 당신은 더 세게 문지르고, <<he>>【이가】 몸을 떨며 정액이 분출하여 당신의 손과 팔을 덮을 때까지 계속 문지른다.
 		<<handejacstat>><<ejacstat>>
 	<<else>>
@@ -4738,15 +4715,15 @@
 	<<else>>
 		당신은 왼손을 <<his>> 사타구니에 댄다.
 	<</if>>
-	그 아래로 <<his>> <<print (_kylar.penis isnot "none" ? "기둥" : "보지")>>【이가】 느껴진다.
+	그 아래로 <<his>> <<print (C.npc.Kylar.penis isnot "none" ? "기둥" : "보지")>>【이가】 느껴진다.
 	<<He>>【은는】 무언가 말하려 입을 열지만, 당신은 다른 손으로 <<his>> 입을 막고 엄지를 밀어 넣는다.
 	<br><br>
 
-	당신은 손바닥으로 <<him>>【을를】 문지르고, 천 너머로 <<him>>【이가】 <<print (_kylar.penis isnot "none" ? "꼿꼿해지기" : "젖기")>> 시작하는 것을 느낀다. "이게 네가 원하는 거야?" 당신은 놀리듯 묻는다. "거리 한복판에서 가고 싶은 거야?"
-	<<if _kylar.penis isnot "none">>
+	당신은 손바닥으로 <<him>>【을를】 문지르고, 천 너머로 <<him>>【이가】 <<print (C.npc.Kylar.penis isnot "none" ? "꼿꼿해지기" : "젖기")>> 시작하는 것을 느낀다. "이게 네가 원하는 거야?" 당신은 놀리듯 묻는다. "거리 한복판에서 가고 싶은 거야?"
+	<<if C.npc.Kylar.penis isnot "none">>
 		<<He>>【은는】 몸을 비튼다. 그래서 당신은 더 세게 문지르고, 계속 문지른다.
 		<<set _pants to (_kylarLower.includes("skirt") ? _kylarUnderLower : _kylarLower)>>
-		<<switch _kylar.penissize>>
+		<<switch C.npc.Kylar.penissize>>
 			<<case 5>>
 				<<he>>【은는】 세게 움찔하고, <<his>> _pants 앞쪽이 팽팽히 당겨지다가 젖은 얼룩이 천을 뚫고 번져 두 다리를 타고 내려가 <<him>> 아래 바닥에 뚝뚝 떨어진다.
 			<<case 4>>
@@ -4767,7 +4744,7 @@
 당신은 <<his>> 입에서 오른손을 떼고, 왼손을 <<him>> 앞에 내민다. "내 손을 엉망으로 만들었잖아." 당신은 말한다. "깨끗이 치워."
 <br><br>
 
-카일라는 당신을 보며 눈썹을 찌푸리다가 머뭇거리며 당신의 손으로 손을 뻗는다. 당신은 <<his>> 팔을 쳐내고 손을 <<his>> 얼굴에 들이민다. <<He>>【은는】 침을 꿀꺽 삼키고, 몸을 숙여 당신의 손을 핥는다. <<He>>【은는】 <<his>> <<if _kylar.penis isnot "none">>정액<<else>>애액<</if>>【이가】 하나도 남지 않을 때까지 계속 핥는다.
+카일라는 당신을 보며 눈썹을 찌푸리다가 머뭇거리며 당신의 손으로 손을 뻗는다. 당신은 <<his>> 팔을 쳐내고 손을 <<his>> 얼굴에 들이민다. <<He>>【은는】 침을 꿀꺽 삼키고, 몸을 숙여 당신의 손을 핥는다. <<He>>【은는】 <<his>> <<if C.npc.Kylar.penis isnot "none">>정액<<else>>애액<</if>>【이가】 하나도 남지 않을 때까지 계속 핥는다.
 <br><br>
 
 <<he>>【이가】 끝마쳤을 때, <<he>>【은는】 무언가 말하려고 <<his>> 입을 연다. 당신은 돌아서서 골목 옆에 서 있는 <<him>>【을를】 두고 떠난다.
@@ -4791,7 +4768,6 @@
 <</if>>
 
 :: Street Kylar Sex Core
-<<run statusCheck("Kylar")>>
 <<if $sexstart is 1>>
 	<<set $sexstart to 0>>
 	<<consensual>>
@@ -4843,14 +4819,14 @@
 <</if>>
 
 :: Street Kylar Sex Finish
-<<set $outside to 0>><<set $location to "town">><<effects>><<run statusCheck("Kylar")>>
+<<set $outside to 0>><<set $location to "town">><<effects>>
 
 <<if $enemypleasure gte $enemypleasuremax>>
 	<<ejaculation>><<npcincr Kylar lust -20>>
 
 	카일라는 <<his>> 눈을 감고 <<his>> 머리를 당신에게 기댄다.
 	<<if $orgasmcurrent is 0 and !playerChastity()>>
-		<<if _kylarStatus.includes("Rage")>>
+		<<if kylarStatus("Rage")>>
 			몇 초 뒤, <<he>>【은는】 당신의 <<genitals>> 앞까지 몸을 물린다. "너, 못 갔잖아." <<he>>【이가】 중얼거린다. "내가... 부족했어?" <<He>>【은는】 격하게 고개를 젓는다. "내가 만회할게. 보여줄게."
 		<<else>>
 			몇 초 뒤, <<he>>【은는】 당신의 <<genitals>> 앞까지 몸을 물린다. "너, 갈 기회도 없었잖아." <<he>>【이가】 중얼거린다. "그건 너한테 불공평해. 네가 날 그렇게 해줬는데. 자, 내가 보답할게."
@@ -4903,17 +4879,16 @@
 <</if>>
 
 :: Street Kylar Rape Core
-<<run statusCheck("Kylar")>>
 <<if $molestationstart is 1>>
 	<<set $molestationstart to 0>>
 	<<controlloss>>
 	<<violence 1>>
 	<<neutral 1>>
 	<<molested>>
-	<<maninit>><<set $kylar.raped += 1>>
+	<<maninit>><<set $kylar.sex.timesRapedPc += 1>>
 	<<if Time.dayState isnot "night">><<enable_rescue>><</if>>
 	카일라는 <<his>> 칼로 당신의 허리 아래를 찌르며 골목 쪽으로 당신을 민다. 당신이 다른 모퉁이를 돌자 이미 매트리스가 놓여 있는 것을 발견한다.
-	<<if _kylarStatus.includes("MaxRage")>>
+	<<if kylarStatus("MaxRage")>>
 		<<set $NPCList[0].righthand to "none">>
 		<<He>>【은는】 당신을 그 위로 밀쳐 넘어뜨리고, 당신 위로 뛰어올라 목에 나이프를 들이댄다.
 	<<else>>
@@ -5015,13 +4990,9 @@
 	<<ggtrauma>>
 	<<set _traumaMulti to ($pregnancyStats.namesParasitesChild is true ? 2 : 1)>>
 	<<trauma `30 * _traumaMulti * _container.deadCreatures`>>
-	<<if $wraith.state and $wraithShow>>
-		<<if !$wraithAngerCount>>
-			<<set $wraithAngerCount to 1>>
-		<</if>>
-		<<set _wraithRage to ($wraithAngerCount * 2)>>
-		<<unset $wraithShow>>
-		<<unset $wraithAngerCount>>
+	<<if $ivoryWraith.state and $ivoryWraith.offspring.unpunishedDeaths gte 1>>
+		<<set _wraithRage to ($ivoryWraith.offspring.unpunishedDeaths * 2)>>
+		<<unset $ivoryWraith.offspring.unpunishedDeaths>>
 		무언가가 뒤에서 당신의 목을 조심스럽게 잡는 것을 느낀다.
 		<br><br>
 		"<span class="wraith">용서할 수 없어. 너도 곧 <<if _container.count isnot 1>>그들<<else>>그것<</if>>【와과】 함께하게 될 거야.</span>" <<stress 12>><<trauma 12>><<ggstress>><<ggtrauma>>
@@ -5036,7 +5007,7 @@
 
 :: Kylar Loft
 <<set $outside to 0>><<effects>>
-<<set $kylar_action to "loft">>
+<<set $kylar.visit.lastAction to "loft">>
 
 당신은 카일라에게 고아원의 다락방에 대해 말하고, 그 공간을 어떻게 쓰면 좋을지 생각이 있는지 묻는다.
 <br><br>
@@ -5044,7 +5015,7 @@
 "거기라면 뭐든 숨길 수 있겠네." <<he>>【이가】 말한다. "나-나한테 생각이 있어. 집에 있던 것처럼 실험실을 만들 수—" <<He>>【은는】 스스로 말을 끊고 주변을 흘끗 본다. "TV에서 본 것 같은 실험실 말이야. 페퍼 스프레이를 만들 수 있어. 기본 재료는 구하기 어렵지 않고, 발효시키는 데 시간이 걸릴 뿐이야."
 <br><br>
 
-<<if $daily.manorLab gte 1>>
+<<if Memories.Kylar.has("pcCleanedManorLab")>>
 	당신은 카일라가 언급하는 실험실에 대해 직접 청소해 본 적이 있어 아주 잘 알고 있다. <<He>>【은는】 당신에게 숨길 필요가 없지만, 당신은 <<he>>【이가】 다른 고아들이 엿듣는 것을 원하지 않는다는 느낌을 받는다.
 	<br><br>
 <</if>>
@@ -5094,10 +5065,10 @@
 "설명서를 적어뒀어." 둘만 남자 카일라가 말한다. <<He>>【은는】 당신에게 쪽지를 건넨다. "어딘가에 붙여두면 좋을 거야." <<He>>【은는】 무언가를 기다리는 듯 <<his>> 발끝을 내려다본다.
 <br><br>
 
-<<link [[입맞춤으로 보상한다|Kylar Loft Kiss]]>><</link>><<promiscuous1>><<npcincr Kylar love 1>><<npcincr Kylar lust 1>><<glove>><<glust>><<kissvirginitywarning>><<NPCvirginitywarning "Kylar" "kiss">>
+<<link [[입맞춤으로 보상한다|Kylar Loft Kiss]]>><<npcincr Kylar love 1>><<npcincr Kylar lust 1>><</link>><<promiscuityLabel 1>><<glove>><<glust>><<kissvirginitywarning>><<NPCVirginityWarning "Kylar" "kiss">>
 <br>
 <<if hasSexStat("promiscuity", 3)>>
-	<<link [[음란하게 보상한다|Kylar Loft Lewd]]>><</link>><<promiscuous3>><<npcincr Kylar love 3>><<npcincr Kylar lust 3>><<gglove>><<gglust>>
+	<<link [[음란하게 보상한다|Kylar Loft Lewd]]>><<npcincr Kylar love 3>><<npcincr Kylar lust 3>><</link>><<promiscuityLabel 3>><<gglove>><<gglust>>
 	<br>
 <</if>>
 <<link [[고마워한다|Kylar Loft Thank]]>><</link>>
@@ -5106,7 +5077,7 @@
 :: Kylar Loft Kiss
 <<set $outside to 0>><<set $location to "home">><<effects>>
 
-당신은 <<his>> 두 손을 잡고 <<him>>【을를】 끌어당긴다. <<He>>【은는】 떨리는 몸을 당신에게 맡기며 기대 온다. 입술이 맞닿는다. <<takeKissVirginity "Kylar" `($kylarenglish gte 1?"loveInterest":"romantic")`>>
+당신은 <<his>> 두 손을 잡고 <<him>>【을를】 끌어당긴다. <<He>>【은는】 떨리는 몸을 당신에게 맡기며 기대 온다. 입술이 맞닿는다. <<takeKissVirginity "Kylar" `($kylar.romance?"loveInterest":"romantic")`>>
 <<if _pcKissVirginityTaken>>
 	<br><br>
 <</if>>
@@ -5127,27 +5098,26 @@
 
 :: Kylar Loft Lewd
 <<set $outside to 0>><<set $location to "home">><<effects>>
-<<set _kylar to statusCheck("Kylar")>>
 <<endevent>><<npc Kylar>><<person1>>
 
 당신은 카일라를 테이블에 밀어붙이고, 한 손으로 <<him>>【을를】 누른 채 다른 손을 <<his>> 배 아래로 기어가게 한다.
 
-<<set _kylarLower to _kylar.clothes.lower.name>>
+<<set _kylarLower to C.npc.Kylar.clothes.lower.name>>
 <<if _kylarLower.includes("skirt")>>
 	<span class="purple">당신은 <<his>> _kylarLower【을를】 걷어 올리고,</span>
 <<else>>
 	<span class="purple">당신은 <<his>> _kylarLower【을를】 끌어내리고,</span>
 <</if>>
-<<if _kylar.penis isnot "none" and _kylar.vagina isnot "none">>
-	<span class="lewd"><<his>> <<= window.KR.getPenisDescKr(_kylar.penisdesc)>>【와과】 흘러내리는 보지를 드러낸다.</span>
-<<elseif _kylar.penis isnot "none">>
-	<span class="lewd"><<his>> <<= window.KR.getPenisDescKr(_kylar.penisdesc)>>【을를】 드러낸다.</span>
+<<if C.npc.Kylar.penis isnot "none" and C.npc.Kylar.vagina isnot "none">>
+	<span class="lewd"><<his>> <<= window.KR.getPenisDescKr(C.npc.Kylar.penisdesc)>>【와과】 흘러내리는 보지를 드러낸다.</span>
+<<elseif C.npc.Kylar.penis isnot "none">>
+	<span class="lewd"><<his>> <<= window.KR.getPenisDescKr(C.npc.Kylar.penisdesc)>>【을를】 드러낸다.</span>
 <<else>>
 	<span class="lewd"><<his>> 흘러내리는 보지를 드러낸다.</span>
 <</if>>
 <br><br>
 
-<<if $kylarSeen.includes("commando")>>
+<<if Memories.Kylar.has("pcToldToGoCommando")>>
 	"내 규칙을 기억했네," 당신은 놀린다. "하지만 그게 유일한 이유야?"
 <<else>>
 	"속옷 안 입었어?" 당신은 놀린다. "누가 이렇게 야할까."
@@ -5157,18 +5127,18 @@
 "그-그런 거 아니야." <<he>>【이가】 말한다.
 <br><br>
 
-<<if _kylar.penis isnot "none" and _kylar.vagina isnot "none">>
+<<if C.npc.Kylar.penis isnot "none" and C.npc.Kylar.vagina isnot "none">>
 	"어?" 당신이 대답한다. "그럼 왜 벌써 발기했어? 그리고 젖었잖아." 당신은 <<his>> <<pussy>>에 손가락을 담가 <<his>> 체액으로 적신다.
 	당신은 미끈해진 손가락으로 <<his>> 기둥을 위아래로 부드럽게 쓸어내리며, <<his>> 체액을 <<his>> 자지에 바른다.
 	<br><br>
 
 	<<He>>【은는】 너무 세게 몸을 비틀어 계속하기 어렵다. 그래서 당신은 <<him>>【을를】 옆으로 눕히고 뒤로 파고든다.
-	당신은 <<his>> 머리를 당신의 어깨에 기대게 하고, 양손으로 <<his>> 허리를 감싼 후, <<his>> <<= window.KR.getPenisDescKr(_kylar.penisdesc)>>【와과】 축축한 <<pussy>>에 대한 공격을 계속한다.
+	당신은 <<his>> 머리를 당신의 어깨에 기대게 하고, 양손으로 <<his>> 허리를 감싼 후, <<his>> <<= window.KR.getPenisDescKr(C.npc.Kylar.penisdesc)>>【와과】 축축한 <<pussy>>에 대한 공격을 계속한다.
 	<<He>>【은는】 오래 버티지 못한다. <<His>> 온몸이 떨린다.
 	<br><br>
 
-	당신은 카일라의 <<pussy>>【이가】 당신의 손가락을 조이고, <<his>> <<= window.KR.getPenisDescKr(_kylar.penisdesc)>>【이가】 당신의 손아귀에서 경련하는 것을 느끼고, 이어서
-<<elseif _kylar.penis isnot "none">>
+	당신은 카일라의 <<pussy>>【이가】 당신의 손가락을 조이고, <<his>> <<= window.KR.getPenisDescKr(C.npc.Kylar.penisdesc)>>【이가】 당신의 손아귀에서 경련하는 것을 느끼고, 이어서
+<<elseif C.npc.Kylar.penis isnot "none">>
 	"어?" 당신이 대답한다. "그럼 왜 벌써 발기했어?" 당신은 <<his>> 기둥을 따라 손가락을 위아래로 움직인다.
 	<br><br>
 
@@ -5177,7 +5147,7 @@
 	<<He>>【은는】 오래 버티지 못한다.
 	<br><br>
 
-	당신은 카일라의 <<= window.KR.getPenisDescKr(_kylar.penisdesc)>>【이가】 당신의 손아귀에서 경련하는 것을 느낀다, 그리고
+	당신은 카일라의 <<= window.KR.getPenisDescKr(C.npc.Kylar.penisdesc)>>【이가】 당신의 손아귀에서 경련하는 것을 느낀다, 그리고
 <<else>>
 	"어?" 당신이 대답한다. "그럼 왜 벌써 젖었어?" 당신은 <<his>> 클리토리스에 손가락을 대고 문지른다.
 	<br><br>
@@ -5188,8 +5158,8 @@
 	<br><br>
 <</if>>
 
-<<if _kylar.penis isnot "none">>
-	<<switch Math.clamp(_kylar.penissize, 1, 4)>>
+<<if C.npc.Kylar.penis isnot "none">>
+	<<switch Math.clamp(C.npc.Kylar.penissize, 1, 4)>>
 		<<case 4>>
 			정액이 귀두에서 터져 나와 허공으로 높이 솟구치고, 당신이 계속 <<his>> 기둥을 훑는 동안 <<his>> 배와 가랑이에 후두둑 떨어진다.
 			결국 <<his>> 경련은 잦아들지만, <<his>> 정액은 여전히 <<his>> 끝에서 꾸준히 흘러나온다.
@@ -5232,8 +5202,8 @@
 <br>
 
 :: Kylar Walk In The Park
-<<set $location to "park">><<set $outside to 1>><<effects>><<run statusCheck("Kylar")>>
-<<set $kylar_action to "walk">>
+<<set $location to "park">><<set $outside to 1>><<effects>>
+<<set $kylar.visit.lastAction to "walk">>
 <<set $dateCount.Total++>><<set $dateCount.Kylar++>>
 <<if !Weather.isOvercast>>
 	<<if $speech_attitude is "meek">>
@@ -5253,39 +5223,39 @@
 	<</if>>
 <</if>>
 <br><br>
-<<if _kylarStatus.includes("Rage")>>
+<<if kylarStatus("Rage")>>
 	카일라는 시선을 당신에게 고정한다. "응! 모두가 우리가 얼마나 행복한 커플인지 봐야 해," <<he>>【이가】 말하고, 일어나 당신의 팔을 조금 지나치게 세게 붙잡는다. <<pain 5>><<stress 3>><<gpain>><<gstress>>
-<<elseif _kylarStatus.includes("Sus")>>
+<<elseif kylarStatus("Sus")>>
 	"그러니까 나랑 같이 있는 모습을 보이고 싶다는 거지." <<he>>【이가】 말하며, 일어나서 당신 쪽으로 걸어온다. "물론, 그래."
 <<else>>
 	당신은 <<his>> 눈에서 기쁨의 불꽃을 볼 수 있다. <<He>>【은는】 재빨리 일어나 당신 옆에서 걷는다.
 <</if>>
 두 사람은 경치를 즐기며 공원을 걷기 시작한다.
-<<if _kylarStatus.includes("Rage")>>
+<<if kylarStatus("Rage")>>
 	몇 분 뒤, 카일라의 손아귀가 아프기 시작한다.
 	<br><br>
-	<<link [[대신 손을 내민다|Kylar Walk In The Park 2]]>><<set $phase to 1>><<npcincr Kylar love 1>><</link>><<glove>><<lksuspicion>><<handholdingvirginitywarning>><<NPCvirginitywarning "Kylar" "handholding">>
+	<<link [[대신 손을 내민다|Kylar Walk In The Park 2]]>><<set $phase to 1>><<npcincr Kylar love 1>><</link>><<glove>><<lksuspicion>><<handholdingvirginitywarning>><<NPCVirginityWarning "Kylar" "handholding">>
 	<br>
 	<<link [[견딘다|Kylar Walk In The Park 2]]>><<pain 5>><<stress 3>><</link>><<gpain>><<gstress>>
-<<elseif _kylarStatus.includes("Sus")>>
+<<elseif kylarStatus("Sus")>>
 	당신은 카일라의 손이 가볍게 떨리는 것을 알아챈다. <<He>>【은는】 <<he>>【이가】 당신이 보지 않는다고 생각할 때 당신을 힐끗 쳐다본다.
 	<br><br>
-	<<link [[손을 내민다|Kylar Walk In The Park 2]]>><<set $phase to 1>><<npcincr Kylar love 1>><</link>><<glove>><<lksuspicion>><<handholdingvirginitywarning>><<NPCvirginitywarning "Kylar" "handholding">>
+	<<link [[손을 내민다|Kylar Walk In The Park 2]]>><<set $phase to 1>><<npcincr Kylar love 1>><</link>><<glove>><<lksuspicion>><<handholdingvirginitywarning>><<NPCVirginityWarning "Kylar" "handholding">>
 	<br>
 	<<link [[계속 걷는다|Kylar Walk In The Park 2]]>><</link>>
 <<else>>
 	당신은 <<his>> 손이 당신의 손 가까이에서 맴도는 것을 알아챈다.
 	<br><br>
-	<<link [[손을 내민다|Kylar Walk In The Park 2]]>><<set $phase to 1>><<npcincr Kylar love 1>><</link>><<glove>><<lksuspicion>><<handholdingvirginitywarning>><<NPCvirginitywarning "Kylar" "handholding">>
+	<<link [[손을 내민다|Kylar Walk In The Park 2]]>><<set $phase to 1>><<npcincr Kylar love 1>><</link>><<glove>><<lksuspicion>><<handholdingvirginitywarning>><<NPCVirginityWarning "Kylar" "handholding">>
 	<br>
 	<<link [[계속 걷는다|Kylar Walk In The Park 2]]>><</link>>
 <</if>>
 <br>
 
 :: Kylar Walk In The Park 2
-<<set $outside to 1>><<effects>><<run statusCheck("Kylar")>>
+<<set $outside to 1>><<effects>>
 <<if $phase is 1>>
-	<<if _kylarStatus.includes("Rage")>>
+	<<if kylarStatus("Rage")>>
 		<<if $speech_attitude is "meek">>
 			"팔이 아파오기 시작했어, 대신 손잡고 걸으면 안 될까?" 당신은 조용히 묻는다.
 		<<elseif $speech_attitude is "bratty">>
@@ -5294,19 +5264,19 @@
 			"손잡는 게 더 좋지 않아?" 당신은 카일라의 악력에서 오는 고통을 감추려 애쓰며 말한다.
 		<</if>>
 		<<He>>【은는】 당신의 팔을 놓지만, 곧바로 그만큼 세게 당신의 손을 붙잡는다.
-	<<elseif _kylarStatus.includes("Sus")>>
+	<<elseif kylarStatus("Sus")>>
 		당신은 카일라의 손을 잡고 꽉 쥔다. <<He>>【은는】 처음에는 놀란 듯하지만, 곧 <<his>> 손가락을 당신의 손가락과 조금 너무 세게 깍지 낀다.
 	<<else>>
 		당신은 카일라의 손을 부드럽게 쥔다. <<He>>【은는】 활짝 웃으며 당신을 바라본다.
 	<</if>>
-	<<takeHandholdingVirginity "Kylar" "romantic">>
+	<<holdHands "Kylar" "romantic">>
 	<<npcincr Kylar rage -1>><<lksuspicion>>
 	<br><br>
 <</if>>
 두 사람은 계속 걷는다.
-<<if _kylarStatus.includes("Rage")>>
+<<if kylarStatus("Rage")>>
 	카일라는 지나가는 사람들에게 손을 흔들고, <<he>>【이가】 당신을 더 가까이 끌어당기며 환하게 웃는다.
-<<elseif _kylarStatus.includes("Sus")>>
+<<elseif kylarStatus("Sus")>>
 	카일라는 당신이 지나가는 사람을 힐끗 보는 걸 <<he>>【이가】 볼 때마다 몸을 긴장시킨다.
 <<else>>
 	<<if $phase is 1>>
@@ -5315,31 +5285,31 @@
 		카일라는 당신이 걸을 때 당신에게 더 가까이 다가온다.
 	<</if>>
 <</if>>
-<<if $kylar.fountain is 1>>
+<<if $kylar.park.atFountainToday>>
 	결국, 당신은 분수대로 돌아온다.
 <<else>>
 	결국, 당신은 공원의 분수대에 도착한다.
 <</if>>
 <<if Time.season is "winter">>
-	<<if !$kylarSeen.includes("fountainWinter")>>
-		<<set $kylarSeen.pushUnique("fountainWinter")>>
+	<<if !Memories.Kylar.has("sawFrozenFountain")>>
+		<<run Memories.Kylar.add("sawFrozenFountain")>>
 		카일라는 분수대를 응시하며 그 자리에 멈춰 선다. <<He>>【은는】 마법에 걸린 듯하다. 계속 흐르는 물과 차가운 기온 때문에 분수대 구조물의 많은 부분이 얼어붙어 당신의 팔보다 굵고 적어도 두 배는 긴 고드름이 형성되었다. 중앙 근처에는 일부 물이 얼지 않은 채로 남아 있다.
 		"정말 예쁘다. 내가 본 것 중에 가장 놀라워!" <<He>>【이가】 당신을 힐끗 본다. "으-음, 두 번째로."
 	<</if>>
 	대부분 얼어붙었지만, 여기저기 얼지 않은 물웅덩이가 있다.
 <</if>>
-<<if !$kylarSeen.includes("fountainIntro")>>
+<<if !Memories.Kylar.has("firstFountainWish")>>
 	물속에서 무언가 빛나는 것을 발견한다. 자세히 보니, 동전인 것 같다.
 <</if>>
 <br><br>
 
 <<if setup.inflation.canAfford(10)>>
-	<<link [[동전을 던진다 (<<printprice 10>>)|Kylar Fountain Wish]]>><<money -10>><<trauma -3>><<set $kylar.fountainCoin to 1>><</link>><<ltrauma>>
+	<<link [[동전을 던진다 (<<printprice 10>>)|Kylar Fountain Wish]]>><<money -10>><<trauma -3>><<set $phase to 1>><</link>><<ltrauma>>
 	<br>
 <</if>>
-<<link [[분수에서 동전을 하나 주워 던진다|Kylar Fountain Wish]]>><<set $kylar.fountainCoin to 0>><</link>>
+<<link [[분수에서 동전을 하나 주워 던진다|Kylar Fountain Wish]]>><<set $phase to 0>><</link>>
 <br>
-<<if $kylar.fountain is 1>>
+<<if $kylar.park.atFountainToday>>
 	<<link [[분수에 앉는다|Kylar Walk In The Park End]]>><</link>>
 	<br>
 <<else>>
@@ -5351,27 +5321,27 @@
 :: Kylar Fountain Wish
 <<set $outside to 1>><<effects>>
 "소원을 빌어봐." 당신은 분수대에 동전을 던지며 말한다.
-<<if !$kylarSeen.includes("fountainIntro")>>
-	<<set $kylarSeen.pushUnique("fountainIntro")>>
+<<if !Memories.Kylar.has("firstFountainWish")>>
+	<<run Memories.Kylar.add("firstFountainWish")>>
 	카일라는 당신이 하는 일에 홀린 듯 바라본다.
-	<<if $kylar.fountainCoin is 1>>
+	<<if $phase is 1>> /* The PC used own money */
 		<<He>>【은는】 <<his>> 주머니를 뒤져 <<his>> 동전 하나를 던져 넣는다.
-	<<else>>
+	<<else>> /* PC tossed money from the fountain */
 		<<He>>【은는】 당신의 모든 움직임을 따라 하려는 듯 분수에서 동전 하나를 집어 들고, 다시 던져 넣는다.
 	<</if>>
 	"무슨 소원을 빌었어?" <<he>>【이가】 묻는다. 당신은 <<him>>에게 소리 내서 말하면 이루어지지 않는다고 알려준다.
 <<else>>
-	<<if $kylar.fountainCoin is 1>>
+	<<if $phase is 1>> /* The PC used own money */
 		카일라는 동전 하나를 꺼내, 당신이 던진 곳과 같은 지점을 노리고 던진다.
-	<<else>>
+	<<else>> /* PC tossed money from the fountain */
 		카일라는 분수에서 동전 하나를 집어 들고, 당신이 던진 동전을 노려 다시 던져 넣는다.
 	<</if>>
 <</if>>
 <<He>>【은는】 당신에게 미소 짓는다.
 <br><br>
 
-<<if $kylar.fountain is 0>>
-	<<link [[분수에 머문다|Kylar Walk In The Park End]]>><<set $kylar.fountain to 1>><</link>>
+<<if $kylar.park.atFountainToday is false>>
+	<<link [[분수에 머문다|Kylar Walk In The Park End]]>><<set $kylar.park.atFountainToday to true>><</link>>
 	<br>
 	<<link [[카일라의 벤치로 돌아간다|Kylar Walk In The Park End]]>><</link>>
 <<else>>
@@ -5380,15 +5350,15 @@
 <br>
 
 :: Kylar Walk In The Park End
-<<set $outside to 1>><<effects>><<set $phase to 0>><<run statusCheck("Kylar")>>
-<<if $kylar.fountain is 0>>
+<<set $outside to 1>><<effects>><<set $phase to 0>>
+<<if $kylar.park.atFountainToday is false>>
 	당신은 카일라와 함께 벤치로 돌아간다.
 <<else>>
 	카일라는 분수대 가장자리에 앉는다.
 <</if>>
-<<if _kylarStatus.includes("Rage")>>
+<<if kylarStatus("Rage")>>
 	<<He>>【은는】 당신을 끌어내려 <<him>>【와과】 함께 앉힌다. "그거... 흥미로웠어." 당신이 말한다. 카일라가 주위를 둘러본다. 갑자기 <<he>>【이가】 당신의 입술에 키스하고 어깨를 붙잡는다.
-	<<takeKissVirginity "Kylar" `($kylarenglish gte 1?"loveInterest":"romantic")`>>
+	<<takeKissVirginity "Kylar" `($kylar.romance?"loveInterest":"romantic")`>>
 	<br><br>
 	<<if _npcKissVirginTemp>>
 		<<link [[키스에 응한다|Kylar Walk In The Park End 2]]>><<set $phase to 10>><<npcincr Kylar love 1>><<npcincr Kylar lust 1>><<npcincr Kylar rage -1>><</link>><<glove>><<glust>><<lksuspicion>>
@@ -5398,7 +5368,7 @@
 	<br>
 	<<link [[몸을 뺀다|Kylar Walk In The Park End 2]]>><<set $phase to 2>><<npcincr Kylar love -1>><<npcincr Kylar rage 1>><</link>><<llove>><<gksuspicion>>
 <<else>>
-	<<if _kylarStatus.includes("Sus")>>
+	<<if kylarStatus("Sus")>>
 		당신은 <<him>> 옆에 앉는다. "재미있었어." 당신은 말한다. <<He>>【은는】 행복해 보인다.
 	<<else>>
 		당신은 <<him>> 옆에 앉는다. "재밌었어, 다음에 또 하자." 당신이 말한다. <<He>>【은는】 매우 기뻐하는 것 같다.
@@ -5410,7 +5380,7 @@
 <br>
 
 :: Kylar Walk In The Park End 2
-<<set $outside to 1>><<effects>><<set $daily.kylar.walkKiss to true>>
+<<set $outside to 1>><<effects>><<set $daily.kylar.pcKissedOnWalk to true>>
 <<if $phase is 1>>
 	카일라의 손이 어깨를 뚫고 들어올 것 같지만, 당신은 최대한 참는다. 지나치게 긴 시간이 흐른 뒤에야 <<he>>【은는】 당신을 놓아준다.
 	<<if $speech_attitude is "meek">>
@@ -5444,7 +5414,7 @@
 	<<else>>
 		당신은 몸을 기울여 <<him>>의 입술에 키스한다.
 	<</if>>
-	<<He>>【은는】 처음엔 놀란 듯하지만, 곧 <<his>> 팔로 당신을 감싼다. <<takeKissVirginity "Kylar" `($kylarenglish gte 1?"loveInterest":"romantic")`>>
+	<<He>>【은는】 처음엔 놀란 듯하지만, 곧 <<his>> 팔로 당신을 감싼다. <<takeKissVirginity "Kylar" `($kylar.romance?"loveInterest":"romantic")`>>
 	<br><br>
 	<<He>>【은는】 한동안 당신을 안고 있다. 당신은 <<his>> 머리 위에 손을 얹는다. "괜찮아?" 당신이 묻는다.
 	<br><br>
@@ -5462,7 +5432,7 @@
 :: Kylar Gift Box Open
 <<effects>><<wearProp "kylar owl">>
 
-<<set $kylar_camera to 1>>
+<<set $kylar.owlCamera to "opened">>
 당신은 리본을 당겨 뚜껑을 연다. 안에는 회색 부엉이 인형이 들어 있다. 낡아 보인다. 해진 가죽 틈으로 솜털 뭉치가 빠져나와 있다.
 <br><br>
 
@@ -5478,7 +5448,7 @@
 <<effects>>
 
 당신은 상자를 받지 않는다. 카일라는 당신의 거절을 받아들이지 않는다. <<He>>【은는】 당신을 빤히 쳐다본다. <<his>> 얼굴 근육 하나 까딱하지 않는다.
-<<set $kylar_camera to 0>>
+<<set $kylar.owlCamera to "offered">>
 <br><br>
 
 <<link [[연다|Kylar Gift Box Open]]>><<npcincr Kylar rage -5>><<npcincr Kylar love 1>><</link>><<glove>><<llksuspicion>>
@@ -5499,7 +5469,7 @@
 
 "높은 곳에 꼭 둬." 카일라가 말한다. "그래야 널 지켜볼 수 있으니까. 그러면 내 마음이 더 편할 거야." 고아원에 있는 당신의 방에 둘 공간이 있다.
 <br><br>
-<<set $kylar_camera to 2>>
+<<set $kylar.owlCamera to "accepted">>
 
 <<run Furniture.set('owlplushie', 'owlplushie', {
 	name	: 'owl plushie',
@@ -5538,7 +5508,7 @@
 <br><br>
 
 <<if hasSexStat("promiscuity", 2)>>
-	<<link [[`<<him>>【을를】 도와준다`|School Toilets Kylar 2]]>><<set $phase to 1>><<npcincr Kylar love 1>><<npcincr Kylar lust -10>><</link>><<promiscuous2>><<glove>><<llust>>
+	<<link [[`<<him>>【을를】 도와준다`|School Toilets Kylar 2]]>><<set $phase to 1>><<npcincr Kylar love 1>><<npcincr Kylar lust -10>><</link>><<promiscuityLabel 2>><<glove>><<llust>>
 <<else>>
 	<<insufficientStat "promiscuity" "더 깊이 나아가기엔">>
 <</if>>
@@ -5547,7 +5517,6 @@
 
 :: School Toilets Kylar 2
 <<effects>>
-<<run statusCheck("Kylar")>>
 
 <<if $phase is 1>>
 	<<if $NPCList[0].penis isnot "none">>
@@ -5555,9 +5524,9 @@
 	<<else>>
 		당신은 <<his>> 손을 옆으로 밀어내고 <<his>> 음문으로 손을 가져간다. <<his>> 클리토리스와 갈라진 틈을 놀리며 쓰다듬기 시작한다. 얼마 지나지 않아 <<hes>> 당신 위에서 헐떡이며 몸을 뒤튼다. 곧 <<he>>【은는】 절정에 달하고, <<his>> 입구에서 맑은 액 한 방울이 흘러나와 변기 안으로 떨어진다.
 	<</if>>
-	<<promiscuity2>>
+	<<promiscuityMessage 2>>
 
-	끝난 뒤, <<he>>【은는】 안도의 한숨을 쉬며 마침내 오줌을 누기 시작한다. <<hes>> 다 누고 나자, <<he>>【은는】 <<him>>【을를】 보살피는 데 썼던 당신의 손을 붙잡고 입을 맞춘다<<if !_kylarStatus.includes("Rage")>>, 만족스럽게 콧노래를 흥얼거리며<</if>>.
+	끝난 뒤, <<he>>【은는】 안도의 한숨을 쉬며 마침내 오줌을 누기 시작한다. <<hes>> 다 누고 나자, <<he>>【은는】 <<him>>【을를】 보살피는 데 썼던 당신의 손을 붙잡고 입을 맞춘다<<if !kylarStatus("Rage")>>, 만족스럽게 콧노래를 흥얼거리며<</if>>.
 	<br><br>
 
 	마침내, <<he>>【은는】 
@@ -5576,7 +5545,7 @@
 	<</if>>
 	<br><br>
 
-	카일라는 <<if _kylarStatus.includes("Rage")>>얼굴을 찌푸리지만<<else>>입술을 삐죽이지만<</if>>, 결국 물러난다. <<his>> 흥분이 가라앉기까지는 시간이 좀 걸리고, <<he>>【은는】 마침내 소변을 보기 시작한다. <<he>>【이가】 다 끝내자, <<he>>【은는】 
+	카일라는 <<if kylarStatus("Rage")>>얼굴을 찌푸리지만<<else>>입술을 삐죽이지만<</if>>, 결국 물러난다. <<his>> 흥분이 가라앉기까지는 시간이 좀 걸리고, <<he>>【은는】 마침내 소변을 보기 시작한다. <<he>>【이가】 다 끝내자, <<he>>【은는】 
 <</if>>
 <<if $NPCList[0].penis isnot "none">>
 	당신 주위에서 어슬렁거린다
@@ -5594,7 +5563,6 @@
 
 :: School Toilets Kylar Push
 <<effects>>
-<<run statusCheck("Kylar")>>
 
 당신은 카일라를 밀어낸다.
 <<if $speech_attitude is "meek">>
@@ -5606,7 +5574,7 @@
 <</if>>
 <br><br>
 
-<<if _kylarStatus.includes("Rage") or _kylarStatus.includes("Sus")>>
+<<if kylarStatus("Rage") or kylarStatus("Sus")>>
 	카일라는 잠시 몸을 굳히고, <<his>> 손가락을 <<his>> 허벅지에 파묻는다. 뻣뻣하고 말없이,
 <<else>>
 	카일라는 잠시 망설인다. <<his>> 손이 당신에게 뻗으려는 듯 살짝 올라갔다가, 곧 힘없이 <<his>> 옆으로 떨어진다. "아-알았어, 내 사랑..." 풀이 죽은 얼굴로,
@@ -5825,13 +5793,13 @@
 		<<npc Kylar>><<person1>>
 		<br><br>
 		<<if hasSexStat("promiscuity", 2)>>
-			<<link [[손을 잡는다|Kylar Stalking Reversal Encounter]]>><<set $sexstart to 1>><<npcincr Kylar rage -1>><<npcincr Kylar love 3>><</link>><<promiscuous2>><<gglove>><<lksuspicion>><<handholdingvirginitywarning>>
+			<<link [[손을 잡는다|Kylar Stalking Reversal Encounter]]>><<set $sexstart to 1>><<npcincr Kylar rage -1>><<npcincr Kylar love 3>><</link>><<promiscuityLabel 2>><<gglove>><<lksuspicion>><<handholdingvirginitywarning>>
 		<<else>>
 			<<insufficientStat "promiscuity" "진도를 더 빼기에는">>
 		<</if>>
 		<br>
 		<<link [[제안을 거절한다|Kylar Stalking Reversal Decline]]>><<npcincr Kylar rage 3>><<npcincr Kylar love -1>><</link>><<llove>><<ggksuspicion>>
-	<<elseif isLoveInterest("Kylar") or $syndromekylar gte 1>>
+	<<elseif isLoveInterest("Kylar") or $kylar.stockholm>>
 		카일라가 당신에게 걸어온다. "안녕, <<kylar_pet_name>>. 너, 네가 괜찮은지 확인하려고... 그냥 그랬어." <<he>>【이가】 말한다.
 
 		<<silently>><<endcombat>><</silently>>
@@ -5883,9 +5851,8 @@
 <<destinationeventend>>
 
 :: Kylar Stalking Reversal Encounter
-<<run statusCheck("Kylar")>>
 <<if $sexstart is 1>>
-	<<promiscuity2>>
+	<<promiscuityMessage 2>>
 	당신은 <<his>> 손을 잡고 근처 골목으로 끌고 들어간다. <<He>>【이가】 마음을 다잡고 당신을 만지기 시작한다.
 	<<set $sexstart to 0>>
 	<<consensual>>
@@ -5947,6 +5914,7 @@
 <br><br>
 당신은 떠나기 시작하고, 카일라는 반대 방향으로 걸어간다. 여전히 누군가 지켜보는 느낌이 들지만, 더 이상 걱정되지는 않는다.<<stress -3>><<lstress>><<trauma -3>><<ltrauma>>
 <br><br>
+<<set $kylar.stalking.hoursLeft to 2>>
 <<destinationeventend>>
 
 :: Kylar Stalking Reversal Beckon Tease
@@ -5961,7 +5929,7 @@
 카일라의 얼굴이 새빨개진다. <<He>>【이가】 몸을 조금 떨더니 고개를 끄덕인다. "으, 응. 널 너무 사랑해서 그래... 무엇보다 널 사랑해." 카일라가 떨리는 숨을 내쉬며 말한다.
 <br><br>
 <<if hasSexStat("promiscuity", 2)>>
-	<<link [[계속 놀린다|Kylar Stalking Reversal Beckon Tease More]]>><<npcincr Kylar lust 3>><</link>><<promiscuous2>><<gglust>>
+	<<link [[계속 놀린다|Kylar Stalking Reversal Beckon Tease More]]>><<npcincr Kylar lust 3>><</link>><<promiscuityLabel 2>><<gglust>>
 <<else>>
 	<<insufficientStat "promiscuity" "진도를 더 나가기에는">>
 <</if>>
@@ -5970,14 +5938,13 @@
 
 :: Kylar Stalking Reversal Beckon Tease More
 <<effects>>
-<<set _kylar to statusCheck("Kylar")>>
-<<set _kylarLower to _kylar.clothes.lower.name>>
-<<promiscuity2>>
-당신은 카일라를 더욱 놀려주기로 한다. 당신이 <<his>> <<if _kylar.breastsize is 0>>가슴<<else>><<= window.KR.getBreastSizeKr(_kylar.breastsdesc)>><</if>>【을를】 만지기 시작하자, <<he>>【이가】 신음한다. 젖꼭지 하나를 비틀자, <<he>>【이가】 흥분한 듯 낑낑거린다. "너, 너 때문에 기분이 너무 좋아. 정말 최고야..."
+<<set _kylarLower to C.npc.Kylar.clothes.lower.name>>
+<<promiscuityMessage 2>>
+당신은 카일라를 더욱 놀려주기로 한다. 당신이 <<his>> <<if C.npc.Kylar.breastsize is 0>>가슴<<else>><<= window.KR.getBreastSizeKr(C.npc.Kylar.breastsdesc)>><</if>>【을를】 만지기 시작하자, <<he>>【이가】 신음한다. 젖꼭지 하나를 비틀자, <<he>>【이가】 흥분한 듯 낑낑거린다. "너, 너 때문에 기분이 너무 좋아. 정말 최고야..."
 <br><br>
-내려다보니 <<if _kylar.penis isnot "none">><<his>> 성기가 <<his>> _kylarLower 앞을 텐트처럼 불룩하게 만들고 있다.<<else>><<his>> 허벅지가 꽉 맞물려 있고, _kylarLower 앞부분이 젖어 있다.<</if>> 당신은 계속 <<his>> 가슴을 더듬고 목을 깨물고, 카일라는 당신 품에서 힘이 풀린다. 충분히 놀렸다고 판단한 당신은 행동을 더 강렬하게 한다. 효과는 즉각적이었고, 당신이 절정에 이르게 하자 카일라는 당신 품에서 몸을 떤다.
+내려다보니 <<if C.npc.Kylar.penis isnot "none">><<his>> 성기가 <<his>> _kylarLower 앞을 텐트처럼 불룩하게 만들고 있다.<<else>><<his>> 허벅지가 꽉 맞물려 있고, _kylarLower 앞부분이 젖어 있다.<</if>> 당신은 계속 <<his>> 가슴을 더듬고 목을 깨물고, 카일라는 당신 품에서 힘이 풀린다. 충분히 놀렸다고 판단한 당신은 행동을 더 강렬하게 한다. 효과는 즉각적이었고, 당신이 절정에 이르게 하자 카일라는 당신 품에서 몸을 떤다.
 <br><br>
-카일라가 오르가즘에서 회복하기 시작하자 당신은 <<him>>【을를】 껴안는다. "너, 내 <<if _kylar.penis isnot "none">>자지<<else>>클리토리스<</if>>【을를】 만지지도 않고 나를 가게 만들었어... 내 사랑은 정말 대단해."<<arousal 3>><<garousal>>
+카일라가 오르가즘에서 회복하기 시작하자 당신은 <<him>>【을를】 껴안는다. "너, 내 <<if C.npc.Kylar.penis isnot "none">>자지<<else>>클리토리스<</if>>【을를】 만지지도 않고 나를 가게 만들었어... 내 사랑은 정말 대단해."<<arousal 3>><<garousal>>
 <br><br>
 잠시 후, 당신은 카일라에게 가봐야겠다고 말한다. "벌-벌써? 음, 그래야 한다면..." <<he>>【이가】 말하며 마지못해 당신의 품에서 물러난다. 당신이 돌아서기 전에, <<he>>【은는】 당신의 뺨에 키스한다. "네 생각 하고 있을게, 내 사랑." 당신은 몸을 돌려 떠난다.
 <br><br>
@@ -6011,7 +5978,7 @@
 <br><br>
 <<link [[칭찬한다|Kylar Stalking Reversal Hide Confront Praise]]>><<npcincr Kylar love 3>><</link>><<gglove>>
 <br>
-<<link [[계속 놀린다|Kylar Stalking Reversal Hide Confront Tease]]>><<npcincr Kylar love 3>><<npcincr Kylar lust 1>><</link>><<promiscuous1>><<gglove>><<glust>>
+<<link [[계속 놀린다|Kylar Stalking Reversal Hide Confront Tease]]>><<npcincr Kylar love 3>><<npcincr Kylar lust 1>><</link>><<promiscuityLabel 1>><<gglove>><<glust>>
 <br>
 <<link [[꾸짖는다|Kylar Stalking Reversal Hide Confront Scold]]>><<stress -3>><<trauma -3>><<npcincr Kylar rage 3>><</link>><<lstress>><<ltrauma>><<ggksuspicion>>
 
@@ -6035,7 +6002,7 @@
 
 :: Kylar Stalking Reversal Hide Confront Tease
 <<effects>>
-<<promiscuity1>>
+<<promiscuityMessage 1>>
 당신은 카일라의 손을 잡고 <<his>> 등 뒤로 돌린다. <<He>>【이가】 긴장한 듯 보이지만, 당신이 <<his>> 목에 키스하자 당신 품에 녹아든다.
 <br><br>
 <<if $speech_attitude is "meek">>
@@ -6049,7 +6016,7 @@
 카일라가 얼굴을 붉힌다. "너 정말 완벽해... 나—" <<He>>【이가】 더 말하려 하지만, 당신이 <<his>> 목을 살짝 깨물며 말을 끊는다. 카일라가 이 상황을 얼마나 즐기는지 분명히 알 수 있다. 당신은 여기서 더 나아갈 수도 있다.
 <br><br>
 <<if hasSexStat("promiscuity", 2)>>
-	<<link [[계속 놀린다|Kylar Stalking Reversal Hide Confront Tease More]]>><<npcincr Kylar lust 3>><</link>><<gglust>><<kissvirginitywarning>><<NPCvirginitywarning "Kylar" "kiss">>
+	<<link [[계속 놀린다|Kylar Stalking Reversal Hide Confront Tease More]]>><<npcincr Kylar lust 3>><</link>><<gglust>><<kissvirginitywarning>><<NPCVirginityWarning "Kylar" "kiss">>
 <<else>>
 	<<insufficientStat "promiscuity" "진도를 더 나가기에는">>
 <</if>>
@@ -6058,14 +6025,13 @@
 
 :: Kylar Stalking Reversal Hide Confront Tease More
 <<effects>>
-<<set _kylar to statusCheck("Kylar")>>
-<<set _kylarLower to _kylar.clothes.lower.name>>
-<<promiscuity2>>
+<<set _kylarLower to C.npc.Kylar.clothes.lower.name>>
+<<promiscuityMessage 2>>
 당신은 카일라의 어깨에 얼굴을 묻고 <<his>> 목에 키스 마크를 남긴다. 카일라의 낑낑거리는 소리가 커지고, 당신은 <<his>> 입을 손으로 막는다.
 <br><br>
 당신은 <<him>>에게 착하게 가만히 있으라고 말하고, 그러면 보상을 줄 것이라고 한다. <<He>>【이가】 가만히 있으려고 떨면서 격렬하게 고개를 끄덕인다. "착하네." 당신이 <<his>> 귓불을 깨물며 속삭인다.
 <br><br>
-당신은 카일라가 한계에 다다랐다고 확신했을 때, <<him>>【을를】 벽으로 밀쳐 고정한다. 당신은 입을 막았던 손을 치우고 손을 몸 아래로 가져가 <<if _kylarLower.includes("skirt")>>_kylarLower 밑으로<<else>>_kylarLower 허리띠 안으로<</if>> 집어넣는다. 당신은 <<him>>에게 키스하며 혀를 집어넣고, 동시에 <<if _kylar.penis isnot "none">>딱딱해진 <<his>> 자지를 애무한다.<<else>>손을 <<his>> 클리토리스에 비빈다.<</if>>
+당신은 카일라가 한계에 다다랐다고 확신했을 때, <<him>>【을를】 벽으로 밀쳐 고정한다. 당신은 입을 막았던 손을 치우고 손을 몸 아래로 가져가 <<if _kylarLower.includes("skirt")>>_kylarLower 밑으로<<else>>_kylarLower 허리띠 안으로<</if>> 집어넣는다. 당신은 <<him>>에게 키스하며 혀를 집어넣고, 동시에 <<if C.npc.Kylar.penis isnot "none">>딱딱해진 <<his>> 자지를 애무한다.<<else>>손을 <<his>> 클리토리스에 비빈다.<</if>>
 <br><br>
 카일라는 거의 즉시 절정에 이른다. <<He>>【이가】 입안에서 신음하며 오르가즘의 강렬함에 몸을 떤다. 당신은 손을 <<his>> _kylarLower에서 뺀다. 손이 음란한 체액으로 흠뻑 젖어 있다.<<arousal 3>><<garousal>>
 <br><br>
@@ -6135,7 +6101,7 @@
 		<br><br>
 
 		/* the grammar here is intentional */
-		넌 내 꿈에 찾아오는 거 좋아하지, 그렇지, 내 꿈은 오직 너로만 만들어져 있으니까.<<= !_kylarStatus.includes("Love") ? " 내 꿈에서는 너도 날 사랑해.": "">> 너도 내 꿈을 꿔? 그랬으면 좋겠어.
+		넌 내 꿈에 찾아오는 거 좋아하지, 그렇지, 내 꿈은 오직 너로만 만들어져 있으니까.<<= !kylarStatus("Love") ? " 내 꿈에서는 너도 날 사랑해.": "">> 너도 내 꿈을 꿔? 그랬으면 좋겠어.
 		<br><br>
 
 		난 네가 필요해, 너의 전부가. 난 너라는 제단 앞에서 경배해. 우린 함께해야 해. 넌 내 거고 난 네 거야. 별에 그렇게 쓰여 있어, <<kylar_pet_name>>!

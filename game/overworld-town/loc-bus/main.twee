@@ -1,70 +1,75 @@
+
 :: Bus
 <<set $outside to 0>><<effects>>
 
 당신은 버스에 올라탄다. 요금은 <<printprice 100>>이다.
-<br><br>
+
+<<set _busLocations to [
+		{
+			zone: "주거 지구",
+			stops: [
+				{icon: "domusicon", label: "도무스 가(집)행 표 구매", destination: "domus"},
+				{icon: "barbicon", label: "바브 가(스튜디오)행 표 구매", destination: "barb"},
+				{icon: "danubeicon", label: "다뉴브 가(저택)행 표 구매", destination: "danube"},
+				{icon: "wolficon", label: "울프 가(신전)행 표 구매", destination: "wolf"}
+			]
+		},
+		{
+			zone: "상업 지구",
+			stops: [
+				{icon: "highicon", label: "하이 가(쇼핑센터)행 표 구매", destination: "high"},
+				{icon: "connudatusicon", label: "콘누다투스 가(클럽)행 표 구매", destination: "connudatus"},
+				{icon: "clifficon", label: "클리프 가(카페)행 표 구매", destination: "cliff"},
+				{icon: "starfishicon", label: "스타피쉬 가(해변)행 표 구매", destination: "starfish"},
+				{icon: "nightingaleicon", label: "나이팅게일 가(병원)행 표 구매", destination: "nightingale"},
+				{icon: "oxfordicon", label: "옥스포드 가(학교)행 표 구매", destination: "oxford"}
+			]
+		},
+		{
+			zone: "공업 지구",
+			stops: [
+				{icon: "elkicon", label: "엘크 가행 표 구매", destination: "elk"},
+				{icon: "mericon", label: "메르 가(부두)행 표 구매", destination: "mer"},
+				{icon: "harvesticon", label: "하베스트 가(술집)행 표 구매", destination: "harvest"}
+			]
+		},
+		{
+			zone: "숲",
+			requirement: () => V.town_projects.road >= 4,
+			stops: [
+				{icon: "lakeicon", label: "호수행 표 구매", destination: "lakebus"}
+			]
+		}
+	]>>
+
 <<if setup.inflation.canAfford(100, "bus")>>
-
-	주거 지구
-	<br>
-
-	<<domusicon>><<link [[도무스 가(집)행 표 구매|Bus seat]]>><<set $bus to "domus">><<money -100 "bus">><</link>>
-	<br>
-
-	<<barbicon>><<link [[바브 가(스튜디오)행 표 구매|Bus seat]]>><<set $bus to "barb">><<money -100 "bus">><</link>>
-	<br>
-
-	<<danubeicon>><<link [[다뉴브 가(저택)행 표 구매|Bus seat]]>><<set $bus to "danube">><<money -100 "bus">><</link>>
-	<br>
-
-	<<wolficon>><<link [[울프 가(신전)행 표 구매|Bus seat]]>><<set $bus to "wolf">><<money -100 "bus">><</link>>
+	<<for _destination range _busLocations>>
+		<<if _destination.requirement is undefined or _destination.requirement()>>
+			<<set _availableStops to _destination.stops.filter(stop => stop.destination !== $bus)>>
+			<<if _availableStops.length gt 0>>
+				<br><br>
+				<<print _destination.zone>>
+				<<for _stop range _availableStops>>
+					<br>
+					<<print "<<" + _stop.icon + ">>">>
+					<<capture _stop _destination>>
+						<<link [[_stop.label|Bus seat]]>>
+							<<set $bus to _stop.destination>>
+							<<money -100 "bus">>
+							<<if _stop.destination is "lakebus">>
+								<<set $forest to 0>>
+							<</if>>
+						<</link>>
+					<</capture>>
+				<</for>>
+			<</if>>
+		<</if>>
+	<</for>>
 	<br><br>
-
-	상업 지구
-	<br>
-
-	<<highicon>><<link [[하이 가(쇼핑센터)행 표 구매|Bus seat]]>><<set $bus to "high">><<money -100 "bus">><</link>>
-	<br>
-
-	<<connudatusicon>><<link [[콘누다투스 가(클럽)행 표 구매|Bus seat]]>><<set $bus to "connudatus">><<money -100 "bus">><</link>>
-	<br>
-
-	<<clifficon>><<link [[클리프 가(카페)행 표 구매|Bus seat]]>><<set $bus to "cliff">><<money -100 "bus">><</link>>
-	<br>
-
-	<<nightingaleicon>><<link [[나이팅게일 가(병원)행 표 구매|Bus seat]]>><<set $bus to "nightingale">><<money -100 "bus">><</link>>
-	<br>
-
-	<<starfishicon>><<link [[스타피쉬 가(해변)행 표 구매|Bus seat]]>><<set $bus to "starfish">><<money -100 "bus">><</link>>
-	<br>
-
-	<<oxfordicon>><<link [[옥스포드 가(학교)행 표 구매|Bus seat]]>><<set $bus to "oxford">><<money -100 "bus">><</link>>
-	<br><br>
-
-	공업 지구
-	<br>
-
-	<<elkicon>><<link [[엘크 가행 표 구매|Bus seat]]>><<set $bus to "elk">><<money -100 "bus">><</link>>
-	<br>
-
-	<<mericon>><<link [[메르 가(부두)행 표 구매|Bus seat]]>><<set $bus to "mer">><<money -100 "bus">><</link>>
-	<br>
-
-	<<harvesticon>><<link [[하베스트 가(술집)행 표 구매|Bus seat]]>><<set $bus to "harvest">><<money -100 "bus">><</link>>
-	<br><br>
-
-	<<if $town_projects.road gte 4>>
-		숲
-		<br>
-		<<lakeicon>><<link [[호수행 표 구매|Bus seat]]>><<set $forest to 0>><<set $bus to "lakebus">><<money -100 "bus">><</link>>
-		<br><br>
-	<</if>>
-
 <<else>>
-
-	요금을 낼 돈이 부족합니다.
 	<br><br>
-
+	<span class="blue">요금을 낼 돈이 부족합니다.</span>
+	<br><br>
 <</if>>
 
 <<destination>>
@@ -90,8 +95,8 @@
 <br><br>
 <<if $stress gte $stressmax>>
 	<<passoutbus>>
-<<elseif $rentThug and isBaileyLookingForPlayer() and $rentThug.anger gt 0 and $rng gte 100 - ($rentThug.anger * 10)>>
-	<<if $rentThug.anger lte 3>>
+<<elseif $bailey.thugs and isBaileyLookingForPlayer() and $bailey.thugs.anger gt 0 and $rng gte 100 - ($bailey.thugs.anger * 10)>>
+	<<if $bailey.thugs.anger lte 3>>
 		<<generate1>><<generate2>>
 		수상쩍은 두 사람이 버스에 올라타는 것이 보인다. <<person1>><<person>>【와과】 <<person2>><<person>>이다. 그들은 빈 좌석 몇 개를 지나치더니 다른 승객들을 차근차근 훑어본다.
 		<br><br>
@@ -148,7 +153,7 @@
 		<<addevent "busSitPregnancy" 10>>
 	<</if>>
 	<<if dangerEvent()>>
-		<<if $wraith.hunt and Time.isBloodMoon()>>
+		<<if $ivoryWraith.hunt.progress and Time.isBloodMoon()>>
 			<<addevent "busSitWraith" 15>>
 		<<else>>
 			<<addevent "busSitGrope" 15>>
@@ -236,11 +241,11 @@
 <<wearProp "chocolate">>
 <<generate1>><<person1>>
 <<effects>><<pass 1 hour>><<set $hunger -= 500>><<set $thirst -= 500>><<set $stress -= 500>>
-누군가 당신의 어깨를 흔드는 것이 느껴진다. 주위를 둘러보니 한 늙은 <<personsimple>>【이가】 당신을 보며 미소 짓고 있다.
+누군가 당신의 어깨를 흔드는 것이 느껴진다. 주위를 둘러보니 한 늙은 <<personSimple>>【이가】 당신을 보며 미소 짓고 있다.
 <br><br>
 <<He>>【은는】 보온병에서 차 한 잔을 따라주고 초콜릿 바를 건네며, 혈당 수치가 너무 낮아지지 않도록 하는 것이 중요하다고 알려준다. <<if $phase is 1>><<He>>【은는】 또한 너무 무리하지 말라고 부드럽게 상기시켜준다.<</if>> 당신은 <<him>>에게 감사 인사를 하고 <<if $phase is 1>>다음 정류장에서 버스를 내린다<<else>>얼마 지나지 않아 버스가 목적지에 도착한다<</if>>.
 <br><br>
-버스가 계속 나아가자 늙은 <<personsimple>>【은는】 창문에서 손을 흔든다.
+버스가 계속 나아가자 늙은 <<personSimple>>【은는】 창문에서 손을 흔든다.
 <br><br>
 <<endevent>>
 <<if $phase is 1>>
@@ -318,7 +323,7 @@
 
 <<set $outside to 0>><<effects>>
 <<speechresolve>>
-눈들이 쏠리는 게 움직이기도 전에 느껴진다. 달리 갈 곳이 없어, 당신은 _top.name 밑에 손가락을 걸고 천천히 <<pullup>> <<undertop>>【을를】 드러낸다.
+눈들이 쏠리는 게 움직이기도 전에 느껴진다. 달리 갈 곳이 없어, 당신은 _top.name 밑에 손가락을 걸고 천천히 <<pullUp>> <<undertop>>【을를】 드러낸다.
 <<if _speechAttitudeResolved is "meek">>
 	당신은 입을 꾹 다문 채 무릎만 뚫어지게 내려다본다.
 <<elseif _speechAttitudeResolved is "shy">>
@@ -671,7 +676,7 @@
 	<<link [[뛰어내린다|Bus Seat Rape Jump]]>><</link>>
 	<br>
 	<<if displayDefiantOption(500)>>
-		<<link [[운전사를 때린다|Bus Seat Rape Punch]]>><<crimeUp 100 "assault">><<crimeUp 100 "destruction">><<def 3>><<wolfDefiant 500>><</link>><<defianttext 500>><<crimes "assault" "destruction">>
+		<<link [[운전사를 때린다|Bus Seat Rape Punch]]>><<crimeUp 100 "assault">><<crimeUp 100 "destruction">><<def 3>><<wolfDefiant 500>><</link>><<defiantText 500>><<crimes "assault" "destruction">>
 		<br>
 	<</if>>
 <<elseif $enemypleasure gte $enemypleasuremax>>
@@ -1053,8 +1058,9 @@
 	<<trauma -3>><<ltrauma>>
 	<br><br>
 	당신은 남은 시간 동안 조용하고 편안한 잡담을 나눈다.
-	<<if (($Pronoun is "m" and maleChance($Pronoun) is 100) or ($Pronoun is "f" and maleChance($Pronoun) is 0)) isnot 100 and $settings.npcPregnancyEnabled and $rng gte 66>>
-		"제 <<if $NPCList[0].pronoun is "f">>남편<<else>>아내<</if>>【와과】 저도 아기를 가지려고 노력 중이에요. 오늘 당신 덕분에 작은 희망이 생겼어요."
+	<<set _spouse to ($NPCList[0].pronoun is "f" or ($settings.npcAnalPregnancyEnabled and random(1, 100) lte maleChance())) ? "husband" : "wife">>
+	<<if (_spouse is "husband" ? maleChance() isnot 0 : maleChance() isnot 100) and $settings.npcPregnancyEnabled and $rng gte 66>>
+		"제 <<if _spouse is "husband">>남편<<else>>아내<</if>>【와과】 저도 아기를 가지려고 노력 중이에요. 오늘 당신 덕분에 작은 희망이 생겼어요."
 	<<else>>
 		<<switch random(1,5)>>
 			<<case 1>>"분명 훌륭한 어머니가 될 거예요."
@@ -1086,7 +1092,7 @@
 	<br><br>
 
 	<<if hasSexStat("promiscuity", 3)>>
-		<<link [[다리를 문지른다|Bus Engine Breakdown Enticement]]>><</link>><<promiscuous3>>
+		<<link [[다리를 문지른다|Bus Engine Breakdown Enticement]]>><</link>><<promiscuityLabel 3>>
 		<br>
 	<</if>>
 	<<link [[버스에서 내리려고 시도한다|Bus Engine Breakdown Gangbang]]>><<set $phase to 0>><</link>><<physiquedifficulty 1 $physiquemax>>
@@ -1123,13 +1129,13 @@
 <<else>>
 	"시간을 보낼 더 좋은 방법이 생각나는데요." 당신이 말한다.
 <</if>>
-<<promiscuity3>>
+<<promiscuityMessage 3>>
 
 그 정도면 군중에게는 충분한 부추김이다. <<person>>【은는】 꿀꺽 침을 삼키더니, 한 점 부끄러움도 없이 당신을 더듬기 시작한다.
 <br><br>
 
 <<if hasSexStat("exhibitionism", 4)>>
-	<<link [[그들에게 쇼를 보여준다|Bus Engine Breakdown Strip Show]]>><</link>><<exhibitionist4>><<dancedifficulty 200 1000>>
+	<<link [[그들에게 쇼를 보여준다|Bus Engine Breakdown Strip Show]]>><</link>><<exhibitionismLabel 4>><<dancedifficulty 200 1000>>
 	<br>
 <</if>>
 <<link [[애태운다|Bus Engine Breakdown Sex]]>><<set $sexstart to 1>><</link>>
@@ -1157,7 +1163,7 @@
 		<</if>>
 		몇몇 승객들이 거친 숨을 몰아쉬며 휘파람을 부는 소리가 들린다. <<arousal 600>><<garousal>>
 		<br><br>
-		<<if $worn.under_lower.name isnot "naked" and !$worn.under_lower.type.contains("naked")>>
+		<<if $worn.under_lower.name isnot "naked" and !$worn.under_lower.type.includes("naked")>>
 			당신은 능숙한 동작으로 <<undies>>【을를】 내린다.
 			<br><br>
 		<</if>>
@@ -1166,7 +1172,7 @@
 	<br><br>
 	"씨발, 존나 꼴렸어!" <<person>>【이가】 거친 숨을 몰아쉬며 말한다.
 	<br><br>
-	당신은 슬라임과 체액으로 뒤덮인 채 관객들 앞에서 자신감 있게 절을 한다. 끈적이는 몸에도 아랑곳하지 않고 아무렇지 않게 옷을 입는다. <<exhibitionism4>>
+	당신은 슬라임과 체액으로 뒤덮인 채 관객들 앞에서 자신감 있게 절을 한다. 끈적이는 몸에도 아랑곳하지 않고 아무렇지 않게 옷을 입는다. <<exhibitionismMessage 4>>
 
 	/* Randomly generate liquid */
 	<<generate2>><<generate3>><<generate4>>

@@ -1,16 +1,17 @@
+
 :: Widgets speech-GWYLAN [widget]
 <<widget "speech-gwylan">>
 	<<set _npc_speech to true>>
-	<<run statusCheck("Gwylan")>><<rng>>
-	<<set _gwylan to $NPCList.find(npc => npc.fullDescription === "Gwylan")>>
-	<<if !$gwylanUniqueComments>>
-		<<set $gwylanUniqueComments to []>>
+	<<rng>>
+	<<set _gwylanInCombat to $NPCList.find(npc => npc.fullDescription === "Gwylan")>>
+	<<if !$gwylan.uniqueComments>>
+		<<set $gwylan.uniqueComments to []>>
 	<</if>>
 	<<if $possessed>>
 		<<if $control gte $controlmax>>
 			<<He>>【이가】 소리친다. "지금이야! 떨쳐내!"
-		<<elseif $enemyhealth lte 50 and !$gwylanUniqueComments.includes("wraithPain")>>
-			<<set $gwylanUniqueComments.pushUnique("wraithPain")>>
+		<<elseif $enemyhealth lte 50 and !$gwylan.uniqueComments.includes("wraithPain")>>
+			<<set $gwylan.uniqueComments.pushUnique("wraithPain")>>
 			<<He>>【은는】 쓰러지기 직전인 채로, 고통스럽게 앓는 소리를 낸다. "제발... 의지를 짜내봐!"
 		<<else>>
 			<<print either(
@@ -41,22 +42,22 @@
 		)>>
 	<<else>>
 		<<speechPool "Gwylan">>
-		<<if ($speechNPCVaginaPenetrated is 1 or $speechNPCAnusPenetrated or $speechTrib or (($speechVaginaPenetrated or $speechAnusPenetrated) and $position is "missionary")) and !$gwylanUniqueComments.includes("scratched")>>
+		<<if ($speechNPCVaginaPenetrated is 1 or $speechNPCAnusPenetrated or $speechTrib or (($speechVaginaPenetrated or $speechAnusPenetrated) and $position is "missionary")) and !$gwylan.uniqueComments.includes("scratched")>>
 			<<addSpeechLine "penetrated">>
-				<<set $gwylanUniqueComments.pushUnique("scratched")>>
+				<<set $gwylan.uniqueComments.pushUnique("scratched")>>
 				<<He>>【이가】 말한다. "주저 말고 날 꽉 안고 할퀴어도 돼. 익숙하니까."
 			<</addSpeechLine>>
 		<</if>>
-		<<if $gwylanUniqueComments.includes("scratched") and !$gwylanUniqueComments.includes("bite")>>
+		<<if $gwylan.uniqueComments.includes("scratched") and !$gwylan.uniqueComments.includes("bite")>>
 			<<addSpeechLine "followUp">>
-				<<set $gwylanUniqueComments.pushUnique("bite")>>
+				<<set $gwylan.uniqueComments.pushUnique("bite")>>
 				<<He>>【이가】 말한다. "그러고 보니 날 깨무는 것도 주저하지 마."
 				<<set $breastbitten to 0>>
 			<</addSpeechLine>>
 		<</if>>
-		<<if $combat_silenced and !$gwylanUniqueComments.includes("silenced")>>
+		<<if $combat_silenced and !$gwylan.uniqueComments.includes("silenced")>>
 			<<addSpeechLine "followUp">>
-				<<set $gwylanUniqueComments.pushUnique("silenced")>>
+				<<set $gwylan.uniqueComments.pushUnique("silenced")>>
 				"말을 들었어야지, <<naughtygirl>>."
 			<</addSpeechLine>>
 		<</if>>
@@ -86,7 +87,7 @@
 					<<else>>
 						<<He>>【이가】 눈살을 찌푸린다. "이게 정말 네가 원했던 거야?"
 					<</if>>
-					<<set $gwylanSeen.pushUnique("fallen_angel")>>
+					<<run Memories.Gwylan.add("fallenAngel")>>
 				<</if>>
 				<<if $position is "missionary">>
 					<<He>>【은는】 잠시 몸을 앞으로 기울여 당신의 이마에 키스한다.
@@ -113,7 +114,7 @@
 		<</if>>
 		<<if $speechHermAroused is 1>>
 			<<addSpeechLine "reveal">>
-				<<if _gwylan.gender is "h">>
+				<<if _gwylanInCombat.gender is "h">>
 					<<He>>【이가】 고개를 갸웃거린다. "우리 여러모로 닮지 않았어?"
 				<<else>>
 					<<He>>【이가】 고개를 갸웃거린다. "오, 와아! 레비스를 실제로 보는 건 처음이야. 넌 정말 놀랍구나."
@@ -145,11 +146,11 @@
 						<<He>>【이가】 눈살을 찌푸린다. "쉿, <<nnpc_his 'Eden'>> 이름은 입에 올리지 마."
 					<</addSpeechLine>>
 				<<case "Robin">>
-					<<if $gwylan.robin gte 50>>
+					<<if $gwylan.robinInterest gte 50>>
 						<<addSpeechLine "namedrop">>
 							<<He>>【이가】 킥킥 웃는다. "로빈한테도 우리 사이에 끼워 달라고 하지 그래."
 						<</addSpeechLine>>
-					<<elseif $gwylanSeen.includes("romance")>>
+					<<elseif Memories.Gwylan.has("romance")>>
 						<<addSpeechLine "namedrop">>
 							<<He>>【이가】 고개를 갸웃거린다. "누구랑 어울려도 상관없지만, 결국엔 내게 돌아오게 될 거야. 넌 약속했잖아." <<npcincr Gwylan dom -2>><<lyearning>>
 						<</addSpeechLine>>
@@ -159,11 +160,11 @@
 						<</addSpeechLine>>
 					<</if>>
 				<<case "Kylar">>
-					<<if $gwylanSeen.includesAny("kylar_parents", "kylar_kidnapped")>>
+					<<if Memories.Gwylan.hasAny("kylarParents", "kylarSchoolKidnap")>>
 						<<addSpeechLine "namedrop">>
 							<<He>>【이가】 고개를 갸웃거린다. "네가 <<nnpc_him "Kylar">>에 대해 내게 해준 얘기들이 있는데, 그래도 <<nnpc_him "Kylar">>【을를】 찾는다니 정말 흥미롭네."
 						<</addSpeechLine>>
-					<<elseif $gwylanSeen.includes("romance")>>
+					<<elseif Memories.Gwylan.has("romance")>>
 						<<addSpeechLine "namedrop">>
 							<<He>>【이가】 고개를 갸웃거린다. "누구랑 어울려도 상관없지만, 결국엔 내게 돌아오게 될 거야. 넌 약속했잖아." <<npcincr Gwylan dom -2>><<lyearning>>
 						<</addSpeechLine>>
@@ -173,7 +174,7 @@
 						<</addSpeechLine>>
 					<</if>>
 				<<default>>
-					<<if $gwylanSeen.includes("romance")>>
+					<<if Memories.Gwylan.has("romance")>>
 						<<addSpeechLine "namedrop">>
 							<<He>>【이가】 고개를 갸웃거린다. "누구랑 어울려도 상관없지만, 결국엔 내게 돌아오게 될 거야. 넌 약속했잖아." <<npcincr Gwylan dom -2>><<lyearning>>
 						<</addSpeechLine>>
@@ -196,19 +197,19 @@
 		<</if>>
 		<<if $speechPlayerOrgasm>>
 			<<addSpeechLine "playerOrgasm">>
-				<<if _deniedOrgasm and !$gwylanUniqueComments.includes("ear_slime") and $consensual is 1>>
-					<<set $gwylanUniqueComments.pushUnique("ear_slime")>>
-					<<if $gwylanSeen.includes("hypnosis_silence")>>
+				<<if _deniedOrgasm and !$gwylan.uniqueComments.includes("earSlime") and $consensual is 1>>
+					<<set $gwylan.uniqueComments.pushUnique("earSlime")>>
+					<<if Memories.Gwylan.has("hypnosisSilence")>>
 						<<He>>【이가】 눈살을 찌푸린다. "기생충이 또 말썽인 거야? 그만할까?"
-					<<elseif !$gwylanSeen.includes("ear_slime_intro")>>
+					<<elseif !Memories.Gwylan.has("earSlimeIntro")>>
 						<<He>>【이가】 눈살을 찌푸린다. "정말 그만하고 싶지 않은 거 맞아?"
 					<<else>>
-						<<set $gwylanSeen.pushUnique("ear_slime_intro")>>
+						<<run Memories.Gwylan.add("earSlimeIntro")>>
 						<<He>>【이가】 눈살을 찌푸리며 잠시 물러난다. "상태가 좋아 보이지 않네. 이 일 끝나고 <span class='blue'>나한테 와서 얘기해.</span> 내가 도울 수 있을지도 몰라. 네가 힘들면 멈춰도 좋아."
 					<</if>>
 				<<elseif $player.penisExist and ($orgasmcount gte 24 or $femaleclimax)>>
-					<<if !$gwylanUniqueComments.includes("no_cum")>>
-						<<set $gwylanUniqueComments.pushUnique("no_cum")>>
+					<<if !$gwylan.uniqueComments.includes("noCum")>>
+						<<set $gwylan.uniqueComments.pushUnique("noCum")>>
 						"이런, 아무것도 안 나오네. 충분한 거야?"
 					<<else>>
 						<<print either(
@@ -218,27 +219,27 @@
 							`"이리 와, 뭐라도 나한테 줘봐."`
 						)>>
 					<</if>>
-				<<elseif $player.penisExist and $orgasmcount gte 18 and !$gwylanUniqueComments.includes("small_cum")>>
-					<<set $gwylanUniqueComments.pushUnique("small_cum")>>
+				<<elseif $player.penisExist and $orgasmcount gte 18 and !$gwylan.uniqueComments.includes("smallCum")>>
+					<<set $gwylan.uniqueComments.pushUnique("smallCum")>>
 					"오 이런, 슬슬 마르기 시작하는 거 같은데."
 				<<elseif $speechSpank is 1>>
 					<<He>>【이가】 킥킥 웃는다. "오 이런, 정말 더러운 <<pcpetname 'Gwylan' 'simple'>>【이】구나, 너."
-				<<elseif _gwylan.vagina is "penisimminent" or _gwylan.vagina is "penisentrance">>
+				<<elseif _gwylanInCombat.vagina is "penisimminent" or _gwylanInCombat.vagina is "penisentrance">>
 					<<He>>【이가】 킥킥 웃는다. "어머, 안에다 싸고 싶어 하는 거 같네. 불쌍한 <<pcpetname 'Gwylan' 'simple'>>【아야】."
-				<<elseif _gwylan.vagina is "frot">>
+				<<elseif _gwylanInCombat.vagina is "frot">>
 					<<if playerChastity("penis")>>
 						<<He>>【이가】 입술을 내민다. "그거 당장 벗겨야겠어. 날 제대로 채워주길 원해."
 					<<else>>
 						<<He>>【이가】 킥킥 웃는다. "네가 싸기 직전에 그냥 확 들어가게 냅둘까 하는 충동이 드네..."
 					<</if>>
-				<<elseif _gwylan.mouth is "penis">>
+				<<elseif _gwylanInCombat.mouth is "penis">>
 					<<if playerHasStrapon()>>
 						<<He>>【은는】 당신이 절정에 달하는 모습을 올려다보며, <<his>> 입에서 당신의 <<penis>>【을를】 빼내고 기침을 하면서도 웃기 시작한다. "내가 이 장난감을 빠는 걸 보는 게 그렇게 흥분돼?"
 					<<else>>
-						<<if $gwylanUniqueComments.includes("cum_in_mouth")>>
+						<<if $gwylan.uniqueComments.includes("cumInMouth")>>
 							<<He>>【은는】 당신이 <<his>> 입안에 다시 싸기 시작하자 몸을 지탱한다.
 						<<else>>
-							<<set $gwylanUniqueComments.pushUnique("cum_in_mouth")>>
+							<<set $gwylan.uniqueComments.pushUnique("cumInMouth")>>
 							<<His>> 눈이 휘둥그레지며, 당신이 <<his>> 입안에 싸기 시작한다.
 						<</if>>
 						<<switch $player.penissize>>
@@ -250,9 +251,9 @@
 								<<He>>【은는】 고개를 숙여, 당신의 아담한 자지를 쉽게 받아낸다. 당신이 사정을 마칠 때까지 입안에 머금고 있다가 놓아준다. <<He>>【이가】 미소를 지으며 입을 벌려 머금은 정액을 당신에게 보여주고는 몽땅 삼켜버린다.
 						<</switch>>
 					<</if>>
-				<<elseif _gwylan.mouth is "vagina">>
+				<<elseif _gwylanInCombat.mouth is "vagina">>
 					<<He>>【은는】 당신이 몸을 계속 떠는 동안 당신을 더 격렬하게 핥는다.
-				<<elseif _gwylan.vagina is "penis">>
+				<<elseif _gwylanInCombat.vagina is "penis">>
 					<<if playerHasStrapon()>>
 						<<He>>【은는】 당신이 절정에 오르자 유혹하듯 웃는다. "장난감으로도 나보다 오래 못 버티는 거야? 불쌍한 <<pcpetname 'Gwylan' 'simple'>>【아야】."
 					<<else>>
@@ -280,10 +281,10 @@
 				<</if>>
 			<</addSpeechLine>>
 		<</if>>
-		<<if $worn.genitals.type.includesAll("chastity", "hidden") and !$gwylanUniqueComments.includes("chastity") and $speechExposeGenitals>>
+		<<if $worn.genitals.type.includesAll("chastity", "hidden") and !$gwylan.uniqueComments.includes("chastity") and $speechExposeGenitals>>
 			<<addSpeechLine "expose">>
 				<<He>>【은는】 당신의 <<printChastity>>【을를】 보고 짜증을 내며 투덜거린다.
-				<<set $gwylanUniqueComments.pushUnique("chastity")>>
+				<<set $gwylan.uniqueComments.pushUnique("chastity")>>
 			<</addSpeechLine>>
 		<</if>>
 		<<if !playerChastity() and $gwylan.request.event is "chastity" and $speechExposeGenitals>>
@@ -334,9 +335,9 @@
 				<<He>>【이가】 험악한 얼굴을 한다. "사과만으로는 부족해, <<pcpetname 'Gwylan'>>【아야】."
 			<</addSpeechLine>>
 		<</if>>
-		<<if !$gwylanUniqueComments.includes("chastity") and $speechChastity>>
+		<<if !$gwylan.uniqueComments.includes("chastity") and $speechChastity>>
 			<<addSpeechLine "chastity">>
-				<<set $gwylanUniqueComments.pushUnique("chastity")>>
+				<<set $gwylan.uniqueComments.pushUnique("chastity")>>
 					<<if $worn.genitals.name is "chastity parasite">>
 						"이걸로 어떻게든 해볼게. 끝나면 씻어야겠어."
 					<<else>>
@@ -344,21 +345,21 @@
 					<</if>>
 			<</addSpeechLine>>
 		<</if>>
-		<<if !$gwylanUniqueComments.includes("hide") and ($speechCoverFace or $speechCoverPenis or $speechCoverVagina)>>
+		<<if !$gwylan.uniqueComments.includes("hide") and ($speechCoverFace or $speechCoverPenis or $speechCoverVagina)>>
 			<<addSpeechLine "cover">>
-				<<set $gwylanUniqueComments.pushUnique("hide")>>
+				<<set $gwylan.uniqueComments.pushUnique("hide")>>
 				<<He>>【이가】 킥킥 웃는다. "어머, 부끄러워?"
 			<</addSpeechLine>>
 		<</if>>
-		<<if !$gwylanUniqueComments.includes("hair") and $speechHair>>
+		<<if !$gwylan.uniqueComments.includes("hair") and $speechHair>>
 			<<addSpeechLine "hair">>
-				<<set $gwylanUniqueComments.pushUnique("hair")>>
+				<<set $gwylan.uniqueComments.pushUnique("hair")>>
 				<<He>>【이가】 말한다. "머리를 빗겨주고 싶어."
 			<</addSpeechLine>>
 		<</if>>
-		<<if $settings.pregnancySpeechEnabled and !$gwylanUniqueComments.includes("pregnant") and $speechPregnant>>
+		<<if $settings.pregnancySpeechEnabled and !$gwylan.uniqueComments.includes("pregnant") and $speechPregnant>>
 			<<addSpeechLine "pregnant">>
-				<<set $gwylanUniqueComments.pushUnique("pregnant")>>
+				<<set $gwylan.uniqueComments.pushUnique("pregnant")>>
 				<<He>>【이가】 킥킥 웃는다. "사랑스러운 축복이네. 좋을 것 같아."
 			<</addSpeechLine>>
 		<</if>>
@@ -372,9 +373,9 @@
 				<<He>>【이가】 킥킥 웃는다. "쉿. 아무 말 마."
 			<</addSpeechLine>>
 		<</if>>
-		<<if !$gwylanUniqueComments.includes("big_pp") and $speechPenisBig>>
+		<<if !$gwylan.uniqueComments.includes("bigPenis") and $speechPenisBig>>
 			<<addSpeechLine "penisSize">>
-				<<set $gwylanUniqueComments.pushUnique("big_pp")>>
+				<<set $gwylan.uniqueComments.pushUnique("bigPenis")>>
 				<<He>>【은는】 손을 입술에 댄다. "꽤 크지만, 내가 감당할 수 있어."
 			<</addSpeechLine>>
 		<</if>>
@@ -432,7 +433,7 @@
 		<</if>>
 		<<if $speechDemand>>
 			<<if $hypnosis_traits.devotion gte 2 and !$combat_silenced>>
-				<<if $gwylanUniqueComments.includes("demand")>>
+				<<if $gwylan.uniqueComments.includes("demand")>>
 					<<addSpeechLine "demand">>
 						<br><span class="red"><<He>>【은는】 멈칫하더니 속을 알 수 없는 표정으로 당신을 노려본다.</span> "내가 경고했잖아."
 						당신이 입을 열자마자 <<his>> 손가락이 목을 훑고 올라온다.
@@ -451,13 +452,13 @@
 					<</addSpeechLine>>
 				<<else>>
 					<<addSpeechLine "demand">>
-						<<set $gwylanUniqueComments.pushUnique("demand")>>
+						<<set $gwylan.uniqueComments.pushUnique("demand")>>
 						<<He>>【이가】 킥킥 웃는다. "<<gwylanCommand "그 입 다물고 있어. 아니면 내가 막아줄 테니.">>"
 					<</addSpeechLine>>
 				<</if>>
-			<<elseif !$gwylanUniqueComments.includes("demand")>>
+			<<elseif !$gwylan.uniqueComments.includes("demand")>>
 				<<addSpeechLine "demand">>
-					<<set $gwylanUniqueComments.pushUnique("demand")>>
+					<<set $gwylan.uniqueComments.pushUnique("demand")>>
 					<<He>>【이가】 킥킥 웃는다. "계속 그렇게 센 척 해봐. 난 네 얼굴을 기억하고 싶어."
 				<</addSpeechLine>>
 			<</if>>
@@ -478,15 +479,15 @@
 				<</if>>
 			<</addSpeechLine>>
 		<</if>>
-		<<if !$gwylanUniqueComments.includes("facesit") and $speechFaceSit>>
+		<<if !$gwylan.uniqueComments.includes("facesit") and $speechFaceSit>>
 			<<addSpeechLine "oral">>
-				<<set $gwylanUniqueComments.pushUnique("facesit")>>
+				<<set $gwylan.uniqueComments.pushUnique("facesit")>>
 				<<He>>【이가】 킥킥 웃는다. "자, 내 허리를 잡아. 애써봐."
 			<</addSpeechLine>>
 		<</if>>
-		<<if !$gwylanUniqueComments.includes("withhold") and ($speechVaginaWithhold or $speechAnusWithhold or $speechNPCVaginaWithhold or $speechNPCAnusWithhold)>>
+		<<if !$gwylan.uniqueComments.includes("withhold") and ($speechVaginaWithhold or $speechAnusWithhold or $speechNPCVaginaWithhold or $speechNPCAnusWithhold)>>
 			<<addSpeechLine "withhold">>
-				<<set $gwylanUniqueComments.pushUnique("withhold")>>
+				<<set $gwylan.uniqueComments.pushUnique("withhold")>>
 				<<if effectiveTransformationLevel("angel") gte 6 and ($speechVaginaWithhold is 1 or $speechNPCVaginaWithhold is 1)>>
 					<<if Transformations.partActive("angel", "halo")>>
 						<<He>>【은는】 당신의 헤일로를 손가락으로 따라 그리며, 미소 짓는다. "네게서 이걸 빼앗진 않을 거야."
@@ -498,21 +499,21 @@
 				<</if>>
 			<</addSpeechLine>>
 		<</if>>
-		<<if !$gwylanUniqueComments.includes("leglock") and $speechLegLock>>
+		<<if !$gwylan.uniqueComments.includes("leglock") and $speechLegLock>>
 			<<addSpeechLine "legLock">>
-				<<set $gwylanUniqueComments.pushUnique("leglock")>>
+				<<set $gwylan.uniqueComments.pushUnique("leglock")>>
 				<<He>>【이가】 킥킥 웃는다. "날 꽉 안아, <<pcpetname 'Gwylan'>>【아야】."
 			<</addSpeechLine>>
 		<</if>>
-		<<if !$gwylanUniqueComments.includes("masturbate") and $speechMasturbate>>
+		<<if !$gwylan.uniqueComments.includes("masturbate") and $speechMasturbate>>
 			<<addSpeechLine "masturbate">>
-				<<set $gwylanUniqueComments.pushUnique("masturbate")>>
+				<<set $gwylan.uniqueComments.pushUnique("masturbate")>>
 				<<He>>【이가】 킥킥 웃는다. "손 좀 치워봐, 내가 처리할게."
 			<</addSpeechLine>>
 		<</if>>
-		<<if !$gwylanUniqueComments.includes("head_breasts") and $speechHeadBreasts>>
+		<<if !$gwylan.uniqueComments.includes("headBreasts") and $speechHeadBreasts>>
 			<<addSpeechLine "chest">>
-				<<set $gwylanUniqueComments.pushUnique("head_breasts")>>
+				<<set $gwylan.uniqueComments.pushUnique("headBreasts")>>
 				<<He>>【이가】 킥킥 웃는다. "거기 따뜻해? 뭐라고? 안 들려."
 			<</addSpeechLine>>
 		<</if>>
@@ -698,27 +699,27 @@
 			<</if>>
 		<</if>>
 		<<if $enemypleasure gte ($enemypleasuremax / 5) * 4>>
-			<<if $speechMouthNPCVagina or $speechAnalLick or $speechAnalKiss or $speechMouthNPCAnus or $speechChoke or $speechFaceSit>>
+			<<if $speechMouthNPCVagina or $speechAnalLick or $speechAnalKiss or $speechMouthNPCAnus or $speechFaceSit>>
 				<<addSpeechLine "oral">>
 					<<He>>【은는】 당신의 머리에 양손을 얹고, 부드럽게 신음한다. "조-<<pcpetname 'Gwylan' 'good'>>【아야】, 그렇게 계속해."
 				<</addSpeechLine>>
 			<</if>>
 		<<elseif $enemypleasure gte ($enemypleasuremax / 5) * 2>>
 			<<if (effectiveTransformationLevel("cat") gte 6)>>
-				<<if $speechMouthNPCVagina or $speechAnalLick or $speechAnalKiss or $speechMouthNPCAnus or $speechChoke or $speechFaceSit>>
+				<<if $speechMouthNPCVagina or $speechAnalLick or $speechAnalKiss or $speechMouthNPCAnus or $speechFaceSit>>
 					<<addSpeechLine "oral">>
 						<<He>>【이가】 킥킥 웃는다. "다른 곳도 좀 핥아봐, 거친 혀 때문에 슬슬 아파지려고 하네."
 					<</addSpeechLine>>
 				<</if>>
 			<<else>>
-				<<if $speechMouthNPCVagina or $speechAnalLick or $speechAnalKiss or $speechMouthNPCAnus or $speechChoke or $speechFaceSit>>
+				<<if $speechMouthNPCVagina or $speechAnalLick or $speechAnalKiss or $speechMouthNPCAnus or $speechFaceSit>>
 					<<addSpeechLine "oral">>
 						<<He>>【이가】 킥킥 웃는다. "그 혀 참 능숙하구나."
 					<</addSpeechLine>>
 				<</if>>
 			<</if>>
 		<<else>>
-			<<if $speechMouthNPCVagina or $speechAnalLick or $speechAnalKiss or $speechMouthNPCAnus or $speechChoke or $speechFaceSit>>
+			<<if $speechMouthNPCVagina or $speechAnalLick or $speechAnalKiss or $speechMouthNPCAnus or $speechFaceSit>>
 				<<addSpeechLine "oral">>
 					<<He>>【이가】 킥킥 웃는다. "내 몸을 구석구석 핥는 게 좋아? 나 꽤 맛있지 않아?"
 				<</addSpeechLine>>
@@ -828,58 +829,58 @@
 			<</addSpeechLine>>
 		<</if>>
 
-		<<if !$gwylanUniqueComments.includes("clothes")>>
+		<<if !$gwylan.uniqueComments.includes("clothes")>>
 			<<if $worn.upper.name is "chain tunic">>
 				<<addSpeechLine "idle" 3>>
-					<<set $gwylanUniqueComments.pushUnique("clothes")>><<He>>【은는】 손으로 $worn.upper.name【을를】 쓸어내린다. 옛 향수에 잠긴 듯하다. <<His>> 손길이 더욱 부드러워진다.<<set $enemyanger -= 25>>
+					<<set $gwylan.uniqueComments.pushUnique("clothes")>><<He>>【은는】 손으로 $worn.upper.name【을를】 쓸어내린다. 옛 향수에 잠긴 듯하다. <<His>> 손길이 더욱 부드러워진다.<<set $enemyanger -= 25>>
 				<</addSpeechLine>>
 			<</if>>
 			<<if $worn.head.name is "sage witch hat">>
 				<<addSpeechLine "idle">>
-					<<set $gwylanUniqueComments.pushUnique("clothes")>><<He>>【은는】 당신의 $worn.head.name 테두리를 어루만지며 미소 짓는다. "너랑 정말 잘 어울려! 더 자주 입어야겠는걸."
+					<<set $gwylan.uniqueComments.pushUnique("clothes")>><<He>>【은는】 당신의 $worn.head.name 테두리를 어루만지며 미소 짓는다. "너랑 정말 잘 어울려! 더 자주 입어야겠는걸."
 				<</addSpeechLine>>
 			<</if>>
 			<<if $worn.upper.type.includes("holy")>>
 				<<addSpeechLine "idle">>
-					<<set $gwylanUniqueComments.pushUnique("clothes")>><<He>>【은는】 두 손으로 당신의 $worn.upper.name【을를】 쓸어내린다. "네가 원한다면, 좀 더럽혀질 수 있게 도와줄게."
+					<<set $gwylan.uniqueComments.pushUnique("clothes")>><<He>>【은는】 두 손으로 당신의 $worn.upper.name【을를】 쓸어내린다. "네가 원한다면, 좀 더럽혀질 수 있게 도와줄게."
 				<</addSpeechLine>>
 			<</if>>
 			<<if $worn.neck.name is "holy pendant">>
 				<<addSpeechLine "idle">>
-					<<set $gwylanUniqueComments.pushUnique("clothes")>><<He>>【은는】 당신의 $worn.neck.name【을를】 보며 킥킥 웃는다. "네가 추락 공포증이 아니길 바라."
+					<<set $gwylan.uniqueComments.pushUnique("clothes")>><<He>>【은는】 당신의 $worn.neck.name【을를】 보며 킥킥 웃는다. "네가 추락 공포증이 아니길 바라."
 				<</addSpeechLine>>
 			<</if>>
 			<<if $worn.neck.name is "stone pendant">>
-				<<if $gwylanTalked.includes("stone_pendant")>>
+				<<if $gwylan.clothesTalkedAbout.includes("stone_pendant")>>
 					<<addSpeechLine "idle">>
-						<<set $gwylanUniqueComments.pushUnique("clothes")>><<He>>【은는】 당신의 $worn.neck.name【을를】 보고 미소 짓는다. "손상되지 않은 걸 찾아냈다니 다행이야. 돌 펜던트는 죄다 파괴된 줄 알았거든."
+						<<set $gwylan.uniqueComments.pushUnique("clothes")>><<He>>【은는】 당신의 $worn.neck.name【을를】 보고 미소 짓는다. "손상되지 않은 걸 찾아냈다니 다행이야. 돌 펜던트는 죄다 파괴된 줄 알았거든."
 					<</addSpeechLine>>
 				<<else>>
 					<<addSpeechLine "idle">>
-						<<set $gwylanUniqueComments.pushUnique("clothes")>><<He>>【은는】 당신의 $worn.neck.name【을를】 본다. "이거 어디서 구했어? 나중에 꼭 말해줘."
+						<<set $gwylan.uniqueComments.pushUnique("clothes")>><<He>>【은는】 당신의 $worn.neck.name【을를】 본다. "이거 어디서 구했어? 나중에 꼭 말해줘."
 					<</addSpeechLine>>
 				<</if>>
 			<</if>>
 			<<if $worn.neck.name is "dark pendant">>
 				<<addSpeechLine "idle">>
-					<<set $gwylanUniqueComments.pushUnique("clothes")>><<He>>【은는】 당신의 $worn.neck.name【을를】 본다. "네가 그걸 어떻게 다뤄야 할지 잘 알길 바라."
+					<<set $gwylan.uniqueComments.pushUnique("clothes")>><<He>>【은는】 당신의 $worn.neck.name【을를】 본다. "네가 그걸 어떻게 다뤄야 할지 잘 알길 바라."
 				<</addSpeechLine>>
 			<</if>>
 			<<if $worn.lower.name is "naked" and playerHasStrapon()>>
 				<<addSpeechLine "idle">>
-					<<set $gwylanUniqueComments.pushUnique("clothes")>><<He>>【은는】 당신의 <<penisSimple>>【을를】 본다. "그래, 안 될 건 없지."
+					<<set $gwylan.uniqueComments.pushUnique("clothes")>><<He>>【은는】 당신의 <<penisSimple>>【을를】 본다. "그래, 안 될 건 없지."
 				<</addSpeechLine>>
 			<</if>>
 			<<if $exposed gte 2>>
 				<<addSpeechLine "idle">>
-					<<set $gwylanUniqueComments.pushUnique("clothes")>><<He>>【은는】 당신의 몸을 훑어보고는 킥킥 웃는다. "내 맨살 위에 네 맨살이 닿는 걸 느끼고 싶어."
+					<<set $gwylan.uniqueComments.pushUnique("clothes")>><<He>>【은는】 당신의 몸을 훑어보고는 킥킥 웃는다. "내 맨살 위에 네 맨살이 닿는 걸 느끼고 싶어."
 				<</addSpeechLine>>
 			<</if>>
 
 			<<for $_labelClothes, $_valueClothes range $worn>>
-				<<if setup.specialClothes.some(item => item.name === $_valueClothes.name and !$gwylanTalked.includesAny(item.sets))>>
+				<<if setup.specialClothes.some(item => item.name === $_valueClothes.name and !$gwylan.clothesTalkedAbout.includesAny(item.sets))>>
 					<<addSpeechLine "idle" 4>>
-						<<set $gwylanUniqueComments.pushUnique("clothes")>>
+						<<set $gwylan.uniqueComments.pushUnique("clothes")>>
 						<<set $_clothesObject to $worn[$_labelClothes].plural ? "그것들을" : "그걸">>
 						<<set $_clothesTopic to $worn[$_labelClothes].plural ? "그것들" : "그거">>
 						<<print either(
@@ -893,67 +894,67 @@
 
 			<<if $worn.over_upper isnot undefined and $worn.over_upper.name isnot "naked">>
 				<<addSpeechLine "idle" 2>>
-					<<set $gwylanUniqueComments.pushUnique("clothes")>>
+					<<set $gwylan.uniqueComments.pushUnique("clothes")>>
 					<<He>>【이가】 손가락으로 당신의 $worn.over_upper.name【을를】 쓸어내린다. "껴입었네? 현명하지만, 지금은 별로 도움이 안 되겠어."
 				<</addSpeechLine>>
 			<</if>>
 			<<if $worn.upper.name isnot "naked" and $worn.upper.name isnot "chain tunic" and !$worn.upper.type.includes("holy")>>
 				<<addSpeechLine "idle" 2>>
-					<<set $gwylanUniqueComments.pushUnique("clothes")>>
+					<<set $gwylan.uniqueComments.pushUnique("clothes")>>
 					<<He>>【이가】 당신의 $worn.upper.name의 주름을 펴 준다. "너한테 잘 어울려. 바닥에 떨어져 있으면 더 예쁘겠지만, 그래도."
 				<</addSpeechLine>>
 			<</if>>
 			<<if $worn.under_upper isnot undefined and $worn.under_upper.name isnot "naked">>
 				<<addSpeechLine "idle" 2>>
-					<<set $gwylanUniqueComments.pushUnique("clothes")>>
+					<<set $gwylan.uniqueComments.pushUnique("clothes")>>
 					<<He>>【이가】 당신의 $worn.under_upper.name【을를】 가볍게 잡아당긴다. "내가 눈치 못 챌 것처럼 이걸 숨겨 놨네. 귀엽네."
 				<</addSpeechLine>>
 			<</if>>
 			<<if $worn.over_lower isnot undefined and $worn.over_lower.name isnot "naked">>
 				<<addSpeechLine "idle" 2>>
-					<<set $gwylanUniqueComments.pushUnique("clothes")>>
+					<<set $gwylan.uniqueComments.pushUnique("clothes")>>
 					<<He>>【이가】 당신의 $worn.over_lower.name 밑에 손가락을 건다. "방어벽이 하나 더네. 그 낙관은 높이 사 줄게."
 				<</addSpeechLine>>
 			<</if>>
 			<<if $worn.lower.name isnot "naked" and $worn.lower.state isnot "waist">>
 				<<addSpeechLine "idle" 2>>
-					<<set $gwylanUniqueComments.pushUnique("clothes")>>
+					<<set $gwylan.uniqueComments.pushUnique("clothes")>>
 					<<He>>【이가】 당신의 $worn.lower.name【을를】 토닥인다. "이걸 단정하게 유지하긴 어려울 것 같아."
 				<</addSpeechLine>>
 			<</if>>
 			<<if $worn.under_lower isnot undefined and $worn.under_lower.name isnot "naked">>
 				<<addSpeechLine "idle" 2>>
-					<<set $gwylanUniqueComments.pushUnique("clothes")>>
+					<<set $gwylan.uniqueComments.pushUnique("clothes")>>
 					<<He>>【이가】 당신의 $worn.under_lower.name【을를】 힐끗 보고 킥킥 웃는다. "어머, 귀여워. 안에도 차려입었네."
 				<</addSpeechLine>>
 			<</if>>
 			<<if $worn.head.name isnot "naked" and $worn.head.name isnot "sage witch hat">>
 				<<addSpeechLine "idle" 2>>
-					<<set $gwylanUniqueComments.pushUnique("clothes")>>
+					<<set $gwylan.uniqueComments.pushUnique("clothes")>>
 					<<He>>【이가】 다정한 미소로 당신의 $worn.head.name【을를】 매만진다. "자. 흐트러진 모습으로 둘 순 없지."
 				<</addSpeechLine>>
 			<</if>>
 			<<if $worn.face isnot undefined and $worn.face.name isnot "naked">>
 				<<addSpeechLine "idle" 2>>
-					<<set $gwylanUniqueComments.pushUnique("clothes")>>
+					<<set $gwylan.uniqueComments.pushUnique("clothes")>>
 					<<He>>【이가】 당신의 $worn.face.name【을를】 만진다. "내 앞에서 얼굴을 가려? 그건 좀 무례한데."
 				<</addSpeechLine>>
 			<</if>>
 			<<if $worn.neck.name isnot "naked" and !$worn.neck.name.includes("pendant")>>
 				<<addSpeechLine "idle" 2>>
-					<<set $gwylanUniqueComments.pushUnique("clothes")>>
+					<<set $gwylan.uniqueComments.pushUnique("clothes")>>
 					<<He>>【이가】 당신의 $worn.neck.name 밑으로 손가락을 밀어 넣는다. "너한테 어울려. 시선을 끌기 딱 좋아."
 				<</addSpeechLine>>
 			<</if>>
 			<<if $worn.hands isnot undefined and $worn.hands.name isnot "naked">>
 				<<addSpeechLine "idle" 2>>
-					<<set $gwylanUniqueComments.pushUnique("clothes")>>
+					<<set $gwylan.uniqueComments.pushUnique("clothes")>>
 					<<He>>【이가】 당신의 손을 잡아 뒤집어 $worn.hands.name【을를】 감상한다. "예쁜 손이네. 나를 너무 심하게 할퀴진 마."
 				<</addSpeechLine>>
 			<</if>>
 			<<if $worn.feet isnot undefined and $worn.feet.name isnot "naked">>
 				<<addSpeechLine "idle" 2>>
-					<<set $gwylanUniqueComments.pushUnique("clothes")>>
+					<<set $gwylan.uniqueComments.pushUnique("clothes")>>
 					<<He>>【이가】 당신의 $worn.feet.name【을를】 내려다본다. "실용적이네. 멀리 도망치는 데 도움이 되진 않겠지만."
 				<</addSpeechLine>>
 			<</if>>
@@ -966,7 +967,7 @@
 			<<He>>【이가】 속삭인다. "네 짐을 나와 나눠 줘."
 		<</addSpeechLine>>
 
-		<<if $gwylanSeen.includes("ritual_sex") and !$gwylanSeen.includes("partners")>>
+		<<if Memories.Gwylan.has("ritualSex") and !Memories.Gwylan.has("loveInterest")>>
 			<<addSpeechLine "idle">>
 				<<He>>【이가】 말한다. "기억해, 키스는 안 돼."
 			<</addSpeechLine>>
@@ -991,7 +992,7 @@
 			<<speechLine>>
 				<<He>>【이가】 말한다. "우리 모두 조금은 고통받아야 해."
 			<</addSpeechLine>>
-			<<if $gwylanSeen.includes("yearning")>>
+			<<if Memories.Gwylan.has("yearning")>>
 				<<addSpeechLine "idle" 3>>
 					<<He>>【이가】 말한다. "네가 저지른 일에 비하면, 이 정도는 견뎌야지."
 				<</addSpeechLine>>
@@ -999,7 +1000,7 @@
 					<<He>>【이가】 말한다. "네 입맞춤에 독이 올랐잖아. 네가 책임을 져야지."
 				<</addSpeechLine>>
 			<</if>>
-			<<if $gwylanSeen.includes("romance")>>
+			<<if Memories.Gwylan.has("romance")>>
 				<<addSpeechLine "idle" 3>>
 					<<He>>【이가】 말한다. "영원이란 말 그대로 영원이야. 병들거나 아플지라도."
 				<</addSpeechLine>>
@@ -1079,7 +1080,7 @@
 					<<else>>
 						<<npcincr Gwylan lust 2>><<glust>>
 					<</if>>
-					<<if $gwylanSeen.includes("romance") or $gwylanSeen.includes("yearning")>>
+					<<if Memories.Gwylan.has("romance") or Memories.Gwylan.has("yearning")>>
 						<<set $enemytrust += 5>>
 					<</if>>
 				<<elseif $enemyanger gte 80 or ($consensual isnot 1 and $enemyanger gte 20)>>
@@ -1090,7 +1091,7 @@
 						`<<He>>【이가】 붉은 선들을 살핀다. "더 힘들어지는 건 너야, 얘야. 내가 아니라."`
 					)>>
 					<<set $enemyanger += 15>><<set $enemytrust -= 20>>
-				<<elseif $gwylanSeen.includes("romance") or $gwylanSeen.includes("yearning")>>
+				<<elseif Memories.Gwylan.has("romance") or Memories.Gwylan.has("yearning")>>
 					<<print either(
 						`<<He>>【이가】 묘한 미소를 띠고 긁힌 자국을 어루만진다. "나한테 또 흔적을 남겼네. 조심성 없게."`,
 						`<<He>>【이가】 붉은 선들을 응시하며 목소리가 조용해진다. "먼저 내 마음, 이번엔 내 살갗이네. 정말 꼼꼼하네, 얘야."`,
@@ -1135,7 +1136,7 @@
 			<<addSpeechLine "idle" 2>>
 				<<He>>【이가】 미소 짓는다. "긴장 풀어, 얘야. 즐겨도 돼."
 			<</addSpeechLine>>
-			<<if $gwylanSeen.includes("romance")>>
+			<<if Memories.Gwylan.has("romance")>>
 				<<addSpeechLine "idle" 3>>
 					<<He>>【이가】 가까이 몸을 기울이고 부드럽게 말한다. "내가 널 돌봐 주겠다고 약속했잖아, 그렇지?"
 				<</addSpeechLine>>
@@ -1238,13 +1239,13 @@
 			<</addSpeechLine>>
 		<</if>>
 
-		<<if $gwylanSeen.includes("yearning")>>
+		<<if Memories.Gwylan.has("yearning")>>
 			<<addSpeechLine "idle" 2>>
 				<<He>>【이가】 별로 즐겁지 않은 미소를 짓는다. "먼저 나한테 흔적을 남긴 건 너야. 난 보답할 뿐이고."
 			<</addSpeechLine>>
 		<</if>>
 
-		<<if $gwylanSeen.includes("hypnosis_silence")>>
+		<<if Memories.Gwylan.has("hypnosisSilence")>>
 			<<addSpeechLine "idle" 2>>
 				<<He>>【이가】 <<his>> 손가락으로 당신의 입술 근처를 스친다. "네가 얼마나 조용할 수 있는지 기억해. 이번엔 스스로 그렇게 해 볼까?"
 			<</addSpeechLine>>

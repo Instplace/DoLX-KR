@@ -187,7 +187,7 @@ function bikeSecurity() {
 		if (V.bicycle.locationRegion === "lake") {
 			T.bikeTheftChance = 0.25 - V.bicycle.security + bikeTheftChanceBonus;
 		} else if (V.bicycle.locationRegion === "residential" || V.bicycle.locationRegion === "industrial") {
-			if (V.baileydefeatedchain >= 1) {
+			if (V.bailey.fights.pcWinsSinceLastPaid >= 1) {
 				bikeTheftChanceBonus += 0.25;
 			}
 			if (V.orphan_reb >= 25) {
@@ -195,7 +195,7 @@ function bikeSecurity() {
 			}
 			T.bikeTheftChance = 0.35 - V.bicycle.security + bikeTheftChanceBonus;
 		} else if (V.bicycle.locationRegion === "commercial") {
-			if (V.baileydefeatedchain >= 1) {
+			if (V.bailey.fights.pcWinsSinceLastPaid >= 1) {
 				bikeTheftChanceBonus += 0.25;
 			}
 			if (V.orphan_reb >= 25) {
@@ -203,7 +203,7 @@ function bikeSecurity() {
 			}
 			T.bikeTheftChance = 0.45 - V.bicycle.security + bikeTheftChanceBonus;
 		} else if (V.bicycle.locationRegion === "alex_farm") {
-			if (V.farm?.aggro) bikeTheftChanceBonus = 0.75 * (V.farm.aggro / 100);
+			if (V.alexFarm?.remyEncroachment) bikeTheftChanceBonus = 0.75 * (V.alexFarm.remyEncroachment / 100);
 			T.bikeTheftChance = 0.25 - V.bicycle.security + bikeTheftChanceBonus;
 		} else {
 			T.bikeTheftChance = 1 - V.bicycle.security + bikeTheftChanceBonus;

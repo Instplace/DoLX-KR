@@ -1259,7 +1259,7 @@ function playerGenderWord() {
 }
 window.playerGenderWord = playerGenderWord;
 
-/* The possessive <<pcGenderher>> prints. */
+/* The possessive <<pcGenderHer>> prints. */
 function playerGenderPossessive() {
 	switch (playerFeltGender()) {
 		case "m":

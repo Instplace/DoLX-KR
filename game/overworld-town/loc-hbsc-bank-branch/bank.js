@@ -677,6 +677,12 @@ setup.hbsc.AUTOPAY_BILLS = [
 	{ id: "wrenSabotage", label: "레미 습격 방해 의뢰비", blurb: "레미의 다음 농장 습격을 무력화해 주는 대가로 렌이 받는 수수료이며, 습격이 끝날 때마다 정산됩니다." },
 	{ id: "gamblingRing", label: "도박판 관리비", blurb: "경찰이 도박판에 접근하지 못하게 막아 주는 대가로 랜드리가 매주 받는 관리비입니다." },
 	{ id: "hotelRent", label: "시스프레이 호텔 객실 요금", blurb: "프런트가 매주 112호에 청구하는 요금입니다. 연체분이 있으면 포함됩니다." },
+	{
+		id: "bookRent",
+		label: "도서관 책 대여료",
+		blurb: "도서관 보증금이 바닥날 때마다 7일 치 대여료를 보증금에 채워 넣어, 빌린 책이 연체되는 일이 없게 합니다.",
+	},
+	{ id: "marketStall", label: "시장 가판대 임대료", blurb: "가판대 보증금이 바닥날 때마다 7일 치 임대료를 보증금에 채워 넣습니다." },
 ];
 
 setup.hbsc.getAutoPayBill = function (id) {
@@ -820,16 +826,16 @@ setup.hbsc.runStandingOrders = function () {
 	setup.hbsc.autoPayGamblingUpkeep();
 };
 
-/* Farm tower guard: clear the outstanding wages and run the same bookkeeping <<farm_guard_paid>> does, but on the persistent V.farm.tower_guard_skill (the guard NPC isn't loaded while away). */
+/* Farm tower guard: clear the outstanding wages and run the same bookkeeping <<farm_guard_paid>> does, but on the persistent V.alexFarm.towerGuard.skill (the guard NPC isn't loaded while away). */
 setup.hbsc.autoPayFarmGuard = function () {
 	const V = State.variables;
 	setup.hbsc.ensureAutoPayState();
-	if (!V.farm || !V.farm.tower_guard) return false;
+	if (!V.alexFarm || !V.alexFarm.towerGuard.name) return false;
 
-	const unpaid = Number(V.farm.tower_guard_unpaid) || 0;
+	const unpaid = Number(V.alexFarm.towerGuard.weeksUnpaid) || 0;
 	if (unpaid < 1) return false;
 
-	const baseOwed = setup.hbsc.roundMoney((Number(V.farm.tower_guard_wage) || 0) * unpaid);
+	const baseOwed = setup.hbsc.roundMoney((Number(V.alexFarm.towerGuard.weeklyWage) || 0) * unpaid);
 	const owed = setup.inflation.spendPrice(baseOwed, "farm");
 	const res = setup.hbsc.tryAutoPay("farmGuard", owed);
 	if (!res.paid) {
@@ -837,10 +843,10 @@ setup.hbsc.autoPayFarmGuard = function () {
 		return false;
 	}
 
-	const skill = Math.clamp((Number(V.farm.tower_guard_skill) || 0) + 20 * unpaid, 0, 1000);
-	V.farm.tower_guard_skill = skill;
-	V.farm.tower_guard_wage = 30000 + skill * 100;
-	V.farm.tower_guard_unpaid = 0;
+	const skill = Math.clamp((Number(V.alexFarm.towerGuard.skill) || 0) + 20 * unpaid, 0, 1000);
+	V.alexFarm.towerGuard.skill = skill;
+	V.alexFarm.towerGuard.weeklyWage = 30000 + skill * 100;
+	V.alexFarm.towerGuard.weeksUnpaid = 0;
 	/* Keep the stored guard in step, or the next in-person visit would recompute the wage from a stale skill and undo the raise. */
 	if (V.per_npc && V.per_npc.farm_tower_guard && V.per_npc.farm_tower_guard.skills) {
 		V.per_npc.farm_tower_guard.skills.security = skill;
@@ -853,15 +859,15 @@ setup.hbsc.WREN_SABOTAGE_COST = 1500000; // £15,000 per attack cycle
 setup.hbsc.autoPayWrenSabotage = function () {
 	const V = State.variables;
 	setup.hbsc.ensureAutoPayState();
-	if (!V.farm || V.farm.wrenSabotage === undefined) return false;
+	if (!V.alexFarm || V.alexFarm.wrenSabotage === undefined) return false;
 
 	const due = setup.inflation.spendPrice(setup.hbsc.WREN_SABOTAGE_COST, "wrenSabotage");
 	if (setup.hbsc.tryAutoPay("wrenSabotage", due).paid) {
-		V.farm.wrenSabotage = 1;
+		V.alexFarm.wrenSabotage = 1;
 		return true;
 	}
 	setup.hbsc.cancelIfShort("wrenSabotage", due);
-	V.farm.wrenSabotage = 0;
+	V.alexFarm.wrenSabotage = 0;
 	return false;
 };
 
@@ -887,6 +893,38 @@ setup.hbsc.autoPayHotelRent = function () {
 	V.hotelRent.arrears = 0;
 	V.hotelRent.due = dayStarting + 7;
 	V.hotelRent.stage = Math.min((Number(V.hotelRent.stage) || 1) + 1, 5);
+	return true;
+};
+
+/* Seven-day top-up of the library deposit; call from the daily book-rent check before the deposit is tested. */
+setup.hbsc.autoPayBookRent = function (dailyRent) {
+	const V = State.variables;
+	setup.hbsc.ensureAutoPayState();
+	if (!setup.hbsc.isAutoPayEnabled("bookRent")) return false;
+	if (V.book_rent_deposit >= dailyRent) return false;
+
+	const due = setup.inflation.spendPrice(dailyRent * 7, "libraryBooks");
+	if (!setup.hbsc.tryAutoPay("bookRent", due).paid) {
+		setup.hbsc.cancelIfShort("bookRent", due);
+		return false;
+	}
+	V.book_rent_deposit += dailyRent * 7;
+	return true;
+};
+
+/* Seven-day top-up of the stall deposit; call from dayPassed before the deposit is spent. */
+setup.hbsc.autoPayStall = function () {
+	const V = State.variables;
+	setup.hbsc.ensureAutoPayState();
+	if (!setup.hbsc.isAutoPayEnabled("marketStall")) return false;
+	if (V.stallDeposit >= 3000) return false;
+
+	const due = setup.inflation.spendPrice(21000, "marketStall");
+	if (!setup.hbsc.tryAutoPay("marketStall", due).paid) {
+		setup.hbsc.cancelIfShort("marketStall", due);
+		return false;
+	}
+	V.stallDeposit += 21000;
 	return true;
 };
 
@@ -1057,6 +1095,7 @@ setup.hbsc.cardSources = new Set([
 	"pharmacyAfterPill",
 	"pharmacyCondoms",
 	"libraryBooks",
+	"marketStall",
 	"danceStudioSubscription",
 	"danceStudioLessons",
 	"mmaGymLessons",

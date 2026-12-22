@@ -110,7 +110,7 @@
 			curiosity: 0.2,
 			offNote: 0.2,
 			favourite: null,
-			gate: () => V.wolfstate === "cave",
+			gate: () => V.wolfPack.hunt.packLocation === "cave",
 			stat: null,
 			nose: "wolf",
 		},

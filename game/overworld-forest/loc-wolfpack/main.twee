@@ -1,8 +1,9 @@
+
 :: Wolf Cave
 <<set $outside to 0>>
 <<location "wolf_cave">><<effects>><<getTarget true>>
-<<set $wolfpackharmony = Math.clamp($wolfpackharmony, 0, 22)>>
-<<set $wolfpackferocity = Math.clamp($wolfpackferocity, 0, 22)>><<set $bus to "wolfcave">>
+<<set $wolfPack.mood.harmony = Math.clamp($wolfPack.mood.harmony, 0, 22)>>
+<<set $wolfPack.mood.ferocity = Math.clamp($wolfPack.mood.ferocity, 0, 22)>><<set $bus to "wolfcave">>
 당신은 늑대 동굴 안에 있다. 천장이 낮게 드리워져 있다. 뒤쪽에서 산들바람이 불어온다.
 <<if $exposed gte 1>>
 	<<wolf_cave_plural>>【은는】 신경 쓰지 않지만, 몸이 노출된 것은 여전히 당혹스럽다.
@@ -11,7 +12,7 @@
 <<if _store_check is 1>>
 	당신의 옷은 바위 뒤에 숨겨져 있다.
 <</if>>
-<<if $wolfstate is "hunt">>
+<<if $wolfPack.hunt.packLocation is "hunt">>
 	무리의 대부분은 사냥을 나갔다.
 <<else>>
 	<<if Weather.precipitation is "rain">>
@@ -25,17 +26,17 @@
 <</if>>
 <br><br>
 <<whitneyWaterdragonPlushieRoom "wolf_cave">>
-<<if Time.month is 4 and Time.monthDay is 1 and $rentTime lte 0 and !$baileySeen.includes("wolfsuit")>>
-	<<baileySeenAdd "wolfsuit">><<set $rentTime to 7>>
+<<if Time.month is 4 and Time.monthDay is 1 and $bailey.rent.daysUntilDue lte 0 and !$bailey.mod.seen.includes("wolfsuit")>>
+	<<baileySeenAdd "wolfsuit">><<set $bailey.rent.daysUntilDue to 7>>
 	<<include "Wolf Cave Bailey Wolfsuit">>
 <<elseif isPregnancyEnding() and !$possessed>>
 	<<pregnancyBirthWolfCave>>
-<<elseif npcPregnancyEnding("Black Wolf") and !$possessed and $wolfstate is "cave">>
+<<elseif npcPregnancyEnding("Black Wolf") and !$possessed and $wolfPack.hunt.packLocation is "cave">>
 	<<pregnancyBirthBlackWolf>>
-<<elseif $wolfstate is "cave" and $xchange.blackmail.courier is "wolves" and $xchange.blackmail.hasMaterial and $xchange.blackmail.cooldown lte 0 and !$xchange.blackmail.activeQuest and !$xchange.blackmail.conclusionPending and Time.dayState isnot "night" and !$possessed>>
+<<elseif $wolfPack.hunt.packLocation is "cave" and $xchange.blackmail.courier is "wolves" and $xchange.blackmail.hasMaterial and $xchange.blackmail.cooldown lte 0 and !$xchange.blackmail.activeQuest and !$xchange.blackmail.conclusionPending and Time.dayState isnot "night" and !$possessed>>
 	<<include "Blackmail Wolf Delivery">>
-<<elseif $wolfevent gte 1 and !$possessed>>
-	<<set $wolfevent to 0>>
+<<elseif $wolfPack.eventDue and !$possessed>>
+	<<set $wolfPack.eventDue to false>>
 	<<wolfcaveselect>>
 <<else>>
 	<<if !$possessed>>
@@ -53,7 +54,7 @@
 	<</if>>
 	<!-- Modified for monster people -->
 	<<getChildrenIds `{location: $location}`>>
-	<<if _childrenIds.length gt 0 or $knowsAboutDen is 1>>
+	<<if _childrenIds.length gt 0 or Memories.BlackWolf.has("showedPcPupsDen")>>
 		<<wolfcaveicon "pupsden">><<link [[새끼들의 굴|Pups Den]]>><</link>>
 		<br>
 	<</if>>
@@ -65,22 +66,22 @@
 		<<wolfcaveicon "outside">><<link [[밖으로 나간다|Wolf Cave Clearing]]>><</link>>
 	<</if>>
 	<br><br>
-	<<if $wolfcavedig gte 15>>
+	<<if $wolfPack.digProgress gte 15>>
 		<<wolfcaveicon "hole">><<link [[구멍으로 내려간다|Forest Wolf Cave Hole]]>><</link>>
-	<<elseif $wolfcavedig gte 13 and $physiquesize lte 15000>>
+	<<elseif $wolfPack.digProgress gte 13 and $physiquesize lte 15000>>
 		<<wolfcaveicon "hole">><<link [[구멍으로 내려간다|Forest Wolf Cave Hole]]>><</link>>
-	<<elseif $wolfcavedig gte 12 and $physiquesize lte 12000>>
+	<<elseif $wolfPack.digProgress gte 12 and $physiquesize lte 12000>>
 		<<wolfcaveicon "hole">><<link [[구멍으로 내려간다|Forest Wolf Cave Hole]]>><</link>><<small_text>>
-	<<elseif $wolfcavedig gte 11 and $physiquesize lte 8000>>
+	<<elseif $wolfPack.digProgress gte 11 and $physiquesize lte 8000>>
 		<<wolfcaveicon "hole">><<link [[구멍으로 내려간다|Forest Wolf Cave Hole]]>><</link>><<small_text>>
-	<<elseif $wolfcavedig gte 10 and $physiquesize lte 6000>>
+	<<elseif $wolfPack.digProgress gte 10 and $physiquesize lte 6000>>
 		<<wolfcaveicon "hole">><<link [[구멍으로 내려간다|Forest Wolf Cave Hole]]>><</link>><<small_text>>
-	<<elseif $wolfcavedig gte 8 and $physiquesize lte 3000>>
+	<<elseif $wolfPack.digProgress gte 8 and $physiquesize lte 3000>>
 		<<wolfcaveicon "hole">><<link [[구멍으로 내려간다|Forest Wolf Cave Hole]]>><</link>><<small_text>>
-	<<elseif $wolfcavedig gte 1>>
-		<<getouticon "dig">><<link [[동굴 뒤편을 판다 (1:00)|Forest Wolf Cave Dig]]>><<pass 1 hour>><<set $wolfcavedig += Math.max(setup.escapeAmount(), 0.5)>><</link>>
+	<<elseif $wolfPack.digProgress gte 1>>
+		<<getouticon "dig">><<link [[동굴 뒤편을 판다 (1:00)|Forest Wolf Cave Dig]]>><<pass 1 hour>><<set $wolfPack.digProgress += Math.max(setup.escapeAmount(), 0.5)>><</link>>
 	<<else>>
-		<<investigateicon>><<link [[동굴 뒤편을 조사한다|Forest Wolf Cave Examine]]>><<set $wolfcavedig to 1>><</link>>
+		<<investigateicon>><<link [[동굴 뒤편을 조사한다|Forest Wolf Cave Examine]]>><<set $wolfPack.digProgress to 1>><</link>>
 	<</if>>
 	<br><br>
 	<<autism-stim "Wolf Cave">>
@@ -103,8 +104,8 @@
 <<location "wolf_cave_yard">><<effects>><<getTarget true>>
 <<set _bwmother to getBornChildren().find(child => getPregnancyOf(child).carrier === "Black Wolf" && child.development.location === "wolf_cave")>>
 
-<<set $wolfpackharmony = Math.clamp($wolfpackharmony, 0, 22)>>
-<<set $wolfpackferocity = Math.clamp($wolfpackferocity, 0, 22)>><<set $bus to "wolfcaveclearing">>
+<<set $wolfPack.mood.harmony = Math.clamp($wolfPack.mood.harmony, 0, 22)>>
+<<set $wolfPack.mood.ferocity = Math.clamp($wolfPack.mood.ferocity, 0, 22)>><<set $bus to "wolfcaveclearing">>
 당신은 늑대 동굴 바깥 공터에 있다. 시냇물이 옆으로 흐른다.
 <<if $exposed gte 1>>
 	<<wolf_cave_plural>>【은는】 신경 쓰지 않지만, 몸이 노출된 것은 여전히 당혹스럽다.
@@ -114,7 +115,7 @@
 	<<beastNEWinit 1 wolf>><<beasttype>><<endevent>> 한 마리가 호기심에 찬 채 당신에게 다가온다. 다른 몇몇은 거리를 둔다.
 <<elseif $nextPassageCheck is "Forest">>
 	<<wolf_cave_plural>>【이가】 당신을 에워싸려 하며 짖어댄다.
-<<elseif $wolfstate is "hunt">>
+<<elseif $wolfPack.hunt.packLocation is "hunt">>
 	무리의 대부분은 사냥을 나갔다.
 <<else>>
 	<<if Weather.precipitation is "rain">>
@@ -136,13 +137,16 @@
 	<br><br>
 	<<set $foresthunt to 0>>
 <</if>>
-<<if $wolfpatrolsent gte 3>>
-	<<unset $wolfpatrolsent>><<npc "Black Wolf">>
+<<if $blackWolf.patrolLeftAt isnot undefined and Time.date.timeStamp - $blackWolf.patrolLeftAt gte TimeConstants.secondsPerDay>>
+	<<unset $blackWolf.patrolLeftAt>>
+<</if>>
+<<if $blackWolf.patrolLeftAt isnot undefined and Time.date.timeStamp - $blackWolf.patrolLeftAt gte 2 * TimeConstants.secondsPerHour>>
+	<<unset $blackWolf.patrolLeftAt>><<npc "Black Wolf">>
 	검은 늑대가 당신에게 다가온다. <<bhis>> 몸에는 상처가 없고, <<bhis>> 턱에도 아무것도 물려 있지 않다.
 	<<if $monster is 1>>
 		"아무것도 아니었다." <<bhe>>【이가】 으르렁거린다. "침입자는 없어."
 	<<else>>
-		당신이 <<if $wolfpackleader is 1>>조사하러 <<bhim>>【을를】 보냈을<<else>><<bhim>>【이가】 조사하러 떠나는 것을 지켜봤을<</if>> 때, 아무것도 없었던 게 틀림없다.
+		당신이 <<if $wolfPack.standing.pcLeadsPack>>조사하러 <<bhim>>【을를】 보냈을<<else>><<bhim>>【이가】 조사하러 떠나는 것을 지켜봤을<</if>> 때, 아무것도 없었던 게 틀림없다.
 	<</if>>
 	<<bHe>>【은는】 거의 실망한 것처럼 보인다.
 	<br><br>
@@ -150,10 +154,10 @@
 <</if>>
 <<if isPregnancyEnding() and !$possessed>>
 	<<pregnancyBirthWolfCave>>
-<<elseif $wolfevent gte 1 and !$possessed>><<set $wolfevent to 0>>
+<<elseif $wolfPack.eventDue and !$possessed>><<set $wolfPack.eventDue to false>>
 	<<wolfcaveselect>>
 <<else>>
-	<<if $halloweenWolves and $wolfstate is "cave">>
+	<<if $wolfPack.halloweenWolfHurtAtLake and $wolfPack.hunt.packLocation is "cave">>
 		<span class="blue">동굴 밖에 모여 있는 수많은 <<wolf_cave_plural>> 무리에 시선이 쏠린다.</span>
 		<br>
 		<<investigateicon>><<link [[조사한다|Wolf Halloween]]>><</link>>
@@ -213,18 +217,18 @@
 	<br>
 	<<pregnancyTest "Wolf Cave Clearing">>
 	<br>
-	<<if $wolfstate is "cave" and npcPregnancyEnding("Black Wolf")>>
-	<<elseif _bwmother and $wolfstate is "cave" and ((Time.hour gte 8 and Time.hour lte 15) or (Time.hour gte 18 and Time.hour lte 21))>>
+	<<if $wolfPack.hunt.packLocation is "cave" and npcPregnancyEnding("Black Wolf")>>
+	<<elseif _bwmother and $wolfPack.hunt.packLocation is "cave" and ((Time.hour gte 8 and Time.hour lte 15) or (Time.hour gte 18 and Time.hour lte 21))>>
 		바위 옆에서 쉬고 있는 검은 늑대가 보인다. 동굴과 그 주변을 내려다보고 있다.
 		<br>
 		<<wolfcaveicon "bw">><<link [[다가간다|Wolf Relax]]>><<npc "Black Wolf">><<set $phase to 1>><</link>>
 		<br><br>
-	<<elseif !_bwmother and $wolfstate is "cave" and Time.dayState isnot "night">>
+	<<elseif !_bwmother and $wolfPack.hunt.packLocation is "cave" and Time.dayState isnot "night">>
 		바위 옆에서 쉬고 있는 검은 늑대가 보인다. 동굴과 그 주변을 내려다보고 있다.
 		<br>
 		<<wolfcaveicon "bw">><<link [[다가간다|Wolf Relax]]>><<npc "Black Wolf">><<set $phase to 1>><</link>>
 		<br><br>
-	<<elseif $wolfstate is "cave" and $wolfcavepatrol is 1 and $wolfcavepatrolchance is 1 and Time.dayState is "night">>
+	<<elseif $wolfPack.hunt.packLocation is "cave" and !$weekly.blackWolf.wentOnPatrol and $daily.blackWolf.patrolTonight and Time.dayState is "night">>
 		<<npc "Black Wolf">>
 		검은 늑대는 무리에서 떨어져 쉬면서, 가끔 지나가는 무리원들을 살피다가 다시 숲 경계선으로 시선을 돌린다. <span class="blue"><<bHe>>【은는】 초조해 보인다.</span>
 		<br>
@@ -232,7 +236,7 @@
 		<<wolfcaveicon "bw">><<link [[다가간다|Wolf Patrol Intro]]>><</link>>
 		<br><br>
 	<</if>>
-	<<if $wolfstate is "cave" and Time.dayState isnot "night" and Weather.precipitation is "none">>
+	<<if $wolfPack.hunt.packLocation is "cave" and Time.dayState isnot "night" and Weather.precipitation is "none">>
 		힘이 센 <<wolf_cave_plural>> 몇 마리가 사냥을 기다리며 공터 주변에 누워 있다. 지루해 보인다.
 		<br>
 		<<wolfcaveicon "wolf">><<link [[사냥꾼들에게 도전한다 (0:20)|Wolf Cave Spar]]>><</link>><<gtiredness>><<gphysique>><<lstress>>
@@ -310,9 +314,9 @@
 <<effects>>
 
 <<beasttype>>【이가】 킁, 하고 숨을 내쉬더니 숨어 있던 곳에서 나와 놀고 있는 새끼들을 향해 어슬렁거린다.
-<<if $wolfstate is "cave">>
+<<if $wolfPack.hunt.packLocation is "cave">>
 	검은 늑대는 동굴 위에서 흥미로운 듯하지만 걱정하지는 않고 지켜본다.
-<<elseif $wolfstate isnot "hunt">>
+<<elseif $wolfPack.hunt.packLocation isnot "hunt">>
 	다 자란 <<wolf_cave_plural>>【은는】 경계하며 지켜본다.
 <<else>>
 	그들은 혼자 있었지만, 거대한 형체가 덤불 속에서 나타나자 겁에 질려 뒷걸음질 친다.
@@ -335,7 +339,7 @@
 
 <<plot_effects>>
 
-<<if $wolf_plot_intro is 1>><<unset $wolf_plot_intro>>
+<<if !$wolfPack.plotsMade>><<set $wolfPack.plotsMade to true>>
 	<<plots_init wolf 3 earth 2 medium>>
 <</if>>
 
@@ -375,14 +379,14 @@
 	당신은 일어나 검은 늑대를 따라 잠을 자기 위해 동굴로 들어간다.
 	<br><br>
 <</if>>
-<<if Time.dayState is "night" and $wolfstate is "cave" and (statusCheck("Black Wolf").love gte 100 or $wolfpackleader is 1 or playerIsPregnant() and playerBellySize() gte 15 or playerConceivedWith("Black Wolf"))>>
-	<<npc "Black Wolf">> <<set $bedGuest to "Black Wolf">> <<set $blackWolfSleep to true>>
+<<if Time.dayState is "night" and $wolfPack.hunt.packLocation is "cave" and (C.npc["Black Wolf"].love gte 100 or $wolfPack.standing.pcLeadsPack or playerIsPregnant() and playerBellySize() gte 15 or playerConceivedWith("Black Wolf"))>>
+	<<npc "Black Wolf">> <<set $bedGuest to "Black Wolf">> <<set $blackWolf.inBedWithPc to true>>
 	당신은 누울 만한 빈자리를 찾아 눈을 감는다. 잠시 후, 거대한 털 뭉치가 당신을 감싸는 것이 느껴진다. 눈을 떠보니 검은 늑대가 당신 옆에 웅크리고 있다. <<bHe>>【은는】 당신을 잠시 쳐다보더니, 동굴 입구 쪽으로 고개를 돌려 눕는다. 당신은 <<bhim>>에게 머리를 기댄다.
 	<<lstress>><<ltrauma>><<stress -10>><<trauma -10>>
-<<elseif $wolfpackharmony gte 10>>
+<<elseif $wolfPack.mood.harmony gte 10>>
 	<<beastNEWinit 1 wolf>>
 	<<if $rng gte 51>>
-		<<if $wolfstate is "hunt">>
+		<<if $wolfPack.hunt.packLocation is "hunt">>
 			당신은 누울 만한 빈자리를 찾아 눈을 감는다. 그렇게 누워 있는데, 따뜻하고 복슬복슬한 작은 몸들이 주위에서 움직이는 것이 느껴진다. 새끼 늑대들이 당신이 자러 가는 것을 보고, 무리의 어른들이 없는 동안 당신과 함께 있는 것이 더 안전하다고 느낀 모양이다. 그중 한 마리가 당신의 얼굴을 핥더니, 머리카락 속에 <<bhis>> 머리를 파묻는다.
 			<br><br>
 			오늘 밤은 춥지 않을 것이고, 새끼들도 외롭지 않을 것이다. <<lstress>><<ltrauma>><<stress -10>><<trauma -10>>
@@ -391,7 +395,7 @@
 			<br><br>
 			오늘 밤은 춥지 않을 것이다. <<lstress>><<ltrauma>><<stress -6>><<trauma -6>>
 		<</if>>
-		<<set $wolfbed to 1>>
+		<<set $wolfPack.sleep.inBedWithPc to true>>
 	<<else>>
 		당신은 온기를 찾아 <<beasttype>> 옆에 바싹 붙어 눈을 감는다.
 	<</if>>
@@ -404,7 +408,7 @@
 <<nightmareCheck "Wolf Cave Sleep">>
 
 <<generateSleepLinks "Wolf Cave Sleep">>
-<<link [[침대에서 일어난다|Wolf Cave]]>><<unset $blackWolfSleep>><<unset $bedGuest>><<set $wolfbed to 0>><<loadTempHairStyle>><<endevent>><</link>>
+<<link [[침대에서 일어난다|Wolf Cave]]>><<unset $blackWolf.inBedWithPc>><<unset $bedGuest>><<set $wolfPack.sleep.inBedWithPc to false>><<loadTempHairStyle>><<endevent>><</link>>
 <br><br>
 
 :: Wolf Cave Settings [exitCheckBypass]
@@ -418,7 +422,7 @@
 
 :: Wolf Cave Descent
 <<set $outside to 0>><<location "wolf_cave">><<effects>>
-<<if !$syndromewolves>><<badEndTrackingEnd "Wolf Cave" { reason: "wolfCaveDiggingAHole" }>><</if>>
+<<if !$wolfPack.standing.stockholm>><<badEndTrackingEnd "Wolf Cave" { reason: "wolfCaveDiggingAHole" }>><</if>>
 당신은 가장자리에 앉아 몸을 낮추려 하지만, 바위가 무너지면서 어두운 물속으로 떨어진다.
 <br><br>
 <<link [[다음|Underground Lake]]>><</link>>
@@ -428,13 +432,13 @@
 <<set _autosavehere to true>>
 <<sleep>>
 <<effects>>
-<<if $wraith.nightmare is 2 and Time.isBloodMoon()>>
+<<if $ivoryWraith.hunt.nightmare is "wokePc" and Time.isBloodMoon()>>
 	<<sleepeffects>>
 	당신은 붉은 달 아래 서 있는, 흰 옷을 걸친 아름다운 형상의 꿈을 꾼다. 그것은 환영하는 몸짓으로 당신에게 팔을 벌리고 있다. 당신이 가까이 다가갈수록, 그 시선이 당신의 마음을 꿰뚫는 것이 느껴진다.
 	<br><br>
 	그곳은 안쪽으로 굽은 나무들에 둘러싸여 있고, 호수 위에 떠 있다. 모든 것이 주위에서 움직이고, 당신은 거대한 폐허 위에 매달려 있는 자신을 발견한다. 숨을 쉴 수 없다.
 	<br><br>
-	당신은 천천히 눈을 뜨고, 굼뜨게 일어선다<<if $wolfbed is 1>>, 당신을 둘러싼 <<wolf_cave_plural>> 사이에서 몸을 빼내며<</if>>. 귀에서 이명이 들린다.
+	당신은 천천히 눈을 뜨고, 굼뜨게 일어선다<<if $wolfPack.sleep.inBedWithPc>>, 당신을 둘러싼 <<wolf_cave_plural>> 사이에서 몸을 빼내며<</if>>. 귀에서 이명이 들린다.
 	<br><br>
 	<<wraithPossess "wolf_cave">>
 	<span class="nextLink"><<link [[걷는다.|Wolf Cave]]>><</link>></span>
@@ -458,21 +462,21 @@
 		<</if>>
 	<</if>>
 	<<sleepeffects>>
-	<<if $blackWolfSleep>>
+	<<if $blackWolf.inBedWithPc>>
 		<<endevent>>
 		<<npc "Black Wolf">>
 		눈을 뜨자 검은 늑대가 여전히 옆에 있다. 이미 깨어 있었다. 잠을 자기는 한 건지 모르겠다. <<bHe>>【은는】 당신을 주시하지만, 당신이 깨어나는 동안 달리 움직이지는 않는다.
 		<br><br>
-		<<link [[일어난다|Wolf Cave]]>><<endevent>><<unset $blackWolfSleep>><</link>>
+		<<link [[일어난다|Wolf Cave]]>><<endevent>><</link>>
 	<<elseif _sleepinterrupt>>
 		<<beastNEWinit 1 wolf>>
 		무언가 당신 위로 올라타는 느낌에 잠에서 깬다.
 		<br><br>
-		<<link [[그냥 두다|Wolf Cave Sleep Sex]]>><<set $sexstart to 1>><</link>><<deviant1>>
+		<<link [[그냥 두다|Wolf Cave Sleep Sex]]>><<set $sexstart to 1>><</link>><<deviancyLabel 1>>
 		<br>
 		<<link [[밀어낸다|Wolf Cave Sleep Push]]>><</link>>
-	<<elseif $wolfbed is 1>>
-		<<if ($uncomfortable.nude is true or $uncomfortable.underwear is true) and $syndromewolves gte 1 and $exposed gte 2>>
+	<<elseif $wolfPack.sleep.inBedWithPc>>
+		<<if ($uncomfortable.nude is true or $uncomfortable.underwear is true) and $wolfPack.standing.stockholm and $exposed gte 2>>
 			잠자리를 함께한 동료들이 당신보다 먼저 일어나 하루를 시작한다. 그들이 움직일 때마다, 그들의 털이 당신의 맨살에 부드럽게 스친다.
 			<span class="gold">예전처럼 노출에 신경 쓰이지 않는다. 자연스럽게 느껴진다.</span>
 			<br><br>
@@ -488,7 +492,8 @@
 		<<link [[일어난다|Wolf Cave]]>><</link>>
 	<</if>>
 <</if>>
-<<set $wolfbed to 0>>
+<<set $wolfPack.sleep.inBedWithPc to false>>
+<<unset $blackWolf.inBedWithPc>>
 
 :: Wolf Cave Sleep Sex
 <<if $sexstart is 1>>
@@ -498,8 +503,8 @@
 	<<neutral 1>>
 	<<beastCombatInit>>
 	당신은 흥분한 <<beasttype>>【이가】 더 편하도록 몸을 움직인다.
-	<<deviancy1>><<set $enemytrust -= 20>>
-	<<if $wolfpackharmony gte 1>>
+	<<deviancyMessage 1>><<set $enemytrust -= 20>>
+	<<if $wolfPack.mood.harmony gte 1>>
 		<<enable_rescue>>
 	<</if>>
 <<elseif $molestationstart is 1>>
@@ -510,7 +515,7 @@
 	<<molested>>
 	<<beastCombatInit>>
 	<<set $enemytrust -= 40>>
-	<<if $wolfpackharmony gte 1>>
+	<<if $wolfPack.mood.harmony gte 1>>
 		<<enable_rescue>>
 	<</if>>
 <</if>>
@@ -535,7 +540,7 @@
 당신은 <<beasttype>>【을를】 밀어낸다.
 <<lharmony>>
 <br><br>
-<<if $wolfpackferocity lte 19>>
+<<if $wolfPack.mood.ferocity lte 19>>
 	<<bHe>>【은는】 당신을 내버려 둔다. <<endevent>>
 	<br><br>
 	<<link [[다시 잠든다|Wolf Cave Bed]]>><</link>>
@@ -591,8 +596,8 @@
 :: Wolf Cave Play
 <<location "wolf_cave_yard">><<effects>>
 
-<<if !$weekly.watchingForest and $wolfpackharmony gte 20 and Time.dayState is "day" and Weather.precipitation is "none" and $rng gte 81 and $wolfstate is "cave">>
-	<<set $weekly.watchingForest to true>>
+<<if !$weekly.blackWolf.askedPcToWatchForest and $wolfPack.mood.harmony gte 20 and Time.dayState is "day" and Weather.precipitation is "none" and $rng gte 81 and $wolfPack.hunt.packLocation is "cave">>
+	<<set $weekly.blackWolf.askedPcToWatchForest to true>>
 	<<npc "Black Wolf">>
 
 	어린 <<beastsplural>>【와과】 놀고 있을 때, 무언가 <<if $monster is 1>>따뜻한 것이 허리 아래를 건드리는 것이 느껴진다. 어깨너머로 돌아보니 검은 늑대가 <<bhis>> 손을 당신의 허리에 얹고 있다. "네가 필요하다." <<bhe>>【이가】 말한다.<<else>>축축한 것이 등을 건드리는 것이 느껴진다. 뒤를 돌아보니 검은 늑대가 <<bhis>> 코를 당신에게 들이밀고 있다.<</if>>
@@ -612,7 +617,7 @@
 	<<beastNEWinit 1 wolf>>
 	어린 <<wolf_cave_plural>> 중 하나와 장난스럽게 싸운다. <<bHe>>【은는】 뛰어올라 당신의 팔을 <<bhis>> 입<<if $monster is 1>>【와과】 손<</if>>【으로로】 잡지만, 세게 물지는 않는다. 그러다 결국 당신을 땅으로 끌어내리는 데 성공한다. <<bHe>>【은는】 당신의 사타구니 냄새를 맡는다.
 	<br><br>
-	<<link [[<<bhim>> 계속하게 둔다|Wolf Cave Play Sex]]>><<set $sexstart to 1>><</link>><<deviant1>>
+	<<link [[<<bhim>> 계속하게 둔다|Wolf Cave Play Sex]]>><<set $sexstart to 1>><</link>><<deviancyLabel 1>>
 	<br>
 	<<link [[<<bhim>> 밀어낸다|Wolf Cave Clearing]]>><<endevent>><</link>>
 	<br>
@@ -629,8 +634,8 @@
 <br><br>
 <<wash>>
 
-<<if !$daily.blackWolfWash and $wolfpackharmony gte 10 and $wolfpackferocity gte 15 and statusCheck("Black Wolf").love gte 125 and $wolfstate is "cave" and $rng gte 81>>
-	<<set $daily.blackWolfWash to true>>
+<<if !$daily.blackWolf.markedPcAfterWash and $wolfPack.mood.harmony gte 10 and $wolfPack.mood.ferocity gte 15 and C.npc["Black Wolf"].love gte 125 and $wolfPack.hunt.packLocation is "cave" and $rng gte 81>>
+	<<set $daily.blackWolf.markedPcAfterWash to true>>
 	<<npc "Black Wolf">>
 	씻기를 마칠 무렵, 커다란 그림자가 당신 위로 드리워진다. 고개를 들어보니, 검은 늑대가 <<bhis>> 바위 근처의 평소 자리에서 내려와 있다. <<bHe>>【은는】 당신 주위를 맴돌다가, 당신과 얼굴을 마주할 때까지 <<if $monster is 1>>몸을 웅크리며<</if>> 가까워진다.
 	<br><br>
@@ -663,8 +668,8 @@
 	<<neutral 1>>
 	<<beastCombatInit>>
 	<<beasttype>>【은는】 더욱 대담해진다.
-	<<deviancy1>><<set $enemytrust -= 20>>
-	<<if $wolfpackharmony gte 1>>
+	<<deviancyMessage 1>><<set $enemytrust -= 20>>
+	<<if $wolfPack.mood.harmony gte 1>>
 		<<enable_rescue>>
 	<</if>>
 <<elseif $molestationstart is 1>>
@@ -675,7 +680,7 @@
 	<<molested>>
 	<<beastCombatInit>>
 	<<set $enemytrust -= 40>>
-	<<if $wolfpackharmony gte 1>>
+	<<if $wolfPack.mood.harmony gte 1>>
 		<<enable_rescue>>
 	<</if>>
 <</if>>
@@ -747,15 +752,11 @@
 <</if>>
 <<pass 5>>
 <<if $milk_amount gte 1>>
-	<<if $wolfcavebreast is undefined>>
-		<<set $wolfcavebreast to 1>>
-	<<else>>
-		<<set $wolfcavebreast += 1>>
-	<</if>>
+	<<set $daily.wolfPack.pupsBreastfed to ($daily.wolfPack.pupsBreastfed ?? 0) + 1>>
 
-	늑대들이 당신의 젖 냄새를 맡는다. 한 마리가 각 유두를 차지하고, 서투른 핥음으로 당신에게서 더 많은 젖을 짜낸다. <<deviancy3>>
+	늑대들이 당신의 젖 냄새를 맡는다. 한 마리가 각 유두를 차지하고, 서투른 핥음으로 당신에게서 더 많은 젖을 짜낸다. <<deviancyMessage 3>>
 
-	<<if $wolfcavebreast is 3>>
+	<<if $daily.wolfPack.pupsBreastfed is 3>>
 		마지막 새끼들도 만족했다. 그들은 몸을 웅크리고 낮잠을 잔다.
 		<<gharmony>>
 	<<else>>
@@ -764,8 +765,8 @@
 	<br><br>
 	<<transform wolf 1>>
 	<<breastfeed 5>>
-	<<if $wolfcavebreast isnot 3>>
-		<<link [[계속 먹인다 (0:05)|Wolf Cave Breastfeed]]>><<set $phase to 1>><</link>><<deviant3>>
+	<<if $daily.wolfPack.pupsBreastfed isnot 3>>
+		<<link [[계속 먹인다 (0:05)|Wolf Cave Breastfeed]]>><<set $phase to 1>><</link>><<deviancyLabel 3>>
 		<br>
 	<</if>>
 	<<link [[그만둔다|Pups Den]]>><<clotheson>><<set $phase to 0>><</link>>
@@ -773,7 +774,7 @@
 <<else>>
 
 	젖꼭지에서 젖이 더는 나오지 않는다. <span class="pink">다 떨어졌다.</span> 늑대들은 좌절감에 당신을 깨물기 시작한다.
-	<<gpain>><<pain 6>><<milkvolume 1>>
+	<<gpain>><<pain 6>><<milkVolume 1>>
 	<br><br>
 
 	<<link [[다음|Pups Den]]>><<clotheson>><<set $phase to 0>><</link>>
@@ -782,7 +783,7 @@
 
 :: Wolf Cave Mirror
 <<effects>>
-<<getouticon>><<link [[물러선다|Wolf Cave Clearing]]>><<unset $mirrorMenu>><<unset $bodywritingSet>><</link>>
+<<getouticon>><<link [[물러선다|Wolf Cave Clearing]]>><<onMirrorExit>><</link>>
 <br>
 <<mirror "비친 인영">>
 <br><br>

@@ -15,8 +15,8 @@
 <<widget "ambulance">>
 	<<if C.npc.Kylar.rage gte 96 and C.npc.Kylar.state is "active" and ["town", "park", "school"].includes($location)>>
 		<<link [[깨어난다|Kylar Basement]]>><<pass 1 hour>><</link>>
-	<<elseif C.npc.Kylar.rage gte 90 and C.npc.Kylar.state is "active" and ["town", "park", "school"].includes($location) and $syndromekylar isnot 1 and random(1, 100) gte 81>>
-		<<link [[깨어난다|Kylar Abduction Intro]]>><<pass 1 hour>><<unset $kylar_mad>><<badEndTracking "Kylar Abduction" { reason: "kylarAbduction" }>><</link>>
+	<<elseif C.npc.Kylar.rage gte 90 and C.npc.Kylar.state is "active" and ["town", "park", "school"].includes($location) and !$kylar.stockholm and random(1, 100) gte 81>>
+		<<link [[깨어난다|Kylar Abduction Intro]]>><<pass 1 hour>><<unset $kylar.stalking.willAbductPc>><<badEndTracking "Kylar Abduction" { reason: "kylarAbduction" }>><</link>>
 	<<else>>
 		<<link [[깨어난다|Ambulance rescue]]>><<pass 1 hour>><</link>>
 	<</if>>
@@ -53,11 +53,11 @@
 :: Hospital Foyer
 <<set $outside to 0>><<set $location to "hospital">><<effects>>
 
-당신은 병원 로비에 있다. <<if $harper_appointments.enabled>>하퍼의 사무실로 가는 표지판이 보인다. <</if>>
+당신은 병원 로비에 있다. <<if $harper.appointments.status is "weekly">>하퍼의 사무실로 가는 표지판이 보인다. <</if>>
 
-<<if Time.weekDay is 6 and $daily.harperVisit isnot 1 and $harper_appointments.enabled and $trauma gte ($traumamax / 10) * 9>>
+<<if Time.weekDay is 6 and !$daily.harper.pcVisitedOffice and $harper.appointments.status is "weekly" and $trauma gte ($traumamax / 10) * 9>>
 	<span class="red">진료 예약이 언제였는지 기억나지 않는다.</span>
-<<elseif Time.weekDay is 6 and $daily.harperVisit isnot 1 and $harper_appointments.enabled>>
+<<elseif Time.weekDay is 6 and !$daily.harper.pcVisitedOffice and $harper.appointments.status is "weekly">>
 	<span class="blue">진료 예약 시간에 맞춰 도착했다.</span>
 <<else>>
 	지금은 예약이 없다.
@@ -92,16 +92,16 @@
 			<br><br>
 		<</if>>
 
-		<<if $harper_appointments.enabled and $daily.harperVisit isnot 1>>
+		<<if $harper.appointments.status is "weekly" and !$daily.harper.pcVisitedOffice>>
 			<<if $trauma gte ($traumamax / 10) * 9>>
-				<<socialiseicon "ask">><<link [[하퍼 의사에게 응급 진료를 요청한다|Doctor Harper Emergency]]>><<set $daily.harperVisit to 1>><</link>><<note "이런 모습으로 하퍼 의사에게 들키면, <<nnpc_he 'Harper'>>【이가】 개입할지도 모른다는 두려움이 든다" "red">>
+				<<socialiseicon "ask">><<link [[하퍼 의사에게 응급 진료를 요청한다|Doctor Harper Emergency]]>><<set $daily.harper.pcVisitedOffice to true>><</link>><<note "이런 모습으로 하퍼 의사에게 들키면, <<nnpc_he 'Harper'>>【이가】 개입할지도 모른다는 두려움이 든다" "red">>
 				<br>
 			<<elseif Time.weekDay is 6>>
-				<<officeicon>><<link [[하퍼의 사무실|Doctor Harper's Office]]>><<set $daily.harperVisit to 1>><</link>>
+				<<officeicon>><<link [[하퍼의 사무실|Doctor Harper's Office]]>><<set $daily.harper.pcVisitedOffice to true>><</link>>
 				<br>
 			<</if>>
-		<<elseif $schoolPsych and $daily.harperVisit isnot 1>>
-			<<socialiseicon "ask">><<link [[하퍼 의사를 찾는다|Doctor Harper's Office School]]>><<set $daily.harperVisit to 1>><</link>>
+		<<elseif $harper.appointments.status is "referredBySchoolNurse" and !$daily.harper.pcVisitedOffice>>
+			<<socialiseicon "ask">><<link [[하퍼 의사를 찾는다|Doctor Harper's Office School]]>><<set $daily.harper.pcVisitedOffice to true>><</link>>
 			<br>
 		<</if>>
 
@@ -144,11 +144,11 @@
 				<<socialiseicon "ask">><<link [[비용을 내고 사설로 진행한다 (<<printprice `autismPrivateCost()`>>) (0:10)|Doctor Harper Autism Go Private]]>><<pass 10>><</link>>
 				<br>
 			<</if>>
-		<<elseif autismHasDocumentation() and !$harper_appointments.enabled>>
+		<<elseif autismHasDocumentation() and $harper.appointments.status isnot "weekly">>
 			<<socialiseicon "ask">><<link [[하퍼 의사에게 주간 진료를 요청한다 (0:10)|Doctor Harper Autism Appointment Later]]>><<pass 10>><</link>>
 			<br>
 		<</if>>
-		<<if $harper_appointments.enabled and !($prescriptions.painkiller and $prescriptions.sleep and $prescriptions.antidepressant)>>
+		<<if $harper.appointments.status is "weekly" and !($prescriptions.painkiller and $prescriptions.sleep and $prescriptions.antidepressant)>>
 			<<socialiseicon "ask">><<link [[하퍼 의사에게 약에 대해 물어본다 (0:10)|Hospital Medication]]>><<pass 10>><</link>>
 			<br>
 		<</if>>
@@ -328,19 +328,19 @@
 오래 기다릴 필요는 없었다.
 
 <<npc Harper>><<person1>>
-<<if !$harperSeen.includes("hospital")>>
-	흰색 의료용 코트를 입고 클립보드를 든 <<personsimple>>【이가】 들어온다.
+<<if !Memories.Harper.has("metAsDoctor")>>
+	흰색 의료용 코트를 입고 클립보드를 든 <<personSimple>>【이가】 들어온다.
 	<br><br>
 
-	<<if $harperSeen.includes("livestock")>>
+	<<if Memories.Harper.has("metAtRemysFarm")>>
 		농장에서 본 의사다. 당신에게 실험을 했던 그 사람. <<He>>【은는】 당신을 보고 미소 짓는다. "안녕하세요, 하퍼 의사입니다." <<he>>【이가】 말한다. <<his>> 얼굴에는 당신을 알아본 기색이 없다. <<He>>【은는】 당신의 침대 옆에 앉는다.
-	<<elseif $harperSeen.includes("party")>>
+	<<elseif Memories.Harper.has("metAtAverysParty")>>
 		에이버리의 파티에서 본 의사다. 분홍색 가루를 가지고 있던 그 사람. <<He>>【은는】 당신을 보고 미소 짓는다. "안녕하세요, 하퍼 의사입니다." <<he>>【이가】 말한다. <<He>>【은는】 순진한 미소를 짓는다. <<He>>【은는】 당신의 침대 옆에 앉는다.
 	<<else>>
 		<<He>>【은는】 당신을 보고 미소 짓는다. "안녕하세요, 하퍼 의사입니다." <<He>>【은는】 당신의 침대 옆에 앉아 <<his>> 금발 앞머리를 눈가에서 치운다. <<He>>【은는】 의사치고는 젊어 보인다. 기껏해야 25살을 넘지 않았을 것이다.
 	<</if>>
 
-	<<set $harperSeen.pushUnique("hospital")>>
+	<<run Memories.Harper.add("metAsDoctor")>>
 <<else>>
 	하퍼 의사가 늘 들고 다니는 클립보드를 든 채 들어온다. <<He>>【은는】 당장 걱정할 것은 없지만, 당신을 좀 더 자세히 검사하고 싶다고 말한다.
 <</if>>
@@ -509,13 +509,13 @@
 
 		<<link [[기다린다|Hospital Wait]]>><<pass 10>><<endevent>><</link>><<ltiredness>>
 		<br>
-		<<if $rentTime lte 0>>
+		<<if $bailey.rent.daysUntilDue lte 0>>
 			<<link [[지금 떠난다 (0:10)|Hospital Rent]]>><<pass 10>><<endevent>><</link>>
 			<br>
 		<<elseif crimeSumCurrent() gte 1000>>
 			<<link [[지금 떠난다 (0:10)|Hospital Arrest]]>><<pass 10>><<endevent>><</link>>
 			<br>
-		<<elseif $baileyhospital lte 2 or hospitalContact()>>
+		<<elseif $bailey.timesPickedUpPcFromHospital lte 2 or hospitalContact()>>
 			<<link [[지금 떠난다 (0:10)|Hospital Journey Home]]>><<pass 10>><<endevent>><</link>>
 			<br>
 		<<else>>
@@ -523,13 +523,13 @@
 			<br>
 		<</if>>
 	<<else>>
-		<<if $rentTime lte 0>>
+		<<if $bailey.rent.daysUntilDue lte 0>>
 			<<link [[다음 (0:10)|Hospital Rent]]>><<pass 10>><<endevent>><</link>>
 			<br>
 		<<elseif crimeSumCurrent() gte 1000>>
 			<<link [[다음 (0:10)|Hospital Arrest]]>><<pass 10>><<endevent>><</link>>
 			<br>
-		<<elseif $baileyhospital lte 2 or hospitalContact()>>
+		<<elseif $bailey.timesPickedUpPcFromHospital lte 2 or hospitalContact()>>
 			<<link [[다음 (0:10)|Hospital Journey Home]]>><<pass 10>><<endevent>><</link>>
 			<br>
 		<<else>>
@@ -551,13 +551,13 @@
 
 		<<link [[기다린다|Hospital Wait]]>><<pass 10>><<endevent>><</link>><<ltiredness>>
 		<br>
-		<<if $rentTime lte 0>>
+		<<if $bailey.rent.daysUntilDue lte 0>>
 			<<link [[지금 떠난다 (0:10)|Hospital Rent]]>><<pass 10>><<endevent>><</link>>
 			<br>
 		<<elseif crimeSumCurrent() gte 1000>>
 			<<link [[지금 떠난다 (0:10)|Hospital Arrest]]>><<pass 10>><<endevent>><</link>>
 			<br>
-		<<elseif $baileyhospital lte 2 or hospitalContact()>>
+		<<elseif $bailey.timesPickedUpPcFromHospital lte 2 or hospitalContact()>>
 			<<link [[지금 떠난다 (0:10)|Hospital Journey Home]]>><<pass 10>><<endevent>><</link>>
 			<br>
 		<<else>>
@@ -565,13 +565,13 @@
 			<br>
 		<</if>>
 	<<else>>
-		<<if $rentTime lte 0>>
+		<<if $bailey.rent.daysUntilDue lte 0>>
 			<<link [[다음 (0:10)|Hospital Rent]]>><<pass 10>><<endevent>><</link>>
 			<br>
 		<<elseif crimeSumCurrent() gte 1000>>
 			<<link [[다음 (0:10)|Hospital Arrest]]>><<pass 10>><<endevent>><</link>>
 			<br>
-		<<elseif $baileyhospital lte 2 or hospitalContact()>>
+		<<elseif $bailey.timesPickedUpPcFromHospital lte 2 or hospitalContact()>>
 			<<link [[다음 (0:10)|Hospital Journey Home]]>><<pass 10>><<endevent>><</link>>
 			<br>
 		<<else>>
@@ -583,10 +583,10 @@
 	<<He>>【은는】 당신의 가정생활, 학교생활, 그리고 당신의 안녕에 관한 다양한 주제에 대해 부드럽게 캐묻는다. 잠시 후, <<he>>【은는】 간호사를 부르고 방구석에서 잠시 대화를 나눈다. 그들은 조용히 이야기하고, 잠시 후 간호사는 고개를 끄덕이고 방을 나간다.
 	<br><br>
 
-	<<if !$harper_appointments.enabled>>
+	<<if $harper.appointments.status isnot "weekly">>
 		<span class="gold">의사는 <span class="gold">금요일</span>마다 병원으로 <<him>>【을를】 찾아와 치료를 받으라고 말한다.</span>
 		<br><br>
-		<<set $harper_appointments.enabled to true>><<unset $schoolPsych>>
+		<<set $harper.appointments.status to "weekly">>
 		<<wash>>
 		간호사가 당신이 일어서는 것을 돕고, 당신은 곧 퇴원하게 된다.
 		<br><br>
@@ -605,13 +605,13 @@
 		<<link [[기다린다|Hospital Wait]]>><<pass 10>><<endevent>><</link>><<ltiredness>>
 		<br>
 
-		<<if $rentTime lte 0>>
+		<<if $bailey.rent.daysUntilDue lte 0>>
 			<<link [[지금 떠난다 (0:10)|Hospital Rent]]>><<pass 10>><<endevent>><</link>>
 			<br>
 		<<elseif crimeSumCurrent() gte 1000>>
 			<<link [[지금 떠난다 (0:10)|Hospital Arrest]]>><<pass 10>><<endevent>><</link>>
 			<br>
-		<<elseif $baileyhospital lte 2 or hospitalContact()>>
+		<<elseif $bailey.timesPickedUpPcFromHospital lte 2 or hospitalContact()>>
 			<<link [[지금 떠난다 (0:10)|Hospital Journey Home]]>><<pass 10>><<endevent>><</link>>
 		<br>
 		<<else>>
@@ -619,13 +619,13 @@
 			<br>
 		<</if>>
 	<<else>>
-		<<if $rentTime lte 0>>
+		<<if $bailey.rent.daysUntilDue lte 0>>
 			<<link [[다음 (0:10)|Hospital Rent]]>><<pass 10>><<endevent>><</link>>
 			<br>
 		<<elseif crimeSumCurrent() gte 1000>>
 			<<link [[다음 (0:10)|Hospital Arrest]]>><<pass 10>><<endevent>><</link>>
 			<br>
-		<<elseif $baileyhospital lte 2 or hospitalContact()>>
+		<<elseif $bailey.timesPickedUpPcFromHospital lte 2 or hospitalContact()>>
 			<<link [[다음 (0:10)|Hospital Journey Home]]>><<pass 10>><<endevent>><</link>>
 			<br>
 		<<else>>
@@ -634,7 +634,7 @@
 		<</if>>
 	<</if>>
 <<else>>
-	<<set $asylum to 1>><<set $harper_appointments.enabled to true>><<unset $schoolPsych>>
+	<<set $asylum to 1>><<set $harper.appointments.status to "weekly">>
 	<<He>>【은는】 당신의 가정생활, 학교생활, 그리고 당신의 안녕에 관한 다양한 주제에 대해 부드럽게 캐묻는다. <<his>> 얼굴에 걱정스러운 표정이 떠오르지만, 당신은 이유를 알 수 없다. 잠시 후, <<he>>【은는】 간호사를 방으로 부르고 잠시 조용히 대화를 나눈다. 간호사는 걱정스러운 표정으로 당신을 계속 힐끗 쳐다본다.
 	<br><br>
 
@@ -698,8 +698,8 @@
 텅 빈 복도를 걸어가는데 옆에 있는 문이 열리고 한 쌍의 팔이 당신을 안으로 끌어들인다. <span class="bailey-red"><<baileyTitleNarration>>【이】다.</span>
 육중한 문이 쾅 닫힌다. 당신은 어둠 속으로 이어지는 계단 꼭대기에 서 있다.
 <br><br>
-<<run statusCheck("Robin")>>
-<<if $robinStand?.selfSufficient isnot 1 and $robinfirstrentfight and ($baileypaychain lt 2 or $rentTime lte -1) and ["orphanage","bath","sleep"].includes(_robin_location)>>
+<<run getRobinLocation()>>
+<<if $robinStand?.selfSufficient isnot 1 and Memories.Robin.has("baileyUsedRobinAsLeverage") and ($bailey.rent.paymentsInARow lt 2 or $bailey.rent.daysUntilDue lte -1) and ["orphanage","bath","sleep"].includes(_robin_location)>>
 	<<rentduerobin 0>>
 <<else>>
 	<<rentdue 0>>
@@ -730,12 +730,11 @@
 <</if>>
 
 :: Rent Hospital Fight Robin
-<<set _robin to statusCheck("Robin")>>
 <<if $fightstart is 1>>
-	<<if $baileydefeatedchain gte 3>>
+	<<if $bailey.fights.pcWinsSinceLastPaid gte 3>>
 		<<set $enemyno to 3>>
 		<<set $enemynomax to 3>>
-	<<elseif $baileydefeatedchain gte 1>>
+	<<elseif $bailey.fights.pcWinsSinceLastPaid gte 1>>
 		<<set $enemyno to 2>>
 		<<set $enemynomax to 2>>
 	<<else>>
@@ -750,15 +749,15 @@
 	<<set $enemyanger += 200>>
 	<<npcidlegenitals>>
 	"너희 중 하나가 다른 놈 좀 붙잡아 놔." 베일리가 말한다.
-	<<personselect $enemynomax>><<person>>【이가】 고개를 끄덕이고 로빈을 붙잡는 동안, 베일리는 <<person1>><<his>> 시선을 다시 당신에게로 돌린다.
+	<<personSelect $enemynomax>><<person>>【이가】 고개를 끄덕이고 로빈을 붙잡는 동안, 베일리는 <<person1>><<his>> 시선을 다시 당신에게로 돌린다.
 	<br><br>
 
 	<<set $phase to 1>>
-	<<if _robin.dom gte 80>>
+	<<if C.npc.Robin.dom gte 80>>
 		<<set $timer to 4>>
-	<<elseif _robin.dom gte 60>>
+	<<elseif C.npc.Robin.dom gte 60>>
 		<<set $timer to 3>>
-	<<elseif _robin.dom gte 40>>
+	<<elseif C.npc.Robin.dom gte 40>>
 		<<set $timer to 2>>
 	<<else>>
 		<<set $timer to 1>>
@@ -770,7 +769,7 @@
 <<alarmstate>>
 <<man>>
 
-<<personselect $enemynomax>>
+<<personSelect $enemynomax>>
 <<if $timer gt 1>>
 	<span class="green">
 	<<if $rng gte 81>>
@@ -817,7 +816,7 @@
 <<effects>>
 
 <<if $enemypleasure gte $enemypleasuremax>>
-	<<ejaculation "short">><<set $baileydefeatedlewd += 1>><<set $baileydefeatedchain += 1>><<earnFeat "Bailey's Trouble Maker">>
+	<<ejaculation "short">><<set $bailey.fights.timesPcMadeBaileyCum += 1>><<set $bailey.fights.pcWinsSinceLastPaid += 1>><<earnFeat "Bailey's Trouble Maker">>
 
 	<<He>>【이가】 난간을 붙잡는다. 절정이 <<his>> 몸을 뒤흔든다. 병원 안으로 다시 도망칠 절호의 기회다. 이걸로 끝은 아니겠지만, 일단은 위기에서 벗어났다.
 	<<ltrauma>><<lstress>><<trauma -6>><<stress -12>><<npcincr Bailey dom -2>><<lldom "Bailey">>
@@ -834,7 +833,7 @@
 		<br>
 	<</if>>
 <<elseif $enemyhealth lte 0>>
-	<<set $baileydefeated += 1>><<set $baileydefeatedchain += 1>>
+	<<set $bailey.fights.timesPcWon += 1>><<set $bailey.fights.pcWinsSinceLastPaid += 1>>
 
 	<<He>>【이가】 발을 헛디뎌 계단 아래로 굴러떨어지며, 넘어지는 동안 욕설을 외친다. 당신은 지체 없이 병원 안으로 다시 도망친다. 이걸로 끝은 아니겠지만, 일단은 위기에서 벗어났다.
 	<<ltrauma>><<lstress>><<trauma -6>><<stress -12>><<npcincr Bailey dom -1>><<ldom "Bailey">>
@@ -851,9 +850,9 @@
 		<br>
 	<</if>>
 <<else>>
-	<<set $baileydefeatedchain to 0>>
-	<<set $baileyRefusedToPay to 0>>
-	<<unset $bailey_encroach>>
+	<<set $bailey.fights.pcWinsSinceLastPaid to 0>>
+	<<set $bailey.rent.safehouseRefusals to 0>>
+	<<unset $bailey.rent.timesPcRefusedBaileyAtFarm>>
 
 	<<set _baileyGaveUp to $combatGiveUp is 1>>
 	<<encounterEndViolence>>
@@ -877,7 +876,7 @@
 <<effects>>
 
 <<if $enemypleasure gte $enemypleasuremax>>
-	<<ejaculation "short">><<set $baileydefeatedlewd += 1>><<set $baileydefeatedchain += 1>><<earnFeat "Bailey's Trouble Maker">>
+	<<ejaculation "short">><<set $bailey.fights.timesPcMadeBaileyCum += 1>><<set $bailey.fights.pcWinsSinceLastPaid += 1>><<earnFeat "Bailey's Trouble Maker">>
 
 	<<He>>【이가】 난간을 붙잡는다. 절정이 <<his>> 몸을 뒤흔든다. 로빈을 붙잡고 병원 안으로 다시 도망칠 절호의 기회다.
 	이걸로 끝은 아니겠지만, 일단은 위기에서 벗어났다.
@@ -896,7 +895,7 @@
 		<br>
 	<</if>>
 <<elseif $enemyhealth lte 0>>
-	<<set $baileydefeated += 1>><<set $baileydefeatedchain += 1>>
+	<<set $bailey.fights.timesPcWon += 1>><<set $bailey.fights.pcWinsSinceLastPaid += 1>>
 
 	<<He>>【이가】 발을 헛디뎌 계단 아래로 굴러떨어지며, 넘어지는 동안 욕설을 외친다. 당신은 지체 없이 로빈을 붙잡고 병원 안으로 다시 도망친다.
 	이걸로 끝은 아니겠지만, 일단은 위기에서 벗어났다.
@@ -915,9 +914,9 @@
 		<br>
 	<</if>>
 <<else>>
-	<<set $baileydefeatedchain to 0>>
-	<<set $baileyRefusedToPay to 0>>
-	<<unset $bailey_encroach>>
+	<<set $bailey.fights.pcWinsSinceLastPaid to 0>>
+	<<set $bailey.rent.safehouseRefusals to 0>>
+	<<unset $bailey.rent.timesPcRefusedBaileyAtFarm>>
 
 	<<encounterEndViolence>>
 	로빈이 버둥거리는 소리가 들리더니, 베일리가 <<nnpc_him "Robin">> 머리를 세게 내리치자 <<nnpc_he "Robin">>【이】도 땅에 쓰러진다.
@@ -937,18 +936,18 @@
 
 <<if hospitalContact()>>
 	<<hospitalContactPickup>>
-<<elseif $baileyhospital gte 2>>
-	<<set $baileyhospital += 1>>
+<<elseif $bailey.timesPickedUpPcFromHospital gte 2>>
+	<<set $bailey.timesPickedUpPcFromHospital += 1>>
 
 	<<npc Bailey>><<person1>>베일리가 <<his>> 차 옆에서 당신을 기다리고 있다. "이렇게 널 데리러 오는 건 이번이 마지막이야. 이미 시간 낭비를 충분히 했어." 집으로 가는 길은 별일 없이 지나간다.<<npcincr Bailey love -1>><<llove "Bailey">>
 	<br><br>
-<<elseif $baileyhospital gte 1>>
-	<<set $baileyhospital += 1>>
+<<elseif $bailey.timesPickedUpPcFromHospital gte 1>>
+	<<set $bailey.timesPickedUpPcFromHospital += 1>>
 
 	<<npc Bailey>><<person1>>베일리가 <<his>> 차 옆에서 당신을 기다리고 있다. "더 조심해야 해. 다음번엔 이렇게 운이 좋지 않을 수도 있어." 집으로 가는 길은 별일 없었다.
 	<br><br>
 <<else>>
-	<<set $baileyhospital to 1>>
+	<<set $bailey.timesPickedUpPcFromHospital to 1>>
 
 	<<npc Bailey>><<person1>>베일리가 <<his>> 차 옆에서 당신을 기다리고 있다. "네가 무사해서 다행이야." <<he>>【이가】 말한다. "너희 같은 멍청이 하나가 실종되면 처리해야 할 서류 작업이 얼마나 많은지 모를 거야. 타." 집으로 가는 길은 별일 없었다.
 	<br><br>
@@ -977,13 +976,13 @@
 간호사는 해가 뜰 때까지 당신이 대기실에 머물도록 해준다.
 <br><br>
 
-<<if $rentTime lte 0>>
+<<if $bailey.rent.daysUntilDue lte 0>>
 	<<link [[다음|Hospital Rent]]>><<pass 10>><<endevent>><</link>>
 	<br>
 <<elseif crimeSumCurrent() gte 1000>>
 	<<link [[다음|Hospital Arrest]]>><<pass 10>><<endevent>><</link>>
 	<br>
-<<elseif $baileyhospital lte 2 or hospitalContact()>>
+<<elseif $bailey.timesPickedUpPcFromHospital lte 2 or hospitalContact()>>
 	<<link [[다음|Hospital Journey Home]]>><<pass 10>><<endevent>><</link>>
 	<br>
 <<else>>
@@ -1004,15 +1003,16 @@
 "이건 아주 간단한 절차입니다. 당신과 가능한 아버지의 DNA 샘플만 있으면 됩니다. 다만 시간이 좀 걸릴 겁니다." <<he>>【이가】 말한다.
 <br><br>
 
-"비용은 <<printprice 500000>>입니다."
+<<set _cost to 500000>>
+"비용은 <<printprice _cost>>입니다."
 <br><br>
 
-<<if setup.inflation.canAfford(500000, "hospitalPaternityTest")>>
+<<if setup.inflation.canAfford(_cost, "hospitalPaternityTest")>>
 
 	<<procedureicon "paternity">>
 
 	<<if C.npc.Alex.pregnancy.sample is true>>
-		<<link [[알렉스에 대해 검사 (1:00)|Hospital Paternity Test 2]]>><<money -500000 "hospitalPaternityTest">><<set $paternityTestNPC to "Alex">><</link>>
+		<<link [[알렉스에 대해 검사 (1:00)|Hospital Paternity Test 2]]>><<money `-_cost` "hospitalPaternityTest">><<set $paternityTestNPC to "Alex">><<pass 1 hour>><</link>>
 		<br>
 	<</if>>
 
@@ -1055,7 +1055,7 @@
 당신은 눕는다. <<He>>【이가】 당신의 얼굴에 마스크를 누르자, 의식이 흐려지기 시작한다. 당신이 정신을 잃는 동안 <<he>>【은는】 <<his>> 주머니에서 카메라를 꺼낸다.
 <br><br>
 
-<<fameexhibitionism 10 "pic">>
+<<fameexhibitionism 10>>
 
 <<link [[다음|Hospital Paternity Test Done]]>><</link>>
 
@@ -1125,7 +1125,7 @@
 	<<if $player.breastsize is 0>>
 		"<span class="lewd">납작</span>".
 	<<else>>
-		"<span class="lewd"><<breastsizedesc>> 가슴</span>".
+		"<span class="lewd"><<breastsizeDesc>> 가슴</span>".
 	<</if>>
 <br><br>
 
@@ -1237,7 +1237,7 @@
 <<He>>【이가】 당신의 얼굴에 마스크를 누르자, 의식이 흐려지기 시작한다. 당신이 정신을 잃는 동안 <<he>>【은는】 <<his>> 주머니에서 카메라를 꺼낸다.
 <br><br>
 
-<<fameexhibitionism 10 "pic">>
+<<fameexhibitionism 10>>
 
 <<link [[다음|Hospital Breast Done]]>><</link>>
 <br>
@@ -1296,7 +1296,7 @@
 <<if $player.breastsize is 0>>
 	"<span class="lewd">납작</span>".
 <<else>>
-	"<span class="lewd"><<breastsizedesc>> 가슴</span>".
+	"<span class="lewd"><<breastsizeDesc>> 가슴</span>".
 <</if>>
 <br><br>
 
@@ -1408,7 +1408,7 @@
 <<He>>【이가】 당신의 얼굴에 마스크를 누르자, 의식이 흐려지기 시작한다. 당신이 정신을 잃는 동안 <<he>>【은는】 <<his>> 주머니에서 카메라를 꺼낸다.
 <br><br>
 
-<<fameexhibitionism 10 "pic">>
+<<fameexhibitionism 10>>
 
 <<link [[다음|Hospital Breast Done]]>><</link>>
 <br>
@@ -1520,7 +1520,7 @@
 <<He>>【이가】 당신의 얼굴에 마스크를 누르자, 의식이 흐려지기 시작한다. 당신이 정신을 잃는 동안 <<he>>【은는】 주머니에서 카메라를 꺼낸다.
 <br><br>
 
-<<fameexhibitionism 10 "pic">>
+<<fameexhibitionism 10>>
 
 <<link [[다음|Hospital Penis Done]]>><</link>>
 <br>
@@ -1666,7 +1666,7 @@
 <<He>>【이가】 당신의 얼굴에 마스크를 누르자, 의식이 흐려지기 시작한다. 당신이 정신을 잃는 동안 <<he>>【은는】 주머니에서 카메라를 꺼낸다.
 <br><br>
 
-<<fameexhibitionism 10 "pic">>
+<<fameexhibitionism 10>>
 
 <<link [[다음|Hospital Penis Done]]>><</link>>
 <br>
@@ -1713,7 +1713,7 @@
 <<He>>【이가】 당신의 얼굴에 마스크를 누르자, 의식이 흐려지기 시작한다. 당신이 정신을 잃는 동안 <<he>>【은는】 주머니에서 카메라를 꺼낸다.
 <br><br>
 
-<<fameexhibitionism 10 "pic">>
+<<fameexhibitionism 10>>
 
 <<link [[다음|Hospital Tattoo Removal Done]]>><</link>>
 
@@ -1759,7 +1759,7 @@
 <br>
 
 :: Doctor Harper Emergency 2
-<<set $asylum to 1>><<set $harper_appointments.enabled to true>><<unset $schoolPsych>><<npc Harper>><<person1>>
+<<set $asylum to 1>><<set $harper.appointments.status to "weekly">><<npc Harper>><<person1>>
 당신은 하퍼의 사무실 문을 두드리고, 반대편에서 <<his>> 목소리를 듣는다. "들어오세요." 당신은 안으로 들어간다. <<He>>【은는】 컴퓨터 앞 책상에 앉아 있다.
 <<if Time.weekDay is 6>>
 	"예약된 시간이 아닌데. 심각한 일인가 보군요."
@@ -1825,19 +1825,19 @@
 오래 기다릴 필요는 없었다.
 
 <<npc "Harper" 1>><<person1>><<npc "Sydney" 2>><<person2>>
-<<if !$harperSeen.includes("hospital")>>
-	흰색 의사 가운을 입고 클립보드를 든 <<person1>><<personsimple>>【이가】 들어온다.
+<<if !Memories.Harper.has("metAsDoctor")>>
+	흰색 의사 가운을 입고 클립보드를 든 <<person1>><<personSimple>>【이가】 들어온다.
 	<br><br>
 
-	<<if $harperSeen.includes("livestock")>>
+	<<if Memories.Harper.has("metAtRemysFarm")>>
 		농장에 있던 그 의사다. 당신에게 실험을 했던 그 사람. <<He>>【이가】 당신을 보며 미소 짓는다. "안녕하세요, 저는 하퍼 의사입니다." <<he>>【이가】 말한다. <<his>> 얼굴에는 당신을 알아보는 기색이 없다. <<He>>【은는】 당신의 침대 옆에 앉는다.
-	<<elseif $harperSeen.includes("party")>>
+	<<elseif Memories.Harper.has("metAtAverysParty")>>
 		에이버리의 파티에 있던 그 의사다. 분홍색 가루를 가지고 있던 그 사람. <<He>>【이가】 당신을 보며 미소 짓는다. "안녕하세요, 저는 하퍼 의사입니다." <<he>>【이가】 말한다. <<He>>【은는】 순진한 미소를 짓는다. <<He>>【은는】 당신의 침대 옆에 앉는다.
 	<<else>>
 		<<He>>【이가】 당신을 보며 미소 짓는다. "안녕하세요, 저는 하퍼 의사입니다." <<He>>【은는】 당신의 침대 옆에 앉아 <<his>> 금발 앞머리를 눈에서 치운다. <<He>>【은는】 의사치고는 젊어 보인다. 25살을 넘지 않았을 것이다.
 	<</if>>
 
-	<<set $harperSeen.pushUnique("hospital")>>
+	<<run Memories.Harper.add("metAsDoctor")>>
 <<else>>
 	하퍼 의사가 <<person1>><<his>> 평소의 클립보드를 들고 들어온다. <<He>>【은는】 당장 걱정할 것은 없지만, 당신을 더 자세히 검사하고 싶다고 말한다.
 <</if>>
@@ -1877,10 +1877,10 @@
 <<elseif $trauma lt ($traumamax / 10) * 9>>
 	<<He>>【은는】 당신의 가정생활, 학교생활, 그리고 당신의 안녕이 어떠한지에 관한 다양한 주제에 대해 부드럽게 질문한다. 잠시 후, <<he>>【은는】 간호사를 부르고 그들은 방구석에서 잠시 대화를 나눈다. 그들은 조용히 이야기하고, 잠시 후 간호사는 고개를 끄덕이고 방을 나간다.
 	<br><br>
-	<<if !$harper_appointments.enabled>>
+	<<if $harper.appointments.status isnot "weekly">>
 		<span class="gold">의사는 <span class="gold">금요일</span>마다 병원으로 <<him>>【을를】 찾아와 치료를 받으라고 말한다.</span>
 		<br><br>
-		<<set $harper_appointments.enabled to true>><<unset $schoolPsych>>
+		<<set $harper.appointments.status to "weekly">>
 		<<wash>>
 		시드니가 당신이 일어서는 것을 돕고, 당신은 곧 퇴원하게 된다.
 		<br><br>

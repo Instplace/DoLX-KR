@@ -1,14 +1,14 @@
 /* globals normaliseFileName, clothesImgFolder, nnpcSpriteGender */
-/* eslint-disable jsdoc/check-tag-names */
 /* eslint-disable jsdoc/no-undefined-types */
-/* eslint-disable jsdoc/newline-after-description */
-/* eslint-disable jsdoc/require-description-complete-sentence */
 /* eslint-disable eqeqeq */
 /* eslint-disable camelcase */
+/* eslint-disable prettier/prettier */
+/* eslint-disable jsdoc/check-tag-names */
+/* eslint-disable jsdoc/newline-after-description */
+/* eslint-disable jsdoc/require-description-complete-sentence */
 /* eslint-disable spaced-comment */
 /* eslint-disable no-useless-return */
 /* eslint-disable prefer-const */
-/* eslint-disable prettier/prettier */
 /* eslint-disable dot-notation */
 
 /*
@@ -510,6 +510,7 @@ Renderer.CanvasModels.main = {
 					colour: "white",
 					accColour: "white",
 					pattern: 0,
+					pattern_integrity: 0,
 					setup: { type: [] },
 				},
 				genitals: {
@@ -519,6 +520,7 @@ Renderer.CanvasModels.main = {
 					colour: "white",
 					accColour: "white",
 					pattern: 0,
+					pattern_integrity: 0,
 					setup: { type: [] },
 				},
 				over_upper: {
@@ -528,6 +530,7 @@ Renderer.CanvasModels.main = {
 					colour: "white",
 					accColour: "white",
 					pattern: 0,
+					pattern_integrity: 0,
 					setup: { type: [] },
 				},
 				lower: {
@@ -537,6 +540,7 @@ Renderer.CanvasModels.main = {
 					colour: "white",
 					accColour: "white",
 					pattern: 0,
+					pattern_integrity: 0,
 					setup: { type: [] },
 				},
 				over_lower: {
@@ -546,6 +550,7 @@ Renderer.CanvasModels.main = {
 					colour: "white",
 					accColour: "white",
 					pattern: 0,
+					pattern_integrity: 0,
 					setup: { type: [] },
 				},
 				under_lower: {
@@ -555,6 +560,7 @@ Renderer.CanvasModels.main = {
 					colour: "white",
 					accColour: "white",
 					pattern: 0,
+					pattern_integrity: 0,
 					setup: { type: [] },
 				},
 				under_upper: {
@@ -564,6 +570,7 @@ Renderer.CanvasModels.main = {
 					colour: "white",
 					accColour: "white",
 					pattern: 0,
+					pattern_integrity: 0,
 					setup: { type: [] },
 				},
 				hands: {
@@ -573,6 +580,7 @@ Renderer.CanvasModels.main = {
 					colour: "white",
 					accColour: "white",
 					pattern: 0,
+					pattern_integrity: 0,
 					setup: { type: [] },
 				},
 				rings: {
@@ -591,6 +599,7 @@ Renderer.CanvasModels.main = {
 					colour: "white",
 					accColour: "white",
 					pattern: 0,
+					pattern_integrity: 0,
 					setup: { type: [] },
 				},
 				bag: {
@@ -627,6 +636,7 @@ Renderer.CanvasModels.main = {
 					colour: "white",
 					accColour: "white",
 					pattern: 0,
+					pattern_integrity: 0,
 					setup: { type: [] },
 				},
 				over_head: {
@@ -636,6 +646,7 @@ Renderer.CanvasModels.main = {
 					colour: "white",
 					accColour: "white",
 					pattern: 0,
+					pattern_integrity: 0,
 					setup: { type: [] },
 				},
 				face: {
@@ -645,6 +656,7 @@ Renderer.CanvasModels.main = {
 					colour: "white",
 					accColour: "white",
 					pattern: 0,
+					pattern_integrity: 0,
 					setup: { type: [] },
 				},
 				neck: {
@@ -654,6 +666,7 @@ Renderer.CanvasModels.main = {
 					colour: "white",
 					accColour: "white",
 					pattern: 0,
+					pattern_integrity: 0,
 					setup: { type: [] },
 				},
 				legs: {
@@ -663,6 +676,7 @@ Renderer.CanvasModels.main = {
 					colour: "white",
 					accColour: "white",
 					pattern: 0,
+					pattern_integrity: 0,
 					setup: { type: [] },
 				},
 				feet: {
@@ -672,6 +686,7 @@ Renderer.CanvasModels.main = {
 					colour: "white",
 					accColour: "white",
 					pattern: 0,
+					pattern_integrity: 0,
 					setup: { type: [] },
 				}
 			},
@@ -689,7 +704,7 @@ Renderer.CanvasModels.main = {
 
 			// followers
 			"follower": false,
-			//weather
+			// weather
 			"precipitation_back": "",
 			"precipitation_front": "",
 			"cold_breath": "",
@@ -819,6 +834,14 @@ Renderer.CanvasModels.main = {
 				"hair_fringe_custom",
 				"hair_fringe"
 			);
+		}
+
+		if (options.sides_accessory) {
+			if (options.sides_accessory.colour === "custom") {
+				options.filters.sides_accessory = getCustomClothesColourCanvasFilter(options.sides_accessory.colourCustom);
+			} else {
+				options.filters.sides_accessory = lookupColour(options, setup.colours.clothes_map, options.sides_accessory.colour, "sides_accessory", "sides_accessory.colourCustom");
+			}
 		}
 
 		const empty = Renderer.emptyLayerFilter();
@@ -973,9 +996,9 @@ Renderer.CanvasModels.main = {
 		}	
 
 		if (options.arm_right === "cover" || options.arm_right === "hold")
-			options.zupperright = options.worn.over_upper.index ? options.zreachgloveright + 0.05 : ZIndices.right_cover_arm + 1;
+			options.zupperright = options.worn.over_upper.index ? options.zreachgloveright + 0.05 : ZIndices.right_cover_arm + 2;
 		if (options.arm_left === "cover" || options.arm_left === "hold")
-			options.zupperleft = options.worn.over_upper.index ? options.zreachgloveleft + 0.05 : ZIndices.left_cover_arm + 1;
+			options.zupperleft = options.worn.over_upper.index ? options.zreachgloveleft + 0.05 : ZIndices.left_cover_arm + 2;
 		if (options.worn.head.setup.name === "sage witch hat") {
 			const ears = isPartEnabled(options.fox_ears_type) || isPartEnabled(options.wolf_ears_type) || isPartEnabled(options.cat_ears_type)
 			if (ears) options.hideHeadAcc = true;
@@ -1031,7 +1054,7 @@ Renderer.CanvasModels.main = {
 				options.headMask.push(`img/clothes/head/${options.worn.head.setup.variable}/mask.png`);
 			}
 		}
-		if (options.worn.handheld.setup.mask_img === 1) {
+		if (options.worn.handheld.setup.mask_img === 1 && options.headMask.length === 0) {
 			options.headMask.push(`img/clothes/handheld/${options.worn.handheld.setup.variable}/mask.png`);
 		}
 
@@ -1200,13 +1223,6 @@ Renderer.CanvasModels.main = {
 			options.upperMask.push(options.upper_fitted_clip_src)
 		};
 
-
-		/*clothes whose sleeves cannot be rolled up*/
-		if (options.worn.upper.setup.variable === "schoolcardigan" && options.worn.upper.alt !== "alt") {
-			options.alt_sleeve_state = null;
-		} else {
-			options.alt_sleeve_state = true;
-		}
 		T.canvasOptions = options;
 	},
 	postprocess(options) {
@@ -1232,6 +1248,7 @@ Renderer.CanvasModels.main = {
 								index: Number(props.index),
 								integrity: props.integrity ?? "full",
 								alt: props.alt,
+								altsleeve: props.altsleeve,
 								pattern: props.pattern,
 								colour: props.colour || "black",
 								accColour: props.accColour || "black",
@@ -1301,6 +1318,7 @@ Renderer.CanvasModels.main = {
 						index: obj.worn.index,
 						  ...(obj.worn.integrity !== "full" && { integrity: obj.worn.integrity }),
 						  ...(obj.worn.alt !== undefined && { alt: obj.worn.alt }),
+						  ...(options.worn[obj.worn.slot].altsleeve === "alt" && canRollSleeves(options.worn[obj.worn.slot].setup, obj.worn.alt) && { altsleeve: "alt" }),
 						  ...(options.worn[obj.worn.slot].pattern !== undefined && { pattern: options.worn[obj.worn.slot].pattern }),
 						};
 					return acc;
@@ -1877,6 +1895,25 @@ Renderer.CanvasModels.main = {
 					&& dollHighlightsAvailable("sides", options.hair_sides_type, options.hair_sides_length);
 			},
 		},
+		"sides_accessory": {
+			filters: ["sides_accessory"],
+			animation: "idle",
+
+			srcfn(options) {
+				return `img/clothes/accessories/hair/ribbons/${options.sides_accessory.variable}/${options.hair_sides_length}.png`;
+			},
+			zfn(options) {
+				return (options.hair_sides_position === "front" ? ZIndices.hair_forward : ZIndices.backhair)+1;
+			},
+			masksrcfn(options) {
+				if (options.worn.over_upper.setup.name === "kaiju costume")
+				return `img/clothes/over-upper/kaiju/mask.png`;
+				return options.headMask;
+			},
+			showfn(options) {
+				return !!options.show_hair && !!options.hair_sides_type && options.sides_accessory !== undefined;
+			},
+		},
 		"hair_fringe": {
 			filters: ["hair_fringe"],
 			z: ZIndices.front_hair,
@@ -1998,6 +2035,17 @@ Renderer.CanvasModels.main = {
 					"twin fishtails",
 					"twintails",
 					"wavy braid",
+					"blowout",
+					"emo",
+					"half up half down",
+					"half up ponytail",
+					"horn buns",
+					"spiky",
+					"skunk stripes",
+					"unkempt",
+					"voluminous curls",
+					"wavy",
+					"wolfcut",
 				];
 
 				const path = `img/hair/back/${options.hair_sides_type}`;
@@ -2108,6 +2156,7 @@ Renderer.CanvasModels.main = {
 			},
 			srcfn(options) {
 				if (options.mannequin) return "img/body/mannequin/penis.png";
+				if (V.worn.genitals.name === "flat chastity cage") return;
 				if (options.genitals_chastity) return "img/body/penis/chastity.png";
 				const penis = options.balls ? "penis" : "penis-no-balls";
 				return `img/body/${penis}/${options.penis}.png`;
@@ -2369,8 +2418,26 @@ Renderer.CanvasModels.main = {
 		 *
 		 *
 		 */
-		"angel_wings_right": genlayer_wings("right", "angel", false),
-		"angel_wings_left": genlayer_wings("left", "angel", false),
+		"angel_wings_right": genlayer_wings("right", "angel", false, {
+			showfn(options) {
+				return showDivineWing(options, "angel")
+			},
+		}),
+		"angel_wings_left": genlayer_wings("left", "angel", false, {
+			showfn(options) {
+				return showDivineWing(options, "angel")
+			},
+		}),
+		"angel_wings_right_back": genlayer_wings_back("right", "angel", false, {
+			showfn(options) {
+				return showDivineWing(options, "angel")
+			},
+		}),
+		"angel_wings_left_back": genlayer_wings_back("left", "angel", false, {
+			showfn(options) {
+				return showDivineWing(options, "angel")
+			},
+		}),
 		"angel_halo_back": genlayer_halo("back", "angel"),
 		"angel_halo_front": genlayer_halo("front", "angel"),
 		/***
@@ -2382,8 +2449,26 @@ Renderer.CanvasModels.main = {
 		 *
 		 *
 		 */
-		"fallen_wings_right": genlayer_wings("right", "fallen", false),
-		"fallen_wings_left": genlayer_wings("left", "fallen", false),
+		"fallen_wings_right": genlayer_wings("right", "fallen", false, {
+			showfn(options) {
+				return showDivineWing(options, "fallen")
+			},
+		}),
+		"fallen_wings_left": genlayer_wings("left", "fallen", false, {
+			showfn(options) {
+				return showDivineWing(options, "fallen")
+			},
+		}),
+		"fallen_wings_right_back": genlayer_wings_back("right", "fallen", false, {
+			showfn(options) {
+				return showDivineWing(options, "fallen")
+			},
+		}),
+		"fallen_wings_left_back": genlayer_wings_back("left", "fallen", false, {
+			showfn(options) {
+				return showDivineWing(options, "fallen")
+			},
+		}),
 		"fallen_halo_back": genlayer_halo("back", "fallen"),
 		"fallen_halo_front": genlayer_halo("front", "fallen"),
 
@@ -2404,10 +2489,7 @@ Renderer.CanvasModels.main = {
 				return `img/transformations/demon/wings-${options.demon_wings_state}/${options.demon_wings_type}.png`;
 			},
 			showfn(options) {
-				return options.show_tf
-					&& isPartEnabled(options.demon_wings_type)
-					&& !isPartEnabled(options.bird_wings_type)
-					&& !options.hide_all;
+				return showDivineWing(options, "demon")
 			},
 			zfn(options) {
 				if (["cover", "flaunt"].includes(options.demon_wings_state)) return ZIndices.tailPenisCover
@@ -4138,7 +4220,7 @@ Renderer.CanvasModels.main = {
 			filters: ["worn_lower"],
 			animation: "idle",
 
-			//ToDo: add images for lower penis bulges. check against pregnancy belly
+			// ToDo: add images for lower penis bulges. check against pregnancy belly
 			srcfn(options) {
 				return `img/clothes/lower/${options.worn.lower.setup.variable}/penis.png`;
 			},
@@ -4155,7 +4237,7 @@ Renderer.CanvasModels.main = {
 			filters: ["worn_lower_acc"],
 			animation: "idle",
 
-			//ToDo: add images for lower penis bulges. check against pregnancy belly
+			// ToDo: add images for lower penis bulges. check against pregnancy belly
 			srcfn(options) {
 				return `img/clothes/lower/${options.worn.lower.setup.variable}/acc-penis.png`
 			},
@@ -4284,7 +4366,7 @@ Renderer.CanvasModels.main = {
 			filters: ["worn_under_lower"],
 			animation: "idle",
 
-			//ToDo: expand the existing bulk images by providing a small bulge when `calculatePenisBulge()` is less than 8 (max is 15). check against pregnancy belly
+			// ToDo: expand the existing bulk images by providing a small bulge when `calculatePenisBulge()` is less than 8 (max is 15). check against pregnancy belly
 			srcfn(options) {
 				return `img/clothes/under-lower/${options.worn.under_lower.setup.variable}/penis.png`;
 			},
@@ -4304,7 +4386,7 @@ Renderer.CanvasModels.main = {
 			filters: ["worn_under_lower_acc"],
 			animation: "idle",
 
-			//ToDo: expand the existing bulk images by providing a small bulge when `calculatePenisBulge()` is less than 8 (max is 15). check against pregnancy belly
+			// ToDo: expand the existing bulk images by providing a small bulge when `calculatePenisBulge()` is less than 8 (max is 15). check against pregnancy belly
 			srcfn(options) {
 				return `img/clothes/under-lower/${options.worn.under_lower.setup.variable}/acc-penis.png`;
 			},
@@ -4666,7 +4748,11 @@ Renderer.CanvasModels.main = {
 			srcfn(options) {
 				const dmg = options.worn.head.setup.accessory_integrity_img ? `-${options.worn.upper.integrity}` : '';
 				const pattern = options.worn.head.pattern && options.worn.head.setup.pattern_layer === "secondary" ? "-" + options.worn.head.pattern?.replace(/ /g,"-") : '';
-				return `img/clothes/head/${options.worn.head.setup.variable}/acc${dmg}${pattern}.png`;
+				const isAltPosition = !options.alt_override && options.worn.head.setup.altposition !== undefined
+					&& options.worn.head.alt === "alt"
+					&& !options.worn.head.setup.altdisabled.includes("acc");
+				const end = isAltPosition ? '-alt' : '';
+				return `img/clothes/head/${options.worn.head.setup.variable}/acc${dmg}${pattern}${end}.png`;
 			},
 			showfn(options) {
 				return options.show_clothes
@@ -4789,7 +4875,10 @@ Renderer.CanvasModels.main = {
 					&& options.worn.neck.alt === "alt";
 
 				let collar = "";
-				if (options.worn.neck.setup.has_collar === 1 && options.worn.upper.setup.has_collar === 1 && !(options.worn.upper.setup.name === "dress shirt" && options.worn.upper.alt === "alt")) {
+				if (((options.worn.neck.setup.has_collar === 1 && options.worn.upper.setup.has_collar === 1) || (options.worn.neck.setup.has_collar === 1 && options.worn.upper.setup.has_collar === 2))
+						&& !(options.worn.upper.setup.name === "dress shirt" && options.worn.upper.alt === "alt")
+						&& !(options.worn.upper.setup.name === "button-down" && options.worn.upper.alt === "alt")
+						&& !(options.worn.upper.setup.name === "oversized button-down" && options.worn.upper.alt === "alt")) {
 					collar = '-nocollar';
 				} else if (options.worn.neck.setup.name === "sailor ribbon" && options.worn.upper.setup.name === "serafuku") {
 					collar = "-serafuku";
@@ -4815,6 +4904,13 @@ Renderer.CanvasModels.main = {
 				if (setup.zIndex) return ZIndices[setup.zIndex];
 				return options.hood_mask ? ZIndices.collar : options.zneck;
 			},
+			dyfn(options) {
+				return (options.worn.upper.setup.has_collar === 2 && (options.worn.neck.name === "ribbon tie" || options.worn.neck.name === "large ribbon tie")) ? -5 : options.worn.upper.setup.has_collar === 2 && options.worn.neck.setup.has_collar === 1 ? -3 : 0;
+			},
+			dxfn(options) {
+				return (options.worn.upper.setup.has_collar === 2 && (options.worn.neck.name === "ribbon tie" || options.worn.neck.name === "large ribbon tie")) ? -2 : options.worn.upper.setup.has_collar === 2 && options.worn.neck.setup.has_collar === 1 ? -1 : 0;
+			},
+
 		}),
 		"neck_acc": genlayer_clothing_accessory('neck', {
 			srcfn(options) {
@@ -4845,7 +4941,10 @@ Renderer.CanvasModels.main = {
 				return check ? ZIndices.collar : options.zneck;
 			},
 			dyfn(options) {
-				return options.high_waist_suspenders ? -8 : 0;
+				return options.high_waist_suspenders ? -8 : (options.worn.upper.setup.has_collar === 2 && (options.worn.neck.name === "ribbon tie" || options.worn.neck.name === "large ribbon tie")) ? -5 : options.worn.upper.setup.has_collar === 2 ? -3 : 0;
+			},
+			dxfn(options) {
+				return (options.worn.upper.setup.has_collar === 2 && (options.worn.neck.name === "ribbon tie" || options.worn.neck.name === "large ribbon tie")) ? -2 : options.worn.upper.setup.has_collar === 2 ? -1 : 0;
 			},
 		}),
 		"scarf": genlayer_clothing_main('scarf', {
@@ -5315,11 +5414,11 @@ Renderer.CanvasModels.main = {
 		},
 		"fire_back": {
 			animationfn() {
-				const intensity = V.farm_assault ? 2 : T.tempEffects?.fire || V.fire;
+				const intensity = V.alexFarm.assault.fight ? 2 : T.tempEffects?.fire || V.fire;
 				return `fireBack${intensity}`;
 			},
 			srcfn() {
-				const intensity = V.farm_assault ? 2 : T.tempEffects?.fire || V.fire;
+				const intensity = V.alexFarm.assault.fight ? 2 : T.tempEffects?.fire || V.fire;
 				return `img/misc/ambient/fire/back-${intensity}.png`;
 			},
 			showfn(options) {
@@ -5396,17 +5495,17 @@ Renderer.CanvasModels.main = {
 		"wraithFlash": {
 			animation: "wraithFlash",
 			showfn(options) {
-				if (!options.wraithFlash || !Time.isBloodMoon() || V.combat) return false;
-				// V.daily.wraithFlash is reused by the accent animation to make sure they always run together.
-				if (V.daily.wraithFlash) return false;
+				if (!options.wraithFlash || !Time.isBloodMoon() || V.combat || V.statFreeze) return false;
+				// V.daily.ivoryWraith.flashedOnSidebar is reused by the accent animation to make sure they always run together.
+				if (V.daily.ivoryWraith.flashedOnSidebar) return false;
 				if (random(1, 70) === 1) {
-					V.daily.wraithFlash = true;
+					V.daily.ivoryWraith.flashedOnSidebar = true;
 					return true;
 				}
 				return false;
 			},
 			srcfn() {
-				const hasBlueEyes = !["haunt", "despair"].includes(V.wraith.state);
+				const hasBlueEyes = !["haunt", "despair"].includes(V.ivoryWraith.state);
 				return hasBlueEyes ? "img/misc/ambient/wraith/wraith-flash-blue.png" : "img/misc/ambient/wraith/wraith-flash-red.png";
 			},
 			scale: false,
@@ -5418,12 +5517,12 @@ Renderer.CanvasModels.main = {
 		"wraithFlashAccent": {
 			animation: "wraithFlashAccent",
 			showfn(options) {
-				if (!options.wraithFlash || !Time.isBloodMoon() || V.combat) return false;
-				const hasBlueEyes = !["haunt", "despair"].includes(V.wraith.state);
-				return !hasBlueEyes && V.daily.wraithFlash;
+				if (!options.wraithFlash || !Time.isBloodMoon() || V.combat|| V.statFreeze) return false;
+				const hasBlueEyes = !["haunt", "despair"].includes(V.ivoryWraith.state);
+				return !hasBlueEyes && V.daily.ivoryWraith.flashedOnSidebar;
 			},
 			srcfn() {
-				const hasBlueEyes = !["haunt", "despair"].includes(V.wraith.state);
+				const hasBlueEyes = !["haunt", "despair"].includes(V.ivoryWraith.state);
 				return hasBlueEyes ? "img/misc/ambient/wraith/wraith-flash-blue.png" : "img/misc/ambient/wraith/wraith-flash-red.png";
 			},
 			scale: false,
@@ -5438,7 +5537,7 @@ Renderer.CanvasModels.main = {
 				return !!T.wraithMirror;
 			},
 			srcfn() {
-				const hasBlueEyes = !["haunt", "despair"].includes(V.wraith?.state);
+				const hasBlueEyes = !["haunt", "despair"].includes(V.ivoryWraith.state);
 				return hasBlueEyes ? "img/misc/ambient/wraith/wraith-flash-blue.png" : "img/misc/ambient/wraith/wraith-flash-red.png";
 			},
 			scale: false,
@@ -5465,13 +5564,14 @@ Renderer.CanvasModels.main = {
 // Generate filters for colour-by-name properties
 /**
  * For colour name, lookup its canvas filter and merge with sprite prefilter.
+ *
  * @param {object} options
  * @param {object} dict map in setup.colours to lookup in
  * @param {string} key colour name
  * @param {string} debugName used when reporting errors
  * @param {string} customFilterName key in options.filters
  * @param {string} prefilterName name of prefilter to apply
- * @return {CompositeLayerParams}
+ * @returns {CompositeLayerParams}
  */
 function lookupColour(options, dict, key, debugName, customFilterName, prefilterName) {
 	let filter;
@@ -5482,7 +5582,7 @@ function lookupColour(options, dict, key, debugName, customFilterName, prefilter
 			return {};
 		}
 	} else {
-		let record = dict[key];
+		const record = dict[key];
 		if (!record) {
 			console.error(`알 수 없는 ${debugName} 색상: ${key}`);
 			return {};
@@ -5557,6 +5657,19 @@ function createHairColourGradient(hairPart, gradient, hairType, hairLength, pref
 
 	Renderer.mergeLayerData(filter, setup.colours.sprite_prefilters[prefilterName], true);
 	return filter;
+}
+
+/**
+ * Z-index for a held item. While a raised hood or headwear with coversHandheld is worn, the item is drawn above it so it isn't hidden.
+ *
+ * @param options
+ * @param zIndex
+ */
+function handheldZIndex(options, zIndex) {
+	const z = ZIndices[zIndex || "handheld"];
+	const head = options.worn.head.setup;
+	const hoodUp = head.hood && !(options.hood_down && head.outfitSecondary !== undefined);
+	return hoodUp || head.coversHandheld ? Math.max(z, ZIndices.handheld_over_headwear) : z;
 }
 
 function isPartEnabled(type) {
@@ -5664,15 +5777,6 @@ function generateClothingAccFilter(options, slot, item) {
 window.generateClothingAccFilter = generateClothingAccFilter;
 
 // Layer generating functions.
-function getClothingPathBreastsAcc(slot, options) {
-	const breastImg = options.worn[slot].setup.breast_img;
-	const breastAccImg = options.worn[slot].setup.breast_acc_img;
-	const breastSize = typeof breastAccImg === 'object' ? breastAccImg[options.breast_size] : typeof breastImg === 'object' ? breastImg[options.breast_size] : Math.min(options.breast_size, 6);
-	const pattern = options.worn[slot].pattern && options.worn[slot].setup.pattern_layer === "secondary" ? "-" + options.worn[slot].pattern?.replace(/ /g,"-") : '';
-	const folder = clothesImgFolder(slot, options.worn[slot].setup);
-	return `img/clothes/${folder}/${options.worn[slot].setup.variable}/${breastSize}-acc${pattern}.png`;
-}
-
 function filterFnArm(state, slot, options) {
 	const altFilterSwap = !options.alt_override
 	&& options.worn[slot].setup.altposition !== undefined
@@ -5784,7 +5888,10 @@ function genlayer_clothing_main(slot, overrideOptions) {
 
 			const pattern = options.worn[slot].pattern && !["secondary", "tertiary"].includes(options.worn[slot].setup.pattern_layer) ? "-" + options.worn[slot].pattern?.replace(/ /g,"-") : '';
 
-			const end = isHoodDown ? '-down' : isAltPosition ? '-alt' : '';
+			let end = isAltPosition ? '-alt' : '';
+
+			end = isHoodDown ? `${end}-down` : end;
+
 			return `img/clothes/${folder}/${setup.variable}/${options.worn[slot].integrity}${pattern}${end}.png`;
 		},
 		masksrcfn(options) {
@@ -5845,7 +5952,11 @@ function genlayer_clothing_fitted_left_acc(slot, overrideOptions) {
 
 			const integrity = setup.accessory_integrity_img ? `-${options.worn[slot].integrity}` : '';
 			const pattern = options.worn[slot].pattern && options.worn[slot].setup.pattern_layer === "secondary" ? "-" + options.worn[slot].pattern?.replace(/ /g,"-") : '';
-			const end = isHoodDown ? '-down' : isAltPosition ? '-alt' : '';
+
+			let end = isAltPosition ? '-alt' : '';
+
+			end = isHoodDown ? `${end}-down` : end;
+
 			const folder = clothesImgFolder(slot, options.worn[slot].setup);
 			return `img/clothes/${folder}/${setup.variable}/acc${integrity}${pattern}${end}.png`;
 		},
@@ -5877,7 +5988,11 @@ function genlayer_clothing_fitted_right_acc(slot, overrideOptions) {
 
 			const integrity = setup.accessory_integrity_img ? `-${options.worn[slot].integrity}` : '';
 			const pattern = options.worn[slot].pattern && options.worn[slot].setup.pattern_layer === "secondary" ? "-" + options.worn[slot].pattern?.replace(/ /g,"-") : '';
-			const end = isHoodDown ? '-down' : isAltPosition ? '-alt' : '';
+
+			let end = isAltPosition ? '-alt' : '';
+
+			end = isHoodDown ? `${end}-down` : end;
+
 			const folder = clothesImgFolder(slot, options.worn[slot].setup);
 			return `img/clothes/${folder}/${setup.variable}/acc${integrity}${pattern}${end}.png`;
 		},
@@ -5912,7 +6027,10 @@ function genlayer_clothing_accessory(slot, overrideOptions) {
 
 			const integrity = setup.accessory_integrity_img ? `-${options.worn[slot].integrity}` : '';
 			const pattern = options.worn[slot].pattern && options.worn[slot].setup.pattern_layer === "secondary" ? "-" + options.worn[slot].pattern?.replace(/ /g,"-") : '';
-			const end = isHoodDown ? '-down' : isAltPosition ? '-alt' : '';
+
+			let end = isAltPosition ? '-alt' : '';
+
+			end = isHoodDown ? `${end}-down` : end;
 
 			const folder = clothesImgFolder(slot, options.worn[slot].setup);
 			return `img/clothes/${folder}/${setup.variable}/acc${integrity}${pattern}${end}.png`;
@@ -5937,13 +6055,12 @@ function genlayer_clothing_detail(slot, overrideOptions) {
 		},
 		srcfn(options) {
 			const setup = options.worn[slot].setup;
-
 			const isAltPosition = !options.alt_override && setup.altposition !== undefined
 				&& options.worn[slot].alt === "alt"
 				&& !setup.altdisabled.includes("full");
 
-			const pattern = options.worn[slot].pattern ? options.worn[slot].pattern?.replace(/ /g,"-") : '';
-
+			const integrity = options.worn[slot].integrity;
+			const pattern = options.worn[slot].pattern && setup.pattern_integrity===1 ? options.worn[slot].pattern?.replace(/ /g,"-") + '-' + integrity : (options.worn[slot].pattern ? options.worn[slot].pattern?.replace(/ /g,"-") : '');
 			const end = isAltPosition ? '-alt' : '';
 			const folder = clothesImgFolder(slot, options.worn[slot].setup);
 			return `img/clothes/${folder}/${setup.variable}/${pattern}${end}.png`;
@@ -6113,11 +6230,12 @@ function genlayer_clothing_belly_split_acc(slot, overrideOptions) {
 
 			const integrity = setup.accessory_integrity_img ? `-${options.worn[slot].integrity}` : '';
 			const pattern = options.worn[slot].pattern && options.worn[slot].setup.pattern_layer === "secondary" ? "-" + options.worn[slot].pattern?.replace(/ /g,"-") : '';
-			const end = isAltPosition ? '-alt' : '';
-			const hoodDown = isHoodDown ? '-down' : end;
+			let end = isAltPosition ? '-alt' : '';
+
+			end = isHoodDown ? `${end}-down` : end;
 
 			const folder = clothesImgFolder(slot, options.worn[slot].setup);
-			return `img/clothes/${folder}/${setup.variable}/acc${integrity}${pattern}${hoodDown}.png`;
+			return `img/clothes/${folder}/${setup.variable}/acc${integrity}${pattern}${end}.png`;
 		},
 	}, overrideOptions));
 }
@@ -6183,11 +6301,12 @@ function genlayer_clothing_belly_acc(slot, overrideOptions) {
 
 			const integrity = setup.accessory_integrity_img ? `-${options.worn[slot].integrity}` : '';
 			const pattern = options.worn[slot].pattern && options.worn[slot].setup.pattern_layer === "secondary" ? "-" + options.worn[slot].pattern?.replace(/ /g,"-") : '';
-			const end = isAltPosition ? '-alt' : '';
-			const hoodDown = isHoodDown ? '-down' : end;
+			let end = isAltPosition ? '-alt' : '';
+
+			end = isHoodDown ? `${end}-down` : end;
 
 			const folder = clothesImgFolder(slot, options.worn[slot].setup);
-			return `img/clothes/${folder}/${setup.variable}/acc${integrity}${pattern}${hoodDown}.png`;
+			return `img/clothes/${folder}/${setup.variable}/acc${integrity}${pattern}${end}.png`;
 		},
 		dxfn(options) {
 			if (options.belly >= 24) return 10;
@@ -6205,7 +6324,25 @@ function genlayer_clothing_breasts_acc(slot, overrideOptions) {
 		filters: [`worn_${slot}_acc`],
 
 		srcfn(options) {
-			return getClothingPathBreastsAcc(slot, options);
+			const setup = options.worn[slot].setup;
+			const breastImg = setup.breast_img;
+
+			const isAltPosition = !options.alt_override
+				&& setup.altposition !== undefined
+				&& options.worn[slot].alt === "alt"
+				&& !setup.altdisabled.includes("breasts")
+				&& !setup.altdisabled.includes("breasts_acc")
+				&& setup.breast_acc_alt === 1;
+
+			const breastAccImg = options.worn[slot].setup.breast_acc_img;
+			const breastSize = typeof breastAccImg === 'object' ? breastAccImg[options.breast_size] : typeof breastImg === 'object' ? breastImg[options.breast_size] : Math.min(options.breast_size, 6);
+
+			const pattern = options.worn[slot].pattern && !["tertiary", "secondary"].includes(options.worn[slot].setup.pattern_layer) ? "-" + options.worn[slot].pattern?.replace(/ /g,"-") : '';
+			const pattern_name = options.worn[slot].pattern && !["tertiary", "primary"].includes(options.worn[slot].setup.pattern_layer) ? "-" + options.worn[slot].pattern?.replace(/ /g,"-") : '';
+			const end = isAltPosition ? '-alt' : '';
+			const folder = normaliseFileName(slot);
+			
+			return `img/clothes/${folder}/${setup.variable}/${breastSize}${pattern}-acc${pattern_name}${end}.png`;
 		},
 		showfn(options) {
 			const breastAccImg = options.worn[slot].setup.breast_acc_img;
@@ -6234,6 +6371,7 @@ function genlayer_clothing_breasts_acc(slot, overrideOptions) {
 function genlayers_carried(slot) {
 	// A held item passes in front of a bag hanging from the shoulder.
 	const zBase = slot === "handheld" ? ZIndices.handheld : ZIndices.handheld - 0.05;
+	const carriedZIndex = (options, zIndex) => (slot === "handheld" ? handheldZIndex(options, zIndex) : zIndex ? ZIndices[zIndex] : zBase);
 	return {
 	[`${slot}_right`]: genlayer_clothing_main(slot, {
 		srcfn(options) {
@@ -6252,10 +6390,9 @@ function genlayers_carried(slot) {
 		},
 		zfn(options) {
 			const setup = options.worn[slot].setup;
-			if (setup.zIndex) return ZIndices[setup.zIndex];
+			if (setup.zIndex) return carriedZIndex(options, setup.zIndex);
 			if (options.arm_right === "cover") return ZIndices.arms_cover;
-			if (!options.worn[slot].setup.zIndex) return zBase;
-			return ZIndices[options.worn[slot].setup.zIndex];
+			return carriedZIndex(options, options.worn[slot].setup.zIndex);
 		},
 		animationfn(options) {
 			return slot === "handheld" ? options.handheld_animation : "idle"
@@ -6282,10 +6419,9 @@ function genlayers_carried(slot) {
 		},
 		zfn(options) {
 			const setup = options.worn[slot].setup;
-			if (setup.zIndex) return ZIndices[setup.zIndex];
+			if (setup.zIndex) return carriedZIndex(options, setup.zIndex);
 			if (options.arm_right === "cover") return ZIndices.arms_cover;
-			if (!options.worn[slot].setup.zIndex) return zBase;
-			return ZIndices[options.worn[slot].setup.zIndex];
+			return carriedZIndex(options, options.worn[slot].setup.zIndex);
 		},
 	}),
 	[`${slot}_right_detail`]: genlayer_clothing_detail(slot, {
@@ -6304,10 +6440,9 @@ function genlayers_carried(slot) {
 		},
 		zfn(options) {
 			const setup = options.worn[slot].setup;
-			if (options.arm_right === "cover" && V.worn[slot].holdPosition === "right_cover" && setup.zIndex) return ZIndices[setup.zIndex];
+			if (options.arm_right === "cover" && V.worn[slot].holdPosition === "right_cover" && setup.zIndex) return carriedZIndex(options, setup.zIndex);
 			if (options.arm_right === "cover") return ZIndices.arms_cover;
-			if (!options.worn[slot].setup.zIndex) return zBase;
-			return ZIndices[options.worn[slot].setup.zIndex];
+			return carriedZIndex(options, options.worn[slot].setup.zIndex);
 		},
 	}),
 	[`${slot}_left`]: {
@@ -6322,8 +6457,7 @@ function genlayers_carried(slot) {
 		},
 		zfn(options) {
 			if (options.arm_left === "cover") return ZIndices.old_over_upper;
-			if (!options.worn[slot].setup.zIndex) return zBase;
-			return ZIndices[options.worn[slot].setup.zIndex];
+			return carriedZIndex(options, options.worn[slot].setup.zIndex);
 		},
 		filtersfn() {
 			return [`worn_${slot}`];
@@ -6343,8 +6477,7 @@ function genlayers_carried(slot) {
 		},
 		zfn(options) {
 			if (options.arm_left === "cover") return ZIndices.old_over_upper;
-			if (!options.worn[slot].setup.zIndex) return zBase;
-			return ZIndices[options.worn[slot].setup.zIndex];
+			return carriedZIndex(options, options.worn[slot].setup.zIndex);
 		},
 		filtersfn() {
 			return [`worn_${slot}_acc`];
@@ -6366,8 +6499,7 @@ function genlayers_carried(slot) {
 		},
 		zfn(options) {
 			if (options.arm_left === "cover") return ZIndices.old_over_upper;
-			if (!options.worn[slot].setup.zIndex) return zBase;
-			return ZIndices[options.worn[slot].setup.zIndex];
+			return carriedZIndex(options, options.worn[slot].setup.zIndex);
 		},
 	}),
 	[`${slot}_back`]: genlayer_clothing_back_img(slot, {
@@ -6391,7 +6523,7 @@ function genlayers_carried(slot) {
 
 function genlayer_clothing_back_img(slot, overrideOptions) {
 	return genlayer_clothing_basic(slot, Object.assign({
-		z: ZIndices['over_head_back'],
+		z: ZIndices.over_head_back,
 
 		filtersfn(options) {
 			switch (options.worn[slot].setup.back_img_colour) {
@@ -6435,7 +6567,7 @@ function genlayer_clothing_back_img(slot, overrideOptions) {
 
 function genlayer_clothing_back_img_acc(slot, overrideOptions) {
 	return genlayer_clothing_basic(slot, Object.assign({
-		z: ZIndices['head_back'],
+		z: ZIndices.head_back,
 
 		filtersfn(options) {
 			switch (options.worn[slot].setup.back_img_acc_colour) {
@@ -6503,8 +6635,8 @@ function genlayer_clothing_arm(arm, slot, overrideOptions) {
 				&& options.worn[slot].alt === 'alt'
 				&& !setup.altdisabled.includes('sleeves');
 			const isAltSleeve = !options.alt_override
-				&& options.alt_sleeve_state
-				&& V.worn[slot]?.altsleeve === 'alt';
+				&& options.worn[slot].altsleeve === "alt"
+				&& canRollSleeves(setup, options.worn[slot].alt);
 
 			const alt = isAltPosition ? "-alt" : '';
 			const rolled = isAltSleeve ? '-rolled' : '';
@@ -6553,7 +6685,7 @@ function genlayer_clothing_arm_fitted(arm, slot, overrideOptions) {
 function genlayer_clothing_arm_acc(arm, slot, overrideOptions) {
 	return genlayer_clothing_basic(slot, Object.assign({
 		filtersfn(options) {
-			return filterFnArm(options.worn[slot].setup.accessory_colour_sidebar, slot, options);
+			return filterFnArm(options.worn[slot].setup.sleeve_acc_colour === 0 || options.worn[slot].setup.sleeve_acc_colour === "tertiary" || options.worn[slot].setup.sleeve_acc_colour === "pattern" ? options.worn[slot].setup.sleeve_acc_colour : options.worn[slot].setup.accessory_colour_sidebar, slot, options);
 		},
 		showfn(options) {
 			return options.worn[slot].index > 0
@@ -6563,17 +6695,28 @@ function genlayer_clothing_arm_acc(arm, slot, overrideOptions) {
 		srcfn(options) {
 			const setup = options.worn[slot].setup;
 
+			const isAltSleeve = !options.alt_override
+				&& options.worn[slot].altsleeve === "alt"
+				&& canRollSleeves(setup, options.worn[slot].alt)
+				&& options.altAccRolled != 0;
+			const rolled = isAltSleeve ? '-rolled' : '';
+
 			const isAltPosition = !options.alt_override
 				&& setup.altposition !== undefined
 				&& options.worn[slot].alt === "alt"
 				&& !setup.altdisabled.includes("sleeves")
-				&& !setup.altdisabled.includes("sleeve_acc");
+				&& !setup.altdisabled.includes("sleeve_acc")
+				&& (options.worn[slot].setup.sleeve_acc_colour != "pattern")
+				&& options.altAccRolled != 1;
 
 			let filename = `${arm}-${options[`arm_${arm}`]}`;
 			filename += (isAltPosition) ? '-alt-acc' : '-acc';
 
+			const pattern = options.worn[slot].setup.sleeve_acc_colour === "pattern" ? '-' + options.worn[slot].pattern?.replace(/ /g,"-") : '';
+
 			const folder = clothesImgFolder(slot, options.worn[slot].setup);
-			return `img/clothes/${folder}/${setup.variable}/${filename}.png`;
+			
+			return `img/clothes/${folder}/${setup.variable}/${filename}${pattern}${rolled}.png`;
 		},
 	}, overrideOptions));
 }
@@ -6661,6 +6804,19 @@ function genlayer_tf(tf, folder, part, overrideOptions) {
 	}, overrideOptions);
 }
 
+/**
+ * Bird wings take priority over divine wings
+ *
+ * @param {*} options
+ * @param {string} tf
+ */
+function showDivineWing(options, tf) {
+	return options.show_tf
+		&& isPartEnabled(options[`${tf}_wings_type`])
+		&& !isPartEnabled(options.bird_wings_type)
+		&& !options.hide_all;
+}
+
 function genlayer_wings(side, tf, hair, overrideOptions) {
 	return Object.assign({
 		animation: "idle",
@@ -6679,6 +6835,43 @@ function genlayer_wings(side, tf, hair, overrideOptions) {
 			if (`${options[`${tf}_wing_${side}`]}` === "cover") return ZIndices.tailPenisCover;
 			if (`${options[`${tf}_wings_layer`]}` === "back") return ZIndices.over_head_back;
 			return ZIndices.backhair;
+		},
+		masksrcfn(options) {
+			if (options.worn.over_upper.setup.name === "kaiju costume")
+				return `img/clothes/over-upper/kaiju/mask.png`;
+			const state = `${options[`${tf}_wing_${side}`]}`;
+			if (state !== "cover") return `img/face/masks/${side}.png`;
+		},
+	}, overrideOptions);
+}
+
+/**
+ * Adds a back layer to certain wing types (celestial seraph for angel and fallen angel, feathered celestial seraph for fallen angel)
+ * Only applies to idle sprites
+ *
+ * @param {string} side 
+ * @param {string} tf 
+ * @param {string} hair 
+ * @param {*} overrideOptions 
+ */
+function genlayer_wings_back(side, tf, hair, overrideOptions) {
+	return Object.assign({
+		animation: "idle",
+		filters: hair ? ["hair"] : [],
+		srcfn(options) {
+			const state = `${options[`${tf}_wing_${side}`]}`;
+			const cover = state === "cover" ? `-${side}` : "";
+			if((`${options[`${tf}_wings_type`]}` === "celestial-seraph" || `${options[`${tf}_wings_type`]}` === "celestial-seraph-fallenplus") && `${options[`${tf}_wing_${side}`]}` != "cover") return `img/transformations/${tf}/wings-${state}/${options[`${tf}_wings_type`]}-back${cover}.png`;
+		},
+		showfn(options) {
+			return options.show_tf
+				&& isPartEnabled(`${options[`${tf}_wings_type`]}`)
+				&& !options.hide_all;
+		},
+		zfn(options) {
+			if (`${options[`${tf}_wing_${side}`]}` === "cover") return ZIndices.tailPenisCover;
+			if (`${options[`${tf}_wings_layer`]}` === "back") return ZIndices.over_head_back;
+			return ZIndices.backhair - 9;
 		},
 		masksrcfn(options) {
 			if (options.worn.over_upper.setup.name === "kaiju costume")

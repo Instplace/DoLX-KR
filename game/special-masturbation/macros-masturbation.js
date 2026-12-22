@@ -21,7 +21,7 @@ function skipToOrgasm(modifiers = "") {
 	T.noMasturbationOutput = true;
 	do {
 		count++;
-		if (T.corruptionMasturbation && !V.hypnosis_traits.silence) masturbationSlimeControl();
+		if (V.earSlime.forcedMasturbation && !V.hypnosis_traits.silence) masturbationSlimeControl();
 		masturbationEffects();
 		masturbationActions();
 		if (modifiers.includes("timer")) V.timer -= 1;
@@ -65,22 +65,23 @@ function masturbationStallInterrupt() {
 DefineMacroS("masturbationStallInterrupt", masturbationStallInterrupt);
 
 function masturbationRobinWatching() {
-	if (V.daily.robin.masturbation) {
+	if (V.daily.robin.walkedInOnPcMasturbating) {
 		if (V.timer > 0) V.timer -= 1;
 	} else if (
 		C.npc.Robin.init === 1 &&
-		!V.daily.robin.masturbation &&
+		!V.daily.robin.walkedInOnPcMasturbating &&
 		random(0, 100) >= 91 &&
-		T.robin_location === "orphanage" &&
-		T.robin.lust >= 2 &&
-		T.robin.love >= 50 &&
-		T.robin.trauma < 20
+		getRobinLocation() === "orphanage" &&
+		C.npc.Robin.lust >= 2 &&
+		C.npc.Robin.love >= 50 &&
+		C.npc.Robin.trauma < 20
 	) {
-		V.daily.robin.masturbation = true;
-		if ((V.robinromance || V.robinsexfriend) && T.robin.lust >= 30 && T.robin.love >= 80 && V.daily.test) {
+		V.daily.robin.walkedInOnPcMasturbating = true;
+		if ((V.robin.romance || V.robinsexfriend) && C.npc.Robin.lust >= 30 && C.npc.Robin.love >= 80) {
 			V.timer = 20;
-			V.robinWatchingMasturbation = 1;
-			V.robinWatchingMasturbationCount = (V.robinWatchingMasturbationCount || 0) + 1;
+			V.robin.sex.watchingPcMasturbate = true;
+			V.robin.sex.pcOrgasmsWhileWatched = 0;
+			V.robin.sex.timesWatchedPcMasturbate = (V.robin.sex.timesWatchedPcMasturbate || 0) + 1;
 		} else if (V.worn.over_lower.vagina_exposed >= 1 && V.worn.lower.vagina_exposed >= 1 && V.worn.under_lower.vagina_exposed >= 1) {
 			wikifier("arousal", 500);
 			wikifier("npcincr", "Robin", "lust", 2);
@@ -114,17 +115,20 @@ function masturbationDetentionPaddle() {
 function masturbationPrivateShow() {
 	if (random(1, 5) === 1) {
 		wikifier("arousal", 100, "genitals");
-		wikifier("fameexhibitionism", 2, "pic");
+		Fame.exhibitionism(2);
 	} else {
 		wikifier("arousal", 100);
 	}
 }
 
 function masturbationAudienceCalc() {
-	const rng = random(10, 500);
-	// eslint-disable-next-line prettier/prettier
-	const result = rng < ((V.masturbationAudience * 5) + (V.orgasmcurrent * 10));
-	return result;
+	// this function calculates the odds that someone will join the audience watching the PC masturbate
+	// when it returns true, masturbationAudienceIncrement should be called
+	// (this is a really weird implementation and we should fix it eventually)
+	// generally, this only happens when the PC cannot stop masturbating after being caught, such as when compelled to do so by the ear slime
+	// there will be no audience until at least 2 orgasms have occurred
+	// each orgasm and audience member increases the chance of attracting another audience member
+	return 2 * V.orgasmcurrent + V.masturbationAudience > random(2, 100);
 }
 window.masturbationAudienceCalc = masturbationAudienceCalc;
 

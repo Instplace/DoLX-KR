@@ -442,7 +442,7 @@
 	setup.inflation.RENT_INVESTMENT_DEMAND = setup.inflation.settingDefault("inflationBaileyDemandInvestment"); // £250,000
 	setup.inflation.RENT_INFLATION_PCT = setup.inflation.settingDefault("inflationBaileyRentPct"); // Current-preset fallback.
 	/* Extra Bailey pressure rises by this much per paid week while Bailey-visible wealth is at the rent-pressure setting or higher.
-	The pressure is separate from vanilla $rentStage so it can fall back to normal when the player is poor again. */
+	The pressure is separate from vanilla $bailey.rent.timesRaised so it can fall back to normal when the player is poor again. */
 	setup.inflation.RENT_STAGE_STEP = setup.inflation.settingDefault("inflationBaileyStep"); // +£500 per paid week
 
 	setup.inflation.rentSettingModifier = function () {
@@ -458,7 +458,7 @@
 	setup.inflation.rentRobinModifier = function () {
 		/* Once Robin's stand earns enough, they pay Bailey directly and the player's rent drops back to single. */
 		if (typeof V !== "undefined" && V.robinStand && V.robinStand.selfSufficient === 1) return 1;
-		return typeof V !== "undefined" && V.robinpaid === 1 ? 2 : 1;
+		return typeof V !== "undefined" && V.robin?.rent.pcPaysForRobin ? 2 : 1;
 	};
 
 	setup.inflation.scaleRentFull = function (amount) {
@@ -514,7 +514,7 @@
 	setup.inflation.nextRentBase = function () {
 		if (typeof V === "undefined") return setup.inflation.rentBaseWithModifiers(200000);
 		const baseRents = [10000, 30000, 50000, 70000, 100000, 150000, 200000];
-		const stage = Number.isFinite(V.rentStage) ? V.rentStage : 6;
+		const stage = Number.isFinite(V.bailey.rent.timesRaised) ? V.bailey.rent.timesRaised : 6;
 		return setup.inflation.rentBaseWithModifiers(baseRents[Math.clamp(stage, 1, 6)]);
 	};
 

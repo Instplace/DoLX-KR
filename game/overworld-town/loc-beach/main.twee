@@ -1,6 +1,7 @@
+
 :: Beach
 
-<<location "beach">><<set $bus to "beach">><<effects>>
+<<location "beach">><<set $bus to "beach">><<effects>><<getTarget true>>
 당신은 해변에 있다.
 <<if Weather.dayState is "day">>
 	<<if !Weather.isOvercast>>
@@ -12,7 +13,7 @@
 	<<elseif Weather.isOvercast>>
 		구름 탓에 대부분의 방문객은 발길을 돌렸지만, 물가를 따라 거니는 사람들이 여전히 보인다.
 	<</if>>
-	<<if Time.weekDay is 1 and Time.hour is 11>> /* 11-12 */
+	<<if Time.weekDay is 1 and Time.hour is 11 and C.npc.Doren.init is 1>> /* 11-12 */
 		당신은 도렌을 발견한다.
 		<<switch random(1,2)>>
 			<<case 1>>
@@ -57,23 +58,31 @@
 <</if>>
 <br><br>
 <<if $exposed gte 1>>
-	<<exhibitionism "beach">>
+	<<exhibitionismLocation "beach">>
 <</if>>
 <<if $pleasure gte $pleasuremax>>
 	<<orgasmbeach>>
 <</if>>
-<<if $stress gte $stressmax>>
+<<if $stress gte $stressmax and !$possessed>>
+	<<set $dance.time to 0>>
 	<<passoutbeach>>
 <<else>>
-	<<run statusCheck("Robin")>>
+	<<if $dance.time gt 0>>
+		<<pass `$dance.time`>>
+		잠시 숨을 고르고 물을 마시며 팔다리를 쭉 편다. 땀이 피부 위에서 식어 가고, 당신은 몸을 가눈다.
+		<<set $dance.time to 0>>
+		<br><br>
+		
+	<</if>>
+	<<run getRobinLocation()>>
 
 	<<if dangerEvent() and $eventskip is 0>>
 		<<eventsbeach>>
-	<<elseif $robinReunionScene isnot undefined and _robin_location is "beach">>
+	<<elseif $robin.reunion.whichToPlay isnot undefined and _robin_location is "beach">>
 		<<npc Robin>><<person1>>
-		<<if $robinReunionScene is "dungeon">>
+		<<if $robin.reunion.whichToPlay is "dungeon">>
 			<<wearProp "lemonade">>
-			<<unset $robinReunionScene>><<set $robinPostMortem to true>>
+			<<unset $robin.reunion.whichToPlay>><<set $robin.reunion.pcCanTellAboutUb to true>>
 			로빈이 <<his>> 레모네이드 가판대 뒤에 서 있는 것이 보인다. <<he>>【은는】 당신을 보자 입을 떡 벌리고는, 가까이 달려온다.
 			<br><br>
 
@@ -89,8 +98,8 @@
 
 			<<link [[다음|Beach]]>><<set $eventskip to 1>><<endevent>><</link>>
 			<br>
-		<<elseif $robinReunionScene is "dungeonRobin">>
-			<<unset $robinReunionScene>><<wearProp "lemonade">>
+		<<elseif $robin.reunion.whichToPlay is "dungeonRobin">>
+			<<unset $robin.reunion.whichToPlay>><<wearProp "lemonade">>
 			로빈이 <<his>> 레모네이드 가판대 뒤에 서 있는 것이 보인다. <<His>> 입이 떡 벌어지더니, <<he>>【이가】 당신을 향해 달려온다.
 			<br><br>
 
@@ -106,8 +115,8 @@
 
 			<<link [[다음|Beach]]>><<set $eventskip to 1>><<endevent>><</link>>
 			<br>
-		<<elseif $robinReunionScene is "asylum">>
-			<<unset $robinReunionScene>>
+		<<elseif $robin.reunion.whichToPlay is "asylum">>
+			<<unset $robin.reunion.whichToPlay>>
 			로빈이 <<his>> 레모네이드 가판대 뒤에 서 있는 것이 보인다.
 
 			<<if C.npc.Robin.trauma gte 40>>
@@ -151,7 +160,7 @@
 			<br>
 		<</if>>
 	<<elseif C.npc.Robin.init is 0 and Time.season isnot "winter" and Time.isWeekEnd() and between(Time.hour, 9, 16) and Weather.precipitation is "none">>
-		<<set $robindebt to 0>><<set $robindebtlimit to 5>>
+		<<set $robin.rent.missedPayments to 0>><<set $robin.rent.missedPaymentLimit to 5>>
 		<<npc Robin>><<person1>>해변의 가판대에서 일하는 낯익은 사람이 보인다. <<He>>【은는】 동시에 당신을 알아본다. "어이!" 로빈이다. <<He>>【은는】 고아원의 다른 아이이다. <<He>>【은는】 당신과 나이가 비슷함에도 불구하고 항상 당신을 우러러봤다. <<He>>【은는】 유리 물병을 닦다가 당신에게 손짓한다. <<He>>【은는】 당신이 다가가자 물병을 내려놓고 당신을 껴안는다.
 		<br><br>
 		<<if Time.days is 0>>
@@ -167,7 +176,7 @@
 		<<generate1>><<saveNPC 0 stall_owner>><<handheldwear "balloon">>
 		누군가 해변에 새 가판대를 설치하고 있다<<if _robin_location is "beach">>, 로빈의 레모네이드 가판대 바로 맞은편이다. 로빈은 다소 걱정스러워 보인다<</if>>. <<person1>><<person>>【은는】 가판대에 형형색색의 풍선 다발을 묶고, 풍선들은 공중에서 매력적으로 흔들린다.
 		<br><br>
-		<<personsimple>>【은는】 당신이 쳐다보는 것을 알아채고 손짓한다. "어이, 안녕!" <<he>>【이가】 말한다. "막 물건들을 진열하던 참이야."
+		<<personSimple>>【은는】 당신이 쳐다보는 것을 알아채고 손짓한다. "어이, 안녕!" <<he>>【이가】 말한다. "막 물건들을 진열하던 참이야."
 		<br><br>
 		<<speechresolve>>
 		<<if (_speechAttitudeResolved is "meek" or _speechAttitudeResolved is "shy")>>
@@ -289,21 +298,21 @@
 			<br>
 			<<if pcAreArmsBound("both")>>
 				배구 경기에 참여할 수 있었겠지만, <span class="blue">팔이 묶여 있지 않았다면 말이다.</span>
-			<<elseif Time.weekDay is 1 and Time.hour is 10>> /* 10-11 */
+			<<elseif Time.weekDay is 1 and Time.hour is 10 and C.npc.Doren.init is 1>> /* 10-11 */
 				<<socialiseicon "volleyball">><<link [[배구|Doren Beach Volleyball]]>><</link>>
 			<<else>>
 				<<socialiseicon "volleyball">><<link [[배구|Beach Volleyball]]>><</link>>
 			<</if>>
 			<<if hasSexStat("exhibitionism", 5) and $daily.beachStrip isnot 1>>
 				<br>
-				<<skinicon "strip">><<link [[스트립쇼를 한다 (0:20)|Beach Strip]]>><<pass 20>><</link>><<exhibitionist5>>
+				<<skinicon "strip">><<link [[스트립쇼를 한다 (0:20)|Beach Strip]]>><<pass 20>><</link>><<exhibitionismLabel 5>>
 			<</if>>
 		<</if>>
 		<<if $earSlime.forcedCommando isnot undefined and !$worn.under_lower.type.includes("naked") and $hypnosis_traits?.silence isnot 1>>
 			<br>
 			<span class="red">귀에 있는 <<slimeWord>>【이가】 <<underwearTypeText>>【을를】 입은 채로 떠나는 것을 허락하지 않습니다.</span>
 		<<elseif (($exposed is 1 and $uncomfortable.underwearPublic) or ($exposed is 2 and $uncomfortable.nudePublic)) and Time.dayState isnot "night">>
-			/* Unreachable, as all $exposed gte 1 are caught by the <<exhibitionism "beach">> if statement above */
+			/* Unreachable, as all $exposed gte 1 are caught by the <<exhibitionismLocation "beach">> if statement above */
 		<<else>>
 			<<add_link "이동<br>">><<hideDisplay>>
 			<<cliff>>
@@ -321,9 +330,16 @@
 <<location "beach">><<effects>>
 학생들에게 다가간다. 몇몇은 임시로 만든 무대 위 모닥불 근처에서 춤을 추고 있고, 다른 학생들은 술을 마시며 잡담을 나누고 있다.
 <br><br>
+<<if $dance.time gt 0>>
+	<<pass `$dance.time`>>
+	잠시 숨을 고르고 물을 마시며 팔다리를 쭉 편다. 땀이 피부 위에서 식어 가고, 당신은 몸을 가눈다.
+	<<set $dance.time to 0>>
+	<br><br>
+	
+<</if>>
 <<socialiseicon "party">><<link [[어울린다 (0:10)|Beach Party Chat]]>><<pass 10>><<stress -2>><<status 1>><<set $phase to 0>><</link>><<gcool>><<lstress>>
 <br>
-<<socialiseicon "dance">><<link [[춤춘다 (0:05)|Beach Party Dance]]>><<danceinit>><<set $venuemod to 1>><<stress -4>><<tiredness 4>><</link>><<lstress>><<gtiredness>>
+<<socialiseicon "dance">><<link [[춤춘다 (0:05)|Beach Party Dance]]>><<set $dancelocation to "beach">><<danceinit>><<set $venuemod to 1>><<stress -4>><<tiredness 4>><</link>><<lstress>><<gtiredness>>
 <br><br>
 <<getouticon>><<link [[떠난다|Beach]]>><</link>>
 
@@ -536,7 +552,7 @@
 		당신은 <<person>>【와과】 즐겁게 대화하는데, <<he>>【이가】 가까이 다가와 은밀한 속삭임으로 목소리를 낮춘다. "어디 조용한 데로 갈래?"
 		<br><br>
 
-		<<link [[응한다|Beach Party Sex]]>><<set $phase to 0>><<set $sexstart to 1>><</link>><<promiscuous1>>
+		<<link [[응한다|Beach Party Sex]]>><<set $phase to 0>><<set $sexstart to 1>><</link>><<promiscuityLabel 1>>
 		<br>
 
 		<<link [[거절한다|Beach Party Chat]]>><<set $phase to 2>><<status 1>><</link>><<gcool>>
@@ -565,29 +581,29 @@
 <<danceaudience>>
 <<danceactions>>
 
-<<if $danceevent is 0 and !hasSexStat("exhibitionism", 5) and $exposed gte 2>>
+<<if $dance.event is 0 and !hasSexStat("exhibitionism", 5) and $exposed gte 2>>
 	이렇게 노출된 상태로는 춤을 계속 출 수 없어! 얼굴이 붉어지며, 당신은 그 자리에서 도망친다.
 	<br><br>
-<<elseif $danceevent is 0 and !hasSexStat("exhibitionism", 3) and $exposed gte 1 and !$worn.under_lower.type.includes("dance")>>
+<<elseif $dance.event is 0 and !hasSexStat("exhibitionism", 3) and $exposed gte 1 and !$worn.under_lower.type.includes("dance")>>
 	이렇게 노출된 상태로는 춤을 계속 출 수 없어! 얼굴이 붉어지며, 당신은 그 자리에서 도망친다.
 	<br><br>
 <</if>>
 
-<<if $danceevent is "rape">>
+<<if $dance.event is "rape">>
 	<<if $daily?.fishing?.safeFromBeachCampfireDanger>>
 		<<link [[다음|Beach Party Dance Rape Stop]]>><</link>>
 	<<else>>
-		<<link [[다음|Beach Party Dance Rape]]>><<set $molestationstart to 1>><</link>>
+		<<link [[다음|Beach Party Dance Rape]]>><<limitNPC 3>><<set $molestationstart to 1>><</link>>
 	<</if>>
-<<elseif $danceevent is "finish">>
-	<<link [[다음|Beach Party]]>><<clotheson>><<endevent>><</link>>
-<<elseif $danceevent is 0>>
+<<elseif $dance.event is "finish">>
+	<<link [[`다음 (${getTimeString($dance.time)})`|Beach Party]]>><<clotheson>><<endevent>><</link>>
+<<elseif $dance.event is 0>>
 	<<if $exposed gte 2 and !hasSexStat("exhibitionism", 5)>>
-		<<link [[도망친다|Changing Room]]>><<clotheson>><<endevent>><</link>>
+		<<link [[`도망친다 and catch your breath (${getTimeString($dance.time)})`|Changing Room]]>><<clotheson>><<endevent>><</link>>
 	<<elseif $exposed gte 1 and !hasSexStat("exhibitionism", 3)>>
-		<<link [[도망친다|Changing Room]]>><<clotheson>><<endevent>><</link>>
+		<<link [[`도망친다 and catch your breath (${getTimeString($dance.time)})`|Changing Room]]>><<clotheson>><<endevent>><</link>>
 	<<else>>
-		<div id="stop"><<link [[멈춘다|Beach Party]]>><<clotheson>><<endevent>><</link>></div>
+		<div id="stop"><<link [[`멈춘다 and catch your breath (${getTimeString($dance.time)})`|Beach Party]]>><<clotheson>><<endevent>><</link>></div>
 	<</if>>
 <</if>>
 
@@ -595,7 +611,7 @@
 <<if $sexstart is 1>>
 	<<set $sexstart to 0>>
 	<<consensual>>
-	<<promiscuity1>>
+	<<promiscuityMessage 1>>
 	<<set $consensual to 1>>
 	<<neutral 1>>
 	<<maninit>>
@@ -835,7 +851,7 @@
 
 <<endcombat>>
 
-<<link [[다음|Beach]]>><</link>>
+<<link [[`다음 (${getTimeString($dance.time)})`|Beach]]>><</link>>
 
 :: Beach Party Dance Rape Escape
 <<effects>>
@@ -851,7 +867,7 @@
 <<clotheson>>
 <<endcombat>>
 
-<<link [[다음|Beach]]>><</link>>
+<<link [[`다음 (${getTimeString($dance.time)})`|Beach]]>><</link>>
 
 :: Beach Party Dance Rape Stop
 <<effects>>
@@ -863,9 +879,9 @@
 <br><br>
 
 <<clotheson>><<endevent>>
-<<link [[머문다|Beach Party]]>><</link>>
+<<link [[`머문다 (${getTimeString($dance.time)})`|Beach Party]]>><</link>>
 <br>
-<<link [[떠난다|Beach]]>><<set $eventskip to 1>><</link>>
+<<link [[`떠난다 (${getTimeString($dance.time)})`|Beach]]>><<set $eventskip to 1>><</link>>
 
 :: Beach Run
 <<pass 30>><<location "beach">><<effects>>
@@ -910,7 +926,7 @@
 <<tiredness 6>><<stress -6>>
 <br><br>
 
-<<if !Time.isWeekEnd() and (Time.hour === 6 && between(Time.minute, 0, 29))>>
+<<if C.npc.Doren.init is 1 and !Time.isWeekEnd() and (Time.hour === 6 && between(Time.minute, 0, 29))>>
 	도렌은 <<nnpc_he "Doren">>【이가】 당신 옆을 <<= either ("조깅하", "달려가")>>면서 <<= either ("손을 흔든다", "고개를 끄덕인다")>>.
 	<br><br>
 <</if>>
@@ -962,7 +978,7 @@
 <br><br>
 
 한 <<person1>><<person>>【이가】 당신을 보고 숨을 헐떡인다. 한 <<person2>><<person>>【은는】 시선을 돌리고 무슨 수를 써서라도 당신을 보지 않으려 한다. 한 <<person3>><<person>>【은는】 뚫어지게 쳐다보며 침을 흘릴 것 같다. 당신은 이것이 가장 흔한 반응이라 기쁘다. 당신은 당신의 <<genitals>>【을를】 부끄러워하지 않는다. 자랑스러워할 모든 것을 가졌다.
-<<exhibitionism5>>
+<<exhibitionismMessage 5>>
 
 <<flaunting>> 당신은 해변을 따라 거닐며, 가는 곳마다 시선을 끈다.
 <<if $player.penisExist and $player.vaginaExist and !$worn.genitals.type.includesAll("chastity", "hidden") and $rng % 2 == 0 and $settings.nudeGenderPerception !== 0>>많은 시선이 당신의 독특함에 경외하며 당신의 성기에 고정된다.
@@ -1053,7 +1069,7 @@
 <<else>>
 	당신은 <<his>> 팔에 기대 미소 짓는다. "옷을 입을 수도 있죠." 당신이 말한다. "아니면 우리 좀 즐길 수도 있고요."
 <</if>>
-<<promiscuity2>>
+<<promiscuityMessage 2>>
 <br><br>
 <<if $seductionrating gte $seductionrequired>>
 	<<He>>【이가】 당신의 <<genitals>>에 손을 뻗다가, 멈칫하며 침을 꿀꺽 삼킨다. "아-아마 괜찮을지도..." <<He>>【은는】 당신의 허리를 잡는다. "내가 좀 즐긴다면 말이야."
@@ -1308,7 +1324,7 @@
 <<effects>>
 가끔 음란한 말이 오가기는 하지만, 실제로 당신을 더듬거나 추행하려 드는 사람은 없다.
 <br><br>
-다음 한 시간은 따뜻한 모래, 시끄러운 웃음소리, 거리낌 없는 관심 속에 흐릿하게 흘러간다. 몇몇은 휴대폰을 꺼내 대놓고 당신을 촬영한다. 당신은 작은 무리와 연출 사진을 찍고, 마지막에는 파티 전원이 당신 주위에 모인 단체 사진을 찍는다. <br> <<ggcool>><<status 10>><<fameexhibitionism 30 "pic">>
+다음 한 시간은 따뜻한 모래, 시끄러운 웃음소리, 거리낌 없는 관심 속에 흐릿하게 흘러간다. 몇몇은 휴대폰을 꺼내 대놓고 당신을 촬영한다. 당신은 작은 무리와 연출 사진을 찍고, 마지막에는 파티 전원이 당신 주위에 모인 단체 사진을 찍는다. <br> <<ggcool>><<status 10>><<fameexhibitionism 30>>
 <br><br>
 파티가 마침내 뜸해지자, 당신은 작별 인사를 나누고 물건을 두고 온 곳으로 돌아가 다시 옷을 입는다. 몸을 가린 뒤에야 오늘의 무모한 작은 모험이 실감 나기 시작한다.
 <br><br>
@@ -1317,7 +1333,7 @@
 
 :: Beach Exposed
 <<location "beach">><<effects>>
-<<fameexhibitionism 20 "pic">>
+<<fameexhibitionism 20>>
 <<flaunting>> 당신은 <<lewdness>>【을를】 자유롭게 드러내며 물 밖으로 나온다. 당신은 곧 휘파람과 환호, 칭찬에 둘러싸여 관심의 중심이 된다. 어떤 이들은 박수를 치고, 다른 이들은 카메라를 찾기 위해 허둥댄다.
 
 <<if $uncomfortable.nude is false>>
@@ -1347,9 +1363,9 @@
 
 <br>
 <<if $phase is 0>>
-	<<exhibitionism5>>
+	<<exhibitionismMessage 5>>
 <<else>>
-	<<exhibitionism2>>
+	<<exhibitionismMessage 2>>
 <</if>>
 
 <<link [[다음|Changing Room]]>><</link>>
@@ -1459,7 +1475,7 @@
 	당신은 도둑이 어느 방향으로 갔는지 필사적으로 찾으려 잠시 노력하지만, 더 이상 많은 사람들 사이에서 <<him>>【을를】 분간할 수 없다. 그동안, 모두가 당신의 완전히 노출된 <<genitals>><<if $player.breastsize gte 3>>, <<breasts>>,<</if>> 그리고 <<bottom>>【을를】 볼 수 있다. 수백 장의 사진이 찍혔을 것이고, 더 많은 사람들이 나타나 휴대폰을 꺼내고 있다. 당신은 탈출할 방법을 찾으려 애쓴다.
 	<br><br>
 	마침내, 당신은 군중 속의 틈을 발견하고 그 사이로 달려간다. 당신은 길거리를 달려 내려가며, 뒤에서 들려오는 웃음소리와 외침을 듣는다. 당신은 가장 가까운 골목으로 달려가 탈출한다.
-	<<garousal>><<gstress>><<gtrauma>><<stress 6>><<trauma 6>><<arousal 600>><<fameexhibitionism 30 "pic">>
+	<<garousal>><<gstress>><<gtrauma>><<stress 6>><<trauma 6>><<arousal 600>><<fameexhibitionism 30>>
 	<br><br>
 	<<link [[다음|Industrial Alleyways]]>><<endevent>><<ruined>><</link>>
 	<br>

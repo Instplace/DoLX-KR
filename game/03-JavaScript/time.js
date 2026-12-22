@@ -167,40 +167,37 @@ const Time = (() => {
 			if (minutes < minsToNextHour) {
 				runTickStage("minutePassed", () => minutePassed(minutes));
 			} else {
-				runTickStage("minutePassed", () => minutePassed(minsToNextHour));
-				// temporarily update Time with just enough accuracy to be useful in hourPassed
-				set(V.timeStamp + minsToNextHour * 60);
 				const hoursToNextDay = 24 - prevDate.hour;
 				if (hours < hoursToNextDay) {
-					runTickStage("hourPassed", () => hourPassed(hours));
+					runTickStage("hourPassed", () => passHours(hours, minsToNextHour));
 				} else {
-					runTickStage("hourPassed", () => hourPassed(hoursToNextDay));
+					runTickStage("hourPassed", () => passHours(hoursToNextDay, minsToNextHour));
+					const startDate = Time.startDate;
 					// todo: maybe do it in a better order than week -> day -> year
 					for (let day = 0; day < days; ++day) {
 						if (day !== 0) {
 							// we're here for a long haul, give pc some rest
 							statChange.tiredness(-120);
-							runTickStage("hourPassed", () => hourPassed(24, true));
+							runTickStage("hourPassed", () => passHours(24));
 							statChange.tiredness(-120);
 						}
-						if (prevDate.weekDay === 7 && currentDate.weekDay === 1) weekPassed();
+						if (currentDate.weekDay === 1) weekPassed();
 						dayPassed(1);
-						if (prevDate.month === currentDate.month - 1) monthPassed();
-						if (prevDate.yearDay < Time.startDate.yearDay && currentDate.yearDay >= Time.startDate.yearDay) yearPassed();
+						if (currentDate.day === 1) monthPassed();
+						const isAnniversary = currentDate.month === startDate.month && currentDate.day === startDate.day;
+						// Keep the March 1 reset for legacy starts on February 29 in non-leap years.
+						const isLeapDayRollover =
+							startDate.month === 2 && startDate.day === 29 && currentDate.month === 3 && currentDate.day === 1 && !DateTime.isLeapYear(currentDate.year);
+						if (isAnniversary || isLeapDayRollover) yearPassed();
 					}
-					// pass the remaining hours.
-					// The clock is sitting on the new day's hour 0, which the call abovealready processed, so this call has to step forward before its first hour.
-					runTickStage("hourPassed", () => hourPassed((hours - hoursToNextDay) % 24, true));
+					// pass the remaining hours
+					runTickStage("hourPassed", () => passHours((hours - hoursToNextDay) % 24));
 					// reset BodyTemperature effects
 					delete T.bodyActivity;
 				}
 				// pass the remaining minutes
 				runTickStage("minutePassed", () => minutePassed((minutes - minsToNextHour) % 60));
 			}
-			/* eslint-disable no-useless-catch */
-		} catch (ex) {
-			// we only need to catch it so "finally" can run, so, right back at you
-			throw new Error(ex);
 		} finally {
 			// finally, set the time where it should be
 			setDate(new DateTime(prevDate.timeStamp + seconds));
@@ -218,6 +215,19 @@ const Time = (() => {
 				}
 			}
 		}
+	}
+
+	/**
+	 * Advances time in hourly steps starting by reaching the first new hour.
+	 *
+	 * @param {number} hours number of hourly ticks to run
+	 * @param {number} [minutesToFirstHour=60] minutes until the first hour boundary
+	 */
+	function passHours(hours, minutesToFirstHour = 60) {
+		if (!hours) return;
+		minutePassed(minutesToFirstHour);
+		set(V.timeStamp + minutesToFirstHour * 60 - currentDate.second);
+		hourPassed(hours);
 	}
 
 	function getNextSchoolTermStartDate(date) {
@@ -553,10 +563,6 @@ function monthPassed() {
 		if (setup.hbsc?.processSavingsMonth) {
 			setup.hbsc.processSavingsMonth();
 		}
-
-		V.volunteer = "none";
-		V.soupKitchen = "none";
-		V.foodDropoff = "none";
 	} catch (ex) {
 		reportTickFailure("monthPassed", ex);
 	}
@@ -620,51 +626,49 @@ function weekPassed() {
 			V.history_exam = Math.clamp(V.history_exam - (7 - Math.max(V.historytrait - 2, 0)), -107, 200);
 			wikifier("exam_difficulty");
 		}
-		if (V.robinpaid === 1) {
-			V.robinPayout = 0;
-			if (V.robin.weeksSinceProtector) {
-				V.robin.weeksSinceProtector++;
+		if (V.robin.rent.pcPaysForRobin) {
+			if (V.robin.rent.weeksPcPaidForRobin) {
+				V.robin.rent.weeksPcPaidForRobin++;
 			} else {
-				V.robin.weeksSinceProtector = 1;
+				V.robin.rent.weeksPcPaidForRobin = 1;
 			}
 			if (ensureRobinStand().selfSufficient === 1) {
 				/* Robin took their rent back from the player and pays Bailey directly. */
 				robinStandPayOwnRent();
 			}
 		} else {
-			V.robinmoney -= robinStandRent();
-			if (V.robinmoney <= 0 && V.robindebt >= 0) {
-				V.robinmoney = 0;
-				V.robindebt++;
+			V.robin.money.savings -= robinStandRent();
+			if (V.robin.money.savings <= 0 && V.robin.rent.missedPayments >= 0) {
+				V.robin.money.savings = 0;
+				V.robin.rent.missedPayments++;
 			}
 		}
-		if (V.robinpaid !== 1 && V.robindebt >= V.robindebtlimit && V.robindebtevent <= 0) {
+		if (
+			!V.robin.rent.pcPaysForRobin &&
+			V.robin.rent.missedPayments >= V.robin.rent.missedPaymentLimit &&
+			V.robin.punishment.daysLeft <= 0 &&
+			V.robin.punishment.current !== "underground"
+		) {
 			wikifier("robinPunishment", "docks");
-			V.robineventnote = 1;
-			V.robindebt = 0;
+			V.robin.rent.pcThinksOfPayingBaileyForRobin = true;
+			V.robin.rent.missedPayments = 0;
 		}
 		/* Stand income from tier, upgrades, skill and weather; also handles Robin's own weekly stand purchases.
 		See robin-stand.js. */
-		V.robinmoney += robinStandWeeklyTick();
+		V.robin.money.savings += robinStandWeeklyTick();
 		/* Weekday cafe wages, if Robin took the second job. Must stay below the stand payout above:
 		robinCafeStandModifier() reads weekShifts, which this call clears. See special-robin/kozmods/robin-cafe.js. */
-		if (typeof robinCafeWeeklyTick === "function") V.robinmoney += robinCafeWeeklyTick();
-		// if (V.robinmoney > 4000) V.robinmoney = 4000;
+		if (typeof robinCafeWeeklyTick === "function") V.robin.money.savings += robinCafeWeeklyTick();
+		// if (V.robin.money.savings > 4000) V.robin.money.savings = 4000;
 		if (V.edenfreedom >= 1 && V.edenshopping === 2) V.edenshopping = 0;
 		if (V.loft_kylar || V.loft_independentLab) V.loft_spray = 0;
-		if (V.farm) {
-			if (V.farm.tower_guard) {
-				V.farm.tower_guard_unpaid++;
-				V.farm.tower_guard_patience = 0;
-			}
-		}
+		if (V.alexFarm.towerGuard.name) V.alexFarm.towerGuard.weeksUnpaid++;
 		if (V.sydney) {
 			if (V.sydney.glasses === "broken" || V.sydney.glasses === "playerbroken") {
 				V.sydney.glasses = "glasses";
 				V.sydneyGlassesNotice = 1;
 			}
 		}
-		if (V.syndromewolves === 1) V.wolfcavepatrol = 1;
 		if (V.photo) {
 			if (V.photo.silly === "paid") V.photo.silly = 0;
 			V.photo.job = 0;
@@ -759,7 +763,7 @@ function dayPassed(days) {
 
 			V.home_event_timer--;
 			V.park_fame = Math.clamp(V.park_fame - 7, 0, 100);
-			V.museuminterest = Math.clamp(V.museuminterest - (V.museuminterest >= 60 ? 5 : 2), 0, 100);
+			V.museum.publicInterest = Math.clamp(V.museum.publicInterest - (V.museum.publicInterest >= 60 ? 5 : 2), 0, 100);
 
 			if (V.gamemode !== "hard" && V.uncomfortable.lewd) {
 				V.exhibitionism = Math.max(V.exhibitionism - 1, 0);
@@ -788,14 +792,14 @@ function dayPassed(days) {
 			}
 
 			if (Time.weekDay === 2) {
-				delete V.museumhorse;
-				delete V.museumduck;
+				delete V.museum.demonstrations.horseDoneThisWeek;
+				delete V.museum.demonstrations.duckingStoolDoneThisWeek;
 			}
 
 			if (V.medicated) V.medicated = Math.max(Math.trunc((V.medicated - 1) * 0.5), 0);
 			if (typeof medicationDayPassed === "function") medicationDayPassed();
 			if (V.asylummedicated) V.asylummedicated = Math.max(Math.trunc((V.asylummedicated - 1) * 0.5), 0);
-			if (V.brothel_rivalry_timer !== undefined) V.brothel_rivalry_timer--;
+			if (V.briar.daysUntilGoonAtStripClub !== undefined) V.briar.daysUntilGoonAtStripClub--;
 			if (V.orphanageWardIntro) V.home_event_ward_timer--;
 			if (V.location === "asylum") V.asylumbound--;
 
@@ -832,16 +836,8 @@ function dayPassed(days) {
 				V.temple_evaluation--;
 				if (V.temple_evaluation <= 0) delete V.temple_evaluation;
 			}
-			if (V.wolfcavebreast >= 1) delete V.wolfcavebreast;
-			if (V.wolfcavepatrol === 1) V.wolfcavepatrolchance = random(1, 3);
-			if (V.temple_jordan_prayer === 1) delete V.temple_jordan_prayer;
 			if (V.temple_event !== undefined) V.temple_event = 1;
 			if (V.school_crossdress_message >= 1 || V.school_herm_message >= 1) V.effectsmessage = 1;
-			if (V.syndromewolves === 1) {
-				wikifier("wolf_cave_update");
-				if (V.wolfchallengetimer === undefined) V.wolfchallengetimer = 14;
-				else V.wolfchallengetimer--;
-			}
 			if (V.estatePersistent) {
 				if (V.estatePersistent.suspicion && V.estatePersistent.suspicion >= 1) wikifier("blackjackSuspicion", -5 - C.npc.Wren.love / 5);
 				if (V.estatePersistent.newDeckTimer > 0 && V.estatePersistent.markedCards && V.estatePersistent.markedCards.size > 0) {
@@ -854,11 +850,11 @@ function dayPassed(days) {
 				}
 			}
 			if (V.balloonStand.robin.status === "closed") V.balloonStand.robin.status = "sabotaged";
-			if (V.robin.timer.customer >= 1) V.robin.timer.customer--;
-			if (V.robin.timer.hurt >= 1) V.robin.timer.hurt--;
-			if (V.robin.timer.hurt === 0) V.robin.hurtReason = "nothing";
+			if (V.robin.money.balloonStandDaysUntilTalk >= 1) V.robin.money.balloonStandDaysUntilTalk--;
+			if (V.robin.hurt.daysLeft >= 1) V.robin.hurt.daysLeft--;
 
-			V.robin.stayup = V.robin.stayup === 1 ? 2 : 0;
+			if (V.robin.stayedUp === "tonight") V.robin.stayedUp = "lastNight";
+			else delete V.robin.stayedUp;
 
 			if (numberOfEarSlime()) {
 				// Daily Corruption
@@ -944,7 +940,7 @@ function dayPassed(days) {
 				V.pound.tasks = [];
 			}
 
-			V.rentMoney = [10000, 30000, 50000, 70000, 100000, 150000, 200000][Math.min(Math.max(V.rentStage - 1, 0), 6)];
+			V.bailey.rent.amount = [10000, 30000, 50000, 70000, 100000, 150000, 200000][Math.min(Math.max(V.bailey.rent.timesRaised - 1, 0), 6)];
 			wikifier("rentmod");
 
 			if (V.valentines && Time.monthDay === 13) V.timeMessages.pushUnique("valentinesTomorrow");
@@ -963,41 +959,41 @@ function dayPassed(days) {
 					V.avery_mansion.days_absent++;
 				}
 				if (V.avery_mansion.rage.assess >= 9 || V.avery_mansion.days_absent >= 2) {
-					V.rentTime--;
+					V.bailey.rent.daysUntilDue--;
 					wikifier("thuganger", "passive");
-					if (V.baileyDeposit >= V.rentMoney + (V.babyRent || 0)) {
-						if (V.rentTime <= 0) {
-							V.rentTime = 7;
-							V.baileyDeposit -= V.rentMoney + (V.babyRent || 0);
-							V.rentStage += 1;
+					if (V.baileyDeposit >= V.bailey.rent.amount + (V.bailey.rent.extraForChildren || 0)) {
+						if (V.bailey.rent.daysUntilDue <= 0) {
+							V.bailey.rent.daysUntilDue = 7;
+							V.baileyDeposit -= V.bailey.rent.amount + (V.bailey.rent.extraForChildren || 0);
+							V.bailey.rent.timesRaised += 1;
 						}
 					} else {
 						// Not seen bailey for more than 2 weeks, tracks missed rent
-						if (V.rentTime < 0 && V.rentTime % 7 === 0) {
-							V.baileyRefusedToPayTotal += V.rentMoney + (V.babyRent || 0);
-							V.baileyRefusedToPayTotalStat += V.rentMoney + (V.babyRent || 0);
+						if (V.bailey.rent.daysUntilDue < 0 && V.bailey.rent.daysUntilDue % 7 === 0) {
+							V.bailey.rent.unpaidRentMoney += V.bailey.rent.amount + (V.bailey.rent.extraForChildren || 0);
+							V.bailey.rent.unpaidRentMoneyLifetime += V.bailey.rent.amount + (V.bailey.rent.extraForChildren || 0);
 						}
 					}
 				} else {
 					// Avery covers the full amount, including any rent already missed before taking over.
-					if (V.rentTime <= 0) V.rentTime = 7;
-					V.baileyRefusedToPayTotal = 0;
+					if (V.bailey.rent.daysUntilDue <= 0) V.bailey.rent.daysUntilDue = 7;
+					V.bailey.rent.unpaidRentMoney = 0;
 				}
 			} else {
-				V.rentTime--;
+				V.bailey.rent.daysUntilDue--;
 				wikifier("thuganger", "passive");
 				/* Let Robin's earned-independence scene happen before an old Bailey deposit silently pays the doubled demand. */
-				if (V.baileyDeposit >= V.rentMoney + (V.babyRent || 0) && !robinStandSelfSufficiencyReady()) {
-					if (V.rentTime <= 0) {
-						V.rentTime = 7;
-						V.baileyDeposit -= V.rentMoney + (V.babyRent || 0);
-						V.rentStage += 1;
+				if (V.baileyDeposit >= V.bailey.rent.amount + (V.bailey.rent.extraForChildren || 0) && !robinStandSelfSufficiencyReady()) {
+					if (V.bailey.rent.daysUntilDue <= 0) {
+						V.bailey.rent.daysUntilDue = 7;
+						V.baileyDeposit -= V.bailey.rent.amount + (V.bailey.rent.extraForChildren || 0);
+						V.bailey.rent.timesRaised += 1;
 					}
 				} else {
 					// Not seen bailey for more than 2 weeks, tracks missed rent
-					if (V.rentTime < 0 && V.rentTime % 7 === 0) {
-						V.baileyRefusedToPayTotal += V.rentMoney + (V.babyRent || 0);
-						V.baileyRefusedToPayTotalStat += V.rentMoney + (V.babyRent || 0);
+					if (V.bailey.rent.daysUntilDue < 0 && V.bailey.rent.daysUntilDue % 7 === 0) {
+						V.bailey.rent.unpaidRentMoney += V.bailey.rent.amount + (V.bailey.rent.extraForChildren || 0);
+						V.bailey.rent.unpaidRentMoneyLifetime += V.bailey.rent.amount + (V.bailey.rent.extraForChildren || 0);
 					}
 				}
 			}
@@ -1041,10 +1037,10 @@ function dayPassed(days) {
 				V.adultShop = { ban: 0, banExtension: false, spotted: false, stolenClothes: 0, totalStolenClothes: 0, banCount: 0, rng: random(0, 1000) };
 			}
 
-			if (V.farm) {
-				if (V.farm.milking.catchChance > random(10, 1000) / 10) V.farm.milking.caught = true;
-				if (V.farm.milking.catchChance >= 25) V.farm.milking.catchChance = Math.clamp(V.farm.milking.catchChance * 0.95, 0, 100).toFixed(3);
-				else V.farm.milking.catchChance = Math.clamp(V.farm.milking.catchChance * 0.98, 0, 100).toFixed(3);
+			if (V.alexFarm.stage >= 2) {
+				if (V.alexFarm.milking.catchChance > random(10, 1000) / 10) V.alexFarm.milking.alexWillCatchPc = true;
+				if (V.alexFarm.milking.catchChance >= 25) V.alexFarm.milking.catchChance = Number(Math.clamp(V.alexFarm.milking.catchChance * 0.95, 0, 100).toFixed(3));
+				else V.alexFarm.milking.catchChance = Number(Math.clamp(V.alexFarm.milking.catchChance * 0.98, 0, 100).toFixed(3));
 			}
 
 			if (V.livestock?.winter) {
@@ -1096,7 +1092,7 @@ function dayPassed(days) {
 					if (V.fameDecayTimer[fameKeys] >= 1) {
 						V.fameDecayTimer[fameKeys]--;
 						if (isXChangeFame) V.xchange_fame = Math.clamp((V.xchange_fame ?? 0) - V.fameDecay[fameKeys], 0, 1000);
-						else V.fame[fameKeys] -= V.fameDecay[fameKeys];
+						else Fame.exact(fameKeys, -V.fameDecay[fameKeys]);
 					} else if (V.fameDecayTimer[fameKeys] <= 0) {
 						delete V.fameDecayTimer[fameKeys];
 						delete V.fameDecay[fameKeys];
@@ -1245,10 +1241,11 @@ function dayPassed(days) {
 			}
 
 			// Activate the robin pillory
-			if (V.robinPillory && V.robinPillory.danger !== undefined && (V.robindebtevent <= 1 || !V.baileySold)) V.robinPillory.active = true;
+			if (V.robin.punishment.pillory && V.robin.punishment.pillory.danger !== undefined && (V.robin.punishment.daysLeft <= 1 || !V.bailey.rent.pcCurrentlySold))
+				V.robin.punishment.pillory.active = true;
 
 			// Save today's HC ending in local storage
-			if (V.daily.winterStoryTime && V.hcEndings) {
+			if (V.daily.museum.toldPaintingStory && V.hcEndings) {
 				const storedHcEndings = localStorage.getItem("hopelessCycle");
 				localStorage.setItem("hopelessCycle", (storedHcEndings ? storedHcEndings.split(",") : []).concatUnique(V.hcEndings));
 			}
@@ -1269,6 +1266,7 @@ function dayPassed(days) {
 			dailyInsanityEffects();
 			speechDailyCheck();
 
+			setup.hbsc.autoPayStall();
 			if (V.stallDeposit >= 3000) {
 				V.stallDeposit -= 3000;
 				V.daily.stallRented = 1;
@@ -1276,14 +1274,14 @@ function dayPassed(days) {
 			}
 
 			/* Set flag to determine Kylar's position at lunch */
-			V.daily.kylar.libraryStalk = rollKylarLibraryStalkFlag();
+			V.daily.kylar.stalkingPcInLibrary = rollKylarLibraryStalkFlag();
 
 			/* Decide before dawn if Alex is hungover, so the 5:00 cottage and 6:00 farmyard events stay consistent.
 			Skip if the player sleeps with Alex. The weekly flag is only used if the player actually sees the event. */
 			if (
-				V.farm_stage >= 2 &&
+				V.alexFarm.stage >= 2 &&
 				!V.weekly?.alexHungoverEvent &&
-				V.alex_bed !== "player" &&
+				!V.alex.night.inPcBed &&
 				V.bus !== "farm_alex_room" &&
 				!npcIsPregnant("Alex") &&
 				random(1, 100) >= 76
@@ -1319,7 +1317,9 @@ function dayPassed(days) {
 	try {
 		xchangeDailyCheck(days);
 
-		if (random(1, 8) === 1) V.daily.robin.orphanageKitchen = true;
+		V.daily.robin.canHaveKitchenEvent = true;
+
+		if (V.wolfPack.standing.stockholm && random(1, 3) === 1) V.daily.blackWolf.patrolTonight = true;
 
 		if (V.avery_skyscraper_fire_time >= 1) {
 			V.avery_skyscraper_fire_time--;
@@ -1366,10 +1366,12 @@ function dayPassed(days) {
 function hourPassed(hours, advanceFirst) {
 	if (V.statFreeze) {
 		// minutes still need to pass
-		if (hours > 1) minutePassed((hours - 1) * 60);
+		if (hours > 1) {
+			minutePassed((hours - 1) * 60);
+			Time.set(V.timeStamp + (hours - 1) * 3600);
+		}
 		return;
 	}
-	if (!hours) return;
 
 	// reset hourly vars
 	V.hourly = {};
@@ -1398,8 +1400,8 @@ function hourPassed(hours, advanceFirst) {
 		});
 
 		if (V.ejactrait >= 1 && V.tiredness < C.tiredness.max) V.stress -= (V.goocount + V.semencount + beltSealedLiquidCount(["goo", "semen"])) * 10;
-		if (V.kylarwatched) V.kylarwatchedtimer--;
-		if (V.parasite.nipples.name) statChange.milkvolume(1);
+		if (V.kylar.stalking.inProgress) V.kylar.stalking.hoursLeft--;
+		if (V.parasite.nipples.name) statChange.milkVolume(1);
 		if (V.worn.head.name === "hairpin" || V.sexStats.pills.pills["Hair Growth Formula"].doseTaken) {
 			let count = 0 + (V.worn.head.name === "hairpin" && random(0, 100) >= 75 ? 1 : 0);
 			count += V.sexStats.pills.pills["Hair Growth Formula"].doseTaken ? 1 : 0;
@@ -1411,7 +1413,6 @@ function hourPassed(hours, advanceFirst) {
 			if (numberOfEarSlime() > 1 && V.earSlime.growth < 100) V.earSlime.defyCooldown--;
 			if (V.earSlime.defyCooldown <= 0) V.earSlime.defyCooldown = 0;
 		}
-		if (V.wolfpatrolsent >= 1) V.wolfpatrolsent++;
 
 		if (C.npc.Sydney.init === 1) {
 			sydneySchedule();
@@ -1440,8 +1441,9 @@ function hourPassed(hours, advanceFirst) {
 		// Include "bath" as a location since bathing is from 17:00-17:29
 		if (
 			Time.hour === 17 &&
-			V.robin.autoWater &&
+			V.robin.orphanage.watersGarden &&
 			C.npc.Robin.trauma < 50 &&
+			!isRobinTooHurtToSeePc() &&
 			["orphanage", "garden", "bath"].includes(getRobinLocation()) &&
 			Weather.precipitation !== "rain" &&
 			(Weather.precipitation !== "snow" || V.alex_greenhouse >= 3) &&
@@ -1449,10 +1451,10 @@ function hourPassed(hours, advanceFirst) {
 			!orphanagePlotsWatered()
 		) {
 			V.plots.garden?.forEach(plot => (plot.water = 1));
-			V.daily.robin.watered = "alone";
+			V.daily.robin.whoWateredGarden = "alone";
 		}
 		// robin pillory
-		if (V.robinPillory && V.robinPillory.danger !== undefined && V.robinPillory.active) wikifier("robinPilloryHour");
+		if (V.robin.punishment.pillory && V.robin.punishment.pillory.danger !== undefined && V.robin.punishment.pillory.active) wikifier("robinPilloryHour");
 
 		if (V.beautyBoost) {
 			if (!V.sleepTimePassing) {
@@ -1521,12 +1523,11 @@ function hourPassed(hours, advanceFirst) {
 
 	V.timeMessages.pushUnique("feats");
 
-	if (!V.wolfevent) V.wolfevent = 1;
-	if (V.wolfpatrolsent >= 24) delete V.wolfpatrolsent;
+	V.wolfPack.eventDue = true;
 
 	if (V.pillory.tenant.exists && V.pillory.tenant.endTime < V.timeStamp) wikifier("clear_pillory");
 
-	if (V.robinbed === "yours" && !["sleep", "orphanage"].includes(getRobinLocation())) delete V.robinbed;
+	if (V.robin.orphanage.whoseBedTonight === "yours" && !["sleep", "orphanage"].includes(getRobinLocation())) delete V.robin.orphanage.whoseBedTonight;
 
 	// todo: why is it here? look for a better way to handle it
 	if (V.per_npc.pubfame_receptionist) {
@@ -1566,7 +1567,6 @@ function minutePassed(minutes) {
 		V.parasite.tummy.latchedMinutes = 0;
 	}
 
-	// eslint-disable-next-line no-undef
 	if (isPregnancyEnding()) {
 		// To prevent new events from occurring, allowing players to more easily go to the hospital or similar locations
 		V.eventskip = 1;
@@ -1574,12 +1574,13 @@ function minutePassed(minutes) {
 	}
 
 	// Thug traps
-	for (let i = (V.rentThug?.traps.length ?? 0) - 1; i >= 0; i--) {
-		if (Time.date.timeStamp >= V.rentThug.traps[i].endTime) V.rentThug.traps.deleteAt([i]);
+	for (let i = (V.bailey.thugs?.traps.length ?? 0) - 1; i >= 0; i--) {
+		if (Time.date.timeStamp >= V.bailey.thugs.traps[i].endTime) V.bailey.thugs.traps.deleteAt([i]);
 	}
 
 	// Tanning
-	Skin.applyTanningGain(minutes);
+	// Turned off for visions
+	if (!V.alternateCharacter) Skin.applyTanningGain(minutes);
 
 	// Body temperature
 	const temperature = V.outside ? Weather.apparentTemperature : Weather.insideTemperature;
@@ -1842,13 +1843,9 @@ function minutePassed(minutes) {
 
 	passWater(minutes);
 
-	if (
-		V["\x6f\x62\x6a" + "\x65\x63\x74\x56\x65\x72" + "\x73\x69\x6f\x6e"]["\x74\x65\x73" + "\x74"] ||
-		V["\x63" + "\x68\x65" + "\x61\x74\x73\x45" + "\x6e\x61\x62\x6c\x65\x64"] !== !"\x66" ||
-		V["\x64\x65\x62" + "\x75\x67"]
-	) {
-		V["\x66\x65" + "\x61\x74\x73"]["\x6c\x6f" + "\x63\x6b\x65\x64"] = !"\x20"["\x74\x72" + "\x69\x6d"]();
-		V["\x6f\x62\x6a\x65\x63" + "\x74\x56\x65\x72\x73\x69\x6f\x6e"]["\x74" + "\x65\x73\x74"] = !"\x09"["\x74\x72\x69" + "\x6d"]();
+	if (V.objectVersion.test || V.cheatsEnabled !== false || V.debug) {
+		V.feats.locked = true;
+		V.objectVersion.test = true;
 	}
 }
 
@@ -1870,8 +1867,7 @@ function noonCheck() {
 
 	if (V.statFreeze) return;
 
-	V.robinwakeday = 0;
-	delete V.robin_kicked_out;
+	V.robin.orphanage.climbedIntoPcBed = false;
 	delete V.bartend_info;
 	delete V.bartend_info_other;
 	if (V.per_npc.bartend) wikifier("clearNPC", "bartend");
@@ -1903,19 +1899,15 @@ function noonCheck() {
 function dawnCheck() {
 	if (V.statFreeze) return;
 
-	V.wolfwake = 0;
+	V.wolfPack.sleep.wokenByPackTonight = false;
 	V.edenwake = 0;
 	delete V.skul_dock_init;
 	delete V.skul_dock;
 	delete V.dock_security;
-	delete V.alexwake;
-	delete V.alex_bed;
-	delete V.alex_bed_spurned;
-	delete V.alexSomno;
-	delete V.alexSomnoAngry;
+	V.alex.night = {};
 	delete V.connudatus_stripped;
-	delete V.gwylanWake;
-	delete V.gwylanCafeWake;
+	delete V.gwylan?.wake;
+	delete V.gwylan?.cafeWake;
 	delete V.whitney_night_knock;
 
 	if (V.schoolBlocked) delete V.schoolBlocked;
@@ -1933,10 +1925,10 @@ function dawnCheck() {
 }
 
 function dailyNPCEffects() {
-	delete V.robinlocationoverride;
+	delete V.robin.locationOverride;
 
 	// Winter
-	if (Time.weekDay === 7) V.winterHint = "notGiven";
+	if (Time.weekDay === 7) delete V.museum.antiqueHint;
 
 	// Whitney
 	if (C.npc.Whitney.lust >= 1) {
@@ -1946,12 +1938,12 @@ function dailyNPCEffects() {
 
 	// Robin
 	/* Records the shift Robin worked yesterday, so it has to run before the lines below age
-	robinmissing, robindebtevent and Robin's trauma into today's values.
+	robin.punishment.current, robin.punishment.daysLeft and Robin's trauma into today's values.
 	See special-robin/kozmods/robin-cafe.js. */
 	if (typeof robinCafeDayPassed === "function") robinCafeDayPassed();
-	if (V.robindebtevent > 0) {
-		V.robindebtevent--;
-		switch (V.robinmissing) {
+	if (V.robin.punishment.daysLeft > 0) {
+		V.robin.punishment.daysLeft--;
+		switch (V.robin.punishment.current) {
 			case "dinner":
 				wikifier("npcincr", "Robin", "trauma", 40);
 				break;
@@ -1959,27 +1951,23 @@ function dailyNPCEffects() {
 				wikifier("npcincr", "Robin", "trauma", 15);
 				break;
 			case "landfill":
-				wikifier("npcincr", "Robin", "trauma", V.robindebtevent >= 1 ? 10 : 25);
+				wikifier("npcincr", "Robin", "trauma", V.robin.punishment.daysLeft >= 1 ? 10 : 25);
 				break;
 		}
 	}
 	if (C.npc.Robin.trauma > 0) wikifier("npcincr", "Robin", "trauma", -1);
-
-	if (V.robindebtevent === 0) V.robinmissing = 0;
-	if (V.robinpaid >= 1) {
+	if (V.robin.punishment.daysLeft === 0 && V.robin.punishment.current !== "underground") V.robin.punishment.current = "none";
+	if (V.robin.rent.pcPaysForRobin) {
 		// Avoid updating non-combat trauma state while combat is still resolving at midnight.
 		if (V.combat === 1) statChange.trauma(-25, "combat");
 		else statChange.trauma(-25);
 	}
-	if ((V.robinromance === 1 || V.robinsexfriend === 1) && C.npc.Robin.dom >= 40) wikifier("npcincr", "Robin", "lust", 1);
-	if (getEffectiveBeauty() >= V.beautymax && C.npc.Robin.trauma <= 0 && !V.robinmissing) wikifier("npcincr", "Robin", "lust", 2);
-	if (V.robinPilloryFail) {
-		delete V.robinPilloryFail;
-		delete V.robinPillory;
-	}
+	if ((V.robin.romance || V.robinsexfriend === 1) && C.npc.Robin.dom >= 40) wikifier("npcincr", "Robin", "lust", 1);
+	if (getEffectiveBeauty() >= V.beautymax && C.npc.Robin.trauma <= 0 && V.robin.punishment.current === "none") wikifier("npcincr", "Robin", "lust", 2);
+	if (V.robin.punishment.pillory?.rescueFailed) delete V.robin.punishment.pillory;
 
 	// Alex
-	if (V.farm_stage >= 7 && C.npc.Alex.dom >= 40) wikifier("npcincr", "Alex", "lust", 1);
+	if (V.alexFarm.stage >= 7 && C.npc.Alex.dom >= 40) wikifier("npcincr", "Alex", "lust", 1);
 
 	// Mason
 	if (V.mason_pond === 3) {
@@ -2014,14 +2002,14 @@ function dailyNPCEffects() {
 		C.npc.Kylar.lust = Math.clamp(C.npc.Kylar.lust, 0, 100);
 		C.npc.Kylar.love = Math.clamp(C.npc.Kylar.love, 0, 100);
 		C.npc.Kylar.rage = Math.clamp(C.npc.Kylar.rage, 0, 100);
-		V.kylar.timer.halls += 10 + C.npc.Kylar.lust / 4;
-		V.kylar.timer.home += 10 + C.npc.Kylar.lust / 4;
-		V.kylar.timer.street += 10 + C.npc.Kylar.lust / 4;
-		if (V.kylar.timer.letter >= 1) V.kylar.timer.letter--;
-		if (V.kylar.riddle === 1) V.kylar.riddle = 2;
-		else V.kylar.riddle = 0;
-		if (V.kylarSeen.includes("fountainIntro") && random(1, 10) >= 2) V.kylar.fountain = 1;
-		else V.kylar.fountain = 0;
+		V.kylar.school.hallwayEventChance += 10 + C.npc.Kylar.lust / 4;
+		V.kylar.orphanage.bedroomVisitProgress += 10 + C.npc.Kylar.lust / 4;
+		V.kylar.stalking.chance += 10 + C.npc.Kylar.lust / 4;
+		if (V.kylar.orphanage.daysUntilNextLetter >= 1) V.kylar.orphanage.daysUntilNextLetter--;
+		if (V.kylar.pcRiddle === "toldToday") V.kylar.pcRiddle = "toldYesterday";
+		else delete V.kylar.pcRiddle;
+		if (Memories.Kylar.has("firstFountainWish") && random(1, 10) >= 2) V.kylar.park.atFountainToday = true;
+		else V.kylar.park.atFountainToday = false;
 	}
 
 	// Avery
@@ -2168,8 +2156,9 @@ function dailyNPCEffects() {
 				V.avery_mansion.dining++;
 			}
 			if (V.avery_mansion.jobs.includes("garden")) {
-				if (V.avery_fate === "saved") {
+				if (V.avery_fate === "saved" && !V.avery_injury) {
 					// Saved route: Avery enjoys tending the garden himself, so it never falls into disorder
+					// He shouldn't tend it while he's still hospitalized though
 					if (V.avery_mansion.garden > 0) V.avery_mansion.garden--;
 				} else if (V.avery_mansion.garden < 4) {
 					V.avery_mansion.garden++;
@@ -2243,48 +2232,50 @@ function dailyNPCEffects() {
 
 	// Wren
 	if (C.npc.Wren.state === "active") {
-		if (V.wrenHeistMonthly > 0) V.wrenHeistMonthly--;
-		else if (V.wrenHeistMonthly === 0) {
-			delete V.wrenHeist;
-			delete V.wrenHeistMonthly;
-		}
+		if (V.wren.heist.daysUntilNextOffer > 0) V.wren.heist.daysUntilNextOffer--;
+		else if (V.wren.heist.daysUntilNextOffer === 0) delete V.wren.heist.daysUntilNextOffer;
 
-		if (V.wrenHeist) {
-			V.wrenHeist = false;
-			if (V.wrenHeistDance.attended !== true) V.wrenHeistMissed = true;
-			delete V.wrenHeistDance;
+		if (V.wren.heist.tonight) {
+			if (V.wren.heist.tonight.pcArrived !== true) V.wren.heist.pcMissedLast = true;
+			delete V.wren.heist.tonight;
 		}
 	}
 
 	// Wraith
-	if (V.wraith.state) {
-		if (V.wraithAngerCooldown) {
-			V.wraithAngerCooldown--;
-			if (V.wraithAngerCooldown <= 0) {
-				V.wraith.offspring = "";
-				delete V.wraithAngerCooldown;
+	if (V.ivoryWraith.state) {
+		if (V.ivoryWraith.offspring.angerDaysLeft) {
+			V.ivoryWraith.offspring.angerDaysLeft--;
+			if (V.ivoryWraith.offspring.angerDaysLeft <= 0) {
+				delete V.ivoryWraith.offspring.status;
+				delete V.ivoryWraith.offspring.angerDaysLeft;
 			}
 		}
-		V.wraith.days++;
-		if (V.wraith.days >= 31 && V.wraithIntro && !V.wraithCompoundCooldown && !V.wraithCompoundEvent && V.compound.discovered) {
-			if (!V.wraithCompoundChance) {
-				V.wraithCompoundChance = 0;
-				if (V.wraith.offspring === "sold") V.wraithCompoundChance += 10;
+		V.ivoryWraith.daysActive++;
+		if (
+			V.ivoryWraith.daysActive >= 31 &&
+			Memories.IvoryWraith.has("firstEncounter") &&
+			!V.ivoryWraith.compound.cooldownDaysLeft &&
+			!V.ivoryWraith.compound.waitingForPc &&
+			V.compound.discovered
+		) {
+			if (!V.ivoryWraith.compound.chance) {
+				V.ivoryWraith.compound.chance = 0;
+				if (V.ivoryWraith.offspring.status === "sold") V.ivoryWraith.compound.chance += 10;
 			}
-			if (V.world_corruption_soft >= 30) V.wraithCompoundChance++;
-			if (V.wraithCompoundChance >= random(5, 60 - C.npc["Ivory Wraith"].lust)) {
-				V.wraithCompoundEvent = true;
-				delete V.wraithCompoundChance;
-				V.wraithcompoundmessage = 1;
+			if (V.world_corruption_soft >= 30) V.ivoryWraith.compound.chance++;
+			if (V.ivoryWraith.compound.chance >= random(5, 60 - C.npc["Ivory Wraith"].lust)) {
+				V.ivoryWraith.compound.waitingForPc = true;
+				delete V.ivoryWraith.compound.chance;
+				V.ivoryWraith.compound.showMistMessage = true;
 				V.effectsmessage = 1;
 			}
-		} else if (V.wraithCompoundCooldown > 0) V.wraithCompoundCooldown--;
-		else if (V.wraithCompoundCooldown < 1) delete V.wraithCompoundCooldown;
+		} else if (V.ivoryWraith.compound.cooldownDaysLeft > 0) V.ivoryWraith.compound.cooldownDaysLeft--;
+		else if (V.ivoryWraith.compound.cooldownDaysLeft < 1) delete V.ivoryWraith.compound.cooldownDaysLeft;
 	}
 
 	// Gwylan
 	if (C.npc.Gwylan.init === 1 && V.gwylan) {
-		if (C.npc.Gwylan.state === "active" && !isGwylanAbsent() && !V.daily.gwylan.noTalk && !V.daily.gwylan.locked) {
+		if (C.npc.Gwylan.state === "active" && !isGwylanAbsent() && !V.daily.gwylan.noTalk && !V.daily.gwylan.shopLocked) {
 			if (V.gwylan.request.event && V.gwylan.request.timer) {
 				if (V.hypnosis_traits.devotion >= 1 && V.gwylan.request.timer < Time.date.timeStamp) {
 					V.gwylan.request.timer = V.gwylan.request.missed ? new DateTime(Time.date).addDays(4).timeStamp : new DateTime(Time.date).addDays(2).timeStamp;
@@ -2302,13 +2293,13 @@ function dailyNPCEffects() {
 						V.hypnosis_devotion_message = "request";
 					}
 					V.effectsmessage = 1;
-					V.gwylan.request.missed = 1;
+					V.gwylan.request.missed = true;
 				}
 				if (V.gwylan.request.timer < Time.date.timeStamp && ["meetAtShop", "meetAtCafe"].includes(V.gwylan.request.event)) {
-					V.gwylan.hunting = 1;
+					V.gwylan.hunting = "meetupMissed";
 				}
 			}
-			if (V.gwylan.timer.ritual && Time.date.dayDifference(new DateTime(V.gwylan.timer.ritual)) <= 0 && V.gwylanSeen.includes("ritual_sex")) {
+			if (V.gwylan.timer.ritual && Time.date.dayDifference(new DateTime(V.gwylan.timer.ritual)) <= 0 && Memories.Gwylan.has("ritualSex")) {
 				if (Time.date.dayDifference(new DateTime(V.gwylan.timer.ritual)) <= -7 && !V.gwylan.ritualMissed) {
 					V.gwylan.ritualMissed = true;
 					if (V.hypnosis_traits.devotion >= 1) {
@@ -2316,16 +2307,17 @@ function dailyNPCEffects() {
 						V.hypnosis_devotion_message = "ritual";
 					}
 				}
-				if (V.gwylanSeen.includes("partners") && V.gwylan.ritualMissed) C.npc.Gwylan.lust += 1;
+				if (Memories.Gwylan.has("loveInterest") && V.gwylan.ritualMissed) C.npc.Gwylan.lust += 1;
 				if (
-					V.gwylanSeen.includes("yearning") &&
+					Memories.Gwylan.has("yearning") &&
 					C.npc.Gwylan.dom >= 50 &&
 					V.gwylan.ritualMissed &&
 					random(1, 200) <= C.npc.Gwylan.dom + C.npc.Gwylan.lust &&
 					V.gwylan.wary <= 1
 				) {
-					if (V.gwylanSeen.includes("romance") && Time.date.dayDifference(new DateTime(V.gwylan.timer.ritual)) <= -14) V.gwylan.hunting = 3;
-					else V.gwylan.hunting = 2;
+					if (Memories.Gwylan.has("romance") && Time.date.dayDifference(new DateTime(V.gwylan.timer.ritual)) <= -14)
+						V.gwylan.hunting = "ritualMissedRomanceState";
+					else V.gwylan.hunting = "ritualMissed";
 				}
 			}
 		}
@@ -2336,12 +2328,14 @@ function dailyNPCEffects() {
 		if (V.gwylan.timer.nobody && Time.date.dayDifference(new DateTime(V.gwylan.timer.nobody)) <= 0) delete V.gwylan.timer.nobody;
 		if (C.npc.Gwylan.state === "scorned" && V.gwylan.timer.scorned && V.gwylan.request.event !== "yearning") {
 			if (Time.date.dayDifference(new DateTime(V.gwylan.timer.scorned)) <= 0) {
-				V.yearningLetter = 1;
+				V.gwylan.yearningLetter = "sent";
 				delete V.gwylan.timer.scorned;
 			}
 		}
 		if (V.gwylan.timer.petBed && Time.date.dayDifference(new DateTime(V.gwylan.timer.petBed)) <= 0) delete V.gwylan.timer.petBed;
 	}
+
+	window.baileyDailyEffects();
 
 	wikifier("relationshipClamp");
 }
@@ -2426,7 +2420,7 @@ function dailyPlayerEffects() {
 
 	V.physiquechange = 0;
 	if (V.physique >= 1000) {
-		const decayRate = V.farm_stage >= 6 ? 4 : 5;
+		const decayRate = V.alexFarm.stage >= 6 ? 4 : 5;
 		/* White so Pale: holding the wishing stones slows the body's decline. */
 		const decayMod = whiteSoPaleHeld() ? 0.8 : 1;
 		const decay = ((V.xchange.baseStats.physique * decayRate) / V.xchange.baseStats.physiquesize) * decayMod;
@@ -2744,7 +2738,7 @@ function dailyLiquidEffects() {
 		} else {
 			amount -= Math.floor(V.semen_volume / 300);
 		}
-		statChange.semenvolume(amount);
+		statChange.semenVolume(amount);
 	} else {
 		V.semen_volume = 0;
 		V.semen_amount = 0;
@@ -2754,11 +2748,11 @@ function dailyLiquidEffects() {
 	if (V.earSlime.growth >= 75 && V.earSlime.focus === "impregnation") pressureReduction -= 2;
 	if (V.earSlime.growth >= 75 && V.earSlime.focus === "pregnancy") pressureReduction += 2;
 	if (pressureReduction < 0) {
-		statChange.milkvolume(pressureReduction * 2);
+		statChange.milkVolume(pressureReduction * 2);
 		statChange.lactationPressure(pressureReduction);
 	}
 
-	if (V.purity + V.semen_volume < 980) statChange.semenvolume(3);
+	if (V.purity + V.semen_volume < 980) statChange.semenVolume(3);
 	if (V.purity + V.milk_volume < 1000) V.milk_volume += 10;
 
 	if (V.lactating) {
@@ -2869,29 +2863,27 @@ function yearlyEventChecks() {
 		V.halloween = 1;
 		V.halloweenClothesMessage = 1;
 	} else if (V.halloween) {
-		if (V.halloween_robin_costume && C.npc.Robin.outfits && C.npc.Robin.outfits.includes(V.halloween_robin_costume))
-			wikifier("removeNNPCOutfit", "Robin", V.halloween_robin_costume);
+		if (V.robin.halloween.costumeWorn && C.npc.Robin.outfits && C.npc.Robin.outfits.includes(V.robin.halloween.costumeWorn))
+			wikifier("removeNNPCOutfit", "Robin", V.robin.halloween.costumeWorn);
 		delete V.halloween;
 		delete V.halloween_whitney;
 		delete V.halloween_whitney_proposed;
-		delete V.halloween_robin;
-		delete V.halloween_robin_scare;
-		delete V.halloween_robin_costume;
-		delete V.halloween_winter_key;
+		V.robin.halloween = {};
+		delete V.winter.searchedCupboardsThisHalloween;
 		delete V.halloween_eden;
 		delete V.halloween_eden_bought;
 		delete V.halloween_eden_candy_given;
 		delete V.halloween_trick_NPC;
 	}
 	if (Time.monthName === "November" && Time.monthDay >= 2) {
-		delete V.halloween_kylar;
-		delete V.halloween_kylar_proposed;
-		delete V.halloween_kylar_whitney;
+		delete V.kylar.halloween.invitedPcToPark;
+		delete V.kylar.halloween.metPcInPark;
+		delete V.kylar.halloween.wentUpstairsWithPc;
 		delete V.halloween_lake;
-		delete V.halloweenWolves;
+		delete V.wolfPack.halloweenWolfHurtAtLake;
 		delete V.halloween_pumpkins_bought;
 		delete V.halloween_pumpkin_competition;
-		delete V.halloween_pumpkin_kylar;
+		delete V.kylar.halloween.pcPumpkinWish;
 		delete V.halloween_domus_pumpkin;
 	}
 
@@ -2904,16 +2896,14 @@ function yearlyEventChecks() {
 		delete V.christmas_event;
 		delete V.christmas_event_2;
 		delete V.christmas_gift;
-		delete V.christmas_gift_robin;
+		V.robin.christmas = {};
 		delete V.christmas_wrap;
-		delete V.christmas_gift_robin_wrapped;
-		delete V.christmas_robin_lewd;
-		delete V.christmas_robin_visit;
-		delete V.christmas_robin_gift_received;
-		delete V.christmas_gift_robin_given;
 		delete V.christmas_gift_eden;
 		delete V.christmas_gift_eden_given;
-		delete V.christmas_kylar;
+		delete V.bailey.mod.christmas.gift;
+		delete V.bailey.mod.christmas.wrapped;
+		delete V.bailey.mod.christmas.given;
+		V.kylar.christmas = {};
 		delete V.christmas_whitney;
 		delete V.edenmeal;
 		delete V.eden_christmas_dinner;
@@ -2926,7 +2916,7 @@ function yearlyEventChecks() {
 		delete V.christmas_gift_poppy_wrapped;
 		delete V.christmas_gift_poppy_given;
 		delete V.poppyGiftVenue;
-		delete V.christmas_wraith;
+		delete V.ivoryWraith.pcSawChristmasMirrorVision;
 	}
 }
 
@@ -2942,7 +2932,7 @@ function moonState() {
 		V.moonstate = 0;
 		delete V.moonEvent;
 		wikifier("clearWraith");
-		delete V.noEarSlime;
+		delete V.earSlime.recentlyRemoved;
 	}
 }
 window.moonState = moonState;
@@ -3076,7 +3066,7 @@ function dailySchoolEffects() {
 	/* Handles suspension days and community service after the normal school attendance update. */
 	if (typeof schoolDisciplineDayPassed === "function") schoolDisciplineDayPassed();
 
-	if (Time.schoolDay && V.schoolfameblackmail !== undefined) V.schoolfameblackmail++;
+	if (Time.schoolDay && V.leighton.schoolDaysSincePhotoshoot !== undefined) V.leighton.schoolDaysSincePhotoshoot++;
 
 	if (V.science_star >= 1) {
 		wikifier("scienceskill", Math.clamp(V.science_star, 0, 3));
@@ -3122,6 +3112,7 @@ function dailySchoolEffects() {
 			for (T.i = 1; T.i <= V.studyBooks.rented.count; T.i++) {
 				T.totalRentPrice += Math.round(2500 * (1 + T.i * T.i));
 			}
+			setup.hbsc.autoPayBookRent(Math.round(T.totalRentPrice / 14));
 			if (V.book_rent_deposit >= Math.round(T.totalRentPrice / 14)) {
 				V.book_rent_deposit -= Math.round(T.totalRentPrice / 14);
 				V.book_rent_timer = 14;
@@ -3235,108 +3226,108 @@ function dailyFarmEvents() {
 			V.alex_greenhouse = 2;
 		}
 	}
-	if (V.farm_stage >= 2) {
+	if (V.alexFarm.stage >= 2) {
 		T.disableFarmWorkFeat = true;
 		wikifier("farm_work_update", "midnight");
 	}
-	if (V.farm_stage >= 5) {
-		if (V.farm?.wrenSabotage === 1) {
+	if (V.alexFarm.stage >= 5) {
+		if (V.alexFarm?.wrenSabotage === 1) {
 			/* Wren's paid sabotage keeps Remy's goons busy: encroachment recedes instead of building. */
 			wikifier("farm_aggro", -10);
 		} else {
-			if (V.bailey_encroach >= 1) wikifier("farm_aggro", 15);
-			if (V.bailey_encroach >= 2) wikifier("farm_aggro", V.bailey_encroach * 3);
-			if (V.farm_stage >= 7) wikifier("farm_aggro", 5);
+			if (V.bailey.rent.timesPcRefusedBaileyAtFarm >= 1) wikifier("farm_aggro", 15);
+			if (V.bailey.rent.timesPcRefusedBaileyAtFarm >= 2) wikifier("farm_aggro", V.bailey.rent.timesPcRefusedBaileyAtFarm * 3);
+			if (V.alexFarm.stage >= 7) wikifier("farm_aggro", 5);
 			wikifier("farm_aggro", 5);
 		}
 	}
-	if (V.farm_stage >= 7) {
-		V.farm_attack_timer--;
-		if (V.farm_attack_timer < 0) wikifier("farm_attack_auto");
-		if (V.farm.stock) {
-			if (V.farm.cooler >= 3) {
-				V.farm.stock.truffles = Math.trunc(V.farm.stock.truffles * 0.999);
-				V.farm.stock.milk = Math.trunc(V.farm.stock.milk * 0.999);
-				V.farm.stock.eggs = Math.trunc(V.farm.stock.eggs * 0.999);
-				V.farm.stock.cream = Math.trunc(V.farm.stock.cream * 0.999);
-			} else if (V.farm.cooler >= 2) {
-				V.farm.stock.truffles = Math.trunc(V.farm.stock.truffles * 0.95);
-				V.farm.stock.milk = Math.trunc(V.farm.stock.milk * 0.95);
-				V.farm.stock.eggs = Math.trunc(V.farm.stock.eggs * 0.95);
-				V.farm.stock.cream = Math.trunc(V.farm.stock.cream * 0.95);
-			} else if (V.farm.cooler >= 1) {
-				V.farm.stock.truffles = Math.trunc(V.farm.stock.truffles * 0.9);
-				V.farm.stock.milk = Math.trunc(V.farm.stock.milk * 0.9);
-				V.farm.stock.eggs = Math.trunc(V.farm.stock.eggs * 0.9);
-				V.farm.stock.cream = Math.trunc(V.farm.stock.cream * 0.9);
+	if (V.alexFarm.stage >= 7) {
+		V.alexFarm.assault.daysUntilNext--;
+		if (V.alexFarm.assault.daysUntilNext < 0) wikifier("farm_attack_auto");
+		if (V.alexFarm.stock) {
+			if (V.alexFarm.cooler >= 3) {
+				V.alexFarm.stock.truffles = Math.trunc(V.alexFarm.stock.truffles * 0.999);
+				V.alexFarm.stock.milk = Math.trunc(V.alexFarm.stock.milk * 0.999);
+				V.alexFarm.stock.eggs = Math.trunc(V.alexFarm.stock.eggs * 0.999);
+				V.alexFarm.stock.cream = Math.trunc(V.alexFarm.stock.cream * 0.999);
+			} else if (V.alexFarm.cooler >= 2) {
+				V.alexFarm.stock.truffles = Math.trunc(V.alexFarm.stock.truffles * 0.95);
+				V.alexFarm.stock.milk = Math.trunc(V.alexFarm.stock.milk * 0.95);
+				V.alexFarm.stock.eggs = Math.trunc(V.alexFarm.stock.eggs * 0.95);
+				V.alexFarm.stock.cream = Math.trunc(V.alexFarm.stock.cream * 0.95);
+			} else if (V.alexFarm.cooler >= 1) {
+				V.alexFarm.stock.truffles = Math.trunc(V.alexFarm.stock.truffles * 0.9);
+				V.alexFarm.stock.milk = Math.trunc(V.alexFarm.stock.milk * 0.9);
+				V.alexFarm.stock.eggs = Math.trunc(V.alexFarm.stock.eggs * 0.9);
+				V.alexFarm.stock.cream = Math.trunc(V.alexFarm.stock.cream * 0.9);
 			} else {
-				V.farm.stock.truffles = Math.trunc(V.farm.stock.truffles * 0.8);
-				V.farm.stock.milk = Math.trunc(V.farm.stock.milk * 0.8);
-				V.farm.stock.eggs = Math.trunc(V.farm.stock.eggs * 0.8);
-				V.farm.stock.cream = Math.trunc(V.farm.stock.cream * 0.8);
+				V.alexFarm.stock.truffles = Math.trunc(V.alexFarm.stock.truffles * 0.8);
+				V.alexFarm.stock.milk = Math.trunc(V.alexFarm.stock.milk * 0.8);
+				V.alexFarm.stock.eggs = Math.trunc(V.alexFarm.stock.eggs * 0.8);
+				V.alexFarm.stock.cream = Math.trunc(V.alexFarm.stock.cream * 0.8);
 			}
 		}
 		// Passive pig respect loss stops at -20; only encounters can push it lower.
-		if (V.farm.woodland >= 7) {
+		if (V.alexFarm.upgrades.woodland >= 7) {
 			wikifier("farm_stock", "truffles", 192, 384);
-			wikifier("farm_pigs", -Math.min(3.2, Math.max(0, V.farm.beasts.pigs + 20)));
-		} else if (V.farm.woodland >= 6) {
+			wikifier("farm_pigs", -Math.min(3.2, Math.max(0, V.alexFarm.animalRespect.pigs + 20)));
+		} else if (V.alexFarm.upgrades.woodland >= 6) {
 			wikifier("farm_stock", "truffles", 96, 192);
-			wikifier("farm_pigs", -Math.min(2.4, Math.max(0, V.farm.beasts.pigs + 20)));
-		} else if (V.farm.woodland >= 5) {
+			wikifier("farm_pigs", -Math.min(2.4, Math.max(0, V.alexFarm.animalRespect.pigs + 20)));
+		} else if (V.alexFarm.upgrades.woodland >= 5) {
 			wikifier("farm_stock", "truffles", 48, 96);
-			wikifier("farm_pigs", -Math.min(2.4, Math.max(0, V.farm.beasts.pigs + 20)));
-		} else if (V.farm.woodland >= 4) {
+			wikifier("farm_pigs", -Math.min(2.4, Math.max(0, V.alexFarm.animalRespect.pigs + 20)));
+		} else if (V.alexFarm.upgrades.woodland >= 4) {
 			wikifier("farm_stock", "truffles", 24, 48);
-			wikifier("farm_pigs", -Math.min(1.6, Math.max(0, V.farm.beasts.pigs + 20)));
-		} else if (V.farm.woodland >= 3) {
+			wikifier("farm_pigs", -Math.min(1.6, Math.max(0, V.alexFarm.animalRespect.pigs + 20)));
+		} else if (V.alexFarm.upgrades.woodland >= 3) {
 			wikifier("farm_stock", "truffles", 12, 24);
-			wikifier("farm_pigs", -Math.min(1.6, Math.max(0, V.farm.beasts.pigs + 20)));
-		} else if (V.farm.woodland >= 2) {
+			wikifier("farm_pigs", -Math.min(1.6, Math.max(0, V.alexFarm.animalRespect.pigs + 20)));
+		} else if (V.alexFarm.upgrades.woodland >= 2) {
 			wikifier("farm_stock", "truffles", 6, 12);
-			wikifier("farm_pigs", -Math.min(0.8, Math.max(0, V.farm.beasts.pigs + 20)));
-		} else if (V.farm.woodland >= 1) {
+			wikifier("farm_pigs", -Math.min(0.8, Math.max(0, V.alexFarm.animalRespect.pigs + 20)));
+		} else if (V.alexFarm.upgrades.woodland >= 1) {
 			wikifier("farm_stock", "truffles", 3, 6);
-			wikifier("farm_pigs", -Math.min(0.8, Math.max(0, V.farm.beasts.pigs + 20)));
+			wikifier("farm_pigs", -Math.min(0.8, Math.max(0, V.alexFarm.animalRespect.pigs + 20)));
 		}
-		if (V.farm.barn >= 7) {
+		if (V.alexFarm.upgrades.barn >= 7) {
 			wikifier("farm_stock", "milk", 1280, 2560);
 			wikifier("farm_stock", "cream", 1280, 2560);
-		} else if (V.farm.barn >= 6) {
+		} else if (V.alexFarm.upgrades.barn >= 6) {
 			wikifier("farm_stock", "milk", 640, 1280);
 			wikifier("farm_stock", "cream", 640, 1280);
-		} else if (V.farm.barn >= 5) {
+		} else if (V.alexFarm.upgrades.barn >= 5) {
 			wikifier("farm_stock", "milk", 320, 640);
 			wikifier("farm_stock", "cream", 320, 640);
-		} else if (V.farm.barn >= 4) {
+		} else if (V.alexFarm.upgrades.barn >= 4) {
 			wikifier("farm_stock", "milk", 160, 320);
 			wikifier("farm_stock", "cream", 160, 320);
-		} else if (V.farm.barn >= 3) {
+		} else if (V.alexFarm.upgrades.barn >= 3) {
 			wikifier("farm_stock", "milk", 80, 160);
 			wikifier("farm_stock", "cream", 80, 160);
-		} else if (V.farm.barn >= 2) {
+		} else if (V.alexFarm.upgrades.barn >= 2) {
 			wikifier("farm_stock", "milk", 40, 80);
 			wikifier("farm_stock", "cream", 40, 80);
-		} else if (V.farm.barn >= 1) {
+		} else if (V.alexFarm.upgrades.barn >= 1) {
 			wikifier("farm_stock", "milk", 20, 40);
 			wikifier("farm_stock", "cream", 20, 40);
 		}
-		if (V.farm.coop >= 7) {
+		if (V.alexFarm.upgrades.coop >= 7) {
 			wikifier("farm_stock", "eggs", 1280, 2560);
-		} else if (V.farm.coop >= 6) {
+		} else if (V.alexFarm.upgrades.coop >= 6) {
 			wikifier("farm_stock", "eggs", 640, 1280);
-		} else if (V.farm.coop >= 5) {
+		} else if (V.alexFarm.upgrades.coop >= 5) {
 			wikifier("farm_stock", "eggs", 320, 640);
-		} else if (V.farm.coop >= 4) {
+		} else if (V.alexFarm.upgrades.coop >= 4) {
 			wikifier("farm_stock", "eggs", 160, 320);
-		} else if (V.farm.coop >= 3) {
+		} else if (V.alexFarm.upgrades.coop >= 3) {
 			wikifier("farm_stock", "eggs", 80, 160);
-		} else if (V.farm.coop >= 2) {
+		} else if (V.alexFarm.upgrades.coop >= 2) {
 			wikifier("farm_stock", "eggs", 40, 80);
-		} else if (V.farm.coop >= 1) {
+		} else if (V.alexFarm.upgrades.coop >= 1) {
 			wikifier("farm_stock", "eggs", 20, 40);
 		}
-		if (V.farm.kennel >= 1) {
+		if (V.alexFarm.upgrades.kennel >= 1) {
 			/**
 			 * I think it would be very funny if the Kennel also gave -1 Horse Respect per day. That way, if the player returns to the farm with every animal at -30 respect, there will be an Animal Farm easter egg saying stuff like, "The animals are plotting." or "You hear singing in the barn +Stress" after midnight.
 			 *
@@ -3346,60 +3337,55 @@ function dailyFarmEvents() {
 			wikifier("farm_cattle", -0.8);
 		}
 		wikifier("farm_build_day");
-		if (V.farm.compostbin >= 1) {
+		if (V.alexFarm.compostbin >= 1) {
 			wikifier("composting");
 		}
 	}
-	if (V.farm && V.farm.watchtowerDailyAttempt) {
-		V.farm.watchtowerDailyAttempt = 0;
+	if (V.alexFarm && V.alexFarm.watchtowerDailyAttempt) {
+		V.alexFarm.watchtowerDailyAttempt = 0;
 	}
-	if (V.farm && V.farm.dailyHelp) {
-		V.farm.dailyHelp = 0;
+	if (V.alexFarm && V.alexFarm.dailyHelp) {
+		V.alexFarm.dailyHelp = 0;
 	}
-	if (V.farm_stage >= 9) {
-		if (V.lurkers_stored >= 1) {
-			V.farm.still_timer--;
-			if (V.farm.still_timer < 1) {
-				V.lurkers_stored--;
-				V.phials_stored++;
-				V.farm.still_timer = 7;
+	if (V.alexFarm.stage >= 9) {
+		if (V.alexFarm.lab.lurkersCaged >= 1) {
+			V.alexFarm.lab.daysUntilNextPhial--;
+			if (V.alexFarm.lab.daysUntilNextPhial < 1) {
+				V.alexFarm.lab.lurkersCaged--;
+				V.alexFarm.lab.phialsStored++;
+				V.alexFarm.lab.daysUntilNextPhial = 7;
 			}
-			if (V.farm.player_still_timer >= 0) {
-				V.farm.player_still_timer--;
+			if (V.alexFarm.player_still_timer >= 0) {
+				V.alexFarm.player_still_timer--;
 			}
-			if (V.farm.player_still_timer === 0) {
-				if (V.lurkers_stored >= 3 && V.farm.extractOverdrive === 1) {
-					V.lurkers_stored -= 3;
-					V.phials_stored += 2;
-					if (V.farm.extract === 2 && V.lurkers_stored > 0) {
-						V.farm.player_still_timer = 9 - V.sciencetrait;
+			if (V.alexFarm.player_still_timer === 0) {
+				if (V.alexFarm.lab.lurkersCaged >= 3 && V.alexFarm.extractOverdrive === 1) {
+					V.alexFarm.lab.lurkersCaged -= 3;
+					V.alexFarm.lab.phialsStored += 2;
+					if (V.alexFarm.extract === 2 && V.alexFarm.lab.lurkersCaged > 0) {
+						V.alexFarm.player_still_timer = 9 - V.sciencetrait;
 					}
 				} else {
-					V.lurkers_stored--;
-					V.phials_stored++;
-					if (V.farm.extract === 2 && V.lurkers_stored > 0) {
-						V.farm.player_still_timer = 9 - V.sciencetrait;
+					V.alexFarm.lab.lurkersCaged--;
+					V.alexFarm.lab.phialsStored++;
+					if (V.alexFarm.extract === 2 && V.alexFarm.lab.lurkersCaged > 0) {
+						V.alexFarm.player_still_timer = 9 - V.sciencetrait;
 					}
 				}
 			}
 		}
+		if (V.alexFarm.lab.daysUntilNextAccident >= 1) V.alexFarm.lab.daysUntilNextAccident--;
 	}
-	if (V.farm_countdown >= 1) V.farm_countdown--;
-	if (V.farm_yield !== undefined) {
-		if (!V.farm_yield_alex) V.farm_yield_alex = 0;
-		V.farm_yield_alex += V.farm_yield;
-		delete V.farm_yield;
+	if (V.alexFarm.daysUntilFire >= 1) V.alexFarm.daysUntilFire--;
+	if (V.alexFarm.daysUntilBaileyVisits >= 1) V.alexFarm.daysUntilBaileyVisits--;
+	if (V.daily.alexFarm.yieldToday !== undefined) {
+		if (!V.alexFarm.yieldOwedToPc) V.alexFarm.yieldOwedToPc = 0;
+		V.alexFarm.yieldOwedToPc += V.daily.alexFarm.yieldToday;
 	}
-	if (V.alex_countdown >= 1) V.alex_countdown--;
+	if (V.alex.daysUntilConfession >= 1) V.alex.daysUntilConfession--;
 
-	delete V.farm_count;
-	if (V.farm_stage < 7) delete V.farm_naked;
-	delete V.farm_work;
-	delete V.farm_event;
-	delete V.farm_end;
-	delete V.alex_breakfast;
-	delete V.alex_tea;
-	delete V.alex_to_bed;
+	if (V.alexFarm.stage < 7) delete V.alexFarm.pcWorkingNaked;
+	delete V.alexFarm.workday;
 }
 
 function dailyDockEffects() {
@@ -3409,6 +3395,7 @@ function dailyDockEffects() {
 }
 
 function passWater(passMinutes) {
+	if (V.quietusRunning) return;
 	/* To be reworked */
 	/* Tie wetness to clothing items - can dry differently depending on their warmth
 	   dryingFactor, sun/no sun, temperature
@@ -3437,7 +3424,6 @@ function passWater(passMinutes) {
 		if (!V.worn.lower.type.includes("naked") && !waterproofCheck(V.worn.lower) && !waterproofCheck(V.worn.over_lower)) {
 			statChange.wet("lower", passMinutes);
 		}
-		// eslint-disable-next-line prettier/prettier
 		if (
 			!V.worn.under_lower.type.includes("naked") &&
 			!waterproofCheck(V.worn.under_lower) &&
@@ -3446,7 +3432,6 @@ function passWater(passMinutes) {
 		) {
 			statChange.wet("under_lower", passMinutes);
 		}
-		// eslint-disable-next-line prettier/prettier
 		if (
 			!V.worn.under_upper.type.includes("naked") &&
 			!waterproofCheck(V.worn.under_upper) &&
@@ -3626,9 +3611,9 @@ function getArousal(passMinutes, chastityArousalCap = Infinity, chastityFrustrat
 function earSlimeDaily(passageEffects = false) {
 	if (!passageEffects) {
 		// Stats
-		V.earSlimeDaysStat++;
+		V.earSlime.daysStat++;
 		V.earSlime.days++;
-		if (V.earSlime.days > V.earSlimePassiveDaysStat && !V.earSlime.startedThreats) V.earSlimePassiveDaysStat = V.earSlime.days;
+		if (V.earSlime.days > V.earSlime.passiveDaysStat && !V.earSlime.startedThreats) V.earSlime.passiveDaysStat = V.earSlime.days;
 
 		// Daily Events
 		if (V.earSlime.eventTimer > -10) V.earSlime.eventTimer--;
@@ -3651,7 +3636,7 @@ function earSlimeDaily(passageEffects = false) {
 	if (V.earSlime.growth >= 75 && V.parasite.breasts.name !== "parasite" && !earSlimeThoughts()) {
 		wikifier("parasite", "breasts", "parasite", "noSuck");
 		V.effectsmessage = 1;
-		V.earSlimebreastsParasite = 1;
+		V.earSlime.breastsParasite = 1;
 	}
 
 	if (V.earSlime.growth >= 100) {
@@ -3662,17 +3647,17 @@ function earSlimeDaily(passageEffects = false) {
 		) {
 			if (V.player.sex !== "f") {
 				V.effectsmessage = 1;
-				V.earSlimePenisParasite = 1;
+				V.earSlime.penisParasite = 1;
 				if (V.parasite.penis.name && V.parasite.penis.name !== "parasite") {
-					V.earSlimePenisParasite = V.parasite.penis.name;
+					V.earSlime.penisParasite = V.parasite.penis.name;
 					wikifier("removeparasite", "penis");
 				}
 				wikifier("parasite", "penis", "parasite", "noSuck");
 			} else {
 				V.effectsmessage = 1;
-				V.earSlimeClitParasite = 1;
+				V.earSlime.clitParasite = 1;
 				if (V.parasite.clit.name && V.parasite.clit.name !== "parasite") {
-					V.earSlimeClitParasite = V.parasite.clit.name;
+					V.earSlime.clitParasite = V.parasite.clit.name;
 					wikifier("removeparasite", "clit");
 				}
 				wikifier("parasite", "clit", "parasite", "noSuck");
@@ -3685,7 +3670,7 @@ function earSlimeDaily(passageEffects = false) {
 			V.worn.genitals.integrity -= 500;
 			if (V.worn.genitals.integrity <= 0) {
 				V.effectsmessage = 1;
-				V.penisslimebrokenchastitymessage = V.worn.genitals.name;
+				V.earSlime.penisBrokenChastityMessage = V.worn.genitals.name;
 				V.worn.genitals.type.push("broken");
 				wikifier("genitalsruined");
 			}
@@ -3695,14 +3680,14 @@ function earSlimeDaily(passageEffects = false) {
 			if (V.worn.genitals.name === "naked" && !V.masturbating) {
 				// Equips a chastity parasite
 				V.effectsmessage = 1;
-				V.penisslimecagemessage = 1;
+				V.earSlime.penisCageMessage = 1;
 				wikifier("genitalswear", '"chastity parasite"');
 				V.worn.genitals.origin = "ear slime";
 			} else if (V.worn.genitals.name === "chastity parasite" && V.worn.genitals.integrity < clothingData("genitals", V.worn.genitals, "integrity_max")) {
 				// Repairs the chastity parasite
 				if (integrityKeyword(V.worn.genitals, "genitals") !== "full") {
 					V.effectsmessage = 1;
-					V.penisslimecagemessage = 2;
+					V.earSlime.penisCageMessage = 2;
 				}
 				V.worn.genitals.integrity = clothingData("genitals", V.worn.genitals, "integrity_max");
 			}
@@ -3795,7 +3780,7 @@ DefineMacro("supermarketWeekly", supermarketWeekly);
  * @returns {boolean} Rent due, yes or no?
  */
 function isRentDue() {
-	return V.rentTime <= 0 && isAveryPayingBailey() !== 2 && !inRentPausedBadEnd();
+	return V.bailey.rent.daysUntilDue <= 0 && isAveryPayingBailey() !== 2 && !inRentPausedBadEnd();
 }
 window.isRentDue = isRentDue;
 
@@ -3805,7 +3790,7 @@ window.isRentDue = isRentDue;
  * @returns {boolean} Bailey looking for player, yes or no?
  */
 function isBaileyLookingForPlayer() {
-	return (isRentDue() && V.rentTime < 0) || (V.baileyRefusedToPay && isAveryPayingBailey() !== 2);
+	return (isRentDue() && V.bailey.rent.daysUntilDue < 0) || (V.bailey.rent.safehouseRefusals && isAveryPayingBailey() !== 2);
 }
 window.isBaileyLookingForPlayer = isBaileyLookingForPlayer;
 

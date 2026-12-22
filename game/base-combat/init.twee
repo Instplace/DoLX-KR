@@ -1,3 +1,4 @@
+
 :: Widgets NPCs [widget]
 <<widget "maninit">>
 	<!-- Recompute it from the actual contiguous run of populated NPCList slots so a stale,
@@ -288,6 +289,7 @@
 		<<if $enemyhealthmax is 0>><<set $enemyhealthmax to 199>><</if>><!-- This is set for compatibility elsewhere if needed, v2.2.0... -->
 		<<set $enemyarousalmax to 500>>
 		<<set $enemypleasuremax to 500 * $enemyno>>
+		<<set $enemypleasuremax to $enemypleasuremax * ($beastArousalMult / 100)>>
 	<</if>>
 
 	<!-- NG This means if Beast 1 is a monster, they are all monsters -->
@@ -295,7 +297,6 @@
 	<<set $monster to ($NPCList[0] and $NPCList[0].monster is "monster" ? 1 : 0)>>
 
 	<<healthMultiplier>>
-	<<set $enemypleasuremax to $enemypleasuremax * ($beastArousalMult / 100)>>
 	<<set $permenemyhealthmax to $enemyhealthmax>>
 <</widget>>
 
@@ -1035,6 +1036,23 @@
 	<<crossdressing_check>>
 	<<set $dancing to 1>>
 	<<set $dance_place to 0>>
+	<<set $dance.totalTip to 0>>
+	<<set $dance.crossdress to 0>>
+	<<unset $dance.tankard>>
+	/* $dancelocation must be defined before <<danceinit>> is called for time tracking to work. */
+	<<if $dancelocation>>
+		<<switch $dancelocation>>
+			<<case "stage">><<set _timeSource to "danubeDanceTips">>
+			<<case "club">><<set _timeSource to "stripClubDanceTips">>
+			<<default>><<set _timeSource to $dancelocation + "DanceTips">>
+		<</switch>>
+	<<else>>
+		<<set _timeSource to "danceTips">>
+	<</if>>
+	<<run _timeSource = toCamelCase(_timeSource)>>
+	<<timeTrackingStart _timeSource>>
+	<<pass 1>>
+	<<set $dance.time to 1>>
 <</widget>>
 
 <<widget "combatinit">>
@@ -1056,7 +1074,7 @@
 	<<if $npc.length gt 0>>
 		<<for _iii to 0; _iii lt $npc.length; _iii++>>
 			<<if $genderknown.includes($npc[_iii])>>
-				<<set _genderknownbeforehand to true>>
+				<<set _genderKnownBeforehand to true>>
 			<<elseif _genderexposed>>
 				<<run $genderknown.pushUnique($npc[_iii])>>
 			<</if>>
@@ -1067,7 +1085,7 @@
 
 	<<set $newlyWritten to []>>
 
-	<<if _genderknownbeforehand or _genderexposed>>
+	<<if _genderKnownBeforehand or _genderexposed>>
 		<<set $crossdressing to 0>>
 	<<else>>
 		<<crossdressing_check>>
@@ -1162,7 +1180,7 @@
 
 				<<if _npc and _npc.active is "active" and _npc.stance isnot "defeated" and _npc.sprayStun gt 0 and !["stalk", "pursuit", "chased"].includes(_npc.state)>>
 					<<set _npc.sprayStun-->>
-					<<personselect _mancombatcontrol>>
+					<<personSelect _mancombatcontrol>>
 					<span class="green"><<combatPerson>>【이가】 얼이 빠져서</span>, <<if $enemytype is "beast">>자기<<else>><<his>><</if>> 눈을 비비며 움직이지 못한다.
 					<<if $position isnot "stalk" and !$breakIgnore>>
 						<br><br>
@@ -1234,12 +1252,12 @@
 						<<He>>【이가】 큰 호기심을 보이며 당신의 <<genitals>>【을를】 응시한다.
 					<</if>>
 					<<npcincr Sydney purity -2>><<lspurity>><<set $speechHermAroused to 2>>
-				<<elseif $npc[0] is "Kylar" and !$kylarSeen.includes("herm")>>
-					<<set $kylarSeen.pushUnique("herm")>>
+				<<elseif $npc[0] is "Kylar" and !Memories.Kylar.has("sawPcHermGenitals")>>
+					<<run Memories.Kylar.add("sawPcHermGenitals")>>
 					<span class="purple">당신의 <<genitals>>【을를】 보자 <<his>> 눈이 휘둥그레진다. <<He>>【은는】 숨을 들이켜더니 온몸을 부들부들 떨기 시작한다.</span>
 					<<set $enemyarousal += 50>><<set $speechHermAroused to 2>>
-				<<elseif $npc[0] is "Gwylan" and !$gwylanSeen.includes("herm")>>
-					<<set $gwylanSeen.pushUnique("herm")>>
+				<<elseif $npc[0] is "Gwylan" and !Memories.Gwylan.has("sawPcHermGenitals")>>
+					<<run Memories.Gwylan.add("sawPcHermGenitals")>>
 					당신의 <<genitals>>【을를】 보자 <<his>> 눈썹이 치켜 올라간다.
 					<<set $speechHermAroused to 2>>
 				<<elseif $npc[0] is "Avery" and !$averySeen.includes("herm")>>
@@ -1295,18 +1313,17 @@
 						<<He>>【은는】 혼란스러운 표정으로 당신의 <<genitals>>【을를】 응시한다. <<he>>【이가】 예상했던 것은 아니었지만, 개의치 않는 듯하다.
 					<</if>>
 					<<npcincr Sydney purity -2>><<lspurity>><<set $speechCrossdressAroused to 2>>
-				<<elseif $npc[0] is "Kylar" and !$kylarSeen.includes("crossdress")>>
-					<<set $kylarSeen.pushUnique("crossdress")>>
-					<<set _kylar to statusCheck("Kylar")>>
+				<<elseif $npc[0] is "Kylar" and !Memories.Kylar.has("sawPcCrossdressing")>>
+					<<run Memories.Kylar.add("sawPcCrossdressing")>>
 					<<if playerCanBreedWith("Kylar") or ($player.penisExist and $settings.npcAnalPregnancyEnabled)>>
-						당신의 <<genitals 1>>【은는】 분명 <<he>>【이가】 예상했던 것이 아니었다. <<if _kylar.gender isnot "h">><span class="purple"><<He>>【이가】 눈을 크게 뜬 채 당신을 바라보며 손을 부들부들 떤다. 몹시 흥분한 모양이다.</span><</if>>
+						당신의 <<genitals 1>>【은는】 분명 <<he>>【이가】 예상했던 것이 아니었다. <<if C.npc.Kylar.gender isnot "h">><span class="purple"><<He>>【이가】 눈을 크게 뜬 채 당신을 바라보며 손을 부들부들 떤다. 몹시 흥분한 모양이다.</span><</if>>
 						<<set $enemyarousal += 50>><<set $speechCrossdressAroused to 2>>
 					<<else>>
 						<<He>>【은는】 당신의 <<genitals>>【을를】 보고 경악한 표정을 짓는다. <<he>>【이가】 예상했던 것이 아니었다.
 						<<set $enemyarousal -= 100>><<set $enemytrust -= 50>><<set $speechCrossdressDisappointed to 2>>
 					<</if>>
-				<<elseif $npc[0] is "Gwylan" and !$gwylanSeen.includes("crossdress")>>
-					<<set $gwylanSeen.pushUnique("crossdress")>>
+				<<elseif $npc[0] is "Gwylan" and !Memories.Gwylan.has("sawPcCrossdressing")>>
+					<<run Memories.Gwylan.add("sawPcCrossdressing")>>
 					<<He>>【은는】 당신의 <<genitals>>【을를】 보고 머리를 긁적인다. <<he>>【이가】 원하던 것은 아니었지만, 개의치 않는 듯하다.
 					<<set $speechCrossdressAroused to 2>>
 				<<elseif $npc[0] is "Avery" and !$averySeen.includes("crossdress")>>
@@ -1574,7 +1591,7 @@
 
 			/* NPC penis was lined up against player vagina, but the vagina is gone. */
 			<<if !$player.vaginaExist and _xcVagSlot.includes($NPCList[_xcN].penis)>>
-				<<personselect _xcN>>
+				<<personSelect _xcN>>
 				<span class="blue"><<He>>【은는】 휘청하며 물러선다. 있어야 할 곳에 아무것도 없다.</span>
 				<<set $NPCList[_xcN].penis to 0>>
 				<<set $vaginause to 0>>
@@ -1593,7 +1610,7 @@
 					<<set _xcPenisCleared to true>>
 				<</if>>
 				<<if _xcPenisCleared>>
-					<<personselect _xcN>>
+					<<personSelect _xcN>>
 					<span class="blue"><<He>>【은는】 몸을 빼고, 둘 사이의 접촉이 끊어진다.</span>
 					<<set $penisuse to 0>>
 					<<set $penisstate to 0>>

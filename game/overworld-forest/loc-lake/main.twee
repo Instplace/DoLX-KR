@@ -1,3 +1,4 @@
+
 :: Lake Shore
 <<set $outside to 1>><<set $location to "lake">><<effects>><<lakeeffects>>
 <<set _earSlimeEnableSwimwear to true>>
@@ -54,8 +55,8 @@
 	<<passoutlake>>
 <<elseif $foresthunt gte 10>>
 	<<foresthunt>>
-<<elseif !$weekly.baileyEdenLake and $syndromeeden gte 1 and $syndromeBaileyBuild gte 1 and Time.hour gte 11 and Time.hour lt 14 and !$possessed and $laketeenspresent isnot 1 and $rng gte 81 and (!$baileySeen.includes("edenLakeSeen") or $rng gte 91)>>
-	<<set $weekly.baileyEdenLake to true>>
+<<elseif !$weekly.bailey.mod.edenLake and $syndromeeden gte 1 and $bailey.syndrome.build gte 1 and Time.hour gte 11 and Time.hour lt 14 and !$possessed and $laketeenspresent isnot 1 and $rng gte 81 and (!$bailey.mod.seen.includes("edenLakeSeen") or $rng gte 91)>>
+	<<set $weekly.bailey.mod.edenLake to true>>
 	<<include "Bailey Eden Lake">>
 <<elseif dangerEvent() and $eventskip is 0 and $laketeenspresent isnot 1 and !$possessed>>
 	<<eventlake>>
@@ -82,7 +83,7 @@
 	<br><br>
 
 	<<He>>【은는】 호수를 내다본다.
-	<<if $winterlakeknown is 1>>
+	<<if Memories.Winter.has("pcToldWhereGoldNecklaceWasFound")>>
 		"물 아래에 오래된 구조물들이 있다고 말했던 거 기억하나?
 	<<else>>
 		"물 아래에 오래된 구조물들이 있다.
@@ -110,13 +111,13 @@
 	<<earnFeat "Field Work">>
 	<<link [[다음|Lake Shore Diving]]>><</link>>
 	<br>
-<<elseif Time.season isnot "winter" and !Time.isBloodMoon() and numberOfEarSlime() and !$daily.earSlimeStroll and random(0,100) gte 92 and (($exposed lte 1 and earSlimeMakingMundaneRequests()) or ($laketeenspresent isnot 1 and $exposed gte 2 and $earSlime.growth gte 20 - $earSlime.exhibitionism) or ($laketeenspresent is 1 and $exposed gte 2 and $earSlime.growth gte 50 - $earSlime.exhibitionism))>>
-	<<set $daily.earSlimeStroll to true>>
+<<elseif Time.season isnot "winter" and !Time.isBloodMoon() and numberOfEarSlime() and !$daily.earSlime.stroll and random(0,100) gte 92 and (($exposed lte 1 and earSlimeMakingMundaneRequests()) or ($laketeenspresent isnot 1 and $exposed gte 2 and $earSlime.growth gte 20 - $earSlime.exhibitionism) or ($laketeenspresent is 1 and $exposed gte 2 and $earSlime.growth gte 50 - $earSlime.exhibitionism))>>
+	<<set $daily.earSlime.stroll to true>>
 	<span @class="$earSlime.startedThreats ? 'lewd' : 'lblue'">머릿속의 <<slimeWord>>【이가】 호숫가로 산책하라고 명령하는 것이 느껴진다.</span> 따르면 보상을 약속하고<<if $earSlime.startedThreats>> 따르지 않으면 대가가 있을 것이라고 위협한다<</if>>.
 	<br><br>
 	/* Link decreases stress by both the ear slime and taking a stroll */
 	<<link [[복종한다|Lake Stroll]]>>
-		<<pass 60>><<set $earSlimeLakeStroll to true>>
+		<<pass 60>><<set $earSlime.lakeStroll to true>>
 		<<if $exposed gte 2>>
 			<<arousal 1000>><<rng>>
 			<<if $laketeenspresent is 1>>
@@ -145,103 +146,104 @@
 	<</if>>
 	<<lakeclothes>>
 
-		<<if !Weather.isFrozen("lake") or (Weather.isFrozen("lake") and !Weather.isSnow)>>
-			<<if Weather.isFrozen("lake")>>
-				얼음이 당신의 모습을 비추며 희미하게 빛나고,
-			<<else>>
-				호수가 당신의 모습을 비추며 반짝이고,
-			<</if>>
-			<<if Weather.bloodMoon>>
-				핏빛에 잠겨 있다.
-			<<elseif Time.dayState is 'dawn'>>
-				새벽의 호박색 잔광이 남아 있다.
-			<<elseif Time.dayState is 'day'>>
-				그 모습에 어떤 불순물도 남기지 않는다.
-			<<elseif Time.dayState is 'dusk'>>
-				황혼의 호박색 잔광이 남아 있다.
-			<<else>>
-				달빛이 수면을 비추고 있다.
-			<</if>>
+	<<if !Weather.isFrozen("lake") or (Weather.isFrozen("lake") and !Weather.isSnow)>>
+		<<if Weather.isFrozen("lake")>>
+			얼음이 당신의 모습을 비추며 희미하게 빛나고,
+		<<else>>
+			호수가 당신의 모습을 비추며 반짝이고,
+		<</if>>
+		<<if Weather.bloodMoon>>
+			핏빛에 잠겨 있다.
+		<<elseif Time.dayState is 'dawn'>>
+			새벽의 호박색 잔광이 남아 있다.
+		<<elseif Time.dayState is 'day'>>
+			그 모습에 어떤 불순물도 남기지 않는다.
+		<<elseif Time.dayState is 'dusk'>>
+			황혼의 호박색 잔광이 남아 있다.
+		<<else>>
+			달빛이 수면을 비추고 있다.
+		<</if>>
+		<br>
+		<<set _pondicon to Weather.isFrozen("lake") ? "pond_frozen" : "pond">>
+		<<watericon _pondicon>><<link [[비친 모습을 확인한다|Lake Shore Mirror]]>><<preMirror>><</link>>
+		<br><br>
+	<</if>>
+
+	/* A pet swept out of your arms washes up here. */
+	<<petRecoveryLinks "lake">>
+
+	<<if modLISelected("Poppy") and !poppyDismissed()>>
+		<<run poppySchedule()>>
+		<<if C.npc.Poppy and C.npc.Poppy.init is 1 and T.poppy_location is "lake" and Time.minutesSinceMidnight gte 540 and Time.minutesSinceMidnight lt 720 and Weather.precipitation isnot "rain" and Weather.precipitation isnot "snow">>
+			포피가 눈을 감은 채 물가에 앉아 있다. 명상을 하고 있는 것 같다.
 			<br>
-			<<set _pondicon to Weather.isFrozen("lake") ? "pond_frozen" : "pond">>
-			<<watericon _pondicon>><<link [[비친 모습을 확인한다|Lake Shore Mirror]]>><<preMirror>><</link>>
+			<<socialiseicon "ask">><<link [[포피에게 다가간다|Lake Poppy]]>><<run markPoppyInteraction()>><<npc Poppy>><<person1>><</link>>
 			<br><br>
 		<</if>>
+	<</if>>
 
-		/* A pet swept out of your arms washes up here. */
-		<<petRecoveryLinks "lake">>
+	<<if Time.dayState is "night" and !$ivoryWraith.compound.showMistMessage and !Time.isBloodMoon() and !$weekly.wliModGift and ($ivoryWraith.timesMetPc gte 3 or Memories.IvoryWraith.has("foundUnderwaterPrison"))>>
+		<span class="red">낯익은 기운이 짙게 드리운다.</span>
+		<br>
+		<<mysteryicon>><<link [[다가간다 (0:05)|WLI Lake Area]]>><<pass 5>><</link>><br><br>
+	<</if>>
 
-		<<if modLISelected("Poppy") and !poppyDismissed()>>
-			<<run poppySchedule()>>
-			<<if C.npc.Poppy and C.npc.Poppy.init is 1 and T.poppy_location is "lake" and Time.minutesSinceMidnight gte 540 and Time.minutesSinceMidnight lt 720 and Weather.precipitation isnot "rain" and Weather.precipitation isnot "snow">>
-				포피가 눈을 감은 채 물가에 앉아 있다. 명상을 하고 있는 것 같다.
-				<br>
-				<<socialiseicon "ask">><<link [[포피에게 다가간다|Lake Poppy]]>><<run markPoppyInteraction()>><<npc Poppy>><<person1>><</link>>
-				<br><br>
-			<</if>>
-		<</if>>
-
-		<<if Time.dayState is "night" and !$wraithcompoundmessage and !Time.isBloodMoon() and !$weekly.wliModGift and ($wraith.seen gte 3 or $wraithPrison)>>
-			<span class="red">낯익은 기운이 짙게 드리운다.</span>
-			<br>
-			<<mysteryicon>><<link [[다가간다 (0:05)|WLI Lake Area]]>><<pass 5>><</link>><br><br>
-		<</if>>
-
-		<<if Time.hour gte 18 and $halloween is 1 and Time.monthDay is 31 and $halloween_lake is 1>>
-			<<socialiseicon "party">><<link [[파티에 참가한다 (0:10)|Lake Halloween Party]]>><<pass 10>><<stress -6>><<status 1>><</link>><<gcool>><<lstress>>
-			<br>
-		<<elseif $laketeenspresent is 1 and $exposed lte 0 and Time.hour isnot 20 and !Weather.isFrozen("lake")>>
-			<<socialiseicon>><<link [[어울린다 (0:30)|Lake Hang]]>><<stress -6>><<status 1>><</link>><<gcool>><<lstress>>
-			<br>
-		<</if>>
-		<<if Weather.isFrozen("lake")>>
-			<<if $nextPassageCheck is "Lake Shallows Ice">>
-				<span class="nextLink"><<lakeicon>><<link [[걷는다.|Lake Shallows Ice]]>><<pass 2>><</link>></span>
-			<<else>>
-				<<lakeicon>><<link [[얼음 위로 걷는다 (0:02)|Lake Shallows Ice]]>><<pass 2>><</link>>
-			<</if>>
-			<br>
+	<<if Time.hour gte 18 and $halloween is 1 and Time.monthDay is 31 and $halloween_lake is 1>>
+		<<socialiseicon "party">><<link [[파티에 참가한다 (0:10)|Lake Halloween Party]]>><<pass 10>><<stress -6>><<status 1>><</link>><<gcool>><<lstress>>
+		<br>
+	<<elseif $laketeenspresent is 1 and $exposed lte 0 and Time.hour isnot 20 and !Weather.isFrozen("lake")>>
+		<<socialiseicon>><<link [[어울린다 (0:30)|Lake Hang]]>><<stress -6>><<status 1>><</link>><<gcool>><<lstress>>
+		<br>
+	<</if>>
+	<<if Weather.isFrozen("lake")>>
+		<<if $nextPassageCheck is "Lake Shallows Ice">>
+			<span class="nextLink"><<lakeicon>><<link [[걷는다.|Lake Shallows Ice]]>><<pass 2>><</link>></span>
 		<<else>>
-			<<if $nextPassageCheck is "Lake Shallows">>
-				<span class="nextLink"><<swimicon>><<link [[수영한다.|Lake Shallows]]>><<pass 2>><</link>></span>
-			<<else>>
-				<<swimicon>><<link [[수영한다 (0:02)|Lake Shallows]]>><<pass 2>><</link>>
-				<<swim_check>> <<if _swim_check isnot 1 and !$settings.blindStatsEnabled>> | <span class="purple">수영복을 입고 있지 않습니다!</span> <</if>>
-			<</if>>
-			<br>
+			<<lakeicon>><<link [[얼음 위로 걷는다 (0:02)|Lake Shallows Ice]]>><<pass 2>><</link>>
 		<</if>>
-		<<if $town_projects.diving gte 4>>
-			<<if $exposed gte 2>>
-				지금 상태로 고고학 현장 사무소에 들어가는 것은 좋은 생각이 아니다.
-			<<else>>
-				<<lakeicon "field office">><<link [[고고학 현장 사무소 (0:02)|Lake Office]]>><<pass 2>><</link>>
-			<</if>>
-			<br>
+		<br>
+	<<else>>
+		<<if $nextPassageCheck is "Lake Shallows">>
+			<span class="nextLink"><<swimicon>><<link [[수영한다.|Lake Shallows]]>><<pass 2>><</link>></span>
+		<<else>>
+			<<swimicon>><<link [[수영한다 (0:02)|Lake Shallows]]>><<pass 2>><</link>>
+			<<swim_check>> <<if _swim_check isnot 1 and !$settings.blindStatsEnabled>> | <span class="purple">수영복을 입고 있지 않습니다!</span> <</if>>
 		<</if>>
-		<<if !Weather.isFrozen("lake") and !Time.isBloodMoon()>>
-			<<if $exposed gte 2>>
-				<<if hasSexStat("exhibitionism", 5) and $laketeenspresent is 1>>
-					<<walkicon>><<link [[산책한다 (1:00)|Lake Stroll]]>><<pass 60>><<stress -6>><<arousal 1000>><<rng>><<set $phase to 2>><</link>><<exhibitionist5>><<garousal>><<lstress>>
-					<br>
-				<<elseif hasSexStat("exhibitionism", 4) and $laketeenspresent isnot 1>>
-					<<walkicon>><<link [[산책한다 (1:00)|Lake Stroll]]>><<pass 60>><<stress -6>><<arousal 1000>><<rng>><<set $phase to 3>><</link>><<exhibitionist4>><<garousal>><<lstress>>
-					<br>
-				<</if>>
-			<<else>>
-				<<walkicon>><<link [[산책한다 (1:00)|Lake Stroll]]>><<pass 60>><<stress -6>><<set $phase to 1>><</link>><<lstress>>
+		<br>
+	<</if>>
+	<<if $town_projects.diving gte 4>>
+		<<if $exposed gte 2>>
+			지금 상태로 고고학 현장 사무소에 들어가는 것은 좋은 생각이 아니다.
+		<<else>>
+			<<lakeicon "field office">><<link [[고고학 현장 사무소 (0:02)|Lake Office]]>><<pass 2>><</link>>
+		<</if>>
+		<br>
+	<</if>>
+	<<if !Weather.isFrozen("lake") and !Time.isBloodMoon()>>
+		<<if $exposed gte 2>>
+			<<if hasSexStat("exhibitionism", 5) and $laketeenspresent is 1>>
+				<<walkicon>><<link [[산책한다 (1:00)|Lake Stroll]]>><<pass 60>><<stress -6>><<arousal 1000>><<rng>><<set $phase to 2>><</link>><<exhibitionismLabel 5>><<garousal>><<lstress>>
+				<br>
+			<<elseif hasSexStat("exhibitionism", 4) and $laketeenspresent isnot 1>>
+				<<walkicon>><<link [[산책한다 (1:00)|Lake Stroll]]>><<pass 60>><<stress -6>><<arousal 1000>><<rng>><<set $phase to 3>><</link>><<exhibitionismLabel 4>><<garousal>><<lstress>>
 				<br>
 			<</if>>
+		<<else>>
+			<<walkicon>><<link [[산책한다 (1:00)|Lake Stroll]]>><<pass 60>><<stress -6>><<set $phase to 1>><</link>><<lstress>>
+			<br>
 		<</if>>
+	<</if>>
 
-		<<if $debug>>
-			<<lakeicon "campfire">><<link [[북쪽 모닥불로 (0:10)|Lake Firepit]]>><<pass 10>><</link>>
-			<br>
-		<</if>>
-		<<if $earSlime.forcedCommando isnot undefined and $worn.under_lower.name isnot "naked">>
-		<<elseif $town_projects.road gte 4>>
-			<<busicon>><<link [[북쪽 버스 정류장으로|Lake Bus]]>><</link>>
-			<br>
-		<</if>>
+	<<if $debug>>
+		<<lakeicon "campfire">><<link [[북쪽 모닥불로 (0:10)|Lake Firepit]]>><<pass 10>><</link>>
+		<br>
+	<</if>>
+	<<if $earSlime.forcedCommando isnot undefined and $worn.under_lower.name isnot "naked">>
+	<<elseif $town_projects.road gte 4>>
+		<<busicon>><<link [[북쪽 버스 정류장으로|Lake Bus]]>><</link>>
+		<br>
+	<</if>>
+
 	<<if $nextPassageCheck is "Lake Waterfall">>
 		<span class="nextLink"><<watericon "waterfall">><<link [[남쪽 폭포로 (0:10)|Lake Waterfall]]>><<pass 10>><</link>></span>
 	<<else>>
@@ -271,8 +273,8 @@
 <<wardrobeSelection>>
 당신은 바위 틈새 옆에 웅크리고 앉아 헐거운 돌을 치운다. 안쪽은 말라 있고, 몇 가지 물건을 눈에 띄지 않게 보관할 만큼 넓다.
 <br><br>
-<div id="wardrobewear"><<wardrobewear>></div>
 <div id="wardrobeExits"><<wardrobeExits>></div>
+<div id="wardrobeMessage"><<onWardrobeOpen>></div>
 <<wardrobe>>
 
 :: Lake Shore Diving
@@ -314,11 +316,11 @@
 <br><br>
 
 <<if (Time.schoolDay and Time.hour gte 16 and Time.hour lte 20 or !Time.schoolDay and Time.hour gte 6 and Time.hour lte 20)>>
-	<<if !$weekly.winterLakeTalk>>
+	<<if !$weekly.winter.pcAskedAboutLakeResearch>>
 		<<socialiseicon "ask">><<link [[윈터의 연구에 대해 묻는다|Lake Office Ask]]>><</link>>
 		<br>
 	<</if>>
-	<<if $winterLakeTalk is 1 and $bogProgress is 1>>
+	<<if $winter.lakeResearchStage is "channelExplained" and $bogProgress is 1>>
 		<<socialiseicon>><<link [[윈터에게 습지대에 대해 말한다|Lake Office Ask Bog]]>><<npcincr Winter love 2>><</link>><<glove>>
 		<br>
 	<</if>>
@@ -329,8 +331,7 @@
 :: Lake Office Ask
 <<set $outside to 0>><<location "lake_office">><<effects>>
 <<speechresolve>>
-<<set $winterLakeTalk = ($winterLakeTalk || 0)>>
-<<if $winterLakeTalk is 0>>
+<<if $winter.lakeResearchStage is undefined>>
 	<<if (_speechAttitudeResolved is "meek" or _speechAttitudeResolved is "shy")>>
 		"이... 이게 그럴 만한 가치가 있었나요? 뭐 배운 거라도 있으세요?"
 	<<elseif _speechAttitudeResolved is "docile">>
@@ -368,9 +369,9 @@
 당신이 묻는다.
 <br><br>
 
-<<switch $winterLakeTalk>>
-	<<case 0>>
-		<<set $winterLakeTalk to 1>><<set $weekly.winterLakeTalk to true>>
+<<switch $winter.lakeResearchStage>>
+	<<case undefined>>
+		<<set $winter.lakeResearchStage to "channelExplained">><<set $weekly.winter.pcAskedAboutLakeResearch to true>>
 		<<His>> 고개가 살짝 갸웃거린다. "보통은 새롭고 어쩌면 결함이 있을지도 모르는 정보를 공유하는 걸 꺼리지만, 이 모든 건 네 덕분이다. 예외로 해 주지." <<npcincr Winter love 1>><<glove>>
 		<br><br>
 
@@ -388,23 +389,23 @@
 
 		<<link [[다음|Lake Office]]>><<endevent>><</link>>
 		<br>
-	<<case 1>>
+	<<case "channelExplained">>
 		<<if $bogProgress gte 2>>
-			<<set $winterLakeTalk to 2>><<set $weekly.winterLakeTalk to true>>
+			<<set $winter.lakeResearchStage to "bogScouted">><<set $weekly.winter.pcAskedAboutLakeResearch to true>>
 			<<He>>【은는】 당신을 향해 돌아선다. "호수는 서쪽 산에서 형성된 지류 강에서 물을 공급받는다. 하지만 호수가 항상 여기에 있었던 건 아니다. 오래된 유적을 보면 그 점은 명백하지. 문제는 언제, 그리고 왜인가 하는 점이다. 그 전에는 강이 어디로 흘렀을까?"
 			<br><br>
 
 			<<He>>【은는】 잠시 말을 멈춘다. "습지에 대한 기록을 남기기 위해 팀을 보낼 거다. <span class="green">네 정찰 덕분에 마침내 지원자 몇 명을 구했다.</span> 일주일 뒤에 다시 찾아와라. 그러면 더 알려줄 게 있을지도 모르지."
 		<<else>>
-			<<set $weekly.winterLakeTalk to true>>
+			<<set $weekly.winter.pcAskedAboutLakeResearch to true>>
 			<<He>>【은는】 얼굴을 찌푸린다. "유감이지만, 아직이다. <span class="blue">시냇길을 조사할 사람이 필요하다.</span> 그때까지는 교착 상태다."
 		<</if>>
 		<br><br>
 
 		<<link [[다음|Lake Office]]>><<endevent>><</link>>
 		<br>
-	<<case 2>>
-		<<set $winterLakeTalk to 3>>
+	<<case "bogScouted">>
+		<<set $winter.lakeResearchStage to "bogTeamFormed">>
 		<<set $bogTeam to {
 			state: "active",
 			robinKnown: false,
@@ -419,33 +420,33 @@
 
 		<<npc Niki 3>><<npc Wren 4>>
 		<<run getRobinLocation()>>
-		<<if _robin_location isnot $robinmissing>>
+		<<if _robin_location isnot $robin.punishment.current>>
 			<<npc Robin 5>><<set $bogTeam.robinKnown to true>><<set $bogTeam.robinPresent to true>>
 			두 명이 더 들어온다. 당신은 먼저 로빈이 어색하게 서성거리며 풀이 죽어 있는 것을 알아차린다. <<person5>><<He>>【은는】 당신을 보자 얼굴이 환해진다. "안녕. 윈터가 <<person1>><<he>>【이가】 도움이 필요하다고 해서, 내가 자원했어!"
-			<<person5>><<him>> 뒤에는 <<if $pronoun is "m">>짧은<<else>>어깨 길이의<</if>> 머리를 한 <<person4>><<personsimple>>【이가】 있다. <<his>> 벨트에는 권총이 매달려 있다.
-			<<if $wrenSeen.includesAny("cards", "letter", "prison", "catsuit")>>
+			<<person5>><<him>> 뒤에는 <<if $pronoun is "m">>짧은<<else>>어깨 길이의<</if>> 머리를 한 <<person4>><<personSimple>>【이가】 있다. <<his>> 벨트에는 권총이 매달려 있다.
+			<<if Memories.Wren.has("toldPcName") and (Memories.Wren.has("metPcAtEstate") or Memories.Wren.has("pcDeliveredMickeysLetter") or Memories.Wren.has("metPcInPrison") or Memories.Wren.has("caughtPcAtDocksCatsuit"))>>
 				<span class="gold">렌이다.</span>
 				<br><br>
 
 				"이런, 내가 제일 좋아하는 말썽꾸러기가 아니신가." <<he>>【은는】 씩 웃으며 말한다. <<He>>【이가】 로빈의 머리에 손을 얹어 <<person5>><<his>> 머리카락을 헝클어뜨린다.
-				<<if $robinromance is 1 or $robinbreakup is 1>>
+				<<if $robin.romance or $robinbreakup is 1>>
 					"이 애가 네 <<girlfriend "Wren">>일 줄은 몰랐네, 로." 로빈이 렌의 손을 밀어낸다. <<his>> 얼굴에 어린 감정은 읽기 어렵지만, 혐오감과 '살려줘'라는 감정이 뒤섞인 것을 어렴풋이 알아챌 수 있다.
 				<<else>>
 					"네가 그렇게 말하던 친구가 이 애일 줄은 몰랐네, 로." 로빈이 렌의 손을 밀어내고 손이 닿지 않는 곳으로 한 걸음 물러선다. <<his>> 얼굴에 어린 감정은 읽기 어렵다.
 				<</if>>
-			<<elseif $wrenSeen.length>>
+			<<elseif Memories.Wren.has("toldPcName")>>
 				<span class="gold">렌이다.</span>
 				<br><br>
 
 				"이런, 여기서 보게 될 줄이야." <<he>>【이가】 씩 웃으며 말한다. <<He>>【은는】 로빈의 머리에 손을 얹어 <<person5>><<his>> 머리카락을 헝클어뜨린다.
-				<<if $robinromance is 1 or $robinbreakup is 1>>
+				<<if $robin.romance or $robinbreakup is 1>>
 					"이 애가 네 <<girlfriend "Wren">>일 줄은 몰랐네, 로." 로빈이 렌의 손을 밀어낸다. <<his>> 얼굴에 어린 감정은 읽기 어렵지만, 혐오감과 '살려줘'라는 감정이 뒤섞인 것을 어렴풋이 알아챌 수 있다.
 				<<else>>
 					"네가 그렇게 말하던 친구가 이 애일 줄은 몰랐네, 로." 로빈이 렌의 손을 밀어내고 손이 닿지 않는 곳으로 한 발짝 물러선다. <<his>> 얼굴의 감정은 읽기 어렵다.
 				<</if>>
 			<<else>>
 				<br><br>
-				<<if $robinromance is 1 or $robinbreakup is 1>>
+				<<if $robin.romance or $robinbreakup is 1>>
 					"오, 이 애가 네 <<girlfriend "Wren">>인가, 로? <span class="gold">내 이름은 렌이야,</span>" <<he>>【은는】 당신을 보며 로빈의 머리를 헝클어뜨리며 말한다. 로빈이 렌의 손을 밀어낸다. <<person5>><<his>> 얼굴의 감정은 읽기 어렵지만, 혐오감과 '도와줘'라는 감정이 섞여 있는 것 같다.
 				<<else>>
 					"오, 네가 말하던 친구가 이 애인가, 로? <span class="gold">내 이름은 렌이야,</span>" <<he>>【은는】 당신을 보며 로빈의 머리를 헝클어뜨리며 말한다. 로빈이 렌의 손을 밀어내고 손이 닿지 않는 곳으로 한 발짝 물러선다. <<person5>><<his>> 얼굴의 감정은 읽기 어렵다.
@@ -453,13 +454,13 @@
 			<</if>>
 			렌이 눈살을 찌푸리지만, 말을 잇기도 전에
 		<<else>>
-			두 명이 더 텐트 안으로 들어온다. 당신은 먼저 <<if $pronoun is "m">>짧은<<else>>어깨 길이의<</if>> 머리를 한 <<person4>><<personsimple>>【을를】 발견한다. <<his>> 벨트에는 권총이 채워져 있다.
-			<<if $wrenSeen.includesAny("cards", "letter", "prison", "catsuit")>>
+			두 명이 더 텐트 안으로 들어온다. 당신은 먼저 <<if $pronoun is "m">>짧은<<else>>어깨 길이의<</if>> 머리를 한 <<person4>><<personSimple>>【을를】 발견한다. <<his>> 벨트에는 권총이 채워져 있다.
+			<<if Memories.Wren.has("toldPcName") and (Memories.Wren.has("metPcAtEstate") or Memories.Wren.has("pcDeliveredMickeysLetter") or Memories.Wren.has("metPcInPrison") or Memories.Wren.has("caughtPcAtDocksCatsuit"))>>
 				<span class="gold">렌이다.</span>
 				<br><br>
 
 				"이런, 내가 제일 좋아하는 말썽꾸러기가 아니신가." <<he>>【이가】 씩 웃으며 말한다.
-			<<elseif $wrenSeen.length>>
+			<<elseif Memories.Wren.has("toldPcName")>>
 				<span class="gold">렌이다.</span>
 				<br><br>
 
@@ -469,27 +470,28 @@
 			<</if>>
 			<<He>>【은는】 말을 잇기도 전에
 		<</if>>
-		입에 막대기를 문 젊은 <<person3>><<personsimple>>【이가】 카메라를 내려다보며 밀고 들어와 가로막는다.
+		입에 막대기를 문 젊은 <<person3>><<personSimple>>【이가】 카메라를 내려다보며 밀고 들어와 가로막는다.
 		<br><br>
 
-		<<if !$nikiSeen.length>>
+		<<if !$npcMemories.Niki.length>>
 			"저 사람은 니키예요." 시리스가 말한다. "마을에서 일하는 사진가예요. 윈터가 부르길래 흥미를 가질 거라고 생각했어요." 니키가 고개를 끄덕여 당신에게 인사한다.
-		<<elseif $nikiSeen.includes("adult_shop_opening")>>
+		<<elseif Memories.Niki.has("photographedAdultShopOpening")>>
 			사진작가 니키다. "니키 기억하니?" 시리스가 묻는다. "가게 개업식 때 봤잖니." 니키가 고개를 끄덕여 당신에게 인사한다.
-		<<elseif $nikiSeen.includes("farm")>>
+		<<elseif Memories.Niki.has("photographedPcAtFarm")>>
 			<span class="red">니키다,</span> 레미의 농장에 있던 그 사진작가다. <<He>>【은는】 당신을 보고 놀란 듯하다. "저 사람은 니키예요." 시리스가 말한다. "마을에서 일하는 사진가예요. 윈터가 부르길래 흥미를 가질 거라고 생각했어요." <<gtrauma>><<trauma 6>>
 		<<else>>
 			사진작가 니키다. <<He>>【은는】 고개를 끄덕여 당신에게 인사한다. "저 사람은 니키예요." 시리스가 말한다. "마을에서 일하는 사진가예요. 윈터가 부르길래 흥미를 가질 거라고 생각했어요."
 		<</if>>
 		<br><br>
 
-		<<set $wrenSeen.pushUnique("winter")>>
-		<<set $wrenSeenLast to "winter">>
-		<<set $nikiSeen.pushUnique("winter")>>
+		<<run Memories.Wren.add("metPcWithWinter")>>
+		<<run Memories.Wren.add("toldPcName")>>
+		<<set $wren.lastMetAt to "metPcWithWinter">>
+		<<run Memories.Niki.add("volunteeredForWinter")>>
 
 		<<link [[다음|Lake Office Volunteers]]>><</link>>
 		<br>
-	<<case 3>>
+	<<case "bogTeamFormed">>
 		"아직 새로운 건 없어. 의미 있는 진전을 보려면 시간이 좀 걸릴 거야."
 		<br><br>
 
@@ -506,7 +508,7 @@
 :: Lake Office Ask Bog
 <<set $outside to 0>><<location "lake_office">><<effects>>
 <<speechresolve>>
-<<set $bogProgress to 2>><<set $weekly.winterLakeTalk to false>>
+<<set $bogProgress to 2>><<set $weekly.winter.pcAskedAboutLakeResearch to false>>
 <<if (_speechAttitudeResolved is "meek" or _speechAttitudeResolved is "shy")>>
 	"당신 말이 맞았어요. 그 개울은 무서운 수렁으로 이어져요." 당신은 말한다. "위험해 보여요."
 <<elseif _speechAttitudeResolved is "polite">>
@@ -558,7 +560,7 @@
 
 :: Lake Shore Mirror
 <<effects>>
-<<link [[물러선다|Lake Shore]]>><<unset $mirrorMenu>><<unset $bodywritingSet>><</link>>
+<<link [[물러선다|Lake Shore]]>><<onMirrorExit>><</link>>
 <br>
 <<mirror "비친 인영">>
 <br><br>
@@ -637,7 +639,7 @@
 	<<if $pregnancyStats.parasiteDoctorEvents gte 2>>
 		<<containersLink>>
 	<</if>>
-	<<if C.npc.Mason.init is 1 and $mason_count gte 2 and !Weather.isFrozen("lake")>>
+	<<if C.npc.Mason.init is 1 and Memories.Mason.has("toldPcAboutPond") and !Weather.isFrozen("lake")>>
 		<<lakeicon "pond">><<link [[메이슨의 연못 (0:05)|Mason Pond]]>><<pass 5>><</link>>
 		<br>
 	<</if>>
@@ -998,7 +1000,7 @@
 	누군가 부두를 지나 더 먼 곳에서 수영하고 있다.
 <</if>>
 <<if $sciencetrait gte 2 and !$plants_known.includes("lotus")>>
-	연꽃들이 당신 곁을 떠다닌다.
+	연꽃들이 근처 물 위로 피어오른다.
 <</if>>
 <br><br>
 
@@ -1115,9 +1117,9 @@
 	<br>
 	<<if $exposed gte 1 and $laketeenspresent is 1>>
 		<<if $exposed gte 2 and hasSexStat("exhibitionism", 4)>>
-			<<lakeicon>><<link [[노출한 채로 물 밖으로 나간다 (0:02)|Lake Shore Exposed]]>><<set $phase to 0>><<pass 2>><</link>><<exhibitionist5>>
+			<<lakeicon>><<link [[노출한 채로 물 밖으로 나간다 (0:02)|Lake Shore Exposed]]>><<set $phase to 0>><<pass 2>><</link>><<exhibitionismLabel 5>>
 		<<elseif $exposed gte 1 and hasSexStat("exhibitionism", 4)>>
-			<<lakeicon>><<link [[노출한 채로 물 밖으로 나간다 (0:02)|Lake Shore Exposed]]>><<set $phase to 1>><<pass 2>><</link>><<exhibitionist4>>
+			<<lakeicon>><<link [[노출한 채로 물 밖으로 나간다 (0:02)|Lake Shore Exposed]]>><<set $phase to 1>><<pass 2>><</link>><<exhibitionismLabel 4>>
 		<</if>>
 	<<else>>
 		<<lakeicon>><<link [[호숫가 (0:02)|Lake Shore]]>><<pass 2>><</link>>
@@ -1128,7 +1130,7 @@
 
 :: Lake Shore Exposed
 <<effects>>
-<<fameschoolex 12>>
+<<fameexhibitionism 24>>
 <<generatey1>><<generatey2>>
 <<if ($phase is 0 and ($uncomfortable.nude is false) or ($phase is 1 and $uncomfortable.underwear is false))>>
 	가슴이 쿵쾅거리지만 당신은 그래도 호수에서 일어선다. 몸에서 물이 줄줄 흐르는 채로 당신의 <<lewdness>>【을를】 무시한다. <<flaunting>> 당신은 마치 그곳에 어울리는 사람인 양 학생들 곁을 걸어 지나간다.
@@ -1151,9 +1153,9 @@
 	당신은 시선이 닿지 않는 바위 곁에 웅크리고 앉아, 등 뒤에 남은 소란에 귀를 기울이며 누가 아직도 지켜보고 있을지 궁금해한다.
 <</if>>
 <<if $phase is 0>>
-	<<exhibitionism5>>
+	<<exhibitionismMessage 5>>
 <<else>>
-	<<exhibitionism4>>
+	<<exhibitionismMessage 4>>
 <</if>>
 <<link [[다음|Lake Shore]]>><<endevent>><<set $eventskip to 1>><</link>>
 <br>
@@ -1321,9 +1323,9 @@
 <<else>>
 	<<swimicon>><<link [[수영을 연습한다 (0:30)|Lake Depths]]>><<stress -6>><<tiredness 6>><<set $phase to "lakeswim">><<slimeEventEnd "swimming">><</link>><<gswimming>><<lstress>><<gtiredness>>
 	<br>
-	<<if C.npc.Mason.init is 1 and !Time.schoolDay and Weather.precipitation is "rain" and Time.dayState is "day" and $daily.masonSpoken isnot 1 and !$possessed>>
-		<<if $mason_count gte 1>>
-			<<swimicon>><<link [[메이슨에게 헤엄쳐 간다 (0:05)|Lake Mason]]>><<pass 5>><<set $daily.masonSpoken to 1>><</link>>
+	<<if C.npc.Mason.init is 1 and !Time.schoolDay and Weather.precipitation is "rain" and Time.dayState is "day" and !$daily.mason.pcSwamOutToTalk and !$possessed>>
+		<<if Memories.Mason.has("pcCaughtMasonSwimmingNaked")>>
+			<<swimicon>><<link [[메이슨에게 헤엄쳐 간다 (0:05)|Lake Mason]]>><<pass 5>><<set $daily.mason.pcSwamOutToTalk to true>><</link>>
 			<br>
 		<<else>>
 			<<swimicon>><<link [[메이슨에게 헤엄쳐 간다 (0:05)|Lake Mason Intro]]>><<pass 5>><</link>>
@@ -1561,7 +1563,7 @@
 	한 시간이 지나고, 잠시나마 감시받는 듯한 무게가 걷힌다.
 	<<if $acceptance_breasts_small gte 1000>>
 		<br><br>
-		<<set _breastSizeName to window.KR.getBreastSizeKr(setup.breastsizes[$player.breastsize]).toUpperFirst()>>
+		<<set _breastSizeName to window.KR.getBreastSizeKr(setup.breastSizes[$player.breastsize]).toUpperFirst()>>
 		뒤로 기대는 순간 깨달음이 찾아온다. 당신의 <<breasts>>【은는】 아름답다. 다른 사람들이 뭐라고 하든 왜 신경 써야 한단 말인가? <span class="green">수용: _breastSizeName 가슴</span> 특성을 얻었다.
 	<</if>>
 <<elseif $phase is 9>>
@@ -1571,7 +1573,7 @@
 
 	한 시간이 지나고, 잠시나마 감시받는 듯한 무게가 걷힌다.
 	<<if $acceptance_breasts_big gte 1000>>
-		<<set _breastSizeName to window.KR.getBreastSizeKr(setup.breastsizes[$player.breastsize]).toUpperFirst()>>
+		<<set _breastSizeName to window.KR.getBreastSizeKr(setup.breastSizes[$player.breastsize]).toUpperFirst()>>
 		<br><br>
 		뒤로 기대는 순간 깨달음이 찾아온다. 당신의 <<breasts>>【은는】 아름답다. 다른 사람들이 뭐라고 하든 왜 신경 써야 한단 말인가? <span class="green">수용: _breastSizeName 가슴</span> 특성을 얻었다.
 	<</if>>
@@ -1725,7 +1727,7 @@
 <</switch>>
 <br><br>
 
-<<if $syndromewolves is 1 and !$halloweenWolves>><<set $halloweenWolves to 1>>
+<<if $wolfPack.standing.stockholm and !$wolfPack.halloweenWolfHurtAtLake>><<set $wolfPack.halloweenWolfHurtAtLake to true>>
 	숲에서 들려오는 외침에 파티는 갑자기 조용해진다. 울부짖음, 이어서 욕설, 그리고 고통스러운 비명이 들린다.
 	<br><br>
 

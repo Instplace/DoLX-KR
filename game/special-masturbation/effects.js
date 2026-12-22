@@ -63,7 +63,7 @@ function masturbationEffects() {
 		otherVariables.hymenIntact = V.player.virginity.vaginal === true && V.sexStats.vagina.pregnancy.totalBirthEvents === 0;
 		wikifier("vaginaWetnessCalculate");
 	}
-	if (V.corruptionMasturbation) {
+	if (V.earSlime.forcedMasturbation) {
 		if (pcAreArmsBound("both")) {
 			sWikifier(
 				`귀 속 ${earSlimeNoun()}【이가】 당신이 팔을 묶은 구속에 맞서 발버둥치게 만든다. 하지만 진전이 없자, <span class="blue">그것은 포기한다.</span><<arousal 600 "masturbation">><<stress 6>><<gstress>><<garousal>>`
@@ -71,8 +71,8 @@ function masturbationEffects() {
 			fragment.append(" ");
 			V.rightaction = "mrest";
 			V.leftaction = "mrest";
-			V.corruptionMasturbation = false;
-			delete V.corruptionMasturbationCount;
+			V.earSlime.forcedMasturbation = false;
+			delete V.earSlime.forcedMasturbationCount;
 		} else if (
 			playerHeatMinArousal() + playerRutMinArousal() >= 3000 ||
 			(playerHeatMinArousal() + playerRutMinArousal() >= 1000 && V.earSlime.growth >= 100 && V.earSlime.defyCooldown)
@@ -81,24 +81,24 @@ function masturbationEffects() {
 				`귀 속 ${earSlimeNoun()}【은는】 지금 당신에게 자위를 강요할 가치가 없다고 느끼고, <span class="blue">당신을 놓아준다.</span>`
 			);
 			fragment.append(" ");
-			V.corruptionMasturbation = false;
-			delete V.corruptionMasturbationCount;
+			V.earSlime.forcedMasturbation = false;
+			delete V.earSlime.forcedMasturbationCount;
 		} else if (playerCannotSelfClimax()) {
 			sWikifier(
 				`귀 속 ${earSlimeNoun()}【이가】 온 힘을 다해도 당신이 절정에 이르지 못한다는 걸 알아채고 답답해한다. 진전이 없자, <span class="blue">그것은 포기한다.</span><<arousal 600 "masturbation">><<pain 4>><<stress 6>><<gstress>><<gpain>>`
 			);
 			fragment.append(" ");
-			V.corruptionMasturbation = false;
-			delete V.corruptionMasturbationCount;
+			V.earSlime.forcedMasturbation = false;
+			delete V.earSlime.forcedMasturbationCount;
 		} else {
-			// Init up front: the Stop-trap in <<masturbationStopControls>> sets $corruptionMasturbation without a count
-			if (isNaN(V.corruptionMasturbationCount)) V.corruptionMasturbationCount = random(2, 6);
+			// Init up front: the Stop-trap in <<masturbationStopControls>> sets $earSlime.forcedMasturbation without a count
+			if (isNaN(V.earSlime.forcedMasturbationCount)) V.earSlime.forcedMasturbationCount = random(2, 6);
 			// Male orgasms set $orgasmdown to 1 and <<effects>> zeroes it before this runs, so the orgasmdown window never opens for them
 			// check the counter directly as well, or male-bodied players stay locked in until the 25-orgasm failsafe
-			if (V.orgasmdown >= 2 || V.corruptionMasturbationCount <= 0) {
-				if (V.corruptionMasturbationCount <= 0) {
-					V.corruptionMasturbation = false;
-					delete V.corruptionMasturbationCount;
+			if (V.orgasmdown >= 2 || V.earSlime.forcedMasturbationCount <= 0) {
+				if (V.earSlime.forcedMasturbationCount <= 0) {
+					V.earSlime.forcedMasturbation = false;
+					delete V.earSlime.forcedMasturbationCount;
 					if (V.awareness < 200) {
 						// Prevents the PC from continuing actions that they normally are unable to do yet
 						if (V.mouth === "mpenis") {
@@ -162,7 +162,7 @@ function masturbationEffects() {
 					}
 				}
 			}
-			if (V.corruptionMasturbation) fragment.append(masturbationSlimeControl());
+			if (V.earSlime.forcedMasturbation) fragment.append(masturbationSlimeControl());
 		}
 	}
 
@@ -300,12 +300,12 @@ function masturbationEffects() {
 	if (
 		random(0, 100) >= Math.clamp(135 - V.earSlime.corruption / 2, 80, 98) &&
 		V.earSlime.corruption > currentSkillValue("willpower") / 10 &&
-		V.corruptionMasturbation === undefined &&
+		V.earSlime.forcedMasturbation === undefined &&
 		!V.hypnosis_traits?.silence &&
 		!playerCannotSelfClimax()
 	) {
-		V.corruptionMasturbation = true;
-		V.corruptionMasturbationCount = random(1, 4);
+		V.earSlime.forcedMasturbation = true;
+		V.earSlime.forcedMasturbationCount = random(1, 4);
 		fragment.append(span(`귀 속 ${earSlimeNoun()}【은는】 당신이 더 즐기길 바란다고 결심한다.`, "red"));
 		fragment.append(" ");
 	}
@@ -354,12 +354,12 @@ function masturbationEffectsArms(
 		if (
 			random(0, 100) >= 91 &&
 			V.earSlime.corruption > currentSkillValue("willpower") / 10 &&
-			V.corruptionMasturbation === undefined &&
+			V.earSlime.forcedMasturbation === undefined &&
 			!V.hypnosis_traits?.silence &&
 			!playerCannotSelfClimax()
 		) {
-			V.corruptionMasturbation = true;
-			V.corruptionMasturbationCount = random(2, 6);
+			V.earSlime.forcedMasturbation = true;
+			V.earSlime.forcedMasturbationCount = random(2, 6);
 			fragment.append(span(`귀 속 ${earSlimeNoun()}【은는】 당신 대신 계속하기로 결심한다.`, "red"));
 			fragment.append(" ");
 			clearAction(0);
@@ -632,7 +632,7 @@ function masturbationEffectsArms(
 			break;
 		case "mchest":
 			wikifier("playWithBreasts", handsOn);
-			wikifier("milkvolume", handsOn);
+			wikifier("milkVolume", handsOn);
 			wikifier("arousal", 100 * handsOn, "masturbationBreasts");
 
 			// The text output currently does not care which hand is used or if both hands are used
@@ -744,7 +744,7 @@ function masturbationEffectsArms(
 				// Player briefly stops fondling their breasts
 			} else {
 				wikifier("playWithBreasts", handsOn);
-				wikifier("milkvolume", handsOn);
+				wikifier("milkVolume", handsOn);
 				wikifier("arousal", 100 * handsOn, "masturbationBreasts");
 				if (V.worn.over_upper.exposed >= 2 && V.worn.upper.exposed >= 2 && V.worn.under_upper.exposed >= 1) {
 					wikifier("arousal", 150 * handsOn, "masturbationBreasts");
@@ -1190,7 +1190,7 @@ function masturbationEffectsArms(
 				wikifier("pain", 1 * handsOn);
 				additionalEffect.earSlimeDefy.pushUnique(V.player.virginity.penile === true ? "virgin penis" : "penis");
 				sWikifier(`당신은 기생충을 부드럽게 어루만진다.`);
-			} else if (!V.canSelfSuckPenis && playerIsPregnant() && playerPregnancyProgress() >= 10 && V.earSlime.corruption >= 100) {
+			} else if (!V.canSelfSuckPenis && playerIsPregnant() && playerPregnancyProgress() >= 0.1 && V.earSlime.corruption >= 100) {
 				altText.eagerly = V.arousal >= V.arousalmax * (1 / 5) ? "열망하며" : "천천히";
 				wikifier("arousal", 500, "masturbationPenis");
 				V.earSlime.vibration += handsOn * 4;
@@ -1936,7 +1936,7 @@ function masturbationEffectsArms(
 				if ((!V.daily.lactatingPressure || V.daily.lactatingPressure <= 5) && random(0, 100) >= 90) {
 					if (!V.daily.lactatingPressure) V.daily.lactatingPressure = 0;
 					V.daily.lactatingPressure++;
-					wikifier("milkvolume", handsOn);
+					wikifier("milkVolume", handsOn);
 				}
 			}
 			clearAction(); // Needs to run after any breastfeed widget
@@ -2855,9 +2855,9 @@ function possessedMasturbation(span, br) {
 
 	if (resist === 0) {
 		fragment.append(span("그것에 몸을 맡긴다.", "pink"));
-		sWikifier("<<pain -2>><<stress -12>><<sub 2>><<lpain>><<llstress>><<set V.wraith.will += 30>><br>");
+		sWikifier("<<pain -2>><<stress -12>><<sub 2>><<lpain>><<llstress>><<set V.ivoryWraith.possession.holdOnPc += 30>><br>");
 	} else {
-		wikifier("willpowerdifficulty", 1, Math.floor(1 + V.wraith.will), true);
+		wikifier("willpowerdifficulty", 1, Math.floor(1 + V.ivoryWraith.possession.holdOnPc), true);
 		if (V.willpowerSuccess) {
 			fragment.append(wikifier("willpowersuccess"));
 			T.resistSuccess = 1;
@@ -2867,7 +2867,7 @@ function possessedMasturbation(span, br) {
 			wikifier("trauma", resist);
 			wikifier("def", 2);
 			wikifier("control", (Math.floor(currentSkillValue("willpower") / 24) * resist) / 10);
-			V.wraith.will -= Math.floor(currentSkillValue("willpower") / 24) * resist;
+			V.ivoryWraith.possession.holdOnPc -= Math.floor(currentSkillValue("willpower") / 24) * resist;
 			sWikifier(`<<gpain>><<gtrauma>><<gstress>><<${resist === 4 ? "gg" : "g"}control>>`);
 		} else {
 			fragment.append(wikifier("willpowerfailure"));
@@ -2891,7 +2891,7 @@ function possessedMasturbation(span, br) {
 				wikifier("trauma", 6);
 				wikifier("willpower", 1);
 				wikifier("def", 1);
-				V.wraith.will -= Math.floor(currentSkillValue("willpower") / 40) * resist;
+				V.ivoryWraith.possession.holdOnPc -= Math.floor(currentSkillValue("willpower") / 40) * resist;
 				sWikifier("<<gtrauma>><<gstress>><<gwillpower>>");
 			});
 		}
@@ -3054,7 +3054,7 @@ function masturbationEffectsMouth({
 				clearAction("mpenislick");
 				V.penisuse = "mouth";
 				V.mouth = "mpenisentrance";
-				if (V.awareness < 200 && V.corruptionMasturbation) {
+				if (V.awareness < 200 && V.earSlime.forcedMasturbation) {
 					wikifier("awareness", 1);
 					sWikifier(
 						`<span class="red">귀 속 ${earSlimeNoun()}【이가】 당신을 억지로 숙이게 만든다. 앞으로 벌어질 일을 좋아하게 될지는 확신할 수 없다.</span><<gawareness>>`
@@ -3080,7 +3080,7 @@ function masturbationEffectsMouth({
 				clearAction("mchastityparasitelick");
 				V.penisuse = "mouth";
 				V.mouth = "mchastityparasiteentrance";
-				if (V.awareness < 200 && V.corruptionMasturbation) {
+				if (V.awareness < 200 && V.earSlime.forcedMasturbation) {
 					wikifier("awareness", 1);
 					sWikifier(
 						`<span class="red">귀 속 ${earSlimeNoun()}【이가】 당신을 억지로 숙이게 만든다. 앞으로 벌어질 일을 좋아하게 될지는 확신할 수 없다.</span><<gawareness>>`
@@ -3348,7 +3348,7 @@ function masturbationEffectsMouth({
 				V.mouth = "mvaginaentrance";
 				V.vaginause = "mouth";
 				wikifier("arousal", 100, "masturbationGenital");
-				if (V.awareness < 200 && V.corruptionMasturbation) {
+				if (V.awareness < 200 && V.earSlime.forcedMasturbation) {
 					wikifier("awareness", 1);
 					sWikifier(
 						`<span class="red">귀 속 ${earSlimeNoun()}【이가】 당신을 억지로 숙이게 만든다. 앞으로 벌어질 일을 좋아하게 될지는 확신할 수 없다.</span><<gawareness>>`

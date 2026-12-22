@@ -1,10 +1,11 @@
+
 :: Widgets Wolf Cave [widget]
 
 <<widget "wolfcaveevent">>
 	<<beastNEWinit 1 wolf>>
 	<<rng>>
 	<<cleareventpool>>
-	<<if $wolfstate isnot "cave">>
+	<<if $wolfPack.hunt.packLocation isnot "cave">>
 		<<childrenEvents "wolf_cave" $passage>>
 		<<addinlineevent "wolf cave play fight">>
 			어린 <<beastsplural>> 중 한 마리가 다가온다. <<bHe>>【은는】 싸움놀이를 하고 싶어 한다.
@@ -12,7 +13,7 @@
 			<<link [[놀아준다 (0:20)|Wolf Cave Play Fight]]>><<pass 20>><<stress -4>><</link>><<lstress>>
 			<br>
 			<<if hasSexStat("deviancy", 2) and beastSexEnabledForType("wolf", $monster is 1)>>
-				<<link [[음란한 장난을 친다|Wolf Cave Lewd Play]]>><<set $sexstart to 1>><</link>><<deviant2>>
+				<<link [[음란한 장난을 친다|Wolf Cave Lewd Play]]>><<set $sexstart to 1>><</link>><<deviancyLabel 2>>
 				<br>
 			<</if>>
 			<<if $bus is "wolfcave">>
@@ -47,11 +48,11 @@
 		<<if getBornChildren().find(child => getPregnancyOf(child).carrier === "pc" && child.development.location === "wolf_cave") and $lactating isnot 1 and Time.dayState is "day">>
 			<<addevent "wolfwetnurse" 0.5>>
 		<</if>>
-		<<if $weekly.babyRabbit isnot 1 and $wolfstate isnot "hunt" and $rng gte 56 and $dissociation gte 1 and $syndromewolves gte 1 and $wolfpackharmony gte 10>>
-			<<set $weekly.babyRabbit to 1>>
+		<<if !$weekly.blackWolf.babyRabbitChanceUsed and $wolfPack.hunt.packLocation isnot "hunt" and $rng gte 56 and $dissociation gte 1 and $wolfPack.standing.stockholm and $wolfPack.mood.harmony gte 10>>
+			<<set $weekly.blackWolf.babyRabbitChanceUsed to true>>
 			<<addevent "wolfCaveBabyRabbit" 5000>>
 		<</if>>
-		<<if $wolfpackferocity + random(1, 20) gte $wolfpackharmony + random(1, 20)>>
+		<<if $wolfPack.mood.ferocity + random(1, 20) gte $wolfPack.mood.harmony + random(1, 20)>>
 			<<addinlineevent "wolf cave fight">>
 				<<beastsplural>> 중 한 마리가 으르렁거리며 당신을 향해 걸어온다.
 				<br><br>
@@ -63,10 +64,11 @@
 					<<link [[교미 자세를 취한다|Wolf Cave Spar Sex]]>>
 						<<set $sexstart to 1>>
 						<<set $phase to 1>>
+						<<wolfSubmissive 1150>>
 						<<sub 1>>
 					<</link>>
-					<<deviant3>>
-					<<submissivetext>>
+					<<deviancyLabel 3>>
+					<<submissiveText 1150>>
 					<br>
 				<</if>>
 			<</addinlineevent>>
@@ -81,7 +83,7 @@
 				<br>
 			<</addinlineevent>>
 			<<addinlineevent "wolf cave blackwolf agitated" 2>>
-				<<if $wolfpackleader is 1>>
+				<<if $wolfPack.standing.pcLeadsPack>>
 					<<endevent>><<npc "Black Wolf">>
 					검은 늑대가 흥분해 있다. <<bHe>>【은는】 다른 녀석들을 물고 으르렁거리며 덩달아 흥분하게 만든다.
 					<br><br>
@@ -94,7 +96,7 @@
 					덩치가 큰 <<beastsplural>> 중 하나가 검은 늑대에게 덤빈다. 짧은 몸싸움 끝에 검은 늑대가 이겼지만, <<person2>><<bhis>> 분노는 가라앉지 않는다. <<bHe>>【은는】 누가 또 덤빌 테면 덤벼보라는 듯, 다른 <<beastsplural>>【을를】 향해 으르렁거리며 물어뜯는다.
 					<<endevent>><<npc "Black Wolf">><<person1>>
 					<br><br>
-					<<if $wolfpackpoisoned is 1>>
+					<<if $blackWolf.poisonedByPinkMushroom>>
 						<span class="lblue"><<bHe>>【은는】 살짝 비틀거린다. 독버섯이 효과를 발휘하고 있다. <<bHe>>【은는】 평소보다 약해질 것이다.</span>
 						<br><br>
 					<</if>>
@@ -122,12 +124,12 @@
 				<<saveNPC 0 wolf_rank_1>>
 				<<saveNPC 1 wolf_rank_2>>
 				<<if beastSexEnabledForType("wolf", $monster is 1)>>
-					<<link [[서열이 낮은 <<beasttype 0>>【을를】 편애한다|Wolf Cave Rank]]>><<set $phase to 0>><</link>><<deviant1>>
+					<<link [[서열이 낮은 <<beasttype 0>>【을를】 편애한다|Wolf Cave Rank]]>><<set $phase to 0>><</link>><<deviancyLabel 1>>
 					<br>
-					<<link [[서열이 높은 <<beasttype 1>>【을를】 편애한다|Wolf Cave Rank]]>><<set $phase to 1>><</link>><<deviant1>>
+					<<link [[서열이 높은 <<beasttype 1>>【을를】 편애한다|Wolf Cave Rank]]>><<set $phase to 1>><</link>><<deviancyLabel 1>>
 					<br>
 					<<if hasSexStat("deviancy", 2)>>
-						<<link [[둘 다 상대한다|Wolf Cave Rank]]>><<set $phase to 2>><</link>><<deviant2>>
+						<<link [[둘 다 상대한다|Wolf Cave Rank]]>><<set $phase to 2>><</link>><<deviancyLabel 2>>
 						<br>
 					<</if>>
 				<</if>>
@@ -164,8 +166,9 @@
 					<br>
 				<</addinlineevent>>
 			<</if>>
-			<<if $huntstate is "failure" and $syndromewolves gte 1>>
+			<<if $daily.wolfPack.huntFailed and $wolfPack.standing.stockholm>>
 				<<addinlineevent "wolf cave hunt failure harassment">>
+					<<unset $daily.wolfPack.huntFailed>>
 					<<endevent>><<beastNEWinit 2 wolf>>
 					늑대 동굴에 들어서자, <<beasttype 0>>【와과】 <<beasttype 1>>【이가】 당신에게 다가온다. 둘 다 이빨을 드러내고 있다.
 					<br><br>
@@ -186,7 +189,7 @@
 					<br>
 				<</addinlineevent>>
 			<</if>>
-			<<if $wolfpackharmony gte 20>>
+			<<if $wolfPack.mood.harmony gte 20>>
 				<<addinlineevent "wolf_cave_black_kiss" 1>>
 					<<endevent>><<npc "Black Wolf">><<person1>>
 					<<if $monster is 1>>
@@ -202,7 +205,7 @@
 					<<bHe>>【은는】 당신의 얼굴을 사정없이 핥아댄다.
 					<br><br>
 
-					<<link [[입을 벌린다|Wolf Cave Kiss Open]]>><</link>><<deviant1>><<kissvirginitywarning>>
+					<<link [[입을 벌린다|Wolf Cave Kiss Open]]>><</link>><<deviancyLabel 1>><<kissvirginitywarning>>
 					<br>
 					<<if !pcAreArmsBound("both")>>
 						<<link [[검은 늑대를 쓰다듬는다|Wolf Cave Kiss Pet]]>><</link>>
@@ -218,35 +221,35 @@
 <</widget>>
 
 <<widget "wolfcavestate">>
-	<<if $wolfpackferocity gte 20 and $wolfpackharmony gte 20>>
+	<<if $wolfPack.mood.ferocity gte 20 and $wolfPack.mood.harmony gte 20>>
 		<span class="green">무리는 치명적인 목적 아래 하나로 뭉쳐 있다.</span>
-	<<elseif $wolfpackferocity gte 20 and $wolfpackharmony gte 10>>
+	<<elseif $wolfPack.mood.ferocity gte 20 and $wolfPack.mood.harmony gte 10>>
 		<span class="purple"><<wolf_cave_plural>>【은는】 사냥에 목말라하며 서성거리고 서로 으르렁댄다.</span>
-	<<elseif $wolfpackferocity gte 20 and $wolfpackharmony gte 1>>
+	<<elseif $wolfPack.mood.ferocity gte 20 and $wolfPack.mood.harmony gte 1>>
 		<span class="pink"><<wolf_cave_plural>>【은는】 서열에서 밀려날까 두려워하며 초조해하고 있다.</span>
-	<<elseif $wolfpackferocity gte 20>>
+	<<elseif $wolfPack.mood.ferocity gte 20>>
 		<span class="red"><<wolf_cave_plural>>【은는】 서로 멀찍이 거리를 둔다. 영역을 침범하면 이빨을 드러내며 위협한다.</span>
-	<<elseif $wolfpackharmony gte 20 and $wolfpackferocity gte 10>>
+	<<elseif $wolfPack.mood.harmony gte 20 and $wolfPack.mood.ferocity gte 10>>
 		<span class="teal">장난스러운 싸움이 자주 일어난다.</span>
-	<<elseif $wolfpackharmony gte 20 and $wolfpackferocity gte 1>>
+	<<elseif $wolfPack.mood.harmony gte 20 and $wolfPack.mood.ferocity gte 1>>
 		<span class="lblue"><<wolf_cave_plural>>【은는】 함께 누워 서로의 털을 다듬어준다.</span>
-	<<elseif $wolfpackharmony gte 20>>
+	<<elseif $wolfPack.mood.harmony gte 20>>
 		<span class="blue"><<wolf_cave_plural>>【은는】 커다란 털 뭉치처럼 함께 꼭 붙어 누워 있다.</span>
-	<<elseif $wolfpackferocity gte 10 and $wolfpackharmony gte 10>>
+	<<elseif $wolfPack.mood.ferocity gte 10 and $wolfPack.mood.harmony gte 10>>
 		<span class="lblue">일부 <<wolf_cave_plural>>【은는】 누워서 서로의 털을 다듬고, 다른 놈들은 숲을 살피며 서성거린다.</span>
-	<<elseif $wolfpackferocity gte 10 and $wolfpackharmony gte 1>>
+	<<elseif $wolfPack.mood.ferocity gte 10 and $wolfPack.mood.harmony gte 1>>
 		<span class="purple"><<wolf_cave_plural>>【은는】 예민해져 서로에게 이빨을 드러내며 으르렁거린다.</span>
-	<<elseif $wolfpackferocity gte 10>>
+	<<elseif $wolfPack.mood.ferocity gte 10>>
 		<span class="pink"><<wolf_cave_plural>>【은는】 경계심 가득한 눈빛으로 서로를 쳐다본다.</span>
-	<<elseif $wolfpackharmony gte 10 and $wolfpackferocity gte 1>>
+	<<elseif $wolfPack.mood.harmony gte 10 and $wolfPack.mood.ferocity gte 1>>
 		<span class="blue">대부분의 <<wolf_cave_plural>>【은는】 눈을 감고 누워있고, 몇몇은 서로의 털을 다듬어준다.</span>
-	<<elseif $wolfpackharmony gte 10>>
+	<<elseif $wolfPack.mood.harmony gte 10>>
 		<span class="purple"><<wolf_cave_plural>>【은는】 자신의 털을 고르다가 가끔씩 서로의 털을 다듬어준다.</span>
-	<<elseif $wolfpackferocity gte 1 and $wolfpackharmony gte 1>>
+	<<elseif $wolfPack.mood.ferocity gte 1 and $wolfPack.mood.harmony gte 1>>
 		<span class="purple"><<wolf_cave_plural>>【은는】 서로를 무시한 채 각자의 털만 다듬고 있다.</span>
-	<<elseif $wolfpackferocity gte 1>>
+	<<elseif $wolfPack.mood.ferocity gte 1>>
 		<span class="pink">무리는 게으르게 누워, 서로 으르렁거릴 기운조차 내지 못한다.</span>
-	<<elseif $wolfpackharmony gte 1>>
+	<<elseif $wolfPack.mood.harmony gte 1>>
 		<span class="pink">무리는 다 함께 나태하게 누워 기운을 거의 내지 못한다.</span>
 	<<else>>
 		<span class="red">우울한 무기력함이 무리 전체에 내려앉아 있다.</span>
@@ -254,15 +257,15 @@
 <</widget>>
 
 <<widget "wolfcaveselect">>
-	<<if $huntstate is "ongoing" and ["dawn", "day"].includes(Weather.dayState)>>
+	<<if $wolfPack.hunt.stage is "ongoing" and ["dawn", "day"].includes(Weather.dayState)>>
 		<<npc "Black Wolf">>
-		<<if $wolfstate is "hunt">>
-			<<set $wolfstate to "cave">>
-			<<if $blackWolfPregnancyHunt and playerIsPregnant()>>
+		<<if $wolfPack.hunt.packLocation is "hunt">>
+			<<set $wolfPack.hunt.packLocation to "cave">>
+			<<if $blackWolf.hunt.huntingForPregnantPc and playerIsPregnant()>>
 				무리가 사냥에서 돌아온다. 다수가 동굴에 남아있던 어린 <<wolf_cave_plural>>【을를】 위해 고기 조각을 물고 왔다. 검은 늑대가 당신 곁에 고기 몇 점을 떨어뜨리고는 멀어진다. 사냥은 성공적이었다.
 				<<gharmony>><<gferocity>>
 				<br><br>
-			<<elseif $rng + $wolfpackferocity + $wolfpackharmony gte 80>>
+			<<elseif $rng + $wolfPack.mood.ferocity + $wolfPack.mood.harmony gte 80>>
 				무리가 사냥에서 돌아온다. 일부가 동굴에 남아있던 어린 <<wolf_cave_plural>>【을를】 위해 고기 조각을 물고 왔다. 사냥은 성공적이었다.
 				<<gharmony>><<lferocity>>
 				<br><br>
@@ -270,7 +273,7 @@
 				무리가 사냥에서 돌아온다. 그들은 아무것도 잡지 못했다.
 				<<gferocity>><<lharmony>>
 				<br><br>
-				<<if $blackWolfPregnancyHunt and playerIsPregnant()>>
+				<<if $blackWolf.hunt.huntingForPregnantPc and playerIsPregnant()>>
 					검은 늑대가 당신에게 다가온다.
 					<<if $monster is 1>>
 						이제 <<bhes>> 가까이 있어서, <<bhis>> 손에 무언가를 들고 있는 것이 보인다.
@@ -292,7 +295,7 @@
 				<</if>>
 			<</if>>
 		<<else>>
-			<<if $rng + $wolfpackferocity + $wolfpackharmony gte 80>>
+			<<if $rng + $wolfPack.mood.ferocity + $wolfPack.mood.harmony gte 80>>
 				무리가 사냥에서 돌아온다. 일부가 동굴에 남아있던 어린 <<wolf_cave_plural>>【을를】 위해 고기 조각을 물고 왔다.
 				<<if npcIsPregnant("Black Wolf")>>
 					그중 일부는 검은 늑대에게 가져다준다. <<nnpc_He "Black Wolf">>【은는】 그걸 재빨리 먹어 치운다.
@@ -320,14 +323,14 @@
 				<</if>>
 			<</if>>
 		<</if>>
-		<<unset $blackWolfNotHunting>>
-		<<unset $blackWolfPregnancyHunt>>
+		<<unset $blackWolf.hunt.stayedAtCave>>
+		<<unset $blackWolf.hunt.huntingForPregnantPc>>
 		<<destinationwolfcave>>
-	<<elseif $wolfstate is "cave" and !["finished","ongoing"].includes($huntstate) and ["dusk", "night"].includes(Weather.dayState)>>
-		<<set $huntstate to "ongoing">><<set $wolfpackpoisoned to 0>>
+	<<elseif $wolfPack.hunt.packLocation is "cave" and !["finished","ongoing"].includes($wolfPack.hunt.stage) and ["dusk", "night"].includes(Weather.dayState)>>
+		<<set $wolfPack.hunt.stage to "ongoing">><<set $blackWolf.poisonedByPinkMushroom to false>>
 		<<npc "Black Wolf">>
 		<<if npcBellySize("Black Wolf") lte 15>>
-			<<set $wolfstate to "hunt">>
+			<<set $wolfPack.hunt.packLocation to "hunt">>
 			검은 늑대가 길게 하울링을 하자 다른 늑대들도 따라 울부짖는다.
 			<<if $monster is 1>>
 				"곧 사냥이다. 준비해."
@@ -335,7 +338,7 @@
 				그들은 사냥을 나설 예정이다.
 			<</if>>
 		<<else>>
-			<<set $blackWolfNotHunting to true>>
+			<<set $blackWolf.hunt.stayedAtCave to true>>
 			무리가 나무 사이를 내달리며 울부짖기 시작한다. 평소라면 껴있을 멤버 하나가 빠져 있다. 고개를 돌리니 검은 늑대가 늘 있던 바위에 누워 <<bhis>> 임신한 배를 <<if $monster is 1>>쓰다듬고<<else>>코로 문지르고<</if>> 있다.
 			<<if $monster is 1>>
 				<br><br>
@@ -350,8 +353,8 @@
 		<<link [[떠나는 것을 지켜본다|Wolf Cave Hunt Leave]]>><</link>>
 		<br>
 
-	<<elseif $wolfstate is "cave" and $wolfpackleader is 1 and $wolfpackharmony lte random(0,10) and $wolfpackferocity gte random(11,20) and $wolfchallengetimer lte 0>>
-		<<set $wolfchallengetimer to 14>><<npc "Black Wolf">>
+	<<elseif $wolfPack.hunt.packLocation is "cave" and $wolfPack.standing.pcLeadsPack and $wolfPack.mood.harmony lte random(0,10) and $wolfPack.mood.ferocity gte random(11,20) and ($blackWolf.challenge.nextAllowedAt is undefined or Time.date.timeStamp gte $blackWolf.challenge.nextAllowedAt)>>
+		<<set $blackWolf.challenge.nextAllowedAt to Time.date.timeStamp + 14 * TimeConstants.secondsPerDay>><<npc "Black Wolf">>
 		등 뒤에서 큰 짖는 소리가 들린다. 돌아보자 굳건히 서서 당신에게 이빨을 드러낸 검은 늑대가 보인다.
 		<<if $monster is 1>>
 			"우두머리 약해!" <<bhe>>【이가】 으르렁거린다. "무리엔 힘과 용기가 필요하다. 무리는 오늘 새로운 우두머리를 맞이할 거다. 알파로서 <<pPackbrothers>> 시대는 끝났다!"
@@ -370,8 +373,8 @@
 			<<link [[설득한다|Wolf Challenge Reason]]>><</link>><<wolfgirl>>
 			<br>
 		<</if>>
-	<<elseif !$daily.blackWolfCleanAway and $wolfstate is "cave" and Time.dayState isnot "night" and $passagePrev is "Forest" and ['face', 'chest', 'tummy'].every(part => Object.values($player.bodyliquid[part]).some(value => value >= 3)) and ['penis', 'vagina', 'vaginaoutside'].some(part => Object.values($player.bodyliquid[part]).some(value => value >= 3))>>
-		<<npc "Black Wolf">>
+	<<elseif !$daily.blackWolf.triedToCleanPc and $wolfPack.hunt.packLocation is "cave" and Time.dayState isnot "night" and $passagePrev is "Forest" and ['face', 'chest', 'tummy'].every(part => Object.values($player.bodyliquid[part]).some(value => value >= 3)) and ['penis', 'vagina', 'vaginaoutside'].some(part => Object.values($player.bodyliquid[part]).some(value => value >= 3))>>
+		<<npc "Black Wolf">><<set $daily.blackWolf.triedToCleanPc to true>>
 		늑대 동굴 밖의 공터에 들어서자, 검은 늑대가 고개를 치켜들고 코를 벌렁거리며 냄새를 맡는다.
 		<br><br>
 		<<bHe>>【이가】 자리에서 일어나 당신을 향해 냄새를 쫓아오더니, 이윽고 당신과 눈을 맞춘다. <<bHe>>【은는】 귀를 눕히며 낮게 으르렁거린다.
@@ -397,8 +400,8 @@
 	<</if>>
 
 	<<if Weather.dayState is "day" or Weather.dayState is "dawn">>
-		<<set $huntstate to "notStarted">>
-		<<if $wolfstate is "hunt">><<set $wolfstate to "cave">><</if>>
+		<<set $wolfPack.hunt.stage to "notStarted">>
+		<<if $wolfPack.hunt.packLocation is "hunt">><<set $wolfPack.hunt.packLocation to "cave">><</if>>
 	<</if>>
 <</widget>>
 
@@ -413,30 +416,31 @@
 <</widget>>
 
 <<widget "wolfhuntevents">>
-	<<if $huntstate is "success">>
-		<<set $huntstate to "finished">>
-		<<if $wolfstate is "hunt">><<set $wolfstate to "cave">><</if>>
-		배를 채운 무리가 동굴로 돌아간다. 몇몇은 어린 <<wolf_cave_plural>><<if $blackWolfNotHunting>>【와과】 검은 늑대를 위한 먹이를 물고 간다. <<nnpc_He "Black Wolf">>【은는】 그걸 게걸스레 해치운다<</if>>.
+	<<if $wolfPack.hunt.stage is "success">>
+		<<set $wolfPack.hunt.stage to "finished">>
+		<<if $wolfPack.hunt.packLocation is "hunt">><<set $wolfPack.hunt.packLocation to "cave">><</if>>
+		배를 채운 무리가 동굴로 돌아간다. 몇몇은 어린 <<wolf_cave_plural>><<if $blackWolf.hunt.stayedAtCave>>【와과】 검은 늑대를 위한 먹이를 물고 간다. <<nnpc_He "Black Wolf">>【은는】 그걸 게걸스레 해치운다<</if>>.
 		<<lferocity>><<gharmony>>
 		<br><br>
 
-		<<link [[다음|Wolf Cave]]>><<handheldon>><<unset $blackWolfNotHunting>><</link>>
+		<<link [[다음|Wolf Cave]]>><<handheldon>><<unset $blackWolf.hunt.stayedAtCave>><</link>>
 		<br>
-	<<elseif $huntstate is "ongoing" and (Weather.dayState is "dawn" or Weather.dayState is "day")>>
-		<<set $huntstate to "finished">>
-		<<if $wolfstate is "hunt">><<set $wolfstate to "cave">><</if>>
+	<<elseif $wolfPack.hunt.stage is "ongoing" and (Weather.dayState is "dawn" or Weather.dayState is "day")>>
+		<<set $wolfPack.hunt.stage to "finished">>
+		<<if $wolfPack.hunt.packLocation is "hunt">><<set $wolfPack.hunt.packLocation to "cave">><</if>>
 		지평선 너머로 해가 떠오르고, 무리는 동굴로 복귀한다. 사냥의 실패로 녀석들의 기분이 영 좋지 않다.
 		<<gferocity>><<lharmony>>
 		<br><br>
 
-		<<link [[다음|Wolf Cave]]>><<handheldon>><<unset $blackWolfNotHunting>><</link>>
+		<<link [[다음|Wolf Cave]]>><<handheldon>><<unset $blackWolf.hunt.stayedAtCave>><</link>>
 		<br>
-	<<elseif $huntstate is "failure">>
-		<<set $huntstate to "finished">>
-		<<if $wolfstate is "hunt">><<set $wolfstate to "cave">><</if>>
+	<<elseif $wolfPack.hunt.stage is "failure">>
+		<<set $wolfPack.hunt.stage to "finished">>
+		<<set $daily.wolfPack.huntFailed to true>>
+		<<if $wolfPack.hunt.packLocation is "hunt">><<set $wolfPack.hunt.packLocation to "cave">><</if>>
 		<<gferocity>><<lharmony>>
 		<br><br>
-		<<link [[다음|Wolf Cave]]>><<handheldon>><<unset $blackWolfNotHunting>><</link>>
+		<<link [[다음|Wolf Cave]]>><<handheldon>><<unset $blackWolf.hunt.stayedAtCave>><</link>>
 		<br>
 	<<else>>
 		<<rng>>
@@ -444,7 +448,7 @@
 			당신은 두 갈래의 흔적을 마주한다. 하나는 사슴의 발굽 자국 같다. 다른 하나는 여러 사람의 신발 자국이다.
 			<br><br>
 
-			<<if $wolfpackleader is 1>>
+			<<if $wolfPack.standing.pcLeadsPack>>
 				무리가 당신의 결정을 기다린다.
 				<br><br>
 
@@ -464,7 +468,7 @@
 		<<elseif $bus is "wolfpackcliff">>
 			당신은 두 갈래의 흔적을 마주한다. 하나는 사슴의 발굽 자국인데, 간격이 불규칙하다. 다른 하나는 발톱이 땅에 파고든 커다란 맹수의 발자국이다.
 
-			<<if $wolfpackleader is 1>>
+			<<if $wolfPack.standing.pcLeadsPack>>
 				무리가 당신의 결정을 기다린다.
 				<br><br>
 
@@ -501,7 +505,7 @@
 		<<else>>
 			당신은 절벽 아래에서 뻗어나온 강에 도착한다.
 
-			<<if $wolfpackleader is 1>>
+			<<if $wolfPack.standing.pcLeadsPack>>
 				무리가 당신의 결정을 기다린다.
 				<br><br>
 
@@ -536,7 +540,7 @@
 <</widget>>
 
 <<widget "blackwolfhealth">>
-	<<if $wolfpackpoisoned is 1>>
+	<<if $blackWolf.poisonedByPinkMushroom>>
 		<<set $enemyhealth to 200>><<set $enemyhealthmax to 200>>
 		<<healthMultiplier>>
 	<<else>>
@@ -546,10 +550,10 @@
 <</widget>>
 
 <<widget "wolfpackhuntoptions">>
-	<<if $wolfpackshroom is "red">>
+	<<if $blackWolf.hunt.mushroomPcCarries is "red">>
 		<<foodstufficon "wolfshroom">><<link [[검은 늑대의 음식에 빨간 버섯을 넣는다 (3:00)|Wolf Deer2]]>><<endevent>><<set $phase to 0>><<tiredness -12>><<pass 3 hours>><<tiredness -12>><<tiredness -12>><</link>><<ltiredness>>
 		<br>
-	<<elseif $wolfpackshroom is "pink">>
+	<<elseif $blackWolf.hunt.mushroomPcCarries is "pink">>
 		<<icon "tending/mushroom-aphrodisiac.png">><<link [[검은 늑대의 음식에 분홍 버섯을 넣는다 (3:00)|Wolf Deer2]]>><<endevent>><<set $phase to 1>><<tiredness -12>><<pass 3 hour>><<tiredness -12>><<tiredness -12>><</link>><<ltiredness>>
 		<br>
 	<</if>>
@@ -570,9 +574,9 @@
 <</widget>>
 
 <<widget "ppackbrother">><<silently>>
-	<<if $description is "alpha" and statusCheck("Black Wolf").love gte 100>>
+	<<if $description is "alpha" and C.npc["Black Wolf"].love gte 100>>
 		<<set _text_output to "짝">>
-	<<elseif $wolfpackleader gte 1>>
+	<<elseif $wolfPack.standing.pcLeadsPack>>
 		<<set _text_output to "무리 우두머리">>
 	<<elseif $player.gender_appearance is "m">>
 		<<set _text_output to "무리의 형제">>
@@ -586,9 +590,9 @@
 <</silently>><<print _text_output>><</widget>>
 
 <<widget "ppackbrothers">><<silently>>
-	<<if $description is "alpha" and statusCheck("Black Wolf").love gte 100>>
+	<<if $description is "alpha" and C.npc["Black Wolf"].love gte 100>>
 		<<set _text_output to "짝의">>
-	<<elseif $wolfpackleader gte 1>>
+	<<elseif $wolfPack.standing.pcLeadsPack>>
 		<<set _text_output to "무리 우두머리의">>
 	<<elseif $player.gender_appearance is "m">>
 		<<set _text_output to "무리의 형제의">>
@@ -609,14 +613,6 @@
 	<</if>>
 <</silently>><<print _text_output>><</widget>>
 
-<<widget "wolf_cave_update">>
-	<<if monsterChanceForType("wolf") gte random(1, 100) and ($hallucinations gte 1 or !monsterHallucinationsOnlyForType("wolf"))>>
-		<<set $wolfcave_monster_roll to true>>
-	<<else>>
-		<<set $wolfcave_monster_roll to false>>
-	<</if>>
-<</widget>>
-
 <<widget "wolf_cave_plural">><<silently>>
 	<<if beastMaleChanceForType("wolf") gte 100>>
 		<<set _wolves_plural to "m">>
@@ -625,7 +621,7 @@
 	<<else>>
 		<<set _wolves_plural to "f">>
 	<</if>>
-	<<if $wolfcave_monster_roll or (monsterChanceForType("wolf") gte random(1, 100) and ($hallucinations gte 1 or !monsterHallucinationsOnlyForType("wolf")))>>
+	<<if resolveIfCaveWolvesAreMonsters()>>
 		<<if _wolves_plural is "m">>
 			<<set _text_output to "늑대소년들">>
 		<<elseif _wolves_plural is "f">>
@@ -646,7 +642,7 @@
 	<<else>>
 		<<set _wolves_singular to "f">>
 	<</if>>
-	<<if $wolfcave_monster_roll or (monsterChanceForType("wolf") gte random(1, 100) and ($hallucinations gte 1 or !monsterHallucinationsOnlyForType("wolf")))>>
+	<<if resolveIfCaveWolvesAreMonsters()>>
 		<<if _wolves_singular is "m">>
 			<<set _text_output to "늑대소년">>
 		<<else>>
@@ -714,7 +710,7 @@
 
 			<</if>>
 
-		<<elseif Time.hour gte 18 and Time.hour lte 6>>
+		<<elseif Time.hour gte 18 or Time.hour lte 6>>
 
 			<<if $monster is 1>>
 				"곧 사냥은 더 못 나갈 거다." 검은 늑대가 <<bhis>> 점점 불러오는 배를 내려다보며 투덜거린다. "새끼들에게 위험하니까."
@@ -770,4 +766,12 @@
 
 	<<link [[다음|Wolf Cave Baby Bunny]]>><</link>>
 
+<</widget>>
+
+<<widget "joinWolfPack">>
+	<<set $wolfPack.standing.stockholm to true>>
+	<<set $wolfPack.eventDue to false>>
+	<<set $wolfPack.hunt.packLocation to "cave">>
+	<<set $wolfPack.mood.ferocity to 10>>
+	<<set $wolfPack.mood.harmony to 10>>
 <</widget>>

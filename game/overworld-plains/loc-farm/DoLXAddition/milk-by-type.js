@@ -1,11 +1,11 @@
 /* globals beastMaleChanceForType */
 
-/* Alex's herd is only a count ($farm_work.cattle_need). To let the player milk the cows or the bulls on their own,
-   $farm_work.cattle_split tracks how many of each still need milking, and "next" is the sex of the animal at the head of the line.
+/* Alex's herd is only a count ($alexFarm.workday.cattleNeed). To let the player milk the cows or the bulls on their own,
+   $alexFarm.workday.cattle_split tracks how many of each still need milking, and "next" is the sex of the animal at the head of the line.
    Called each time the milking options are shown. Returns the gender to generate the head of the line with. */
 function farmCattleSplitSync() {
-	const work = V.farm_work;
-	const need = Math.max(work.cattle_need || 0, 0);
+	const work = V.alexFarm.workday;
+	const need = Math.max(work.cattleNeed || 0, 0);
 	if (!work.cattle_split) work.cattle_split = { cows: 0, bulls: 0, next: null };
 	const split = work.cattle_split;
 	let change = need - (split.cows + split.bulls);

@@ -53,8 +53,8 @@ Weather.Tooltips = (() => {
 		const modifiers = arousalOutput || fatigueOutput || painOutput || stressOutput ? "<br>" + arousalOutput + fatigueOutput + painOutput + stressOutput : "";
 
 		const direction = Weather.BodyTemperature.direction > 0 ? "(상승 중)" : Weather.BodyTemperature.direction < 0 ? "(하강 중)" : "";
-		// eslint-disable-next-line prettier/prettier
-		const debug = V.debug ? `<br><br><span class="teal">디버그:</span><br><span class="blue">패시지:</span> <span class="yellow">${V.passage}</span>
+		const debug = V.debug
+			? `<br><br><span class="teal">디버그:</span><br><span class="blue">패시지:</span> <span class="yellow">${V.passage}</span>
 			<br><span class="blue">시간:</span> <span class="yellow">${ampm()}</span>
 			<br><span class="blue">체온:</span> <span class="yellow">${Weather.toSelectedString(Weather.bodyTemperature)} ${direction}</span>
 			<br><span class="blue">몸 젖음:</span> <span class="yellow">${Math.round(Weather.wetness * 100)}%</span>

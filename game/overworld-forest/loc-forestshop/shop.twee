@@ -1,3 +1,4 @@
+
 :: Forest Shop [exitCheckBypass]
 <div id="clothingShop-div" class="main-shop-div">
 	<<forestShop-main>>
@@ -5,7 +6,7 @@
 
 :: Forest Shop Widgets [widget]
 <<widget "forestShopLeave">>
-	<<shopClothingFilterReset>><<unset $clothes_choice>><<ShowUnderEquip "normal">><<ShowUnderEquip "over">>
+	<<unset $clothes_choice>><<ShowUnderEquip "normal">><<ShowUnderEquip "over">>
 	<<set $tryOn.autoReset to true>><<set $eventskip to 1>><<unset $tempDisable>><<shopCommandoCheck>>
 	<<unset $enteringForestShop>>
 <</widget>>
@@ -21,7 +22,9 @@
 	<<set $shopPage = 0>>
 
 	<span>보온성:</span>
-	<<warmthscale>>
+	<div class="py-2">
+		<<warmthscale>>
+	</div>
 	<div id="warmth-description">
 		<<warmth_description>>
 	</div>
@@ -92,15 +95,13 @@
 	<<link "썩어가는 선반 밑을 들여다본다">><<replace "#clothingShop-div">><<FeetShop>><</replace>><</link>>
 	<br>
 
-	<<run statusCheck("Gwylan")>>
-	/* $gwylanSeen only exists once Gwylan has been initialised, guard for direct/debug entry */
-	<<if ["shop", "garden"].includes(gwylanSchedule()) and (_gwylanStatus?.includesAny("aroused", "lust") or $gwylanSeen?.includes("strapOnGifted")) and !$gwylanSeen?.includes("sexToys")>>
+	<<if ["shop", "garden"].includes(gwylanSchedule()) and (_gwylanStatus?.includesAny("aroused", "lust") or Memories.Gwylan.has("strapOnGifted")) and !Memories.Gwylan.has("sexToys")>>
 		<br>
 		낯선 캐비닛 문이 경첩에 매달려 조용히 흔들린다.
 		<br>
 		<<mysteryicon>><<link [[삐걱거리는 캐비닛 안을 들여다본다|Forest Shop Sex Toys Intro]]>><</link>>
 		<br>
-	<<elseif $gwylanSeen?.includes("sexToys")>>
+	<<elseif Memories?.Gwylan.has("sexToys")>>
 		<<clothingcategoryicon "strapon">><<link [[삐걱거리는 캐비닛 안을 들여다본다|Forest Shop Sex Toys]]>><</link>>
 		<br>
 	<</if>>
@@ -120,30 +121,20 @@
 		<br>
 		<<if $tryOn.value gt 0 and $tryOn.value lte $money>>
 			<<sendItemsToDropdown>>
-			<<shopicon "forest">><<link "옷을 산다">><<buyTryOnClothes "wear">><<updatesidebarmoney>><<updateclothingshop>><</link>>
+			<<shopicon "forest">><<link [[옷을 산다|$passage]]>><<buyTryOnClothes "wear">><</link>>
 			<br>
-			<<wardrobeicon>><<link "옷을 사서 옷장으로 보낸다">>
-				<<buyTryOnClothes "wardrobe">>
-				<<updatesidebarmoney>>
-				<<updatesidebarimg>>
-				<<updatesidebardescription>>
-				<<updateallure>>
-				<<updatewarmthscale>>
-				<<updatewarmthdescription>>
-				<<updateclothingshop>>
-			<</link>>
+			<<wardrobeicon>><<link [[옷을 사서 옷장으로 보낸다|$passage]]>><<buyTryOnClothes "wardrobe">><</link>>
 			<br>
 		<</if>>
 	<<elseif $tryOn.value is 0>>
 		<<getouticon>><<link [[옷 구경을 그만둔다|Forest Shop Entrance]]>><<forestShopLeave>><</link>>
 		<br>
 	<</if>>
-	<<if $tryOn.value gt 0 and !$robin_in_forest_shop>>
+	<<if $tryOn.value gt 0 and !$robin.outings.inForestShop>>
 		<<if Object.values(V.tryOn.tryingOn).some(slot => slot?.type.includes("heavy"))>>
 			<span class="red">입어본 옷이 너무 무거워서 훔칠 수 없습니다!</span>
 		<<else>>
 			<<getouticon>><<link [[훔친 옷을 들고 떠난다|Forest Shop Stolen]]>>
-				<<shopClothingFilterReset>>
 				<<ShowUnderEquip "normal">>
 				<<ShowUnderEquip "over">>
 				<<buyTryOnClothes "wear" "steal">>

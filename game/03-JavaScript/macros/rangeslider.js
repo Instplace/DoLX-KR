@@ -1,4 +1,3 @@
-/* eslint-disable no-undef */
 Macro.add("rangeslider", {
 	handler() {
 		function snapToStep(rawValue) {

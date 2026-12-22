@@ -6,7 +6,7 @@
 	<<link [[확인한다|Robin Give Money Done]]>>
 		/* A hand-to-hand transfer, not a purchase: "robinGift" is inflation-excluded so Robin receives exactly what the player pays. */
 		<<money `-(_giveAmount * 100)` "robinGift">>
-		<<set $robinmoney += _giveAmount>>
+		<<set $robin.money.savings += _giveAmount>>
 		<<set $robinGivenTotal += _giveAmount>>
 	<</link>>
 	<br>
@@ -17,17 +17,17 @@
    Set by robinStandWeeklyTick() in robin-stand.js. */
 <<widget "robinStandNotice">>
 	<<run ensureRobinStand()>>
-	<<if $robinStand.notice and $robin.timer.hurt is 0 and !$robinbreakupCooldown>>
+	<<if $robinStand.notice and $robin.hurt.daysLeft is 0 and !$robinbreakupCooldown>>
 		"봐!" 로빈이 환하게 웃으며 가판대를 가리킨다. "내가 모은 돈으로 <<print ({"backpack stand": "배낭 가판대", "folding table stand": "접이식 탁자 가판대", "wagon stand": "수레 가판대", "fixture stall": "붙박이 매대", "proper ingredients": "제대로 된 재료", "garnish": "고명", "premium sweetener": "고급 감미료", "flyers": "전단지", "bright tablecloth": "밝은 식탁보", "small decorations": "작은 장식", "premium cups": "고급 컵", "flavoured syrups": "향 시럽", "sparkle and spice": "탄산과 향신료", "chalkboard menu": "칠판 메뉴판", "shade and warmth": "그늘과 온기", "loyalty cards": "단골 카드", "multiple flavours": "여러 가지 맛", "large size option": "큰 사이즈 선택지", "seasonal specials": "계절 한정 메뉴", "big banner": "큰 현수막", "wagon display": "수레 진열대", "tip jar game": "팁 통 게임", "branded stall": "브랜드 매대", "premium menu": "고급 메뉴", "seasonal decor": "계절 장식", "decorative awning": "장식 차양", "seating": "좌석", "music": "음악"})[$robinStand.notice] || $robinStand.notice>>【을를】 직접 샀어. 이제 훨씬 더 많이 팔 수 있을 것 같아."<<npcincr Robin dom 1>><<gdom>>
 		<<set $robinStand.notice to "">>
 		<br><br>
 	<</if>>
-	<<if $robinStand.fellBehind is 1 and $robin.timer.hurt is 0 and !$robinbreakupCooldown>>
+	<<if $robinStand.fellBehind is 1 and $robin.hurt.daysLeft is 0 and !$robinbreakupCooldown>>
 		로빈이 당신이 아니라 컵 쪽을 내려다본다. "베일리의 월세를 다 내지 못했어. 매주 갚을 돈이 늘어나서, 결국 <<nnpc_him "Bailey">>에게 더는 나 혼자서 낼 수 없다고 말했어."
 		<<He>>【은는】 침을 삼키고 나서 고개를 든다. "미안해. 네가 다시 내야 할 거야."<<npcincr Robin dom -2>><<ldom>>
 		<<set $robinStand.fellBehind to 0>>
 		<br><br>
-	<<elseif $robinStand.selfSufficient is 1 and $robinStand.owed gt 0 and $robin.timer.hurt is 0 and !$robinbreakupCooldown>>
+	<<elseif $robinStand.selfSufficient is 1 and $robinStand.owed gt 0 and $robin.hurt.daysLeft is 0 and !$robinbreakupCooldown>>
 		로빈이 돈을 넣어 두는 상자를 열어 동전을 두 번 센다. "아직 베일리에게 갚을 월세가 남아 있어. 내가 번 돈을 쓰기도 전에 베일리가 그 돈부터 가져가." 로빈이 웃어 보이려 애쓴다. "다 갚을 수 있을 거야."
 		<br><br>
 	<</if>>
@@ -67,7 +67,7 @@
 		<br>
 	<</if>>
 	<<robinOutfitOptions>>
-	<<if robinCafeEmployed() and robinCafeClosed() and !$robinCafe.seen.renovation and !$robinmissing and $robin.timer.hurt is 0 and !$robinbreakupCooldown>>
+	<<if robinCafeEmployed() and robinCafeClosed() and !$robinCafe.seen.renovation and $robin.punishment.current is "none" and $robin.hurt.daysLeft is 0 and !$robinbreakupCooldown>>
 		<<cafeicon>><<link [[개조 공사에 대해 이야기한다 (0:05)|Robin Cafe Renovation]]>><<pass 5>><</link>>
 		<br>
 	<</if>>
@@ -152,7 +152,7 @@ Called from robinCafeOptions and from the cafe shift. */
 		<</switch>>
 	<</if>>
 	<br><br>
-	<<if $robinromance is 1 and _robin.trauma lt 50>>
+	<<if $robin.romance and _robin.trauma lt 50>>
 		<<He>>【은는】 몸을 숙여 당신의 이마에 입을 맞추고, 침대 가장자리에 걸터앉아 바닥에 발을 내려놓는다.
 	<</if>>
 	<<if _robinWakeBed is "theirs">>
@@ -167,8 +167,8 @@ Called from robinCafeOptions and from the cafe shift. */
 		<<endevent "phaseless">>
 		<<bedicon "zzz">><<link [[이불을 다시 끌어당긴다|Robin Bed]]>><</link>>
 		<br>
-		<<if $rentTime lte 0>>
-			<<set $bus to "home">><<set $inRobinsRoom to true>>
+		<<if $bailey.rent.daysUntilDue lte 0>>
+			<<set $bus to "home">><<set $robin.rent.collectedInRobinsRoom to true>>
 			<<getouticon>><<link [[로빈과 함께 일어난다|Bedroom Bailey]]>><<set $wardrobe_location to "wardrobe">><<set $wear_outfit to "clotheson">><</link>>
 		<<else>>
 			<<getouticon>><<link [[로빈과 함께 일어난다|Robin Room Wake]]>><<set $wardrobe_location to "wardrobe">><<set $wear_outfit to "clotheson">><</link>>
@@ -176,14 +176,14 @@ Called from robinCafeOptions and from the cafe shift. */
 	<<else>>
 		<<set $phase to 0>>
 		<<endevent>>
-		<<bedicon "zzz">><<link [[이불을 다시 덮는다|Bed]]>><<set $robinbed to "yours">><<set $bedGuest to "Robin">><</link>>
+		<<bedicon "zzz">><<link [[이불을 다시 덮는다|Bed]]>><<set $robin.orphanage.whoseBedTonight to "yours">><<set $bedGuest to "Robin">><</link>>
 		<br>
-		<<if $rentTime lte 0>>
+		<<if $bailey.rent.daysUntilDue lte 0>>
 			<<set $bus to "home">>
-			<<getouticon>><<link [[로빈과 함께 일어난다|Bedroom Bailey]]>><<unset $robinbed>><<unset $bedGuest>><<set $wear_outfit to "clotheson">><</link>>
+			<<getouticon>><<link [[로빈과 함께 일어난다|Bedroom Bailey]]>><<unset $robin.orphanage.whoseBedTonight>><<unset $bedGuest>><<set $wear_outfit to "clotheson">><</link>>
 		<<else>>
 			<!-- Robin heading off is already narrated above, so clear the flag Bedroom would repeat it from. -->
-			<<getouticon>><<link [[로빈과 함께 일어난다|Bedroom]]>><<unset $robinbed>><<unset $bedGuest>><<set $wear_outfit to "clotheson">><</link>>
+			<<getouticon>><<link [[로빈과 함께 일어난다|Bedroom]]>><<unset $robin.orphanage.whoseBedTonight>><<unset $bedGuest>><<set $wear_outfit to "clotheson">><</link>>
 		<</if>>
 	<</if>>
 	<br>
@@ -227,14 +227,14 @@ Called from robinCafeOptions and from the cafe shift. */
 			<<generate2>><<person2>>
 			한 <<person>>【이가】 가판대로 다가와 아무것도 주문하지 않은 채 음료 한 잔 값만큼 정확히 돈을 내려놓는다. 로빈은 <<him>>【을를】 알아보고, <<he>>【이가】 카운터에 닿기도 전에 음료를 만들기 시작한다.
 			<br><br>
-			"저 <<personsimple>>【은는】 주말마다 여기 와." <<person1>>로빈이 <<person2>><<he>>【이가】 떠난 뒤 말한다. <<person1>>"늘 같은 음료인데, 난 아직 <<person2>><<his>> 이름도 몰라." <<person1>><<He>>【은는】 카운터를 닦으며 미소 짓는다.
+			"저 <<personSimple>>【은는】 주말마다 여기 와." <<person1>>로빈이 <<person2>><<he>>【이가】 떠난 뒤 말한다. <<person1>>"늘 같은 음료인데, 난 아직 <<person2>><<his>> 이름도 몰라." <<person1>><<He>>【은는】 카운터를 닦으며 미소 짓는다.
 			<<endevent>><<npc Robin>><<person1>>
 		<<case "till">>
 			로빈은 돈을 넣어 두는 상자를 열어 동전을 두 번 센다. 더할 때마다 금액을 조용히 입속으로 중얼거린다. 그러고는 잊지 않도록 합계를 손목 안쪽에 적는다.
 			<br><br>
 			<<set $_wish to robinStandAvailablePurchases()>>
-			<<if $_wish.length and $robinmoney lt $_wish[0].cost>>
-				"£<<print Math.max($_wish[0].cost - Math.max($robinmoney, 0), 0)>> 더 있어야 해." <<he>>【이가】 손목에 적은 숫자를 확인하며 말한다. "그러면 <<print ({"backpack stand": "배낭 가판대", "folding table stand": "접이식 탁자 가판대", "wagon stand": "수레 가판대", "fixture stall": "붙박이 매대", "proper ingredients": "제대로 된 재료", "garnish": "고명", "premium sweetener": "고급 감미료", "flyers": "전단지", "bright tablecloth": "밝은 식탁보", "small decorations": "작은 장식", "premium cups": "고급 컵", "flavoured syrups": "향 시럽", "sparkle and spice": "탄산과 향신료", "chalkboard menu": "칠판 메뉴판", "shade and warmth": "그늘과 온기", "loyalty cards": "단골 카드", "multiple flavours": "여러 가지 맛", "large size option": "큰 사이즈 선택지", "seasonal specials": "계절 한정 메뉴", "big banner": "큰 현수막", "wagon display": "수레 진열대", "tip jar game": "팁 통 게임", "branded stall": "브랜드 매대", "premium menu": "고급 메뉴", "seasonal decor": "계절 장식", "decorative awning": "장식 차양", "seating": "좌석", "music": "음악"})[$_wish[0].name] || $_wish[0].name>>【을를】 살 수 있어."
+			<<if $_wish.length and $robin.money.savings lt $_wish[0].cost>>
+				"£<<print Math.max($_wish[0].cost - Math.max($robin.money.savings, 0), 0)>> 더 있어야 해." <<he>>【이가】 손목에 적은 숫자를 확인하며 말한다. "그러면 <<print ({"backpack stand": "배낭 가판대", "folding table stand": "접이식 탁자 가판대", "wagon stand": "수레 가판대", "fixture stall": "붙박이 매대", "proper ingredients": "제대로 된 재료", "garnish": "고명", "premium sweetener": "고급 감미료", "flyers": "전단지", "bright tablecloth": "밝은 식탁보", "small decorations": "작은 장식", "premium cups": "고급 컵", "flavoured syrups": "향 시럽", "sparkle and spice": "탄산과 향신료", "chalkboard menu": "칠판 메뉴판", "shade and warmth": "그늘과 온기", "loyalty cards": "단골 카드", "multiple flavours": "여러 가지 맛", "large size option": "큰 사이즈 선택지", "seasonal specials": "계절 한정 메뉴", "big banner": "큰 현수막", "wagon display": "수레 진열대", "tip jar game": "팁 통 게임", "branded stall": "브랜드 매대", "premium menu": "고급 메뉴", "seasonal decor": "계절 장식", "decorative awning": "장식 차양", "seating": "좌석", "music": "음악"})[$_wish[0].name] || $_wish[0].name>>【을를】 살 수 있어."
 			<<elseif $_wish.length>>
 				"드디어 <<print ({"backpack stand": "배낭 가판대", "folding table stand": "접이식 탁자 가판대", "wagon stand": "수레 가판대", "fixture stall": "붙박이 매대", "proper ingredients": "제대로 된 재료", "garnish": "고명", "premium sweetener": "고급 감미료", "flyers": "전단지", "bright tablecloth": "밝은 식탁보", "small decorations": "작은 장식", "premium cups": "고급 컵", "flavoured syrups": "향 시럽", "sparkle and spice": "탄산과 향신료", "chalkboard menu": "칠판 메뉴판", "shade and warmth": "그늘과 온기", "loyalty cards": "단골 카드", "multiple flavours": "여러 가지 맛", "large size option": "큰 사이즈 선택지", "seasonal specials": "계절 한정 메뉴", "big banner": "큰 현수막", "wagon display": "수레 진열대", "tip jar game": "팁 통 게임", "branded stall": "브랜드 매대", "premium menu": "고급 메뉴", "seasonal decor": "계절 장식", "decorative awning": "장식 차양", "seating": "좌석", "music": "음악"})[$_wish[0].name] || $_wish[0].name>>【을를】 살 돈이 모였어." <<he>>【이가】 말한다. <<He>>【은는】 돈 상자를 닫기 전에 손목의 숫자를 한 번 더 확인한다.
 			<<else>>
@@ -250,7 +250,7 @@ Called from robinCafeOptions and from the cafe shift. */
 		<<case "future">>
 			<<if $robinStand.selfSufficient is 1>>
 				"내야 할 돈을 다 못 벌까 봐 계속 걱정돼." 로빈이 <<print $_venue is "park" ? "산책로" : "바다">> 쪽을 바라보며 말한다. "그래도 지금까지는 낼 건 냈어."
-			<<elseif $robinpaid is 1>>
+			<<elseif $robin.rent.pcPaysForRobin>>
 				"베일리에게 다 갚고 나면 두 번째 가판대를 열고 싶어." 로빈이 말한다. "그러면 가판대가 두 개가 되는 거야. 네가 하나를 맡아도 되고." <<He>>【은는】 카운터를 내려다본다. "미안. 네 의사도 묻지 않고 네 계획까지 세우면 안 되는데."
 			<<else>>
 				"음료가 한 잔 팔릴 때마다 갚을 돈에 조금씩 보탤 수 있어." 로빈이 손가락 하나로 돈 상자를 톡톡 두드리며 말한다. "오래 걸리지만, 전보다는 덜 빚졌어."
@@ -263,7 +263,7 @@ Called from robinCafeOptions and from the cafe shift. */
 			<br><br>
 			<<He>>【은는】 컵을 하나 더 사고 당신을 한 번 더 쳐다본 뒤에야 비로소 떠난다.
 			<<famebusiness 2>><<fameexhibitionism 2>>
-			<<set $robinmoney += 3>>
+			<<set $robin.money.savings += 3>>
 			<br><br>
 			<<person1>>로빈은 <<person2>><<him>>【이가】 가판대에서 멀어져 근처 사람들 틈에 섞이는 모습을 지켜본다. <<person1>>"저 손님은 널 계속 보려고 음료를 한 잔 더 샀어." <<he>>【이가】 말한다. "음료는 아무래도 상관없었던 것 같아. 이런 게 어떤 기분인지 모르겠어."
 			<<endevent>><<npc Robin>><<person1>>
@@ -275,18 +275,18 @@ Called from robinCafeOptions and from the cafe shift. */
 			<<elseif $balloonStand.robin.status is "sabotaged">>
 				"팝콘 파는 사람이 이제 나를 쳐다보지도 않아." <<he>>【이가】 조용히 말한다. "내가 뭘 잘못했는지 모르겠어."
 			<<else>>
-				"언젠가 팝콘 파는 <<personsimple>>에게 가서 인사해야겠어." <<he>>【이가】 말한다. "비 올 때 여기서 장사하는 건 우리 둘뿐이거든."
+				"언젠가 팝콘 파는 <<personSimple>>에게 가서 인사해야겠어." <<he>>【이가】 말한다. "비 올 때 여기서 장사하는 건 우리 둘뿐이거든."
 			<</if>>
 		<<case "heat">>
 			오늘은 날이 더워서 손님이 계속 온다. 로빈은 얼음을 마지막까지 다 쓰고, 깨끗한 컵도 바닥난다. <<He>>【은는】 계속 음료를 팔 수 있도록 양동이에 쓴 컵을 씻기 시작한다.
 			<br><br>
 			"지금까지 중 최고의 날이야." <<he>>【이가】 소매로 이마의 땀을 닦으며 말한다. "정말 싫어. 지금까지 중 최고의 날이라니."
-			<<set $robinmoney += 8>>
+			<<set $robin.money.savings += 8>>
 		<<case "cold">>
 			오늘은 날이 추워서, 사람들이 주머니에 손을 넣고 길을 서둘러 지나간다. 몇몇은 핫초코 냄새를 알아채고 잠깐 멈춰 서서 다가와 한 잔을 산다.
 			<br><br>
 			손님이 뜸한 틈에 로빈이 핫초코를 뜰 때 쓰는 큰 국자의 따뜻한 손잡이를 두 손으로 쥔다. "손이 꽁꽁 얼었어." <<he>>【이가】 돈 상자 쪽을 가리키며 미소 짓는다. "얼마나 팔았는지 봐."
-			<<set $robinmoney += 8>>
+			<<set $robin.money.savings += 8>>
 	<</switch>>
 	<br><br>
 <</widget>>
@@ -336,11 +336,11 @@ Called from robinCafeOptions and from the cafe shift. */
 	"<i>이걸로</i> 그 값을 받는다고?" <<person2>><<person>>【이가】 빈 컵을 계속 내민 채 로빈이 다시 채워 주기를 기다린다. 줄 뒤쪽의 누군가가 한숨을 쉬며 아무것도 사지 않고 떠난다.
 	<br><br>
 	<<if displayDefiantOption(300)>>
-		<<link [[가격은 정해진 거라고 말한다|Robin Stand Haggle Firm]]>><<wolfDefiant 300>><<def 1>><</link>><<defianttext 300>>
+		<<link [[가격은 정해진 거라고 말한다|Robin Stand Haggle Firm]]>><<wolfDefiant 300>><<def 1>><</link>><<defiantText 300>>
 		<br>
 	<</if>>
 	<<if hasSexStat("promiscuity", 1)>>
-		<<link [[<<him>>【을를】 구슬린다|Robin Stand Haggle Charm]]>><</link>><<promiscuous1>>
+		<<link [[<<him>>【을를】 구슬린다|Robin Stand Haggle Charm]]>><</link>><<promiscuityLabel 1>>
 		<br>
 	<</if>>
 	<<link [[로빈이 알아서 하게 둔다|Robin Stand Haggle Robin]]>><</link>>
@@ -377,7 +377,7 @@ Called from robinCafeOptions and from the cafe shift. */
 	<<if $robinStand.nudeRounds gte 3>><<run $_beatPool.push("reputation")>><</if>>
 	<<if $robinStand.tier gte 3>><<run $_beatPool.push("fixture")>><</if>>
 	<<if $robinStand.skill gte 600>><<run $_beatPool.push("practised")>><</if>>
-	<<if $robinStand.selfSufficient isnot 1 and $robinpaid isnot 1>><<run $_beatPool.push("owing")>><</if>>
+	<<if $robinStand.selfSufficient isnot 1 and !$robin.rent.pcPaysForRobin>><<run $_beatPool.push("owing")>><</if>>
 	<<if $_beatPool.length gt 0>>
 		<<switch $_beatPool.random()>>
 			<<case "named">>
@@ -385,7 +385,7 @@ Called from robinCafeOptions and from the cafe shift. */
 			<<case "reputation">>
 				줄 서서 기다리던 두 사람이 메뉴판은 읽지 않고 계속 당신만 쳐다본다. 로빈이 알아채지만, 둘이 <<him>>에게 원하는 걸 말하는 동안에도 음료를 계속 만든다.
 			<<case "fixture">>
-				한 <<personsimple>>【이가】 내일 가판대가 몇 시에 여는지 로빈에게 묻는다. 로빈은 잠시 생각하다가 대답한다. 손님이 떠나자 <<he>>【은는】 당신을 바라본다. "이제 사람들이 언제 다시 오면 되냐고 물어봐. 이제 나도 정해진 영업시간이 있으니까."
+				한 <<personSimple>>【이가】 내일 가판대가 몇 시에 여는지 로빈에게 묻는다. 로빈은 잠시 생각하다가 대답한다. 손님이 떠나자 <<he>>【은는】 당신을 바라본다. "이제 사람들이 언제 다시 오면 되냐고 물어봐. 이제 나도 정해진 영업시간이 있으니까."
 			<<case "practised">>
 				로빈은 손님의 주문을 듣고, 음료를 만들고, 돈을 받는다. <<He>>【은는】 손님이 받을 거스름돈을 재빨리 세어 건네고, 동전을 하나하나 멈춰서 확인하지도 않는다.
 			<<case "owing">>
@@ -399,7 +399,7 @@ Called from robinCafeOptions and from the cafe shift. */
 
 <<widget "robinStandNudeLink">>
 	<<if robinStandNudeEligible()>>
-		<<skinicon "strip">><<link [[알몸으로 홍보한다 (0:20)|Robin Stand Nude Start]]>><<run robinStandNudeStart(_args[0])>><<pass 20>><</link>><<exhibitionist5>><<promiscuous2>><<crime "exposure">>
+		<<skinicon "strip">><<link [[알몸으로 홍보한다 (0:20)|Robin Stand Nude Start]]>><<run robinStandNudeStart(_args[0])>><<pass 20>><</link>><<exhibitionismLabel 5>><<promiscuityLabel 2>><<crime "exposure">>
 		<br>
 	<</if>>
 <</widget>>

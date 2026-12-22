@@ -1,3 +1,4 @@
+
 :: Widgets Prison [widget]
 <<widget "prison_init">>
 	<<if !$prison>>
@@ -38,10 +39,8 @@
 		<<set $prison.spire_intro to 0>>
 		<<set $prison.hours_worked to 9>>
 		<<set $prison.work_check to 1>>
-		<<set $prison.kylar to 0>>
+		<<set $prison.kylar to {}>>
 
-		<<set $prison_wren_intro to 1>>
-		<<set $prison_wren_boat_intro to 1>>
 		<<set $wardrobe_location to "prison">>
 		<<wardrobeSelection true>>
 		<<uppersend 82 $wardrobe_location>>
@@ -63,8 +62,8 @@
 		<</if>>
 
 	<</if>>
-	<<if C.npc.Kylar.state is "prison" and $prison.kylar is 0>>
-		<<set $prison_kylar_timer to 2>>
+	<<if C.npc.Kylar.state is "prison" and $prison.kylar.state is undefined>>
+		<<set $prison.kylar.daysUntilJoinsPc to 2>>
 	<</if>>
 	<<set $prison.morning to 1>>
 <</widget>>
@@ -248,16 +247,16 @@
 			<<set $prison.time -= 1>>
 			<<set $stat_police.prison += 1>>
 		<</if>>
-		<<if $prison.kylar is "active">>
+		<<if $prison.kylar.state is "withPc">>
 			<<npcincr Kylar lust 10>>
-			<<unset $prison_kylar_cell>>
+			<<unset $daily.kylar.chattedInPrison>>
 		<</if>>
-		<<if $prison_kylar_timer gte 1>>
-			<<set $prison_kylar_timer -= 1>>
+		<<if $prison.kylar.daysUntilJoinsPc gte 1>>
+			<<set $prison.kylar.daysUntilJoinsPc -= 1>>
 		<</if>>
-		<<if $prison.kylar is "solitary" and $prison_kylar_timer lte 0>>
-			<<unset $prison_kylar_timer>>
-			<<set $prison.kylar to "active">>
+		<<if $prison.kylar.state is "inSolitary" and $prison.kylar.daysUntilJoinsPc lte 0>>
+			<<unset $prison.kylar.daysUntilJoinsPc>>
+			<<set $prison.kylar.state to "withPc">>
 		<</if>>
 	<</if>>
 <</widget>>
@@ -1207,7 +1206,7 @@
 		<<generate_scarred_inmate 0>>
 		<<generate_tattooed_inmate 1>>
 		<<generate3>><<generate4>><<generate5>><<generate6>><<person3>>
-		"<<phim stranger>>【이가】 보입니다, 보스." <<personssimple>> 목소리가 말한다. 당신이 돌아본다. <<tattooed_inmate 0 cap>>【이가】 <<person3>><<person>>【와과】 <<person4>><<person>>【을를】 양옆에 거느리고 당신을 향해 걸어온다.
+		"<<phim stranger>>【이가】 보입니다, 보스." <<personsSimple>> 목소리가 말한다. 당신이 돌아본다. <<tattooed_inmate 0 cap>>【이가】 <<person3>><<person>>【와과】 <<person4>><<person>>【을를】 양옆에 거느리고 당신을 향해 걸어온다.
 		<br><br>
 		<<person2>><<He>>【은는】 몇 피트 떨어진 곳에 멈춰 서서 당신을 머리부터 발끝까지 훑어본다. "새로운 <<bitch>>【이가】 필요해." 문신으로 덮인 빈 공간 하나 없이 드러난 피부를 가진 <<he>>【이가】 말한다. "예전 놈은 이제 다 낡았거든."
 		<br><br>
@@ -1254,15 +1253,15 @@
 		<br>
 		<<link [[싸운다|Prison Attention Fight Refuse]]>><</link>>
 		<br>
-		<<if $prison.kylar is "active">>
+		<<if $prison.kylar.state is "withPc">>
 			<<if $worn.face.type.includes("gag")>>
 				<span class="blue">카일라가 당신을 구하려 하겠지만, 입에 재갈이 물려 있어 부를 수 없다.</span>
 				<br>
 			<<else>>
-				<<link [[카일라를 부른다|Prison Attention Kylar]]>><<set $prison.attention_level to 1>><<set $prison.attention to 0>><<set $prison.kylar to "solitary">><<set $prison_kylar_timer to 3>><</link>>
+				<<link [[카일라를 부른다|Prison Attention Kylar]]>><<set $prison.attention_level to 1>><<set $prison.attention to 0>><<set $prison.kylar.state to "inSolitary">><<set $prison.kylar.daysUntilJoinsPc to 3>><</link>>
 				<br>
 			<</if>>
-		<<elseif $prison.kylar is "solitary">>
+		<<elseif $prison.kylar.state is "inSolitary">>
 			<span class="blue">카일라는 독방에 갇혀 있어서 당신을 도울 수 없다.</span>
 			<br>
 		<</if>>

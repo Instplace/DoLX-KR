@@ -255,7 +255,7 @@ function sexToysInventoryOnCarryClick(index, category) {
 		toy.worn = false;
 		if (setupCategory === "strap-on") {
 			// this is an exception for strap-ons. Upon "wearing", also set them in under_lower as they don't have their own category yet.
-			V.worn.under_lower = setup.clothes.under_lower[0];
+			V.worn.under_lower = clone(setup.clothes.under_lower[0]);
 			Wikifier.wikifyEval(" <<updatesidebarimg>>");
 		} else {
 			delete V.worn[wornCategory];
@@ -366,7 +366,7 @@ function sexToysInventoryOnWearClick(index, category) {
 				colour: toy.colour,
 			});
 		} else {
-			V.worn.under_lower = setup.clothes.under_lower[0];
+			V.worn.under_lower = clone(setup.clothes.under_lower[0]);
 		}
 	}
 	if (sexToyCanWear(toy, setupToy)) Wikifier.wikifyEval(" <<updatesidebarimg>>");
@@ -392,8 +392,8 @@ function sexToysInventoryOnThrowClick(index, category) {
 		delete V.worn[wornCategory];
 	}
 	/* handle strapons */
-	if (setupCategory === "strap-on") {
-		V.worn.under_lower = setup.clothes.under_lower[0];
+	if (setupCategory === "strap-on" && playerItem.worn) {
+		V.worn.under_lower = clone(setup.clothes.under_lower[0]);
 		setLowerVisibility(true);
 	}
 	/* remove item from inventory object */
@@ -416,26 +416,25 @@ function sextoysOnCloseDesc(id) {
 }
 window.sextoysOnCloseDesc = sextoysOnCloseDesc;
 
+/**
+ * Renumbers a cell after a toy of the same kind is thrown away.
+ *
+ * @param {HTMLElement} element
+ * @param {number} indexMin index of the thrown away toy
+ * @param {string} category
+ */
 function updateNumberInString(element, indexMin, category) {
-	// No need to update, this element is unrelated.
-	if (!element.id.includes(category.replace(/\s/g, "_"))) return;
+	const categoryName = category.replace(/\s/g, "_");
+	const idParts = element.id.match(/^(sti_item|sti_already_owned)_(.+)_(\d+)$/);
+	if (idParts[2] !== categoryName) return;
 
-	const match = element.id.match(/\d+$/);
-	if (!match) throw new Error(`Misconfigured sex toy ID: ${element.id}`);
-
-	// extract the index from the element's ID and force it into a number.
-	const index = parseInt(match[0], 10);
-
-	if (isNaN(index)) throw new Error(`섹스 토이 ID 설정이 잘못되었습니다: ${element.id}`);
+	const index = Number(idParts[3]);
 	// No need to update, this element comes BEFORE the removed item, so its index is unaffected.
 	if (index < indexMin || index <= 0) return;
 
-	const newIndex = index - 1;
-	element.id = element.id.replace(/\d+$/, String(newIndex));
-	if (element.dataset && element.dataset.category === category && element.dataset.index !== undefined) {
-		element.dataset.index = String(newIndex);
-	}
-	if (element.onclick) element.onclick = () => window.sexToysInventoryOnItemClick(newIndex, category);
+	element.id = `${idParts[1]}_${categoryName}_${index - 1}`;
+	if (element.dataset.index !== undefined) element.dataset.index = String(index - 1);
+	if (element.onclick) element.onclick = () => window.sexToysInventoryOnItemClick(index - 1, category);
 }
 
 function checkSextoysGift(npcName) {

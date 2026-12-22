@@ -84,7 +84,9 @@ Whether a chimera is showing. It returns `false` for an unknown name.
 | `ryuujin`  | Water Dragon + Angel        | One of its `$chimera.ryuujin` toggles is on and its water dragon and angel parts are showing (tail or horns with an angel halo or wings, or the halo with a water dragon horn, ear or tail). |
 | `melusine` | Water Dragon + Angel + Bird | One of its `$chimera.melusine` toggles is on and all three families are showing. Bird wings are required.                                                                                    |
 
-Other hybrid names (Hellhound, Dog, Jackalope, Moon Rabbit) are description labels only. Do not add them here unless they gain real abilities.
+Players see `kasha` as "Cat familiar".
+
+Other hybrid names (Hellhound, Dog, Jackalope, Moon Rabbit, Skogkatt) are description labels only. Do not add them here unless they gain real abilities.
 
 ### `Transformations.chimeraFull(name)`
 
@@ -264,7 +266,7 @@ Do not read the widget's own temporaries (`_baseTfPresent`, `_animalIds` and sim
 
 Bakunawa, Ryuujin, Melusine, Kasha and Cat Sith must appear in: the display-name map, the description ordering, the current-presence calculation, manual option validity, invalid-choice self-healing, and the chimera Show/Hide controls (where they have toggles).
 
-Presentation-only labels (Hellhound, Dog, Jackalope, Moon Rabbit, generic `animal+celestial` blends) keep their local logic in `tfDescValidList`.
+Presentation-only labels (Hellhound, Dog, Jackalope, Moon Rabbit, Skogkatt, generic `animal+celestial` blends) keep their local logic in `tfDescValidList`.
 
 ## Allure, characteristics and story recognition
 

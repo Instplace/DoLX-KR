@@ -1,4 +1,4 @@
-/* globals pcIsBlinded, pcBlindCoveringName, sizeSidebarDollCanvases, canBeMPregnant, playerClutchReadyToLay */
+/* globals pcIsBlinded, pcBlindCoveringName, sizeSidebarDollCanvases, canBeMPregnant, playerClutchReadyToLay, getFabricStrength */
 function effectsWater(waterType = "liquid") {
 	const fragment = document.createDocumentFragment();
 	const waterTypeText = { water: "물", snow: "눈", slush: "진눈깨비", cum: "정액", liquid: "액체", "warm water": "따뜻한 물" }[waterType] || waterType;
@@ -18,7 +18,7 @@ function effectsWater(waterType = "liquid") {
 	const wetStageReveals = (slot, fabricStrength, includeEqual = false) => {
 		if (V.realisticTransparency !== 1) return true;
 		if (antitransparentCheck(V.worn[slot])) return false;
-		const itemFabricStrength = wornSetupClothes(slot).fabric_strength;
+		const itemFabricStrength = getFabricStrength(slot, wornSetupClothes(slot).variable);
 		return includeEqual ? itemFabricStrength <= fabricStrength : itemFabricStrength < fabricStrength;
 	};
 	const capWetStage = (slot, wetstage, includeEqual = false) => {
@@ -590,7 +590,6 @@ function effects() {
 		br();
 	}
 
-	// eslint-disable-next-line no-undef
 	if (isPregnancyEnding() && V.birth === undefined) {
 		// Pregnancies with partner-specific content keep their native birth route.
 		// Locked-down locations keep their own birth chain, so the coastal-path prompt would only be misleading there.
@@ -1060,7 +1059,7 @@ function effects() {
 
 		if (V.exhibitionism_message) {
 			sWikifier(
-				`<span class="lblue">속옷을 입지 않은 채로 공공장소에서 시간을 보냈다. 사람들이 눈치챘을까 하는 생각에 몸이 떨린다.</span> <<exhibitionism1>>`
+				`<span class="lblue">속옷을 입지 않은 채로 공공장소에서 시간을 보냈다. 사람들이 눈치챘을까 하는 생각에 몸이 떨린다.</span> <<exhibitionismMessage 1>>`
 			);
 			delete V.exhibitionism_message;
 		}
@@ -1072,16 +1071,17 @@ function effects() {
 				rebuyMessage[location].push(item);
 			});
 			Object.entries(rebuyMessage).forEach(([location, items]) => {
-				const itemList = items.join(", ");
+				const names = items.map(item => item.name);
 				element(
 					"span",
-					`${itemList}【이가】 대체품 요청 신호를 보냈습니다${
+					`${formatList(names)}【이가】 대체품 요청 신호를 보냈습니다${
 						V.wardrobes[location]
 							? `. 대체품은 ${window.KR.getWardrobeNameKr(V.wardrobes[location].name)}에 도착합니다`
 							: `. (일회성 업데이트 오류일 가능성이 높습니다. 같은 세이브에서 여러 번 보이는 경우가 아니라면 보고할 필요는 없습니다.) ${
-									Array.isArray(V.rebuy_success) ? JSON.stringify(V.rebuy_success) : ""
-							}`
-					}.`,
+									Array.isArray(V.rebuy_success) ? JSON.stringify(V.rebuy_success.map(([item, location]) => [item.name, location])) : ""
+							  }`
+					}.
+				`,
 					"lblue"
 				);
 			});
@@ -1089,10 +1089,10 @@ function effects() {
 		}
 
 		if (V.rebuy_failure.length) {
-			const itemList = V.rebuy_failure.join(", ");
+			const names = V.rebuy_failure.map(item => item.name);
 			element(
 				"span",
-				`${formatList(V.rebuy_failure)}【이가】 대체품 요청 신호를 보냈지만, 돈이 부족합니다.`,
+				`${formatList(names)}【이가】 대체품 요청 신호를 보냈지만, 돈이 부족합니다.`,
 				"purple"
 			);
 			V.rebuy_failure = [];
@@ -1456,9 +1456,9 @@ function effects() {
 			delete V.bookoverduemessage;
 		}
 
-		if (V.wraithcompoundmessage) {
+		if (V.ivoryWraith.compound.showMistMessage) {
 			element("span", "엘크 가 위로 불길한 안개가 드리워졌다.", "red");
-			delete V.wraithcompoundmessage;
+			delete V.ivoryWraith.compound.showMistMessage;
 		}
 
 		if (V.halloweenClothesMessage) {
@@ -1476,16 +1476,16 @@ function effects() {
 			delete V.valentinesClothesMessage;
 		}
 
-		if (V.earSlimebreastsParasite || V.earSlimePenisParasite || V.earSlimeClitParasite) {
-			const parasiteCount = (V.earSlimebreastsParasite ? 1 : 0) + (V.earSlimePenisParasite ? 1 : 0) + (V.earSlimeClitParasite ? 1 : 0);
+		if (V.earSlime.breastsParasite || V.earSlime.clitParasite || V.earSlime.penisParasite) {
+			const parasiteCount = (V.earSlime.breastsParasite ? 1 : 0) + (V.earSlime.clitParasite ? 1 : 0) + (V.earSlime.penisParasite ? 1 : 0);
 			let parasiteMessage = "";
-			if (V.earSlimebreastsParasite) parasiteMessage += `새 기생충이 당신의 ${V.player.breastsize >= 1 ? "가슴" : "흉부"} 주위에 생겨난다`;
+			if (V.earSlime.breastsParasite) parasiteMessage += `새 기생충이 당신의 ${V.player.breastsize >= 1 ? "가슴" : "흉부"} 주위에 생겨난다`;
 
-			if (V.earSlimePenisParasite) {
+			if (V.earSlime.penisParasite) {
 				parasiteMessage += parasiteMessage ? " 그리고 성기 밑동" : "새 기생충이 당신의 성기 밑동 주위에 생겨난다";
 			}
 
-			if (V.earSlimeClitParasite && V.player.vaginaExist) {
+			if (V.earSlime.clitParasite && V.player.vaginaExist) {
 				if (V.earSlime.focus === "pregnancy") {
 					parasiteMessage += parasiteMessage ? " 그리고 <<pussy>>" : "새 기생충이 당신의 <<pussy>> 주위에 생겨난다";
 				} else {
@@ -1497,38 +1497,38 @@ function effects() {
 			}
 			if (parasiteMessage) {
 				sWikifier(`<span class="blue">만족스러운 온기가 당신을 채운다. ${parasiteMessage}.</span>`);
-				element("span", `그것이 귀 슬라임에게서 비롯된 것임을 알 수 있다.`);
-				if (V.earSlimePenisParasite && V.earSlimePenisParasite !== 1) {
-					element("span", `성장이 끝난 직후 이전 ${V.earSlimePenisParasite}【이가】 떨어져 나간다.`, "red");
+				element("span", `${parasiteCount > 1 ? "그것들이" : "그것이"} 귀 슬라임에게서 비롯된 것임을 알 수 있다.`);
+				if (V.earSlime.penisParasite && V.earSlime.penisParasite !== 1) {
+					element("span", `성장이 끝난 직후 이전 ${V.earSlime.penisParasite}【이가】 떨어져 나간다.`, "red");
 				}
-				if (V.earSlimeClitParasite && V.earSlimeClitParasite !== 1) {
-					element("span", `성장이 끝난 직후 이전 ${V.earSlimeClitParasite}【이가】 떨어져 나간다.`, "red");
+				if (V.earSlime.clitParasite && V.earSlime.clitParasite !== 1) {
+					element("span", `성장이 끝난 직후 이전 ${V.earSlime.clitParasite}【이가】 떨어져 나간다.`, "red");
 				}
 			}
-			delete V.earSlimebreastsParasite;
-			delete V.earSlimePenisParasite;
-			delete V.earSlimeClitParasite;
+			delete V.earSlime.breastsParasite;
+			delete V.earSlime.clitParasite;
+			delete V.earSlime.penisParasite;
 		}
 
-		if (V.penisslimebrokenchastitymessage) {
+		if (V.earSlime.penisBrokenChastityMessage) {
 			element(
 				"span",
-				`성기 밑동의 기생충이 ${V.penisslimebrokenchastitymessage}에서 당신을 풀어준다${
-					V.penisslimecagemessage === 1 ? ", 그리고 거의 동시에 새 정조 기생충이 성기 주위에 생겨난다" : ""
+				`성기 밑동의 기생충이 ${V.earSlime.penisBrokenChastityMessage}에서 당신을 풀어준다${
+					V.earSlime.penisCageMessage === 1 ? ", 그리고 거의 동시에 새 정조 기생충이 성기 주위에 생겨난다" : ""
 				}.`,
 				"purple"
 			);
-			delete V.penisslimecagemessage;
-			delete V.penisslimebrokenchastitymessage;
+			delete V.earSlime.penisBrokenChastityMessage;
+			delete V.earSlime.penisCageMessage;
 		}
 
-		if (V.penisslimecagemessage) {
+		if (V.earSlime.penisCageMessage) {
 			element(
 				"span",
-				V.penisslimecagemessage === 1 ? "새 정조 기생충이 성기 주위에 생겨난다." : "정조 기생충이 다시 새것처럼 보인다.",
+				V.earSlime.penisCageMessage === 1 ? "새 정조 기생충이 성기 주위에 생겨난다." : "정조 기생충이 다시 새것처럼 보인다.",
 				"purple"
 			);
-			delete V.penisslimecagemessage;
+			delete V.earSlime.penisCageMessage;
 		}
 
 		if (V.pregnancyDailyEvent) {
@@ -1694,7 +1694,8 @@ function effects() {
 		}
 	}
 
-	if (V.cheatClothes) {
+	const clothingCheatsEnabled = V.cheatsEnabled || V.debug;
+	if (clothingCheatsEnabled && V.cheatClothes) {
 		const slots = ["upper", "lower", "under_upper", "under_lower", "over_upper", "over_lower", "genitals"];
 		if (V.worn.face.type.includesAny("face_covering", "gag", "mask")) {
 			slots.push("face");
@@ -1703,6 +1704,14 @@ function effects() {
 			if (V.worn[slot].name === "naked") return;
 			V.worn[slot].integrity = clothingData(slot, V.worn[slot], "integrity_max");
 			cheatsUpdateSlider(`#numberslider-input-worn${slot.replace("_", "-")}integrity`, V.worn[slot].integrity);
+		});
+	}
+
+	if (clothingCheatsEnabled && V.cheatClothesAutoDry) {
+		const _clCheatAutoDrySlot = ["upper", "lower", "underupper", "underlower", "overupper", "overlower"];
+		_clCheatAutoDrySlot.forEach(slot => {
+			V[`${slot}wet`] = 0;
+			V[`${slot}wetstage`] = 0;
 		});
 	}
 
